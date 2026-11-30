@@ -97,4 +97,14 @@ describe('a maior sequência desperdiçando um recurso (GDD §15.2; ADR 0013, de
     );
     expect(formatSummary(withWaste(wood(0, 5), 0.5))).toContain('food 0, wood 0,5, stone 0');
   });
+
+  it('o resumo avulso mostra os contadores de Capela, relíquias, Votos, postos e expedições lendárias', () => {
+    const text = formatSummary(base);
+    expect(text).toContain(
+      'Capela Nv0 · relíquias colocadas 0, retiradas 0 · decisões de Votos 1, com desafio 0\n',
+    );
+    expect(text).toContain(
+      'Postos reivindicados 0, reparados 0 · expedições à Câmara dos Ancestrais 0, ao Refúgio do Eremita 0\n',
+    );
+  });
 });

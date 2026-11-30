@@ -1,4 +1,5 @@
-import { economicoPolicies, preparedFor } from './economico';
+import { reliquiasDaGuilda, votosEconomicos } from './legacy';
+import { economyPolicies, preparedFor } from './economico';
 import {
   alocarPorDemanda,
   contratar,
@@ -60,13 +61,17 @@ export const exploradorPolicies: readonly Policy[] = guildPolicies(
 
 /**
  * As políticas de um bot da Guilda: as do econômico, com a Guilda na frente de todas as obras
- * e, antes da alocação, as da Taverna, a resposta às encruzilhadas, o equipamento e o envio. O
- * que muda de um bot da Guilda para outro é como ele responde e como ele envia.
+ * e, antes da alocação, as da Taverna, a resposta às encruzilhadas, o equipamento e o envio.
+ * Os dois perfis escolhem Votos, equipes e caminhos conforme o risco que aceitam.
  */
-export function guildPolicies(choosePath: Policy, send: Policy): readonly Policy[] {
+export function guildPolicies(
+  choosePath: Policy,
+  send: Policy,
+  vows: Policy = votosEconomicos,
+): readonly Policy[] {
   return [
     erguerGuilda,
-    ...economicoPolicies.flatMap((policy) =>
+    ...economyPolicies(vows, reliquiasDaGuilda).flatMap((policy) =>
       policy === alocarPorDemanda
         ? [contratar, darFestival, choosePath, equiparMelhor, send, policy]
         : policy === responderCartas

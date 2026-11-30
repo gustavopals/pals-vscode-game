@@ -44,13 +44,32 @@ O ritmo não muda as regras, fora os prazos que o jogo conta em tempo real (GDD 
 
 Um bot joga uma sessão: recebe a visão e uma função para dar ordens, `(view, act)`, e nada mais. Ele é uma **lista de políticas** (`src/bots/policies.ts`), aplicadas em ordem a cada sessão; cada política olha a visão que a anterior deixou, dá as ordens que achar e devolve a visão resultante.
 
-| Bot | Políticas, na ordem | Quem ele imita |
+| Bot | Principais políticas | Quem ele imita |
 |---|---|---|
 | `economico` | `erguer a Paliçada`, `seguir os objetivos`, `erguer a Torre`, `obra mais barata`, `ampliar o estoque`, `planejar automáticas`, `recrutar`, `responder a carta`, `alocar por demanda`, `alocar o Mestre`, `mandar caravana`, `vender o excedente`, `erguer o Mercado`, `comprar lenha`, `guardar lenha` | Quem cuida do feudo a cada visita, investe no povo o que sobra, reequilibra os ofícios e deixa o feudo arrumado para o tempo que vai passar fora |
 | `preguicoso` | `erguer a Paliçada`, `seguir os objetivos`, `erguer a Torre`, `obra mais barata`, `ampliar o estoque`, `planejar automáticas`, `recrutar`, `responder a carta sem gastar`, `comida primeiro`, `ocupar os livres`, `guardar lenha` | Quem passa uma vez por dia e decide o mínimo (GDD §15.2) |
 | `explorador` | As do `economico`, na mesma ordem, com `erguer a Guilda` **na frente de todas** (e de novo depois de `responder a carta`: a que promete um herói acabou de ser respondida) e `contratar`, `dar festival`, `escolher o caminho`, `equipar o melhor item` e `enviar expedições` antes de `alocar por demanda`. As três do Mercado (V3E-T1) e a das caravanas (V3E-T2) ele herda do `economico`: `mandar caravana` vem depois do envio das expedições, e escolta quem não partiu | Quem cuida do feudo como o econômico e usa a Guilda (GDD §15.3). Sem herói e sem Taverna as políticas novas não têm o que fazer, e a partida é a do `economico`, ordem por ordem; com elas, contrata e envia sem nenhuma ordem recusada (`src/bots/explorador.test.ts`) |
 | `ousado` | As do `explorador`, com `enviar expedições (ousado)` e `escolher todo caminho` no lugar de `enviar expedições` e de `escolher o caminho` (revisão da Fase D, M-R2) | O explorador que arrisca: existe para a matriz medir o Desastre, a captura, a morte em Rei de Ferro e o Resgate, que o explorador, sempre com folga e sempre na Equilibrada, nunca vê. **Sem faixa**: roda a pedido (`--strategy ousado`, `--matrix --profile ousado`, `--expeditions`) |
 | `especulador` | As do `economico`, com `especular` no lugar de `mandar caravana` e sem `vender o excedente` (revisão da Fase E, R6). **Sem faixa**: existe para a matriz provar que a arbitragem do mesmo dia perde ouro e medir a especulação sazonal da comida |
+
+Na v0.5, a primeira Capela concorre com as obras quando a oferta permite começar ou só pede material. Uma fila ocupada pode encobrir o requisito do Salão.
+Os bots só planejam o nível seguinte quando há mais relíquias do que lugares.
+Ao arrumar a Capela, o Econômico, o Especulador e o Preguiçoso priorizam o
+Manto do Inverno, o Coração de Carvalho e a Pedra de Sal. Explorador e Ousado
+priorizam a Lâmpada do Eremita; o Militar prefere o Chifre dos Ancestrais.
+Uma relíquia melhor pode tomar o lugar de outra, que volta ao tesouro. Antes
+das obras comuns, todos reparam os postos danificados e reivindicam terrenos
+na ordem do mapa, enquanto a visão oferecer a ação após cada gasto e a conta da
+lenha do inverno permitir.
+
+Na janela anual, o Preguiçoso confirma zero Votos. O Econômico e os perfis
+que seguem sua economia aceitam Comida escassa com o Celeiro cheio e saldo
+de comida não negativo. O Ousado prefere Heróis mortais e Horda astuta; o
+Militar, Horda astuta. Cada um confirma apenas os desafios oferecidos naquela
+dificuldade. Nas expedições, Explorador e Ousado usam suas políticas de equipe
+para a Câmara dos Ancestrais e o Refúgio do Eremita. Com Capela, vaga livre e
+equipe apta, também melhoram a Guilda para abrir esses destinos. Entre as duas, preferem
+a menos visitada nas viagens em curso e nos relatórios visíveis.
 
 | Política | O que faz |
 |---|---|
@@ -221,7 +240,7 @@ As tabelas desta medida estão em [docs/content-v0.2.md](../../docs/content-v0.2
 ## Matriz de balanceamento
 
 ```bash
-pnpm -s sim -- --matrix > matriz.csv 2> matriz.md   # as 50 sementes, em Senhor; cerca de 23 s
+pnpm -s sim -- --matrix > matriz.csv 2> matriz.md   # as 50 sementes, em Senhor
 pnpm -s sim -- --matrix --difficulty peasant > camponês.csv 2> camponês.md
 pnpm -s sim -- --matrix --seeds 5 > /dev/null       # só as 5 primeiras: uma olhada rápida
 pnpm -s sim -- --matrix --profile explorador > explorador.csv 2> explorador.md   # só o perfil da Guilda
@@ -250,7 +269,17 @@ O comando sai com código 1 se alguma partida ficar fora da faixa. **As três di
 
 **As sementes trabalham desde o Conselho (V2D-T1).** A moral só sorteia com 80 ou mais (o colono) ou com 25 ou menos (a partida), e os feudos dos bots vivem entre 35 e 60; até a Fase C, por isso, as 50 sementes davam a mesma partida. Com o Conselho, a carta que chega em cada audiência depende da semente, e as células passaram a ter faixa de verdade. Desde o primeiro lote de cartas (V2D-T2) o bot econômico paga as opções das cartas quando tem folga, e cada semente dá uma partida diferente: a população do Regular no ritmo Normal vai de 64 a 72. Um teste confere que as sementes divergem (`matrix.test.ts`).
 
-A tabela **Cerco** de cada janela tem uma linha por célula (ritmo e perfil), com cercos encerrados, vitórias (incluindo as Gloriosas), Gloriosas, Quedas, ondas vencidas/enfrentadas e aldeões convocados. Soma todos os anos e sementes: uma semana no ritmo Rápido pode conter vários cercos. Uma célula que ainda não chegou ao cerco mostra zeros. O resumo avulso traz as mesmas contagens. As faixas de `bands.ts` são regravadas somente a partir de rodada completa conferida e registrada em `docs/balance-v0.4.md`.
+A tabela **Cerco** de cada janela tem uma linha por célula (ritmo e perfil), com cercos encerrados, vitórias (incluindo as Gloriosas), Gloriosas, Quedas, ondas vencidas/enfrentadas e aldeões convocados. Soma todos os anos e sementes: uma semana no ritmo Rápido pode conter vários cercos. Uma célula que ainda não chegou ao cerco mostra zeros. O resumo avulso traz as mesmas contagens. As faixas de `bands.ts` são regravadas somente a partir de rodada completa conferida e registrada em `docs/balance-v0.5.md`.
+
+Ao fim do CSV da matriz, `chapel` traz o nível final. As colunas
+`relics_placed`, `relics_removed`, `outposts_claimed` e `outposts_repaired`
+contam eventos na janela. `vow_decisions` inclui escolhas vazias,
+e `years_with_vows_chosen` conta decisões com ao menos um Voto, inclusive
+para o ano seguinte no rescaldo. `ancestral_vault_sent` e `hermits_refuge_sent`
+contam os envios de equipes para cada destino lendário. O resumo avulso mostra
+essas contagens, os postos concluídos e reparados, as relíquias e os Votos.
+`first_formation_hour` é a hora real da
+primeira formação salva, vazia quando a partida termina antes.
 
 ### Faixas
 
@@ -260,21 +289,21 @@ A tabela **Cerco** de cada janela tem uma linha por célula (ritmo e perfil), co
 |---|---|
 | População final | De 10% abaixo do menor a 10% acima do maior valor medido |
 | Salão do Senhor | Pelo menos o menor nível medido |
-| Horas de fome | No máximo o maior valor medido, com 5% de folga (hoje, zero em toda célula) |
-| Horas de frio | No máximo o maior valor medido, com 5% de folga (hoje, zero em toda célula) |
-| Moral mínima, horas de moral baixa, aldeões que foram embora | Medidos e relatados, sem faixa: com zero horas de fome e de frio, nenhuma partida chega à moral que leva gente embora |
+| Horas de fome | No máximo o maior valor medido, com 5% de folga |
+| Horas de frio | No máximo o maior valor medido, com 5% de folga |
+| Moral mínima, horas de moral baixa, aldeões que foram embora | Medidos e relatados em cada dificuldade |
 | Excedente parado de madeira, de pedra e de ouro | No máximo o maior estoque final medido, com 5% de folga. Só tem teto: sobrar menos nunca é problema |
-| Maior sequência desperdiçando um recurso (o pior da partida), em horas de jogo | No máximo o maior valor medido, com 5% de folga. É guarda de regressão, não a meta: a meta de 8 h do perfil Regular é conferida à parte (`wasteGoalCells`, em `src/matrix.ts`), e `balance.test.ts` guarda, célula a célula, quais a cumprem (as do ritmo Tranquilo) e quais passam dela e por quanto (as do ritmo Rápido e, desde V2D-T2, a do Normal, por uma semente em 50) |
+| Maior sequência desperdiçando um recurso (o pior da partida), em horas de jogo | No máximo o maior valor medido, com 5% de folga. É guarda de regressão, não a meta: a meta de 8 h do perfil Regular é conferida à parte (`wasteGoalCells`, em `src/matrix.ts`), e `balance.test.ts` guarda, célula a célula, quais a cumprem e quais passam dela e por quanto |
 | Ordens recusadas | Nenhuma |
 
-`src/balance.test.ts` joga a cada `pnpm test` a matriz inteira de Senhor (750 partidas distintas) e as de Camponês e de Rei de Ferro com as 3 primeiras sementes (as 50 das outras duas rodam pelo comando). Desde o Conselho (V2D-T1) a semente muda a partida: a carta que chega primeiro depende dela, e a resposta do bot desloca um pouco o caminho de obras. Com as cartas do primeiro lote (18 em V2D-T2; 21 desde V2E-T2) e o bot econômico pagando as que cabem com folga, cada semente segue o seu caminho de obras, e as faixas ficaram mais largas. São cerca de 35 s, o arquivo mais lento da suíte de unidade. Ele falha se alguma partida sair da faixa, dizendo a célula, o problema com os dois números e em quantas sementes ele apareceu. Cobra também, em cada dificuldade, zero horas de fome e de frio, o caminho de compras até o Salão no nível 4, o Celeiro e o Armazém (em Senhor, no ritmo Rápido, três sementes deixam o Armazém para logo depois do ano de jogo) e, desde V2E-T4, **os dez Objetivos do Senhor concluídos em um ano de jogo** por toda semente do Regular e do Dedicado. A fila ociosa, os aldeões sem ofício, o fim das obras e a parte da produção perdida são medidos e relatados, sem faixa. Desde V3B-T2 (roadmap da v0.3) o arquivo confere também que as 50 sementes de Senhor medem **exatamente** o que `MEASURED` diz, sem a folga das faixas (`baselineFor`, em `src/bands.ts`): é o que prova que uma tarefa que não era para mexer na economia não mexeu. Quando uma mecânica muda a economia de propósito, ele falha junto com as faixas e a linha de base é atualizada como um golden. A dispersão entre as sementes de cada célula está em [docs/balance-v0.3.md](../../docs/balance-v0.3.md), seção 2.
+`src/balance.test.ts` simula as 50 sementes de Senhor e as três primeiras de Camponês e Rei de Ferro. Com quatro perfis, três ritmos e as duas janelas, são 1.000 partidas distintas em Senhor. No ritmo Normal a semana e o ano usam a mesma partida. O teste informa a célula, a grandeza fora da faixa e quantas sementes a violaram. Também compara a rodada de Senhor com `MEASURED` sem folga, por `baselineFor` em `src/bands.ts`. As 50 sementes das outras dificuldades rodam pelo comando da matriz.
 
 **Estes limites são o jogo como ele está, não metas aprovadas pelo autor** ([ADR 0013](../../docs/decisions/0013-regras-da-v0.2-tempo-ritmo-migracao-e-economia.md), decisão 5): servem de guarda de regressão até o autor apertá-los. Quando uma faixa falhar:
 
 1. Se a mudança **não** pretendia mexer na economia, é uma regressão: ajuste os números em `@lotg/content`, nunca o bot.
-2. Se a mudança é uma mecânica que muda a economia de propósito, a linha de base é regravada de propósito, como um golden: rode `pnpm -s sim -- --matrix` em cada dificuldade, confira o que mudou e por quê, copie o bloco "Linha de base medida nesta rodada" de cada uma para `MEASURED` e registre a rodada, com as tabelas, em `docs/balance-v0.2.md` (na v0.3, em [docs/balance-v0.3.md](../../docs/balance-v0.3.md)). Nada regrava a linha de base sozinho. Várias expectativas de `balance.test.ts`, `matrix.test.ts` e `bands.test.ts` trazem números escritos da rodada (a hora da Torre e da Paliçada, as linhas do relatório, a faixa de uma célula): elas falham junto e são atualizadas uma a uma, com o porquê no comentário.
+2. Se a mudança é uma mecânica que muda a economia de propósito, a linha de base é regravada de propósito, como um golden: rode `pnpm -s sim -- --matrix` em cada dificuldade, confira o que mudou e por quê, copie o bloco "Linha de base medida nesta rodada" de cada uma para `MEASURED` e registre a rodada, com as tabelas, no documento de balanceamento da versão. Nada regrava a linha de base sozinho. Várias expectativas de `balance.test.ts`, `matrix.test.ts` e `bands.test.ts` trazem números escritos da rodada (a hora da Torre e da Paliçada, as linhas do relatório, a faixa de uma célula): elas falham junto e são atualizadas uma a uma, com o porquê no comentário.
 
-**A rodada de agora é a da Taverna (V3C-T2; balance-v0.3.md, seção 4).** Todo bot ergue a Taverna, porque ela está na lista de obras como qualquer edifício e `obra mais barata` a escolhe; só o Explorador contrata e dá festival. O relatório ganhou a tabela **Guilda** em cada janela (heróis no fim, contratados, os que partiram sem soldo, horas de atraso, a hora do primeiro herói, o nível da Taverna, a hora em que ela ficou pronta, os festivais e o ouro parado), tirada de `Summary.guild`, e `balance.test.ts` confere a guilda de cada partida: ninguém parte por soldo em perfil nenhum, o Explorador enche os lugares da Taverna sem atrasar o soldo, e o Preguiçoso do ritmo Normal continua com 21 h de atraso, com Edda, que é Leal. A rodada anterior é a da carta "Estrangeira ferida" (V3C-T3; seção 3). **A Fase C fechou com uma rodada que não regravou nada (V3C-T5; seção 5)**: depois das correções da revisão a linha de base das três dificuldades continuou igual a `MEASURED`. Ela registra o que a fase mediu (o ouro parado não caiu) e uma variante que não está no repositório: o Preguiçoso respondendo "Cuidar" à estrangeira, com Rolf, que não é Leal, não perde herói em nenhuma das 50 sementes, em ritmo nenhum, e fica com ele Descontente no Tranquilo. A variante usa a opção `bot` de `simulate`; para valer no `pnpm test`, falta um bot com a resposta da carta como parâmetro.
+**Histórico da Taverna (V3C-T2; balance-v0.3.md, seção 4).** Todo bot ergue a Taverna, porque ela está na lista de obras como qualquer edifício e `obra mais barata` a escolhe; só o Explorador contrata e dá festival. O relatório ganhou a tabela **Guilda** em cada janela (heróis no fim, contratados, os que partiram sem soldo, horas de atraso, a hora do primeiro herói, o nível da Taverna, a hora em que ela ficou pronta, os festivais e o ouro parado), tirada de `Summary.guild`, e `balance.test.ts` confere a guilda de cada partida: ninguém parte por soldo em perfil nenhum, o Explorador enche os lugares da Taverna sem atrasar o soldo, e o Preguiçoso do ritmo Normal continua com 21 h de atraso, com Edda, que é Leal. A rodada anterior é a da carta "Estrangeira ferida" (V3C-T3; seção 3). **A Fase C fechou com uma rodada que não regravou nada (V3C-T5; seção 5)**: depois das correções da revisão a linha de base das três dificuldades continuou igual a `MEASURED`. Ela registra o que a fase mediu (o ouro parado não caiu) e uma variante que não está no repositório: o Preguiçoso respondendo "Cuidar" à estrangeira, com Rolf, que não é Leal, não perde herói em nenhuma das 50 sementes, em ritmo nenhum, e fica com ele Descontente no Tranquilo. A variante usa a opção `bot` de `simulate`; para valer no `pnpm test`, falta um bot com a resposta da carta como parâmetro.
 
 A matriz já pesa na suíte. Se passar a incomodar, o primeiro corte é nas sementes de Senhor; a matriz completa continua saindo pelo comando.
 

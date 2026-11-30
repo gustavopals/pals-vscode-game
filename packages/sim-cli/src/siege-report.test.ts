@@ -84,8 +84,17 @@ describe('medição do Cerco (V4G-T2.10)', () => {
       ],
     };
     const [header, row] = matrixCsv(result).trimEnd().split('\n');
-    expect(header?.split(',').slice(-3)).toEqual(['siege_result', 'waves_won', 'militia_called']);
-    expect(row?.split(',').slice(-3)).toEqual(['glorious', '3', '0']);
+    const columns = header!.split(',');
+    const fields = row!.split(',');
+    const field = (name: string) => fields[columns.indexOf(name)];
+    expect(['siege_result', 'waves_won', 'militia_called'].map(field)).toEqual([
+      'glorious',
+      '3',
+      '0',
+    ]);
+    expect(field('chapel')).toBe(String(year.finalState.settlement.buildings.chapel));
+    expect(field('years_with_vows_chosen')).toBe(field('vow_decisions'));
+    expect(Number(field('years_with_vows_chosen'))).toBeGreaterThan(0);
   });
 
   it('serializa vitórias e convocações positivas sem alterar as contagens de horas anteriores', () => {

@@ -1,3 +1,4 @@
+import { votosOusados } from './legacy';
 import { preparedFor } from './economico';
 import { guildPolicies } from './explorador';
 import { enviarExpedicoesOusado, escolherTodoCaminho } from './policies';
@@ -20,6 +21,7 @@ import { botOf, type Bot, type Policy } from './types';
 export const ousadoPolicies: readonly Policy[] = guildPolicies(
   escolherTodoCaminho,
   enviarExpedicoesOusado,
+  votosOusados,
 );
 
 export const ousado = botOf(ousadoPolicies);

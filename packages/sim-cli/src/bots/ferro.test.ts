@@ -10,7 +10,10 @@ import { simulate } from '../simulate';
 describe('o ferro do Explorador (V4B-T1.8)', () => {
   it('acha a Mina, traz ferro e o vende no Mercado', async () => {
     const result = await simulate({
-      seed: 'pedra-alta-001',
+      // Na v0.5, pedra-alta-001 prioriza o Refúgio do Eremita na visita de 144 h e a Mina só parte
+      // às 156 h (ainda em viagem ao fim do 7º dia); na 005 o Explorador conclui duas viagens à
+      // Mina Abandonada e vende todo o ferro trazido no Mercado dentro da semana.
+      seed: 'pedra-alta-005',
       days: 7,
       timeScale: 3,
       strategy: 'explorador',

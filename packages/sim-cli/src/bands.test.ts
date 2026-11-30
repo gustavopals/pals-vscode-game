@@ -17,6 +17,16 @@ const band: Band = {
 /** Uma partida dentro da faixa, com o que cada teste trocar. */
 function summary(overrides: Partial<Summary> = {}): Summary {
   return {
+    chapel: 0,
+    relicsPlaced: 0,
+    relicsRemoved: 0,
+    vowDecisions: 0,
+    challengedYears: 0,
+    outpostsClaimed: 0,
+    outpostsRepaired: 0,
+    ancestralVaultSent: 0,
+    hermitsRefugeSent: 0,
+    firstFormationHour: null,
     siege: noSieges(),
     hours: 168,
     villagers: 26,

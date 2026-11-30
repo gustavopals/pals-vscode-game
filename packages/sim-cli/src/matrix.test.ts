@@ -535,7 +535,9 @@ describe('CSV da matriz', () => {
         'warehouse_hour,watchtower_hour,palisade_hour,exhausted_hour,auto_started,' +
         'objectives_done_hour,villagers_lost,' +
         'food,wood,stone,gold,iron,commands_accepted,commands_refused,' +
-        `refused_by_code,${MECHANIC_COLUMN_NAMES.join(',')}`,
+        `refused_by_code,${MECHANIC_COLUMN_NAMES.join(',')},` +
+        'chapel,relics_placed,relics_removed,vow_decisions,years_with_vows_chosen,' +
+        'outposts_claimed,outposts_repaired,ancestral_vault_sent,hermits_refuge_sent,first_formation_hour',
     );
     expect(MECHANIC_COLUMN_NAMES).toEqual([
       'wasted_food',

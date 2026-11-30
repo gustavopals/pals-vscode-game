@@ -13,6 +13,14 @@ import {
 } from '@lotg/engine';
 import { describe, expect, it } from 'vitest';
 
+import {
+  cuidarDosPostos,
+  reliquiasDaGuilda,
+  reliquiasDoFeudo,
+  votosEconomicos,
+  votosPrudentes,
+  votosOusados,
+} from './legacy';
 import { botFor, strategies, strategyPolicies } from './index';
 import {
   prepareSiege,
@@ -186,6 +194,7 @@ describe('um bot é uma lista de políticas', () => {
     // depois: o que o bot gasta com uma carta é o que sobrou da visita. O econômico investe
     // com folga; o preguiçoso responde sem gastar.
     expect(strategyPolicies.economico).toEqual([
+      votosEconomicos,
       prepareSiege,
       erguerPalicada,
       seguirObjetivos,
@@ -193,6 +202,8 @@ describe('um bot é uma lista de políticas', () => {
       erguerQuartel,
       treinarNoInverno,
       erguerTorre,
+      cuidarDosPostos,
+      reliquiasDoFeudo,
       obraMaisBarata,
       ampliarEstoque,
       planejarAutomaticas,
@@ -215,10 +226,13 @@ describe('um bot é uma lista de políticas', () => {
       respondPreparedSiege,
     ]);
     expect(strategyPolicies.preguicoso).toEqual([
+      votosPrudentes,
       erguerPalicada,
       seguirObjetivos,
       erguerQuartel,
       erguerTorre,
+      cuidarDosPostos,
+      reliquiasDoFeudo,
       obraMaisBarata,
       ampliarEstoque,
       planejarAutomaticas,
@@ -236,20 +250,25 @@ describe('um bot é uma lista de políticas', () => {
     // novo depois das cartas (revisão da Fase D, M-R1), e contratar, dar festival, escolher o
     // caminho, equipar o melhor item (V3D-T2) e enviar expedições antes da alocação.
     // O Ferreiro e a forja são do `militar` (V4C-T1.8), não do explorador.
-    const guildBot = (choose: Policy, send: Policy) => [
+    const guildBot = (choose: Policy, send: Policy, vows: Policy) => [
       erguerGuilda,
-      ...strategyPolicies.economico.flatMap((policy) =>
-        policy === responderCartas
-          ? [policy, erguerGuilda]
-          : policy === alocarPorDemanda
-            ? [contratar, darFestival, choose, equiparMelhor, send, policy]
-            : [policy],
-      ),
+      ...strategyPolicies.economico.flatMap((policy) => {
+        if (policy === responderCartas) return [policy, erguerGuilda];
+        if (policy === alocarPorDemanda)
+          return [contratar, darFestival, choose, equiparMelhor, send, policy];
+        if (policy === votosEconomicos) return [vows];
+        if (policy === reliquiasDoFeudo) return [reliquiasDaGuilda];
+        return [policy];
+      }),
     ];
-    expect(strategyPolicies.explorador).toEqual(guildBot(escolherCaminho, enviarExpedicoes));
-    // O ousado (revisão da Fase D, M-R2) é o explorador que arrisca: muda só como responde às
+    expect(strategyPolicies.explorador).toEqual(
+      guildBot(escolherCaminho, enviarExpedicoes, votosEconomicos),
+    );
+    // O ousado assume os Votos de risco e muda como responde às
     // encruzilhadas (a todas) e como envia (entre o risco e a folga, alternando as Posturas).
-    expect(strategyPolicies.ousado).toEqual(guildBot(escolherTodoCaminho, enviarExpedicoesOusado));
+    expect(strategyPolicies.ousado).toEqual(
+      guildBot(escolherTodoCaminho, enviarExpedicoesOusado, votosOusados),
+    );
     expect(strategyPolicies.explorador).not.toBe(strategyPolicies.economico);
     expect(Object.keys(strategies)).toEqual([
       'economico',
@@ -2478,11 +2497,10 @@ describe('os bots jogando contra o motor', () => {
       // Com o feudo crescido, a comida guardada vale o bônus quase sempre.
       const late = morales.slice(-90);
       expect(late.filter((value) => value >= 60).length).toBeGreaterThan(80);
-      // Ano 1 permanece igual. A escala/memória/Trolls mudam as perdas e o
-      // recrutamento dos Anos 2/3; as políticas continuam sem adotar mecânicas novas.
+      // População civil medida com a fila da Capela e as escolhas anuais da v0.5.
       expect(firstYearPopulation).toBe(strategy === 'economico' ? 27 : 28);
       expect(feudo.view().calendar.year).toBe(4);
-      expect(feudo.view().population.villagers).toBe(strategy === 'economico' ? 14 : 43);
+      expect(feudo.view().population.villagers).toBe(strategy === 'economico' ? 26 : 43);
     },
   );
 
@@ -2827,6 +2845,7 @@ describe('bot honesto', () => {
       'explorador.ts',
       'finta.ts',
       'index.ts',
+      'legacy.ts',
       'militar.ts',
       'ousado.ts',
       'policies.ts',
