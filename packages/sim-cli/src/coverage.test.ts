@@ -184,7 +184,9 @@ describe('cobertura do Conselho em 50 sementes, um ano de jogo', () => {
       // Segunda junção (docs/balance-v0.4.md, seção 19): 40 → 35 com as treze cartas adicionais disputando a mesa (37 em 50 na Ponte).
       // Terceira junção (docs/balance-v0.4.md, seção 22): com 59 cartas no catálogo e o preparo do Cerco, o piso da segunda carta passa de 20 para 17.
       // R1–R3 (§23): o Celeiro abre em 34 sementes, a Ponte em 38.
-      expect(runsOf(normal, opening), opening).toBe(opening === 'commonGranaryPlanks' ? 34 : 38);
+      // V5H-T1 (2026-11-30, docs/balance-v0.5.md): com a Capela Nv1 deslocando sorteios do fim do
+      // ano, o Celeiro abre em 37 sementes (mais aberturas, classe a); a Ponte segue em 38.
+      expect(runsOf(normal, opening), opening).toBe(opening === 'commonGranaryPlanks' ? 37 : 38);
       expect(runsOf(normal, middle), middle).toBeGreaterThanOrEqual(17);
       // As continuações vêm em 2 dias depois da resposta, respeitando o lugar na mesa.
       // Com as oito cartas do lote 2 (V4E-T1) o sorteio mudou e uma cadeia aberta nos últimos dias
@@ -194,8 +196,9 @@ describe('cobertura do Conselho em 50 sementes, um ano de jogo', () => {
     }
     // Segunda junção (docs/balance-v0.4.md, seção 19): 33 segundas cartas e 27 desfechos.
     // Terceira junção (docs/balance-v0.4.md, seção 22): 17 segundas cartas e 17 desfechos concluídos no ano.
-    expect(runsOf(normal, 'commonGranaryShare')).toBe(25);
-    expect(runsOf(normal, 'commonGranaryOutcome')).toBe(25);
+    // V5H-T1 (2026-11-30): com a Capela Nv1, 26 segundas cartas e 26 desfechos concluídos (classe a).
+    expect(runsOf(normal, 'commonGranaryShare')).toBe(26);
+    expect(runsOf(normal, 'commonGranaryOutcome')).toBe(26);
     expect(normal.perRun.continuations.max).toBeGreaterThanOrEqual(4);
     // No ritmo Rápido a ponte sai cedo, com o feudo ainda sem folga: poucas partidas a pagam.
     // Desde os objetivos da v0.2 (V2E-T4) a folga do começo vai para a Torre de Vigia e para o

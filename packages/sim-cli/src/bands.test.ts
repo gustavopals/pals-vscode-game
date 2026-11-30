@@ -241,24 +241,28 @@ describe('faixas a partir da linha de base medida', () => {
     // R1–R3 (§23): mais tropas preservadas e vagas no Rápido, com menos braços civis;
     // a escassez aumenta e a fila militar muda os estoques. A folga continua a mesma.
     // Fase C (docs/balance-v0.5.md): a semana do Rápido inclui os Cercos dos Anos 2 e 3.
+    // V5H-T1 (2026-11-30, docs/balance-v0.5.md): bots com Capela e Voto `scarceFood`; frio sobe
+    // para 15 h e desperdício de comida para 69 h (classe b, registrados apenas como medição),
+    // com a mesma folga de 10%/5%.
     expect(bandFor(cellKey('week', 3, 'regular'))).toEqual({
-      villagers: { min: 4, max: 59 },
+      villagers: { min: 7, max: 36 },
       townHallMin: 4,
       famineHoursMax: 10,
-      coldHoursMax: 15,
-      surplusMax: { wood: 3_196, stone: 5_460, gold: 38_142 },
-      wasteStreakMax: 45,
+      coldHoursMax: 16,
+      surplusMax: { wood: 3_570, stone: 4_049, gold: 26_302 },
+      wasteStreakMax: 73,
     });
   });
 
   it('há faixa nas três dificuldades, cada uma com a sua medida, e só nos ritmos medidos', () => {
     const cell = cellKey('week', 3, 'regular');
     expect(bandFor(cell, 'lord')).toEqual(bandFor(cell));
-    // A semana do Rápido da Fase C mede o estoque final de cada dificuldade.
-    expect(bandFor(cell, 'peasant')?.townHallMin).toBe(5);
+    // V5H-T1 (2026-11-30, docs/balance-v0.5.md): 50 sementes nas três dificuldades com os bots
+    // da v0.5; em Camponês o Salão mínimo cai de 5 para 4 (classe b, apenas medição).
+    expect(bandFor(cell, 'peasant')?.townHallMin).toBe(4);
     expect(bandFor(cell, 'ironKing')?.townHallMin).toBe(4);
-    expect(bandFor(cell, 'peasant')?.surplusMax.stone).toBe(4_408);
-    expect(bandFor(cell, 'ironKing')?.surplusMax.stone).toBe(3_391);
+    expect(bandFor(cell, 'peasant')?.surplusMax.stone).toBe(5_114);
+    expect(bandFor(cell, 'ironKing')?.surplusMax.stone).toBe(3_682);
     for (const difficulty of DIFFICULTY_IDS) {
       expect(bandFor(cell, difficulty), difficulty).not.toBeNull();
       expect(bandFor(cellKey('week', 2, 'regular'), difficulty), difficulty).toBeNull();

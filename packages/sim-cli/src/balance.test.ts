@@ -743,7 +743,9 @@ describe('faixas de balanceamento por ritmo (roadmap da v0.2, V2B-T4)', () => {
     // 50 sementes (que reduz o Salão e a população), a medida vai de 22 a 37 aldeões (faixa de 19
     // a 41) e o Salão fica no mínimo no nível 4.
     // R1–R3 (§23): 13–51 aldeões civis; soldados não entram nesta contagem.
-    expect(band?.villagers).toEqual({ min: 11, max: 57 });
+    // V5H-T1 (2026-11-30, docs/balance-v0.5.md): com a Capela Nv1 no Ano 1, o Regular Normal
+    // passa a 14–52 civis na medida (faixa de 12 a 58 com a mesma folga de 10%).
+    expect(band?.villagers).toEqual({ min: 12, max: 58 });
     expect(band?.townHallMin).toBe(5);
     expect(band?.famineHoursMax).toBe(0);
   });

@@ -252,7 +252,9 @@ describe('relatório da matriz', () => {
       // Terceira junção (docs/balance-v0.4.md, seção 22): preparo do Cerco, ondas por ano e três cercos na semana.
       // R1–R3 (§23): mesma folga sobre os novos 50 resultados, inclusive a escassez medida.
       // Fase C (docs/balance-v0.5.md): 50 sementes nos três anos da semana do Rápido.
-      '| Rápido 3× | Regular | 4 a 59 | ≥ 4 | ≤ 10 | ≤ 15 | ≤ 3.196 | ≤ 5.460 | ≤ 38.142 | ≤ 45 | 0 |',
+      // V5H-T1 (2026-11-30, docs/balance-v0.5.md): bots da v0.5 com Capela e Voto `scarceFood`;
+      // faixa reflete `MEASURED` (frio 15 h e desperdício 69 h entram como medição, nunca aprovação).
+      '| Rápido 3× | Regular | 7 a 36 | ≥ 4 | ≤ 10 | ≤ 16 | ≤ 3.570 | ≤ 4.049 | ≤ 26.302 | ≤ 73 | 0 |',
     );
     expect(text).toContain('Todas as partidas dentro das faixas.');
     expect(text).not.toContain('**fora**');
@@ -293,12 +295,14 @@ describe('relatório da matriz', () => {
       // Segunda junção (docs/balance-v0.4.md, seção 19): novos sorteios de cartas.
       // Terceira junção (docs/balance-v0.4.md, seção 22): preparo do Cerco e ondas por ano.
       // R1–R3 (§23): o Normal passa a caber na meta; o ano do Rápido passa dela.
-      '| 7 dias reais | Rápido 3× | Regular | 12 a 27 | 0 a 18 | 3 a 21 | ≤ 8 | **acima** |',
+      // V5H-T1 (2026-11-30, docs/balance-v0.5.md): nas três sementes, Capela e `scarceFood` levam
+      // comida da semana do Rápido de 27 para 30 h e madeira de 18 para 9 h; vereditos inalterados.
+      '| 7 dias reais | Rápido 3× | Regular | 12 a 30 | 0 a 9 | 3 a 21 | ≤ 8 | **acima** |',
       '| 7 dias reais | Normal 1× | Regular | 0 | 0 | 0 | ≤ 8 | dentro |',
       '| 7 dias reais | Tranquilo 0,5× | Regular | 0 | 0 | 0 a 2 | ≤ 8 | dentro |',
       '| Um ano de jogo | Rápido 3× | Regular | 3 a 15 | 0 | 3 | ≤ 8 | **acima** |',
       '| Um ano de jogo | Normal 1× | Regular | 0 | 0 | 0 | ≤ 8 | dentro |',
-      '| Um ano de jogo | Tranquilo 0,5× | Regular | 0 a 1 | 0 a 1,5 | 0 a 2 | ≤ 8 | dentro |',
+      '| Um ano de jogo | Tranquilo 0,5× | Regular | 0 | 0 a 2 | 0 a 2 | ≤ 8 | dentro |',
     ]);
     // A rodada fica dentro das faixas mesmo com as células do Rápido acima da meta de 8 h.
     expect(text).toContain('Todas as partidas dentro das faixas.');
@@ -315,7 +319,8 @@ describe('relatório da matriz', () => {
       // Segunda junção (docs/balance-v0.4.md, seção 19): 13 cartas e sabotagem.
       // Terceira junção (docs/balance-v0.4.md, seção 22): preparo do Cerco e ondas por ano nas três sementes.
       // As três sementes deste teste, com os lotes/vagas e o preparo de R1–R3 (§23).
-      "  'week/3/regular': measured([8, 29], 4, 0, 2, 693, 5200, 36325, 27),",
+      // V5H-T1 (2026-11-30): bots da v0.5 (Capela e Voto `scarceFood`) nas três sementes.
+      "  'week/3/regular': measured([8, 27], 6, 0, 2, 598, 2730, 25049, 30),",
     );
   });
 
@@ -351,7 +356,9 @@ describe('relatório da matriz', () => {
       // conclui treze objetivos.
       // Segunda junção (docs/balance-v0.4.md, seção 19): fim das obras 165 a — e 13 objetivos concluídos.
       // Terceira junção (docs/balance-v0.4.md, seção 22): as Quedas do Cerco reabrem obras; nenhuma semente esgota as obras na semana.
-      '| Rápido 3× | Regular | 11 | 24 | 43 | 15 | 37 | 20 | 26 | — | 56 a 71 | 3 a 7 | 13 | — |',
+      // V5H-T1 (2026-11-30): com Capela e `scarceFood` nas três sementes, automáticas 58 a 66,
+      // população mínima 5 a 7 e 12 a 13 objetivos (a semente 002 cai no Cerco do Ano 3).
+      '| Rápido 3× | Regular | 11 | 24 | 43 | 15 | 37 | 20 | 26 | — | 58 a 66 | 5 a 7 | 12 a 13 | — |',
     );
     expect(year).toContain(
       // Segunda junção (docs/balance-v0.4.md, seção 19): obras que começaram sozinhas 32 a 34.
@@ -380,10 +387,11 @@ describe('relatório da matriz', () => {
     // Segunda junção (docs/balance-v0.4.md, seção 19): uma das três esgota na hora 165 (165 a —).
     // Terceira junção (docs/balance-v0.4.md, seção 22): nenhuma esgota após três cercos.
     expect(cell?.measure.exhaustedAtHour).toEqual({ min: null, max: null });
-    expect(cell?.measure.villagersMin).toEqual({ min: 3, max: 7 });
+    // V5H-T1 (2026-11-30): nas três sementes, população mínima sobe para 5 a 7 e objetivos ficam em 12 a 13.
+    expect(cell?.measure.villagersMin).toEqual({ min: 5, max: 7 });
     // Uma semente conclui treze com a Fortaleza sem Ameaça até o Cerco (seção 13).
     // Segunda junção (docs/balance-v0.4.md, seção 19): as três sementes concluem treze objetivos.
-    expect(cell?.measure.objectivesDone).toEqual({ min: 13, max: 13 });
+    expect(cell?.measure.objectivesDone).toEqual({ min: 12, max: 13 });
     expect(cell?.measure.objectivesAllDoneAtHour).toEqual({ min: null, max: null });
     const lazy = matrix.cells.find((entry) => entry.key === 'year/3/preguicoso');
     expect(lazy?.measure.milestones.townHall4).toEqual({ min: null, max: null });
@@ -417,12 +425,13 @@ describe('relatório da matriz', () => {
       // Junção da Vigília, da Fortaleza e dos objetivos: medida exata em balance-v0.4.md, seção 16.
       // Segunda junção (docs/balance-v0.4.md, seção 19): novas incursões e sorteios.
       // Terceira junção (docs/balance-v0.4.md, seção 22): preparo do Cerco e três cercos na semana.
-      '| Rápido 3× | Regular | 3 a 5 | 25 a 28 | 28 a 30 | 1 a 3 | 139 a 319 | 43 a 55 | 57 a 85 |',
+      // V5H-T1 (2026-11-30): nas três sementes, incursões repelidas passam de 25–28 para 26–28.
+      '| Rápido 3× | Regular | 3 a 5 | 26 a 28 | 28 a 30 | 1 a 3 | 139 a 319 | 43 a 55 | 57 a 85 |',
     );
     const cell = matrix.cells.find((entry) => entry.key === 'week/3/regular');
     expect(cell?.measure.raids).toMatchObject({
       suffered: { min: 3, max: 5 },
-      repelled: { min: 25, max: 28 },
+      repelled: { min: 26, max: 28 },
       threatFinal: { min: 57, max: 85 },
     });
     // O Preguiçoso do primeiro ano no ritmo 3 chega à Torre na hora 50, perto do fim do ano:
@@ -472,7 +481,9 @@ describe('relatório da matriz', () => {
       // Junção da Vigília, da Fortaleza e dos objetivos: medida exata em balance-v0.4.md, seção 16.
       // Segunda junção (docs/balance-v0.4.md, seção 19): comida 1% a 14%, madeira 19% a 22%, pedra 13% a 14%.
       // Terceira junção (docs/balance-v0.4.md, seção 22): o preparo do Cerco aumenta a produção de comida e as Quedas reduzem o Celeiro.
-      '| Rápido 3× | Regular | 10% a 26% | 0% a 5% | 2% a 11% | 12 a 27 | 0 a 18 | 3 a 21 |',
+      // V5H-T1 (2026-11-30): com Capela e `scarceFood` nas três sementes, comida 10% a 29% (até 30 h),
+      // madeira 0% a 1% (até 9 h) e pedra 1% a 17% (até 21 h).
+      '| Rápido 3× | Regular | 10% a 29% | 0% a 1% | 1% a 17% | 12 a 30 | 0 a 9 | 3 a 21 |',
     );
     expect(week).toContain('| Tranquilo 0,5× | Regular | 0% | 0% | 0% a 3% | 0 | 0 | 0 a 2 |');
   });
@@ -511,11 +522,12 @@ describe('problemas de uma célula', () => {
     expect(
       violationsOf(cell.key, cell.band, [fine, piled, { ...piled, villagers: 3 }], seeds),
     ).toEqual([
-      'week/3/regular: excedente parado de madeira: 50000, acima do limite de 3196 (2 de 3 sementes, a primeira pedra-alta-002)',
-      'week/3/regular: população 3, fora da faixa de 4 a 59 (1 de 3 sementes, a primeira pedra-alta-003)',
+      // V5H-T1 (2026-11-30): faixa de week/3/regular em MEASURED (madeira ≤ 3570, população 7 a 36).
+      'week/3/regular: excedente parado de madeira: 50000, acima do limite de 3570 (2 de 3 sementes, a primeira pedra-alta-002)',
+      'week/3/regular: população 3, fora da faixa de 7 a 36 (1 de 3 sementes, a primeira pedra-alta-003)',
     ]);
     expect(violationsOf(cell.key, cell.band, [empty, empty, empty], seeds)).toEqual([
-      'week/3/regular: população 3, fora da faixa de 4 a 59 (3 de 3 sementes, a primeira pedra-alta-001)',
+      'week/3/regular: população 3, fora da faixa de 7 a 36 (3 de 3 sementes, a primeira pedra-alta-001)',
     ]);
   });
 });
