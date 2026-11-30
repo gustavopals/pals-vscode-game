@@ -28,7 +28,7 @@ export const NEWS_ENTRIES: readonly NewsEntry[] = [
       'Copie a semente da partida para fundar outro feudo nas mesmas terras. Some pontos de Legado na conta e desbloqueie um novo cenário rico em ferro.',
       'Abra o Mapa do reino para explorar os arredores entre a névoa. Envie patrulhas, amplie a visão da Torre e visite o Santuário.',
       'Reivindique terras exploradas com postos avançados para somar colheita, madeira, pedra ou ferro contínuo, e repare os postos atingidos em combate.',
-      'Dispute a Temporada semanal a partir da aba Reino. Alterne entre seu feudo pessoal e o da disputa, acompanhe a classificação e leia a Crônica do campeão.',
+      'Dispute a Temporada semanal a partir da aba Reino. Alterne entre seu feudo pessoal e o da disputa, acompanhe a classificação e, depois do fecho, leia as Crônicas dos feudos listados.',
     ],
   },
   // Fonte da data de publicação: CHANGELOG.md.
