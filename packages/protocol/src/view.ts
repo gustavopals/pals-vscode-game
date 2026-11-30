@@ -1091,7 +1091,7 @@ const ArmySchema = z.strictObject({
       ),
     })
     .nullable(),
-  /** Os relatórios das batalhas, do mais novo ao mais antigo (V4D-T4.3); vazio até a Fase E. */
+  /** Os relatórios das batalhas, do mais novo ao mais antigo (V4D-T4.3). */
   reports: z.array(
     z.strictObject({
       id: z.string(),

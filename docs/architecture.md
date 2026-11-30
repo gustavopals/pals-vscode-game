@@ -1,26 +1,33 @@
-# Arquitetura até a v0.4
+# Arquitetura até a v0.5
 
-O que está construído em Lords of the Guild, reconferido em **2026-11-11** na
-terceira junção (base `075b8f0`, trilha `v4i-t4-docs`). Estado **42**, protocolo
-**4**, versão candidata **0.4.0** no motor, API, app e demais pacotes desta trilha;
-a versão de `sim-cli` fica para a trilha responsável. A v0.4 ainda não foi
-publicada. Antes de afirmar o que está no ar, conferir `server`, `protocol` e
-`builtAt` em `GET /v1/version`.
+O que está construído em Lords of the Guild, reconferido em **2026-11-30** no
+fechamento da v0.5 (base `d412a37b`, trilha `v5-h-t3`). Estado **46**, protocolo
+**4**, versão candidata **0.5.0** no motor, API, app e demais pacotes. A v0.4.0 foi
+publicada em 2026-11-17 (`333df054`, estado 42, protocolo 4) e as Fases B a G da
+v0.5 foram publicadas até o estado 46 (`96d8f7b2`), com as cinco correções da
+revisão de risco em `d412a37b`. Antes de afirmar o que está no ar, conferir
+`server`, `protocol` e `builtAt` em `GET /v1/version`.
 
 O [GDD](../GAME_DESIGN.md), §14, continua sendo o contrato. As regras da guerra
 seguem os ADRs [0019](decisions/0019-ferro-exercito-formacoes-e-combate-na-v0.4.md)
 e [0020](decisions/0020-horda-cerco-e-cronica-do-ano.md); o Reino segue o
-[ADR 0021](decisions/0021-estatisticas-e-ranking.md). As seções 19b a 19m descrevem
-as entregas da v0.4 sobre a base da Guilda. Registros de fases nos READMEs podem
-conservar números e limitações históricos; aqui vale o código desta base.
+[ADR 0021](decisions/0021-estatisticas-e-ranking.md); as regras da v0.5 ("Mundo e
+Legado") seguem o [ADR 0022](decisions/0022-regras-da-v0.5.md). As seções 19b a
+19m descrevem as entregas da v0.4 sobre a base da Guilda, e a seção 19n resume as
+entregas das Fases B a G da v0.5. Registros de fases nos READMEs podem conservar
+números e limitações históricos; aqui vale o código desta base.
 
 Detalhes por pacote: [motor](../packages/engine/README.md),
 [servidor](../packages/server/README.md), [app](../packages/web/README.md),
 [simulador](../packages/sim-cli/README.md) e [implantação](../deploy/README.md).
-As medições e suas datas estão em [balance-v0.4.md](balance-v0.4.md); decisões e
-perguntas abertas, em [pendencias-v0.4.md](pendencias-v0.4.md). O ponto de
-continuação é [retomada-v0.4.md](retomada-v0.4.md); provas e roteiro humano estão
-em [acceptance-v0.4.md](acceptance-v0.4.md) e [manual-test-v0.4.md](manual-test-v0.4.md).
+As medições e suas datas estão em [balance-v0.5.md](balance-v0.5.md) (e nas
+versões anteriores em [balance-v0.4.md](balance-v0.4.md)); decisões e perguntas
+abertas, em [pendencias-v0.5.md](pendencias-v0.5.md). O registro e o resumo da
+versão estão em [roadmap-v0.5.md](roadmap-v0.5.md) e
+[relatorio-v0.5.md](relatorio-v0.5.md); provas, revisão de risco e roteiro humano
+estão em [acceptance-v0.5.md](acceptance-v0.5.md),
+[reviews/v0.5-risco.md](reviews/v0.5-risco.md) e
+[manual-test-v0.5.md](manual-test-v0.5.md).
 
 ## 1. Visão geral
 
@@ -41,9 +48,9 @@ flowchart TB
     subgraph coolify["Servidor com Coolify"]
         Proxy["Proxy da plataforma (Traefik)<br/>TLS, HTTP → HTTPS, rotas pelo caminho"]
         Web["lotg-web · Caddy<br/>arquivos estáticos do app<br/>CSP e cabeçalhos de segurança"]
-        API["lotg-api · Node 22 + Fastify<br/>auth · catalog · games · view · commands · events · chronicle<br/>jobs: avanço (com migração) e expurgo"]
+        API["lotg-api · Node 22 + Fastify<br/>auth · catalog · games · view · commands · events · chronicle · stats · seasons · leaderboard<br/>jobs: fecho de Temporada, avanço (com migração) e expurgo"]
         Engine["engine + content<br/>(empacotados dentro da API)"]
-        DB[("lotg-db · PostgreSQL 16<br/>accounts · sessions · refresh_tokens<br/>games (JSONB, com schemaVersion) · commands · game_events")]
+        DB[("lotg-db · PostgreSQL 16<br/>accounts · sessions · refresh_tokens · seasons<br/>games (JSONB, com schemaVersion) · commands · game_events · legacy_ledger")]
         Backup["Backup agendado<br/>pg_dump diário, 14 dias"]
         Landing["lotg-landing · Caddy<br/>página de apresentação<br/>em outro domínio"]
 
@@ -60,7 +67,7 @@ flowchart TB
     Deploy["GitHub Actions · ci.yml<br/>job deploy, depois da CI verde"] -. "API do Coolify:<br/>API, app, página" .-> coolify
 ```
 
-A instalação é a da v0.1 ([ADR 0009](decisions/0009-implantacao-no-coolify.md)): três recursos no Coolify mais a página de apresentação, a borda no proxy da plataforma, app e API na mesma origem, deploy automático a cada `push` no `main`. Nem a v0.2 nem a v0.3 criaram tabela, rota de infraestrutura nem recurso novo: tudo o que acrescentaram ao jogo vive dentro de `games.state` e de `game_events`. As rotas novas da v0.2 foram `GET /v1/catalog` e os campos novos de `POST /games`; **a v0.3 não acrescentou rota nenhuma**, só comandos, eventos e campos da visão, e `GET /chronicle.md` ganhou o parâmetro `links`. A v0.4 acrescenta a Crônica anual (`GET /games/:id/years/:year/chronicle.md`), as estatísticas (`GET /stats`) e a preferência de ranking (`GET`/`PUT /me/ranking`), sob `/v1`, além da migração SQL `0001_ranking_listed` em `accounts`.
+A instalação é a da v0.1 ([ADR 0009](decisions/0009-implantacao-no-coolify.md)): três recursos no Coolify mais a página de apresentação, a borda no proxy da plataforma, app e API na mesma origem, deploy automático a cada `push` no `main`. Nem a v0.2 nem a v0.3 criaram tabela, rota de infraestrutura nem recurso novo: tudo o que acrescentaram ao jogo vive dentro de `games.state` e de `game_events`. As rotas novas da v0.2 foram `GET /v1/catalog` e os campos novos de `POST /games`; **a v0.3 não acrescentou rota nenhuma**, só comandos, eventos e campos da visão, e `GET /chronicle.md` ganhou o parâmetro `links`. A v0.4 acrescenta a Crônica anual (`GET /games/:id/years/:year/chronicle.md`), as estatísticas (`GET /stats`) e a preferência de ranking (`GET`/`PUT /me/ranking`), sob `/v1`, além da migração SQL `0001_ranking_listed` em `accounts`. A v0.5 acrescenta os cenários de mapa em `GET /v1/catalog`, `seed` e `scenario` em `POST /v1/games`, `me.legacy` em `GET /v1/stats`, as rotas da Temporada semanal (`GET /v1/seasons/current`, `POST /v1/seasons/current/join`, `GET /v1/leaderboard?season=<id>` e `GET /v1/seasons/:id/chronicles/:position`) e as migrações SQL `0002_legacy_ledger` e `0003_seasons`, mantendo o protocolo 4 por adição.
 
 Os princípios do GDD §14.1 valem como estão: o servidor é autoritativo e é o relógio; o motor é um só (servidor, simulador e testes); estado inicial, semente e log de comandos refazem uma partida que nasceu na versão atual (a de uma partida migrada tem um limite, ver 4.4); o avanço é preguiçoso, então uma queda do servidor não perde nada.
 
@@ -109,8 +116,8 @@ Os pacotes são consumidos como fonte TypeScript (`exports` aponta para `src/ind
 
 | Responsabilidade | Onde fica |
 |---|---|
-| Regras de jogo: produção, estações, estoque, obras e filas, ofício, moral, Conselho, Ameaça, incursões, objetivos, heróis, soldo, Taverna, expedições, Mercado, caravanas, Mestres, forja, exército, batalha, Horda, Cerco e fecho anual | `packages/engine` (`advanceTo`, `applyCommand`) |
-| Números, textos, cartas e frases da Crônica | `packages/content` (`balance.ts`, `buildings.ts`, `cards/`, `chronicle.ts`, `objectives.ts`, `tiles.ts`) |
+| Regras de jogo: produção, estações, estoque, obras e filas, ofício, moral, Conselho, Ameaça, incursões, objetivos, heróis, soldo, Taverna, expedições, Mercado, caravanas, Mestres, forja, exército, batalha, Horda, Cerco, fecho anual, Capela, relíquias, escala do Ano 2, Trolls, Votos, grade hexagonal, névoa, Santuário e postos avançados | `packages/engine` (`advanceTo`, `applyCommand`) |
+| Números, textos, cartas e frases da Crônica | `packages/content` (`balance.ts`, `buildings.ts`, `cards/`, `chronicle.ts`, `objectives.ts`, `tiles.ts`, `relics.ts`, `vows.ts`, `map.ts`) |
 | Leitura de um estado gravado em qualquer versão | `migrateState`, em `packages/engine/src/migrations.ts` |
 | Sorteios | `packages/engine/src/random.ts`, só dentro de `advanceTo` |
 | O que a interface mostra, com a explicação de cada número e a névoa da Ameaça | `deriveViewState` e os `*View.ts` do motor |
@@ -147,14 +154,14 @@ Quatro coisas têm versão, cada uma com o seu tratamento ([README do servidor](
 
 | O quê | Número | Quando muda |
 |---|---|---|
-| Estado da partida | `state.schemaVersion` (42 nesta base) | Uma tarefa muda a forma do `GameState`: um passo de migração por versão |
-| Conteúdo | `contentHash` em `GET /version` e `GET /catalog` | Qualquer número, texto ou carta de `@lotg/content`; o conteúdo vai na imagem e não é gravado no banco. **Exceção:** os ids de carta, de modelo de expedição, de nó, de opção, de candidato, de item e de Mestre, e os limites do Mercado e das caravanas, ficam gravados no estado e pedem passo de migração para mudar |
+| Estado da partida | `state.schemaVersion` (46 nesta base) | Uma tarefa ou fase publicada muda a forma do `GameState`: um passo de migração por versão (uma por fase publicada na v0.5, [ADR 0022](decisions/0022-regras-da-v0.5.md), D-4) |
+| Conteúdo | `contentHash` em `GET /version` e `GET /catalog` | Qualquer número, texto ou carta de `@lotg/content`; o conteúdo vai na imagem e não é gravado no banco. **Exceção:** os ids de carta, de modelo de expedição, de nó, de opção, de candidato, de item, de Mestre, de relíquia, de Voto, de terreno e de cenário, e os limites do Mercado e das caravanas, ficam gravados no estado e pedem passo de migração para mudar |
 | Protocolo | `protocol` em `GET /version` (hoje 4); o cliente manda `X-Lords-Protocol` | Uma mudança que o app antigo não consegue ler (ver seção 10) |
 | Recibos de comando | Nenhum | Nunca são reescritos: o reenvio devolve a resposta da época, byte a byte |
 
 ### 4.2 `migrateState`
 
-Um estado gravado só entra no motor por `migrateState(stored, { timeScale, realOriginMs, utcOffsetMinutes, timezoneResolved })`. Ela é pura, sequencial (1 → 2 → … → 42), idempotente e **confere a forma exata** de cada versão antes de mexer, também quando o estado já diz ser da versão atual: o número não é salvo-conduto. O que ela não conhece é recusado com `StateMigrationError` (`future` para uma versão mais nova que a do motor; `invalid` para uma forma inesperada), com o caminho do campo e o tipo, nunca o valor. Cada passo mora em `packages/engine/src/migrations/`, com a forma exata da versão de que parte, os identificadores escritos no arquivo (nada importado de `@lotg/content`) e um retrato congelado em `__fixtures__/`.
+Um estado gravado só entra no motor por `migrateState(stored, { timeScale, realOriginMs, utcOffsetMinutes, timezoneResolved })`. Ela é pura, sequencial (1 → 2 → … → 46), idempotente e **confere a forma exata** de cada versão antes de mexer, também quando o estado já diz ser da versão atual: o número não é salvo-conduto. O que ela não conhece é recusado com `StateMigrationError` (`future` para uma versão mais nova que a do motor; `invalid` para uma forma inesperada), com o caminho do campo e o tipo, nunca o valor. Cada passo mora em `packages/engine/src/migrations/`, com a forma exata da versão de que parte, os identificadores escritos no arquivo (nada importado de `@lotg/content`) e um retrato congelado em `__fixtures__/`.
 
 | Versão | Tarefa | O que entrou |
 |---|---|---|
@@ -199,6 +206,10 @@ Um estado gravado só entra no motor por `migrateState(stored, { timeScale, real
 | 40 | V4G-T2 | Cerco, milícia e Primavera da Reconstrução, inicialmente nulos |
 | 41 | V4H-T2 | Bônus de cartas da guerra e guarda da Espada do Senhor |
 | 42 | V4H-T1.4 | `map.expeditionUnlocks`, vazio; não abre a Caçada do Lobo Branco |
+| 43 | V5B-T1/T2 | Capela (`buildings.chapel: 0`) e relíquias (`settlement.relics: []`), sem recalcular ferimentos nem tocar o gerador |
+| 44 | V5C-T1/T3 | Memória anual da Horda (`horde.previousYearFormation: null`) e Votos (`vows`, com prazo pela fronteira e pelo ritmo gravado) |
+| 45 | V5E-T1/T4 | Grade hexagonal de raio 5 (`map.hexes`, `map.radius: 5`, gerada por hash congelado sobre `state.seed`, destinos descobertos como explorados e anéis da Torre avistados) e cenário (`map.scenario: 'standard'`) |
+| 46 | V5F-T1/T2 | Postos avançados (`map.outposts: []`), contador `ids.outpost: 0` e `damagedOutpost` opcional em relatórios de batalha |
 
 Os objetivos 5 a 10 (V2E-T4) e os 11 a 16 (V3F-T2) **não mudaram a forma**: uma partida gravada antes deles fica fora do repouso e é acomodada na fronteira, antes de o tempo andar (seção 6). O contador novo dos objetivos (`expeditionsReturned:<modelo>`) não é preenchido por passo nenhum (pendência F-5; seção 21).
 
@@ -210,7 +221,7 @@ Os objetivos 5 a 10 (V2E-T4) e os 11 a 16 (V3F-T2) **não mudaram a forma**: uma
 
 `loadGame` (`packages/server/src/games/repository.ts`) chama `migrateState` sob o lock da partida, em toda leitura, todo comando e no job de avanço; o resto do servidor só enxerga o estado na versão atual. A migração é gravada pela primeira escrita daquela transação, com um único incremento de `state_version`. Duas requisições simultâneas migram uma vez. `persistState` confere também o estado que vai gravar (`assertStorable`). Um estado ilegível termina em `500` **sem nada gravado por cima**; o job conta a falha, registra a causa da primeira e segue com as outras partidas.
 
-**Limite conhecido.** O instante de cada migração depende de quando a partida foi gravada pela última vez antes da publicação, e isso não se deduz da semente nem dos comandos. Refazer por replay uma partida migrada exige o estado gravado em cada fronteira (um backup); o estado guarda só a mais recente (pendência B-4). A publicação da v0.3 em 2026-10-15 migrou quatro partidas de 12 para 24, conforme o registro do roadmap da v0.4. A passagem de 24 para 42 ainda exige a publicação pelo autor; retratos e testes não substituem o backup nem a conferência em produção.
+**Limite conhecido.** O instante de cada migração depende de quando a partida foi gravada pela última vez antes da publicação, e isso não se deduz da semente nem dos comandos. Refazer por replay uma partida migrada exige o estado gravado em cada fronteira (um backup); o estado guarda só a mais recente (pendência B-4). A publicação da v0.3 em 2026-10-15 migrou quatro partidas de 12 para 24; a publicação da v0.4.0 em 2026-11-17 zerou o banco de produção antes do deploy; na v0.5, as Fases B, C, E e F elevaram o estado de 42 para 46 (uma versão por fase publicada, D-4), com os 267 retratos congelados v42–v45 verificados na revisão de risco ([reviews/v0.5-risco.md](reviews/v0.5-risco.md)).
 
 ## 5. Sorteios
 
@@ -237,29 +248,30 @@ A prévia usa geradores locais próprios, sem tocar `state.rng` ou `state.ids`; 
 
 ### Identidades
 
-`nextId(draft, tipo)` (`ids.ts`) devolve `<tipo>-<n>` de um contador em `state.ids` que só sobe: nunca relógio, UUID ou sorteio. Só uma ordem aceita e um evento da linha do tempo criam entidades. Os tipos: `hero` (criado só por `arrivals.ts`, a porta também do herói contratado), `offer` (o candidato da Taverna, só por `tavernTurn.ts`), `expedition` (só por `expeditionOrders.ts`), `item` (o item achado no fim de um nó, `expeditionTurn.ts`), `caravan` (só por `caravanOrders.ts`) `master` (só por `masterTurn.ts`; Mestre nenhum tem fluxo de sorteio), `formation` (em `formationOrders.ts`) e `battle` (em `battleTurn.ts`). Itens também podem nascer do efeito de carta em `councilWar.ts`. O objeto `ids` não sai na visão; os identificadores que a visão mostra deixam inferir quantos já foram criados, o que é inofensivo.
+`nextId(draft, tipo)` (`ids.ts`) devolve `<tipo>-<n>` de um contador em `state.ids` que só sobe: nunca relógio, UUID ou sorteio. Só uma ordem aceita e um evento da linha do tempo criam entidades. Os tipos: `hero` (criado só por `arrivals.ts`, a porta também do herói contratado), `offer` (o candidato da Taverna, só por `tavernTurn.ts`), `expedition` (só por `expeditionOrders.ts`), `item` (o item achado no fim de um nó, `expeditionTurn.ts`), `caravan` (só por `caravanOrders.ts`), `master` (só por `masterTurn.ts`; Mestre nenhum tem fluxo de sorteio), `formation` (em `formationOrders.ts`), `battle` (em `battleTurn.ts`) e `outpost` (em `outpostOrders.ts`, inicializado em `ids.outpost: 0` no estado 46). Itens também podem nascer do efeito de carta em `councilWar.ts`. O objeto `ids` não sai na visão; os identificadores que a visão mostra deixam inferir quantos já foram criados, o que é inofensivo.
 
 ## 6. A linha do tempo e a ordem do mesmo instante
 
-`advanceTo` anda trecho a trecho até o próximo evento de `nextEventAt` e aplica a produção contínua em cada trecho, com aritmética inteira (milésimos e frações `{ num, den }`). Os instantes da linha do tempo são: fim de obra, chegada de aldeão, virada de dia, fim de uma leva em adaptação ou de um Mestre, comida ou lenha acabando, ouro acabando com soldo a pagar, estoque enchendo, planejada automática juntando o custo, carta que expira, efeito escondido que acontece, continuação que chega, herói prometido que chega, incursão que chega, aviso da Torre para ela, troca dos candidatos da Taverna, fim de um nó de expedição, prazo de uma encruzilhada, chegada de uma caravana, aldeão ferido que sara e herói ferido que sara.
+`advanceTo` anda trecho a trecho até o próximo evento de `nextEventAt` e aplica a produção contínua em cada trecho, com aritmética inteira (milésimos e frações `{ num, den }`). Os instantes da linha do tempo são: fim de obra do feudo ou de posto avançado, fim de reparo da muralha, fim de lote da forja ou de treino, chegada de aldeão, virada de dia, fim da janela de escolha dos Votos, fim de uma leva em adaptação ou de um Mestre, comida ou lenha acabando, ouro acabando com soldo a pagar, estoque enchendo, planejada automática juntando o custo, carta que expira, efeito escondido que acontece, continuação que chega, herói prometido que chega, incursão ou ensaio que chega, aviso da Torre para ela, onda ou decisão do Cerco, fim da milícia ou da Reconstrução, expiração de efeito de preço ou de destino temporário, troca dos candidatos da Taverna, fim de um nó de expedição, prazo de uma encruzilhada, chegada ou retorno de campanha, chegada de uma caravana, aldeão ferido que sara e herói ferido que sara.
 
 A invariante, testada por propriedade e sem tolerância, vale no estado, nos eventos e no gerador: `advanceTo(t2)` ≡ `advanceTo(t1)` seguido de `advanceTo(t2)`.
 
 **Ordem fixa dentro do mesmo instante** (`processEventsAt`, em
 [`advance.ts`](../packages/engine/src/advance.ts)). É a ordem do README do motor,
-com os encaixes descritos nas seções da forja, do treino, da muralha, do Cerco e do
-Lobo Branco; o código resolve o treino antes da recuperação dos aldeões feridos:
+com os encaixes da forja, do treino, da muralha, do Cerco, do Lobo Branco, das
+relíquias, dos Votos, da revelação do mapa e dos postos avançados:
 
-1. Fim do reparo normal da muralha, obras concluídas, fim da forja ou do reparo de item.
+1. Fim do reparo normal da muralha, obras concluídas (com revelação de anel da Torre de Vigia no mapa), postos avançados concluídos, fim da forja ou do reparo de item.
 2. Recrutas que chegam, fim do treino, aldeões feridos que saram.
 3. Mestres à porta que agora têm vaga; heróis feridos que saram.
 4. Retirada dos efeitos de preço vencidos e expiração de destinos temporários.
 5. Virada do dia (`processCalendar`): fecho do desperdício; **fecho anual
-   `yearEnded` antes de `yearStarted`**; no ano novo, reinício do Conselho e da
-   memória da Horda, restauração dos tiles e abertura da Reconstrução quando devida;
-   estação e sua conta de frio; amanhecer; experiência do ofício; moral (colono,
-   partida e deserção); soldo vencido; Mercado (preços e volume); sorteio do
-   Conselho; Ameaça (inclui preparação da Horda e marcação do Cerco).
+   `yearEnded`, aplicação dos Votos do novo ano (`turnVowsYear`) e só então `yearStarted`**;
+   no ano novo, reinício do Conselho e da memória da Horda (guardando `previousYearFormation`),
+   restauração dos tiles e abertura da Reconstrução quando devida;
+   estação e sua conta de frio; amanhecer (`dayStarted`); **ativação das relíquias colocadas na Capela (`activateRelics`)**;
+   experiência do ofício; moral (colono, partida e deserção); soldo vencido;
+   Mercado (preços e volume); sorteio do Conselho; Ameaça (inclui preparação da Horda e marcação do Cerco).
 6. Mestres à porta novamente, ocupando a vaga deixada na virada.
 7. Conselho fora do sorteio: expirações, efeitos escondidos e continuações.
 8. Heróis prometidos que chegam; fim da adaptação de aldeões e Mestres.
@@ -267,8 +279,8 @@ Lobo Branco; o código resolve o treino antes da recuperação dos aldeões feri
 10. **Cerco**: a onda devida, seu resultado e a abertura da decisão seguinte;
     depois, dissolução de milícia vencida e fim da Reconstrução.
 11. Taverna: fim do festival e rotação dos candidatos.
-12. Expedições, na ordem do identificador: fim de nó, decisão por Postura e retorno.
-    Dentro da prova, a ordem é sorte, vítima, cobiça, saque, item e Mestre elegível.
+12. Recolhimento de equipe sem destino (`recallStranded`, quando o Cerco remove a Fortaleza) e expedições, na ordem do identificador: fim de nó, decisão por Postura e retorno (com revelação de hexágono no mapa e resgate da relíquia do Santuário).
+    Dentro da prova, a ordem é sorte, vítima, cobiça, saque, item e Mestre elegível (ou relíquia fixa sem sorteio).
 13. **Campanha ao Acampamento**: chegada, batalha ou retorno.
 14. Caravanas, na ordem do identificador: venda e eventual emboscada; o fluxo sai por último.
 15. Planejadas automáticas e objetivos, repetidos enquanto houver consequência.
@@ -292,7 +304,7 @@ os acontecimentos simultâneos.
 
 Há três relógios, e cada um tem um dono.
 
-**Tempo de jogo (motor).** Milissegundos inteiros desde o início da partida; o motor recebe o instante como argumento e não conhece o relógio do sistema. Todos os números do conteúdo estão no ritmo Normal do GDD: um dia do calendário são 2 horas de jogo (`calendar.dayMs`), o ano tem 84 dias (primavera, verão e outono de 24, inverno de 12). As constantes de prazo são tempo de jogo e escalam com o ritmo ([ADR 0013](decisions/0013-regras-da-v0.2-tempo-ritmo-migracao-e-economia.md), decisão 1), **com as exceções que o conteúdo marca com `…RealMs`** ([ADR 0016](decisions/0016-respostas-do-autor-as-pendencias-da-v0.2.md)): o prazo de resposta de uma carta do Conselho (`council.expiryRealMs`, 24 h reais), a carência e o passo da deserção por fome (`morale.famineDesertionAfterRealMs` e `famineDesertionEveryRealMs`, 12 h e 2 h reais), a janela em que a fome que reabre é a mesma (`morale.famineResumeWithinRealMs`, 2 h reais) a antecedência do aviso da Torre de Vigia (`threat.watchtowerLevels[].warningRealMs`, 1 h e 2 h reais) os quatro prazos do soldo em atraso (`heroes.arrears`: `discontentAfterRealMs`, 12 h; `leaveAfterRealMs`, 24 h; `leaveEveryRealMs` e `resumeWithinRealMs`, 2 h reais; [ADR 0017](decisions/0017-regras-da-v0.3-herois-taverna-e-soldo.md), decisão 3) e a espera da encruzilhada de uma expedição (`expeditions.crossroadsWaitRealMs`, 12 h reais por resposta do autor de 2026-10-06, convertida quando a equipe chega ao nó; ADR 0017, decisão 1). Na v0.4, o intervalo entre ondas (`siege.waveIntervalRealMs`) também é **60 min reais**, convertido pelo ritmo ao encerrar a onda anterior. A janela da milícia é a antecedência real da Torre. **Os demais prazos são tempo de jogo** e escalam com o ritmo: o soldo, a duração dos nós, o ferimento, a rotação da Taverna, a viagem de uma caravana, a adaptação de um Mestre. O motor as converte em tempo de jogo com `state.settings.timeScale` (`realToGameMs`). Consequência: "as mesmas ordens dão o mesmo feudo em qualquer ritmo" vale até uma carta expirar, uma fome passar da carência, um soldo atrasar além da carência, uma encruzilhada esgotar a espera, os vigias darem um alarme ou uma onda seguinte chegar. A Vigília acrescenta a referência civil descrita na seção 19g.
+**Tempo de jogo (motor).** Milissegundos inteiros desde o início da partida; o motor recebe o instante como argumento e não conhece o relógio do sistema. Todos os números do conteúdo estão no ritmo Normal do GDD: um dia do calendário são 2 horas de jogo (`calendar.dayMs`), o ano tem 84 dias (primavera, verão e outono de 24, inverno de 12). As constantes de prazo são tempo de jogo e escalam com o ritmo ([ADR 0013](decisions/0013-regras-da-v0.2-tempo-ritmo-migracao-e-economia.md), decisão 1), **com as exceções que o conteúdo marca com `…RealMs`** ([ADR 0016](decisions/0016-respostas-do-autor-as-pendencias-da-v0.2.md)): o prazo de resposta de uma carta do Conselho (`council.expiryRealMs`, 24 h reais), a carência e o passo da deserção por fome (`morale.famineDesertionAfterRealMs` e `famineDesertionEveryRealMs`, 12 h e 2 h reais), a janela em que a fome que reabre é a mesma (`morale.famineResumeWithinRealMs`, 2 h reais) a antecedência do aviso da Torre de Vigia (`threat.watchtowerLevels[].warningRealMs`, 1 h e 2 h reais) os quatro prazos do soldo em atraso (`heroes.arrears`: `discontentAfterRealMs`, 12 h; `leaveAfterRealMs`, 24 h; `leaveEveryRealMs` e `resumeWithinRealMs`, 2 h reais; [ADR 0017](decisions/0017-regras-da-v0.3-herois-taverna-e-soldo.md), decisão 3) e a espera da encruzilhada de uma expedição (`expeditions.crossroadsWaitRealMs`, 12 h reais por resposta do autor de 2026-10-06, convertida quando a equipe chega ao nó; ADR 0017, decisão 1). Na v0.4, o intervalo entre ondas (`siege.waveIntervalRealMs`) também é **60 min reais**, convertido pelo ritmo ao encerrar a onda anterior. A janela da milícia é a antecedência real da Torre. Na v0.5, a janela de escolha dos Votos (`vowRules.choiceWindowRealMs`, **24 h reais** após a criação ou a virada do ano, [ADR 0022](decisions/0022-regras-da-v0.5.md), D-17) também é tempo real convertido por `realToGameMs`. **Os demais prazos são tempo de jogo** e escalam com o ritmo: o soldo, a duração dos nós, o ferimento, a rotação da Taverna, a viagem de uma caravana, a adaptação de um Mestre, a obra da Capela e a fundação de Posto Avançado. O motor as converte em tempo de jogo com `state.settings.timeScale` (`realToGameMs`). Consequência: "as mesmas ordens dão o mesmo feudo em qualquer ritmo" vale até uma carta expirar, uma fome passar da carência, um soldo atrasar além da carência, uma encruzilhada esgotar a espera, os vigias darem um alarme, uma onda seguinte chegar ou a janela dos Votos fechar. A Vigília acrescenta a referência civil descrita na seção 19g.
 
 **Tempo real (servidor).** O servidor é o único relógio (`ctx.clock()`, nunca `Date.now()` solto):
 
@@ -304,7 +316,7 @@ tempo de jogo = (agora − criação da partida) × time_scale
 
 **Visão em tempo real (interface).** `deriveViewState(state, gameTimeMs, { timeScale })` entrega prazos em segundos reais (arredondados para cima; `depletesInSeconds` e `famine.secondsElapsed`, para baixo), taxas por hora real e textos de explicação já com esses números. O app não converte nada: do ritmo ele só recebe rótulos prontos (`settlement.paceLabel`) e, nas boas-vindas, as opções de `GET /catalog`. O que o app faz com o tempo:
 
-- Ciclo de 30 s com a aba à vista (2 min em segundo plano): `GET /view` com ETag e `GET /events?after=`. A leitura seguinte vem antes quando um prazo da visão vence: uma obra, a espera de uma planejada, uma adaptação, uma carta, uma incursão e os da Guilda (o fim do nó, o prazo da encruzilhada, o ferido que sara, a chegada de uma caravana), a forja, o treino, o reparo e os prazos do Cerco (`nextPollMs`, `guildDeadlines` e `expeditionDeadlines`). Entre dois ciclos, as contagens regressivas andam no relógio do navegador.
+- Ciclo de 30 s com a aba à vista (2 min em segundo plano): `GET /view` com ETag e `GET /events?after=`. A leitura seguinte vem antes quando um prazo da visão vence: uma obra, a espera de uma planejada, uma adaptação, uma carta, uma incursão e os da Guilda (o fim do nó, o prazo da encruzilhada, o ferido que sara, a chegada de uma caravana, a ativação de uma relíquia na virada), a forja, o treino, o reparo, os prazos do Cerco, o fecho da janela de Votos, a obra de um posto avançado e os prazos da Temporada (`nextPollMs`, `guildDeadlines` e `expeditionDeadlines`). Entre dois ciclos, as contagens regressivas andam no relógio do navegador.
 - O Relatório de Retorno sai ao abrir a página depois de 4 horas reais sem leitura e, desde a v0.2, também na volta de uma aba que ficou **fora de vista** por 4 horas ou mais (a ausência vai para o cache, porque o navegador pode descartar a aba).
 - Os limiares de apresentação são de tempo real e ficam no app, sem número de regra: "cheio em" com alerta abaixo de 8 h, "Antes de partir" olhando 24 h, o aviso de estação uma hora antes, o lembrete "Proteja seu reino" 48 horas depois da primeira vez no navegador.
 
@@ -328,7 +340,7 @@ O motor do Conselho fica em `council.ts` (o que não sorteia), `councilTurn.ts` 
 
 As regras ficam em `threat.ts`, `hordeTurn.ts` (o sorteio) e `raids.ts` (roteiro, aviso, resolução e feridos, com a batalha delegada a `battleTurn.ts`); os números em `balance.threat` e `balance.raids`, e os tiles em `tiles.ts` (GDD §8.2 e §12.3; ADR 0014, decisões 10, 11 e 20).
 
-- **Tiles abstratos.** O Covil de Lobos é um tile sem mapa (`map.tiles`); o mapa gráfico é da v0.5. A Ameaça (`map.threat`) sobe na virada do dia com os tiles ativos e com o outono, e cai a cada incursão, repelida ou sofrida.
+- **Tiles abstratos e grade hexagonal.** O Covil de Lobos, o Acampamento e a Fortaleza vivem em `map.tiles`, enquanto a Fase E da v0.5 posiciona os 91 hexágonos do raio 5 em `map.hexes` (seção 19n). A Ameaça (`map.threat`) sobe na virada do dia com os tiles ativos e com o outono, e cai a cada incursão, repelida ou sofrida.
 - **A névoa é aplicada no servidor.** `ViewState.threat` é uma união fechada: sem a Torre de Vigia (`known: false`) só saem a frase, a Torre e a defesa; o número, a tendência, os tiles e as incursões marcadas não saem, e o schema do protocolo recusa o resto. Os eventos só levam a Ameaça para quem tem a Torre. Testes conferem que dois feudos iguais, um com a Ameaça em zero e outro com uma incursão à porta, têm a mesma visão sem a Torre.
 - **Incursões marcadas** (`horde.scheduledRaids`, no máximo uma por vez): a do roteiro do ano 1 nasce com a partida (os uivos no 10º dia, os lobos no 16º); as outras são sorteadas pela Ameaça na virada do dia e chegam em outra virada. O sorteio não vira evento nem linha: a incursão só aparece quando os vigias a avistam e, sem Torre, quando chega.
 - **Torre até o nível 5 e Paliçada até o 6.** A Torre informa tamanho/composição conforme o nível, dispara em batalha e clareia presságios. A Paliçada tem vida por ala e reparo. `palisadeAgainst` resolve sem batalha quando segura (R1) e limita perdas econômicas quando não segura; ver seções 19d/19e.
@@ -339,7 +351,7 @@ O comportamento medido em 2026-10-02 (a Ameaça sobe até perto do máximo e fic
 
 ## 10. O catálogo, o protocolo e o 426
 
-**`GET /v1/catalog`** (V2B-T3; GDD §14.5) traz as opções de nova partida: dificuldades e ritmos com os textos do conteúdo e os padrões (`defaults`). Não tem autenticação, é montado uma vez no arranque e tem ETag fraco (SHA-256 do corpo). Os fatores de regra de cada dificuldade **não** saem: o app mostra a frase, quem aplica o fator é o motor. O catálogo só traz isso; o resto do que o app exibe vem no `ViewState`. `POST /games` aceita `difficulty` e `timeScale`; quem confere o ritmo contra os oferecidos é o servidor (`OfferedGameRequestSchema`), e não o protocolo, porque ler `balance` no protocolo levaria a tabela de números ao navegador.
+**`GET /v1/catalog`** (V2B-T3; GDD §14.5) traz as opções de nova partida: dificuldades, ritmos e, desde a v0.5 (D-18), cenários de mapa (`scenarios`, sem `terrainWeights`), com os textos do conteúdo e os padrões (`defaults`). Não tem autenticação, é montado uma vez no arranque e tem ETag fraco (SHA-256 do corpo). Os fatores de regra de cada dificuldade e os pesos de terreno **não** saem: o app mostra a frase, quem aplica o fator é o motor. O catálogo só traz isso; o resto do que o app exibe vem no `ViewState`. `POST /games` aceita `difficulty`, `timeScale`, `seed` (em produção, D-19) e `scenario` (conferindo 200 pontos de Legado em `legacy_ledger` para `ironRidge`, D-18); quem confere o ritmo contra os oferecidos é o servidor (`OfferedGameRequestSchema`), e não o protocolo, porque ler `balance` no protocolo levaria a tabela de números ao navegador.
 
 **O `ViewState` cresce por adição, e adição não sobe o protocolo.** Foi assim com quase toda a v0.3: os heróis, a Taverna, os desfechos, o Mercado, as caravanas e os Mestres entraram como campos novos (`guild`, `tavern`, `market`, `masters`, `mastersWaiting`, `population.masters`, `workers[].master`) e como comandos novos, sem que o app anterior deixasse de ler o que já lia. `Command`, `ViewState` e os códigos de recusa têm teste de igualdade de tipos com os do motor.
 
@@ -623,8 +635,8 @@ muralha e as ofertas de reparo, sem composição privada.
 
 `hordePlan.ts` guarda contagens por unidade da última formação efetivamente vista,
 antes das baixas. `hordeMind.ts` combina os pesos da estação e a astúcia da
-dificuldade (3/10, 1/2, 4/5). Mesma memória e semente dão a mesma composição.
-A memória zera no ano novo; não há memória entre anos.
+dificuldade (3/10, 1/2, 4/5, ou 4/5 com o Voto Horda astuta). Mesma memória e semente dão a mesma composição.
+Na virada do ano novo, `resetHordeYear` move `lastFormationSeen` para `previousYearFormation` e zera a memória corrente: só o primeiro plano de ondas do ano soma a memória anterior com 50% de peso (D-14, estado 44); incursões e revisões seguintes usam só a memória corrente. A partir do Ano 2, a segunda onda inclui **Trolls** (`troll`, 12/4/120, iniciativa 1, recebe ×3/2 de Lanceiros; pesos 40/15/25/20, D-15).
 
 O Acampamento nasce no dia 25, a Fortaleza no outono. Covil e Acampamento ativos
 somam Ameaça; a Fortaleza soma zero, por decisão do autor. As ondas são preparadas
@@ -697,10 +709,12 @@ migração tardia, não agenda quando as três já não couberem naquele ano (G-
 Até a primeira onda, mudanças da preparação sincronizam o retrato em `siege.waves`.
 
 As bases 40/60/80 recebem **1/3 no ano 1, 2/3 no ano 2 e 1 a partir do ano 3**,
-antes do fator da dificuldade. Trunca-se a base anual, depois aplica-se a dificuldade;
+depois o fator de crescimento anual `1 + 0,10 × (ano − 1)` (D-13, estado 44) e
+depois o fator da dificuldade, cada um com piso inteiro (em Senhor: 13/20/26 no
+Ano 1, 28/44/58 no Ano 2 e 48/72/96 no Ano 3);
 Xamã e Senhor da Guerra mantêm seus postos fixos. O chefe da terceira vem além da
-base. Sabotagem respeita os mínimos dos postos. Não há multiplicador progressivo
-de +10% por ano nem Votos (`content/src/horde.ts`, `hordePlan.ts`).
+base. Sabotagem respeita os mínimos dos postos. Os quatro Votos não alteram o
+tamanho das ondas (`content/src/horde.ts`, `hordePlan.ts`, `vows.ts`).
 
 `setBattlePlan` salva uma formação por onda antes do início; `null` significa usar
 a Defesa ativa **no instante da onda**. Apagar uma secundária limpa referências.
@@ -750,7 +764,9 @@ ids dos Feitos. Pesos em `balance.score`; contadores anuais reiniciados no fecho
 sem lista ilimitada de conquistas no estado.
 
 Os seis Feitos são Primeiro Inverno, Muralha Intacta, Regicida da Horda, A Finta,
-Sabotador e Resgate (`content/src/feats.ts`). São anuais e não dão poder ou Legado.
+Sabotador e Resgate (`content/src/feats.ts`). São anuais e já entram no `score`
+de `yearEnded`; na v0.5, `legacy = floor(score × (100 + bônus dos Votos) / 100)`
+é creditado na conta em `legacy_ledger` (seção 19n).
 O servidor oferece `GET /v1/games/:id/years/:year/chronicle.md`, autenticado e sob
 trava da partida: quatro estações, notas de continuação, Cerco, estatísticas,
 pontuação e Feitos, com eventos restritos ao ano. Ano não concluído retorna 404.
@@ -801,18 +817,31 @@ sem avançar partidas. Totais e ordenação ficam em cache por instância durant
 60 s; a linha própria é lida na hora e a frente é filtrada pela preferência/exclusão
 atual. Mostram os dez primeiros por ouro, mais o jogador fora deles; empate favorece
 feudo mais antigo. De terceiros só saem nome do feudo e ouro, sem identificador.
-Contas excluídas, partidas arquivadas e contas `Bot ` ficam fora. Sair do ranking
-não retira dos totais anônimos. A aba `#/reino` lê somente a resposta de estatísticas;
-Preferências permite sair/voltar. Não é ranking de pontuação nem Temporadas.
+Contas excluídas, partidas arquivadas, partidas de Temporada e contas `Bot ` ficam fora. Sair do ranking
+não retira dos totais anônimos. A aba `#/reino` lê a resposta de estatísticas
+(incluindo `me.legacy`, total de Legado da conta em `legacy_ledger`) e o cartão da
+Temporada semanal (seção 19n); Preferências permite sair/voltar dos rankings.
 
 `#/novidades` é uma aba editorial local, acessível por Conta, Sobre e paleta, inclusive
 sem feudo/conexão. Não importa números ou regras do conteúdo. O selo considera a
 última entrada publicada compatível com a versão informada pela API; a marca de
 leitura é por conta (`lords.newsSeen:<accountId>`), só após renderizar à vista,
-sincronizada entre abas e tolerante a falhas de armazenamento. A entrada da v0.4
-continua **rascunho**, sem selo de publicação; data e escopo precisam de conferência
-antes da release. `news/*.test.ts`, `15-novidades.spec.ts`, `stats.test.ts` e
+sincronizada entre abas e tolerante a falhas de armazenamento. A entrada da `0.4.0`
+está marcada como `published` (`2026-11-17`); a entrada da `0.5.0` ("Mundo e Legado")
+entra como **rascunho** (`draft`), sem selo de publicação até a conferência de data
+e escopo na release. `news/*.test.ts`, `15-novidades.spec.ts`, `stats.test.ts` e
 `15-reino.spec.ts` cobrem esses fluxos.
+
+## 19n. Capela, relíquias, Ano 2, Votos, sementes, Legado, mapa, postos e Temporadas (v0.5)
+
+As regras da v0.5 foram fechadas no [ADR 0022](decisions/0022-regras-da-v0.5.md) (decisões D-1 a D-31), com uma versão de estado por fase publicada (D-4: B = 43, C = 44, E = 45, F = 46; D e G sem versão de estado) e protocolo mantido em **4** por adição:
+
+- **Capela e relíquias (Fase B, estado 43):** `buildings.chapel` (Salão Nv5, 200 madeira, 300 pedra, 200 ouro, 30 min de jogo, até Nv3; +5 de moral e prazo de ferimentos novos ×3/4 ao marcar) e `settlement.relics` (oito relíquias de `content/src/relics.ts`, até 1 espaço por nível da Capela). Ordens `placeRelic` e `removeRelic { relicId }` (`relicOrders.ts`): ativação na próxima virada de dia (`activateRelics` em `advance.ts`, D-8), retirada imediata; recusas `CHAPEL_REQUIRED`, `RELIC_NOT_FOUND`, `RELIC_ALREADY_PLACED`, `RELIC_NOT_PLACED`, `NO_RELIC_SLOT`. Duas expedições lendárias novas (`ancestralVault` e `hermitsRefuge`, Capela erguida e Guilda Nv4, abertas já no Ano 1, D-6/D-7) entregam no Sucesso da prova final a próxima relíquia ausente da lista fixa do modelo (ou 100 de ouro de consolo), sem sorteio; `whiteWolfHunt` entrega o Osso de Lobo (`wolfBone`) no nó da fera. No app, `RelicsPanel.tsx` fica na aba Guilda (`lords.placeRelic`, `lords.removeRelic`, `17-capela.spec.ts`).
+- **Escala do Ano 2, Trolls e Votos (Fase C, estado 44):** `hordePlan.ts` aplica `1 + 0,10 × (ano − 1)` após o fator do ano e guarda `horde.previousYearFormation` (peso de 50% só no primeiro plano de ondas do ano, D-13/D-14). A segunda onda do Ano 2+ inclui `troll` (D-15). `state.vows` (`{ year, taken, nextTaken, closesAtMs }`, `vows.ts` e `vowOrders.ts`) oferece os quatro Votos da v0.5 (`noWalls` +40%, `cunningHorde` +25%, `scarceFood` +20%, `mortalHeroes` +35%, filtrando os dois que Rei de Ferro já impõe, D-16) na criação e do fim do Cerco até **24 h reais** após a virada anual (`realToGameMs`, D-17); ordem `takeVows { vows }`, única por ano de destino, com recusas `VOWS_CLOSED` e `VOW_UNAVAILABLE`. No app, `VowsPanel.tsx` exige conferência em duas etapas e `YearChronicle.tsx` exibe Votos e Legado (`18-ano-2.spec.ts`).
+- **Semente e Legado na conta (Fase D):** `ViewState.seed` expõe a semente nas partidas pessoais e `POST /v1/games` aceita `seed` em produção (`GameSeedSchema`, D-19; nas Preferências, botão e rota `#/nova?seed=…`, `19-semente.spec.ts`). A migração SQL `0002_legacy_ledger` cria `legacy_ledger` (`UNIQUE (game_id, year)`); `persistState` (`games/repository.ts`) credita `legacy ?? score` na mesma transação em que grava `yearEnded` (na Temporada, só quando `year === 1`, correção R4-1 da V5H-T2b), e `GET /v1/stats` soma o total em `me.legacy` (D-18).
+- **Mapa hexagonal, Santuário e Serra do Ferro (Fase E, estado 45):** `hexmap.ts` gera deterministicamente por hash FNV-1a sobre `state.seed` (sem tocar `state.rng`, congelado também em `migrations/v45.ts`) os 91 hexágonos axiais de raio 5 (`map.hexes`, `map.radius: 5`, `map.scenario: 'standard' | 'ironRidge'`), com quatro estados de névoa (`unknown`, `sighted`, `explored`, `claimed`, D-20 a D-22). `mapTurn.ts` avança a névoa de forma monotônica na conclusão da Torre (+1 anel por nível), no retorno de expedições (hexágono do destino, +1 da fronteira com Rastreador) e na Patrulha (vizinho mais próximo em ordem fixa), emitindo `mapRevealed`. `mapView.ts` aplica a névoa no servidor, ocultando terreno e sítio em `unknown`, sítio em `sighted`, `raiderCamp`/`hordeFortress` sem Torre de Vigia (`watchtower === 0`, correção R2-1 da V5H-T2b) e destinos de expedição ainda não conhecidos pela Guilda (`!isKnownDestination`, correção R2-2 da V5H-T2b). Explorar o Santuário (`0,4`) entrega uma vez por partida (`stats.sanctuaryClaimed`) a próxima relíquia ausente de `RELIC_IDS` ou 100 de ouro (`sanctuaryExplored`). O cenário `ironRidge` exige 200 pontos de Legado na conta em `POST /v1/games` (`403 FORBIDDEN` se faltar). No app, `tabs/Map.tsx` e `components/HexMap.tsx` desenham o SVG sem atributo `style`, com navegação por teclado (`workbench/hexNav.ts`) e ações da visão (`20-mapa.spec.ts`).
+- **Postos avançados (Fase F, estado 46):** `map.outposts` e `ids.outpost` (`outposts.ts`, `outpostOrders.ts`). `claimOutpost { hex }` exige hexágono explorado produtivo fora de `0,0`, Salão Nv5, até 3 postos (contando obras e danificados) e 250 madeira, 150 pedra e 100 ouro, abrindo obra de 45 min de jogo fora das filas do feudo (`finishOutposts` em `processEventsAt`). Ativo (`claimed`), o Veio de Ferro produz 3 ferro/h contínuos em milésimos (respeitando o Armazém) e Floresta, Campos e Colinas multiplicam por 23/20 a produção correspondente em `productionFactors` (D-23). Toda incursão que rompe a defesa e a Queda do Cerco danificam sem sorteio o posto ativo mais distante (`outpostDamaged`), parando sua produção até `repairOutpost { outpostId }` (125 madeira e 75 pedra, imediato, `outpostRepaired`, D-24; `21-postos.spec.ts`).
+- **Temporadas semanais (Fase G):** a migração SQL `0003_seasons` cria `seasons`, acrescenta `games.season_id` e substitui o índice único por dois parciais (`games_one_active_personal_per_account` e `games_one_per_account_season`, D-25). `GET /v1/seasons/current` abre sob demanda (`pg_advisory_xact_lock(7272)`) a semana ISO em Brasília UTC−3 fixo (`seasons/calendar.ts`: segunda 00:00, entrada até terça 23:59:59, fecho domingo 23:59, Senhor, 3×, `standard`, D-26); `POST /v1/seasons/current/join` cria a partida da Temporada. A semente fica oculta (`null` no resumo e omitida em `/view`, `/commands` e recibos) até `status = 'closed'` (D-27). `closeExpiredSeasons` avança até `ends_at` e arquiva as partidas antes de publicar o ranking; `advanceStaleGames` ignora partidas cuja Temporada já venceu na seleção e sob a trava (correção R3-1 da V5H-T2b). `GET /v1/leaderboard?season=<id>` ordena o `yearEnded` do Ano 1 sem expor identificadores, excluindo contas `Bot ` da numeração (correção R3-2 da V5H-T2b) e respeitando `accounts.ranking_listed` (ADR 0021); `GET /v1/seasons/:id/chronicles/:position` entrega o Markdown anual do Ano 1 a participantes da mesma Temporada (D-28). No app, o seletor "Meu feudo / Temporada" (`lords.switchFief`) isola cache, cursor, avisos e retentativas, e o cartão na aba Reino mostra contagens, ranking e Crônicas (`22-temporada.spec.ts`).
 
 ## 20. Divergências aceitas em relação ao GDD
 
@@ -869,41 +898,44 @@ Os ADRs [0017](decisions/0017-regras-da-v0.3-herois-taverna-e-soldo.md) (decisõ
 
 | Item | Estado nesta base |
 |---|---|
-| Catálogos de edifícios/cartas em `GET /catalog` | Só opções de nova partida; o restante chega na visão |
+| Catálogos de edifícios/cartas em `GET /catalog` | Só opções de nova partida (dificuldades, ritmos e cenários); o restante chega na visão |
 | Exportação JSON da partida | Não existe; há Crônica geral e endpoint anual em Markdown |
-| Mapa gráfico, postos avançados, Veio de Ferro, Capela, relíquias, Legado e Votos | Continuam fora da v0.4 |
-| Memória entre anos e crescimento progressivo das ondas por ano | Não existem; só fatores 1/3, 2/3 e 1, e reinício da memória |
-| Temporadas e ranking de pontuação | Não existem; o Reino é ranking de ouro, ADR 0021 |
+| Plantas (blueprints), Necromante, Voto "Inverno longo" e Caçada ao Dragão | Ficam para a v0.6 ([ADR 0022](decisions/0022-regras-da-v0.5.md), D-6, D-12, D-15, D-16) |
+| Classes de herói, unidades, estilos de Crônica e cenários Vale das Brumas / Costa Salgada por Legado | Ficam para a v0.6 (ADR 0022, D-18; na v0.5 o Legado desbloqueia Serra do Ferro) |
+| Guarnição em posto avançado e relíquias com maldição | Ficam fora da v0.5 (ADR 0022, D-9, D-24) |
+| Academia, Feitos completos (30), som opcional, auditoria de acessibilidade e localização en-US | Ficam para a v0.6 (roadmap §10) |
+| Interação entre feudos (alianças, mercado entre jogadores, PvP) | Fica para a v1.0 (GDD §14.15; na v0.5 há ranking e leitura de Crônicas da Temporada) |
 | Notificações com a aba fechada | Não existem; sem serviço de push |
 | Dispensar Mestre/ensino de ofício, compra por caravana, segundo destino de caravana, venda de equipamento | Não existem |
 | Avançar para o Degelo | Não existe; o servidor continua sendo o relógio |
 
 ## 21. Limites conhecidos e fechamento
 
-- **Aceitação humana pendente:** a evidência manual continua por preencher; automação
-  e bots não atestam diversão, legibilidade narrativa, Firefox, Safari, celular ou
-  leitor de tela. O roteiro de 15–20 min não substitui playtest com visitas reais.
-- **Balanceamento:** medidas e regressões estão datadas em
-  [balance-v0.4.md](balance-v0.4.md). `MEASURED` é linha de regressão observada,
-  não prova da meta de 65–80% de Vitória do Regular. Fase I ainda exige metas,
-  ouro por destino, extremos, tamanho máximo e carga `--remote`; medições de
-  `--perf` anteriores não equivalem ao fechamento no candidato final.
-- **Interface incompleta:** faltam prévia ofensiva do Acampamento, vínculo de relatório
-  por onda e detalhes das perdas da Queda na visão. Não inferir esses dados por posição
-  ou horário dos relatórios. Milícia, prévia por onda e Crônica anual entraram na
-  V4G-T4 de 2026-11-09, com 14/14 cenários e2e e capturas registrados naquela revisão;
-  esta trilha não os reexecutou nem substitui o portão do candidato.
-- **Catálogo:** 59 cartas, escopo aprovado; cobertura de ramos em testes
-  dirigidos não equivale a todas saírem espontaneamente em 50 sementes.
+- **Aceitação humana pendente:** a evidência manual em [acceptance-v0.5.md](acceptance-v0.5.md)
+  continua por preencher; automação e bots não atestam diversão, legibilidade narrativa,
+  Firefox, Safari, celular físico ou leitor de tela. O roteiro de 15 min
+  ([manual-test-v0.5.md](manual-test-v0.5.md)) não substitui playtest com visitas reais
+  nem jornadas de múltiplos dias reais (Cerco natural, virada anual e fecho de Temporada).
+- **Balanceamento:** medidas e faixas da v0.5 estão em
+  [balance-v0.5.md](balance-v0.5.md) (e o histórico da v0.4 em [balance-v0.4.md](balance-v0.4.md)).
+  `MEASURED` é linha de regressão observada; os desvios da matriz estão na seção de
+  2026-11-30 de [balance-v0.5.md](balance-v0.5.md).
+- **Observações da revisão de risco ([reviews/v0.5-risco.md](reviews/v0.5-risco.md)):**
+  os cinco achados bloqueantes/obrigatórios (R3-1, R2-1, R2-2, R3-2 e R4-1) foram
+  corrigidos com testes de regressão na V5H-T2b (`f815bdd0` a `a5288fc5`); as nove
+  observações (R1-1 a R1-3, R2-3, R3-3 a R3-6 e R4-2) estão registradas em
+  [pendencias-v0.5.md](pendencias-v0.5.md), §5.
+- **Interface incompleta (herdada da v0.4):** faltam prévia ofensiva do Acampamento (F-5),
+  vínculo de relatório por onda e detalhes das perdas da Queda no estado (G-23).
+- **Catálogo:** 59 cartas, duas expedições lendárias novas e oito relíquias; o conteúdo
+  narrativo da v0.5 aguarda revisão por amostra do autor (D-30).
 - **Migração/replay:** retomar partida migrada exige os estados de fronteira para
   replay exato; uma imagem anterior ao estado novo exige restaurar o backup.
   `FROZEN` protege retratos históricos; goldens só mudam com `UPDATE_GOLDEN=1` e
-  leitura do diff. O ensaio com imagens atravessando a migração segue pendente.
+  leitura do diff. O ensaio com imagens atravessando a migração (ato 23) segue pendente.
 - **Previsões:** não contam com incursões, Cerco, campanha, expedições e caravanas
   na cópia de moral; são estimativas sob as condições expostas, sem antecipar sorte.
-- **Operação:** portão completo e imagens devem ser conferidos no commit candidato,
-  com backup antes da subida do estado/protocolo e push feito pelo autor. Esta
-  atualização executou somente as verificações focadas registradas em V4I-T4,
-  sem banco, navegador ou produção.
-  Procedimento em [deploy/README.md](../deploy/README.md); continuação em
-  [retomada-v0.4.md](retomada-v0.4.md).
+- **Operação:** as Fases A a G foram publicadas no `main` até o estado 46 (`96d8f7b2`).
+  O fechamento da `0.5.0`, o push final, a tag e a release permanecem do autor.
+  Procedimento em [deploy/README.md](../deploy/README.md); resumo em
+  [relatorio-v0.5.md](relatorio-v0.5.md).
