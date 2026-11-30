@@ -84,7 +84,7 @@ por vez, sem banco de dados:
 | `pnpm typecheck` | **8/8 pacotes**, saída **0** |
 | `nice -n 19 pnpm --filter @lotg/server test -- src/app.test.ts --maxWorkers=2` | **10/10**, 1 arquivo, saída **0** (`GET /v1/version` com `server: "0.5.0"`, `protocol: 4`, `builtAt`) |
 | `nice -n 19 pnpm --filter @lotg/web test -- src/news/ src/app/news.test.ts src/tabs/news.test.tsx src/bundle.test.ts --maxWorkers=2` | **41/41**, 5 arquivos, saída **0** (Novidades com rascunho `0.5.0`, histórico e `bundle.test.ts` 14/14) |
-| `nice -n 19 pnpm --filter @lotg/landing test -- --maxWorkers=2` | **68/68**, 4 arquivos, saída **0** |
+| `nice -n 19 pnpm --filter @lotg/landing test -- --maxWorkers=2` | **122/122**, 4 arquivos, saída **0** |
 | `nice -n 19 pnpm test:guards` | **959/959**, 11 arquivos, saída **0** |
 | `nice -n 19 pnpm verify:fast` | `pnpm lint` + `pnpm typecheck` + `test:fast`: **267 arquivos**, **7.775 aprovados** e **1 falha esperada já existente** (`seasonView.test.ts`, `it.fails` da pendência C-8 da v0.2), saída **0** |
 
