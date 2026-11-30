@@ -6,6 +6,7 @@ import {
   relics,
   sanctuaryReward,
   TILE_TYPE_IDS,
+  tileTypes,
 } from '@lotg/content';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
@@ -110,6 +111,34 @@ describe('grade axial da Fase E', () => {
       label: state.settlement.name,
       site: null,
       actions: [],
+    });
+  });
+
+  it('esconde Acampamento e Fortaleza até haver Torre mesmo em hexágonos explorados', () => {
+    const state = campaignYard();
+    state.settlement.buildings.watchtower = 0;
+    state.map.hexes['3,-4']!.fog = 'explored';
+    state.map.hexes['2,-5']!.fog = 'explored';
+    state.map.tiles.hordeFortress = { type: 'hordeFortress', threatActive: true };
+    const withoutThreatSites = cloneState(state);
+    delete withoutThreatSites.map.tiles.raiderCamp;
+    delete withoutThreatSites.map.tiles.hordeFortress;
+
+    const hidden = deriveViewState(state, 0);
+    expect(hidden.threat.known).toBe(false);
+    expect(hidden.map).toEqual(deriveViewState(withoutThreatSites, 0).map);
+
+    state.settlement.buildings.watchtower = 1;
+    const watched = deriveViewState(state, 0);
+    expect(watched.threat.known).toBe(true);
+    expect(watched.map.hexes.find((hex) => hex.q === 3 && hex.r === -4)).toMatchObject({
+      site: 'raiderCamp',
+      label: tileTypes.raiderCamp.label,
+      actions: [{ type: 'attackCamp' }],
+    });
+    expect(watched.map.hexes.find((hex) => hex.q === 2 && hex.r === -5)).toMatchObject({
+      site: 'hordeFortress',
+      label: tileTypes.hordeFortress.label,
     });
   });
 

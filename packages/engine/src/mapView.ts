@@ -3,6 +3,7 @@ import { costView } from './costView';
 import { fillText } from './format';
 import { claimOutpostBlock, repairOutpostBlock } from './outpostOrders';
 import { describeAmounts } from './rejections';
+import { isThreatWatched } from './threat';
 import { realSecondsCeil } from './units';
 import { expeditionLabel } from './expeditions';
 import { mapCoordinates, siteDestination } from './hexmap';
@@ -22,9 +23,12 @@ export function mapView(
     const visible = { q, r, terrain: hex.terrain, terrainLabel: terrain.label };
     if (hex.fog === 'sighted') return { ...visible, fog: hex.fog };
     let site = hex.site ?? null;
+    if (
+      (site === 'hordeFortress' || site === 'raiderCamp') &&
+      (!isThreatWatched(state) || !state.map.tiles[site])
+    )
+      site = null;
     const tile = site && state.map.tiles[site];
-    // O terreno pode estar explorado antes de o Acampamento ou a Fortaleza aparecer.
-    if ((site === 'hordeFortress' || site === 'raiderCamp') && !tile) site = null;
     const destination = site && siteDestination(site);
     const actions: MapActionView[] = [];
     if (
