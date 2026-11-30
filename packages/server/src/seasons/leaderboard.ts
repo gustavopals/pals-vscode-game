@@ -7,6 +7,7 @@ import type { AppContext } from '../context';
 import type { Tx } from '../db/client';
 import { accounts, gameEvents, games, type SeasonRow, seasons } from '../db/schema';
 import { buildYearChronicleMarkdown, readYearChronicleRows } from '../games/chronicle';
+import { NON_TEST_ACCOUNT } from '../stats/service';
 import { toSeasonSummary } from './service';
 
 // Leem calendário, preferência e eventos gravados na mesma fotografia, sem avançar partidas.
@@ -75,7 +76,9 @@ function rankedSeasonGames(tx: Tx, season: SeasonRow) {
     .from(games)
     .innerJoin(accounts, eq(accounts.id, games.accountId))
     .innerJoinLateral(yearEnd, sql`true`)
-    .where(and(eq(games.seasonId, season.id), eq(games.status, 'archived')))
+    .where(
+      and(eq(games.seasonId, season.id), eq(games.status, 'archived'), sql.raw(NON_TEST_ACCOUNT)),
+    )
     .as('ranked');
 }
 

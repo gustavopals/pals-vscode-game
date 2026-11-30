@@ -243,6 +243,47 @@ describe('Ranking e Crônicas da Temporada (V5G-T2)', () => {
     expect(afterDelete.body.entries).toEqual(remaining.map((entry) => ({ ...entry, mine: true })));
   });
 
+  it('exclui contas Bot do ranking, das posições e das Crônicas publicadas', async () => {
+    const bot = await account('Bot Simulador');
+    const player = await account('Ana Real');
+    const simulated = await join(bot.token, 'Feudo do Bot');
+    await rewriteState(server, simulated.game.id, (state) => {
+      state.stats['chronicle:heroesRescued'] = 1;
+    });
+    await join(player.token, 'Vigia da Ana');
+    clock.set(SUNDAY_CLOSE);
+    expect(await runJobsOnce(server.ctx)).toMatchObject({ archivedSeasonGames: 2, failed: 0 });
+    await renew(server, bot);
+    await renew(server, player);
+    const seasonId = simulated.season.id;
+    const path = `/leaderboard?season=${seasonId}`;
+
+    const board = await call<LeaderboardResponse>(server, 'GET', path, { token: player.token });
+    expect(board.status).toBe(200);
+    expect(
+      board.body.entries.map(({ position, settlementName }) => [position, settlementName]),
+    ).toEqual([[1, 'Vigia da Ana']]);
+    expect(board.body.me).toEqual({ position: 1, listed: true });
+
+    const botBoard = await call<LeaderboardResponse>(server, 'GET', path, { token: bot.token });
+    expect(botBoard.status).toBe(200);
+    expect(botBoard.body.me).toEqual({ position: null, listed: true });
+    expect(botBoard.body.entries).toHaveLength(1);
+    expect(botBoard.body.entries[0]).toMatchObject({ position: 1, mine: false });
+
+    const chronicles = `/seasons/${seasonId}/chronicles`;
+    const first = await call<SeasonChronicleResponse>(server, 'GET', `${chronicles}/1`, {
+      token: player.token,
+    });
+    expect(first).toMatchObject({
+      status: 200,
+      body: { position: 1, settlementName: 'Vigia da Ana' },
+    });
+    expect((await call(server, 'GET', `${chronicles}/2`, { token: player.token })).status).toBe(
+      404,
+    );
+  });
+
   it('valida os parâmetros e exige sessão em ambas as rotas', async () => {
     const player = await account('Conta Autenticada');
     const chroniclePath = `/seasons/${UNKNOWN_SEASON}/chronicles`;

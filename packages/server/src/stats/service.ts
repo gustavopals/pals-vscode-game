@@ -21,7 +21,9 @@ const DAY_MS = 24 * 60 * 60 * 1000;
  * As contas de teste do `sim-cli` (`--remote` e `--smoke`) ficam fora, pela mesma convenção de
  * `deploy/analytics/ops.sql`: o nome de exibição começa com "Bot ".
  */
-const COUNTED_ACCOUNT = `a.deleted_at is null and a.display_name not like 'Bot %'`;
+export const NON_TEST_ACCOUNT = `accounts.display_name not like 'Bot %'`;
+
+const COUNTED_ACCOUNT = `accounts.deleted_at is null and ${NON_TEST_ACCOUNT}`;
 
 /**
  * Uma linha por feudo ativo de conta que conta, com o que o estado gravado diz dele. O ouro é
@@ -30,7 +32,7 @@ const COUNTED_ACCOUNT = `a.deleted_at is null and a.display_name not like 'Bot %
 const FIEFS = `
   select
     g.account_id,
-    a.ranking_listed as listed,
+    accounts.ranking_listed as listed,
     g.created_at,
     g.state -> 'settlement' ->> 'name' as name,
     floor(coalesce((g.state -> 'settlement' -> 'resources' ->> 'gold')::numeric, 0) / 1000)::bigint as gold,
@@ -43,7 +45,7 @@ const FIEFS = `
       where key like 'expeditionsSent:%'
     ), 0)::bigint as expeditions_sent
   from games g
-  join accounts a on a.id = g.account_id
+  join accounts on accounts.id = g.account_id
   where g.status = 'active' and g.season_id is null and ${COUNTED_ACCOUNT}
 `;
 
@@ -82,8 +84,8 @@ async function snapshot(ctx: AppContext): Promise<Snapshot> {
   const totals = await ctx.pool.query<Record<string, string>>(
     `with fiefs as (${FIEFS})
      select
-       (select count(*) from accounts a where ${COUNTED_ACCOUNT}) as accounts,
-       (select count(*) from accounts a where ${COUNTED_ACCOUNT} and a.last_seen_at >= $1) as active,
+       (select count(*) from accounts where ${COUNTED_ACCOUNT}) as accounts,
+       (select count(*) from accounts where ${COUNTED_ACCOUNT} and last_seen_at >= $1) as active,
        (select count(*) from fiefs) as fiefs,
        (select coalesce(sum(gold), 0) from fiefs) as gold,
        (select coalesce(sum(villagers), 0) from fiefs) as villagers,
@@ -190,7 +192,7 @@ export async function readStats(ctx: AppContext, accountId: string): Promise<Sta
   const stillListed = new Set<string>();
   if (front.length > 0) {
     const live = await ctx.pool.query<{ id: string }>(
-      `select id from accounts a where a.id = any($1::uuid[]) and a.ranking_listed and ${COUNTED_ACCOUNT}`,
+      `select id from accounts where id = any($1::uuid[]) and ranking_listed and ${COUNTED_ACCOUNT}`,
       [front.map((fief) => fief.accountId)],
     );
     for (const { id } of live.rows) {
