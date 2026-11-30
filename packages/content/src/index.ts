@@ -1,4 +1,4 @@
-export const CONTENT_VERSION = '0.4.0';
+export const CONTENT_VERSION = '0.5.0';
 
 export * from './ids';
 export { vows, vowRules, vowTexts } from './vows';
