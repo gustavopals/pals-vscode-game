@@ -36,4 +36,14 @@ Respondidas em lote pelo autor em **2026-11-17** e registradas no [ADR 0022](dec
 
 ## 5. Dúvidas levantadas durante a implementação
 
-*Nenhuma até o momento (Fase A).*
+Observações da [revisão de risco](reviews/v0.5-risco.md).
+
+- **R1-1** — Na migração v44 → v45, locais já visitados ou limpos que não constam em `map.discovered` podem aparecer avistados ou desconhecidos.
+- **R1-2** — As guardas v45/v46 aceitam alguns estados de mapa inconsistentes, como sítio `sabotage`, centro ou Santuário fora da regra na v45 e hexágono reivindicado sem posto na v46.
+- **R1-3** — Em ritmos customizados acima de 1 e diferentes de 3, `stateV42` pode rejeitar lotes que `paceScaled` permite.
+- **R2-3** — A Torre Nv1 já localiza o Santuário pelo terreno avistado, conforme D-21.
+- **R3-3** — O expurgo pode renumerar endereços das Crônicas, e a exclusão pode levar até 60 s para aparecer nos totais de `/v1/stats`.
+- **R3-4** — O fecho da Temporada pode esperar um tick horário e ficar bloqueado enquanto uma partida falhar a cada tentativa de arquivamento.
+- **R3-5** — O ranking da Temporada é consultado sem paginação, cache ou índice composto `(game_id, kind)` em `game_events`.
+- **R3-6** — A unicidade de partida ativa entre Temporadas depende da aplicação, e os orçamentos dos jobs usam `Date.now()`.
+- **R4-2** — `replaceActive` pode arquivar a partida pessoal antes de gravar um `yearEnded` e o Legado já vencidos.

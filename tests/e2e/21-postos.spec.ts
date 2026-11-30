@@ -53,10 +53,10 @@ test.describe('21 · Postos Avançados no Mapa (V5F-T3)', () => {
     const sheet = page.getByTestId('hex-sheet');
     const sheetTitle = sheet.locator('#hex-sheet-title');
 
-    // 1. Reivindica o primeiro posto avançado (-3, 0 · Mina Abandonada) pelo botão da ficha do hexágono.
+    // 1. Reivindica o Veio de Ferro (-3, 0) pela ficha, com a Mina Abandonada ainda oculta.
     const mineHex = mapSvg.locator('g[data-hex="-3,0"]');
     await mineHex.click();
-    await expect(sheetTitle).toContainText('Mina Abandonada');
+    await expect(sheetTitle).toHaveText('Veio de Ferro');
     await expect(sheet.getByTestId('hex-coords')).toHaveText('(-3, 0)');
 
     const claimButton = sheet.locator('[data-map-action="claimOutpost"]');
@@ -71,7 +71,7 @@ test.describe('21 · Postos Avançados no Mapa (V5F-T3)', () => {
 
     // A árvore mostra o posto em obra sob Mapa, sem texto cortado.
     const firstOutpostRow = tree(page).locator('[data-node="outpost:outpost-1"]');
-    await expect(firstOutpostRow).toContainText('Mina Abandonada (-3, 0)');
+    await expect(firstOutpostRow).toContainText('Veio de Ferro (-3, 0)');
     await expect(firstOutpostRow).toContainText('em obra');
 
     // 2. Reivindica o segundo posto avançado (1, 0 · Patrulha dos Arredores) pela Paleta de Comandos.
@@ -139,7 +139,7 @@ test.describe('21 · Postos Avançados no Mapa (V5F-T3)', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(page.locator('#sidebar')).toBeHidden();
     await mapSvg.locator('g[data-hex="-3,0"]').click();
-    await expect(sheetTitle).toContainText('Mina Abandonada');
+    await expect(sheetTitle).toHaveText('Veio de Ferro');
     await expect(sheet.getByTestId('hex-outpost-status')).toContainText('Posto avançado: ativo');
     await expect(async () => {
       const mapBox = await mapSvg.boundingBox();
@@ -186,6 +186,7 @@ test.describe('21 · Postos Avançados no Mapa (V5F-T3)', () => {
       '-3,0': 'explored',
       '1,0': 'explored',
     });
+    await world.reveal('abandonedMine');
     await world.passTime(MINUTE, page);
 
     // 1. Reivindica dois postos (-3,0 distância 3 e 1,0 distância 1) e conclui as obras.

@@ -1,13 +1,33 @@
-import { balance, mapScenarios, mapTexts, terrains, tileTypes } from '@lotg/content';
+import {
+  balance,
+  mapScenarios,
+  mapTexts,
+  type MapSiteId,
+  terrains,
+  tileTypes,
+} from '@lotg/content';
 import { costView } from './costView';
+import { expeditionLabel, isKnownDestination, modelOf } from './expeditions';
 import { fillText } from './format';
+import { mapCoordinates, siteDestination } from './hexmap';
 import { claimOutpostBlock, repairOutpostBlock } from './outpostOrders';
 import { describeAmounts } from './rejections';
 import { isThreatWatched } from './threat';
 import { realSecondsCeil } from './units';
-import { expeditionLabel } from './expeditions';
-import { mapCoordinates, siteDestination } from './hexmap';
 import type { GameState, ViewState, MapHexView, MapActionView } from './types';
+
+function visibleSite(state: GameState, site: MapSiteId | undefined): MapSiteId | null {
+  if (site === undefined) return null;
+  if (
+    (site === 'hordeFortress' || site === 'raiderCamp') &&
+    (!isThreatWatched(state) || !state.map.tiles[site])
+  )
+    return null;
+  const destination = siteDestination(site);
+  if (destination === null) return site;
+  const model = modelOf(destination);
+  return model !== null && isKnownDestination(state, model) ? site : null;
+}
 
 export function mapView(
   state: GameState,
@@ -22,12 +42,7 @@ export function mapView(
     const terrain = terrains[hex.terrain];
     const visible = { q, r, terrain: hex.terrain, terrainLabel: terrain.label };
     if (hex.fog === 'sighted') return { ...visible, fog: hex.fog };
-    let site = hex.site ?? null;
-    if (
-      (site === 'hordeFortress' || site === 'raiderCamp') &&
-      (!isThreatWatched(state) || !state.map.tiles[site])
-    )
-      site = null;
+    const site = visibleSite(state, hex.site);
     const tile = site && state.map.tiles[site];
     const destination = site && siteDestination(site);
     const actions: MapActionView[] = [];

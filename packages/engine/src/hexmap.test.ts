@@ -142,6 +142,46 @@ describe('grade axial da Fase E', () => {
     });
   });
 
+  it.each([
+    ['rescue', '2,1'],
+    ['whiteWolfHunt', '-3,1'],
+    ['ruins', '3,-2'],
+    ['abandonedMine', '-3,0'],
+    ['swamp', '-4,3'],
+    ['hordeFortress', '2,-5'],
+  ] as const)('mantém visão e Crônica iguais com ou sem o destino oculto %s', (site, key) => {
+    const state = heroesStart('cartografia-oculta', 100_000);
+    state.settlement.buildings.guild = 4;
+    if (site === 'hordeFortress') {
+      state.settlement.buildings.watchtower = 1;
+      state.map.tiles.hordeFortress = { type: 'hordeFortress', threatActive: false };
+    }
+    // A Patrulha alcança o hexágono antes de o destino ficar disponível.
+    for (const hex of Object.values(state.map.hexes)) hex.fog = 'explored';
+    expect(state.map.hexes[key]!.site).toBe(site);
+    state.map.hexes[key]!.fog = 'sighted';
+    const withoutSite = cloneState(state);
+    delete withoutSite.map.hexes[key]!.site;
+    const patrol = (draft: typeof state) => {
+      const events: GameEvent[] = [];
+      revealExpedition(
+        draft,
+        0,
+        events,
+        { id: 'expedition-1', modelId: 'patrol' },
+        'Patrulha dos Arredores',
+        false,
+      );
+      return events;
+    };
+
+    const events = patrol(state);
+    expect(events.map((event) => event.type)).toEqual(['mapRevealed']);
+    expect(events).toEqual(patrol(withoutSite));
+    expect(state.map.hexes[key]!.fog).toBe('explored');
+    expect(deriveViewState(state, 0)).toEqual(deriveViewState(withoutSite, 0));
+  });
+
   it('mostra apenas as ações disponíveis nas fichas exploradas', () => {
     const state = heroesStart('cartografia', 100_000);
     state.settlement.buildings.guild = 4;
