@@ -5,6 +5,7 @@ import { compareNewsVersions, latestPublishedNews, NEWS_ENTRIES, newsForVersion 
 describe('crônicas das versões', () => {
   it('traz uma entrada por versão, em ordem decrescente, com data válida', () => {
     expect(NEWS_ENTRIES.map((entry) => entry.version)).toEqual([
+      '0.5.0',
       '0.4.0',
       '0.3.0',
       '0.2.0',
@@ -19,7 +20,18 @@ describe('crônicas das versões', () => {
     }
   });
 
-  it('anuncia Guerra e Cerco como a versão mais recente para o reino atualizado', () => {
+  it('mantém Mundo e Legado como rascunho e anuncia Guerra e Cerco como a última publicada', () => {
+    expect(NEWS_ENTRIES[0]).toMatchObject({
+      version: '0.5.0',
+      title: 'Mundo e Legado',
+      date: '2026-11-30',
+      status: 'draft',
+    });
+    expect(latestPublishedNews('0.5.0')).toMatchObject({
+      version: '0.4.0',
+      date: '2026-11-17',
+      status: 'published',
+    });
     expect(latestPublishedNews('0.4.0')).toMatchObject({
       version: '0.4.0',
       date: '2026-11-17',
@@ -43,8 +55,12 @@ describe('crônicas das versões', () => {
     expect(latestPublishedNews('1.0.0')?.version).toBe('0.4.0');
   });
 
-  it('filtra pela versão do reino e mantém o histórico disponível offline', () => {
-    expect(newsForVersion('0.2.0').map((entry) => entry.version)).toEqual(['0.2.0', '0.1.0']);
+  it('filtra pela versão do reino, exibe o rascunho identificado e mantém o histórico offline', () => {
+    expect(newsForVersion('0.2.0').map((entry) => entry.version)).toEqual([
+      '0.5.0',
+      '0.2.0',
+      '0.1.0',
+    ]);
     expect(newsForVersion(null)).toEqual(NEWS_ENTRIES);
   });
 });

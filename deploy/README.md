@@ -21,9 +21,11 @@ Arquivos desta pasta:
 - `analytics/ops.sql`: consultas de operação.
 - `docker-compose.dev.yml` e `.env.example`: desenvolvimento local.
 
-## Regras do candidato v0.4.0 — 2026-11-11
+## Regras da v0.5 ("Mundo e Legado") e da v0.4.0
 
-R1 resolve sem batalha as incursões que a Paliçada segura, preservando a Defesa; o Cerco sempre luta. R2 escala lotes de treino e recrutamento/fila pelo ritmo, e R3 escala as vagas por nível do Quartel pela mesma função: ×3 no Rápido, ×1 no Normal/Tranquilo. Bases no conteúdo, regras no motor e tetos prontos na visão/app. Guarda v42 compatível com soldados e lote no teto escalado; guardas históricas preservadas. Estado 42 e protocolo 4 mantidos. D2 aceita o desvio de vitória do Regular no Normal (92%, meta 65–80%); ajuste fino no playtest/v0.5. Ver ADR 0019 e balance final.
+A v0.4.0 foi publicada em 2026-11-17 (`333df054`, estado 42, protocolo 4; banco de produção zerado antes do deploy, backup `pg-dump-lotg-1794913918-…dmp`): R1 resolve sem batalha as incursões que a Paliçada segura (o Cerco sempre luta), R2 escala lotes de treino e recrutamento/fila pelo ritmo e R3 escala as vagas por nível do Quartel pela mesma `paceScaled` (×3 no Rápido, ×1 no Normal/Tranquilo; ADR 0019 e desvios D2–D4 em [balance-v0.4.md](../docs/balance-v0.4.md)).
+
+A v0.5 ([ADR 0022](../docs/decisions/0022-regras-da-v0.5.md), decisões D-1 a D-31) foi publicada por fase até a Fase G (`96d8f7b2`, estado **46**, protocolo **4** aditivo), com uma versão do estado por fase publicada (D-4: B = 43 Capela e relíquias; C = 44 escala do Ano 2, memória anual da Horda, Trolls e Votos; E = 45 grade hexagonal de raio 5, névoa em quatro estados, Santuário e cenário Serra do Ferro; F = 46 postos avançados com produção, dano e reparo; D e G sem versão de estado) e duas migrações SQL aditivas (`0002_legacy_ledger` na Fase D e `0003_seasons` na Fase G). As cinco correções da revisão de risco V5H-T2b (`d412a37b`) e o fechamento documental/versão `0.5.0` mantêm o estado 46 e o protocolo 4, sem migração nova.
 
 ## Instalação atual
 
@@ -132,7 +134,18 @@ Para saber em que versão as partidas estão:
 select schema_version, status, count(*) from games group by 1, 2 order by 1, 2;
 ```
 
-### A primeira publicação da v0.4: do estado 24 ao 42, protocolo 3 ao 4
+### Publicações da v0.5 e fechamento 0.5.0: estado 42 ao 46, protocolo 4
+
+As Fases B a G da v0.5 elevaram o estado de **42 para 46**, uma versão por fase publicada ([ADR 0022](../docs/decisions/0022-regras-da-v0.5.md), D-4): **43** (Fase B, Capela e relíquias), **44** (Fase C, escala do Ano 2, memória anual da Horda, Trolls e Votos), **45** (Fase E, grade hexagonal de raio 5 por hash congelado sobre `state.seed`, névoa e cenário) e **46** (Fase F, postos avançados e contador `ids.outpost`). As Fases D (semente e Legado) e G (Temporadas semanais) e o fechamento da Fase H (**0.5.0**) não mudam a versão do estado.
+
+- **Protocolo 4 mantido:** todas as entregas da v0.5 entram por adição em `ViewState`, `Command` e nas rotas `/v1/seasons/*` e `/v1/leaderboard`; clientes abertos no protocolo 4 não recebem `426`.
+- **Migrações SQL aplicadas no arranque sob `pg_advisory_lock(727)`:**
+  - `0002_legacy_ledger`: cria a tabela `legacy_ledger` (`account_id`, `game_id`, `year`, `points`, índice único `(game_id, year)`), alimentada transacionalmente por `persistState` ao gravar `yearEnded` (na Temporada, restrito ao Ano 1 pela correção R4-1 da V5H-T2b).
+  - `0003_seasons`: cria a tabela `seasons`, acrescenta `games.season_id` (nulo para partida pessoal, `ON DELETE RESTRICT`) e cria os dois índices únicos parciais (`games_one_active_personal_per_account` e `games_one_per_account_season`) **antes** de remover `games_one_active_per_account` (expandir antes de contrair).
+- **Conferência após o deploy da 0.5.0:** verificar `GET /v1/health` e `GET /v1/version` (`server: "0.5.0"`, `protocol: 4`, `builtAt` novo e `contentHash` esperado), `GET /v1/seasons/current` e a consulta de `schema_version = 46` nas partidas ativas tocadas ou avançadas pelo job.
+- **Reversão:** como as Fases B–G já publicaram o estado 46 e as migrações `0002_legacy_ledger` e `0003_seasons`, o fechamento `0.5.0` (Fase H) compartilha o mesmo estado 46 e o mesmo esquema SQL de `96d8f7b2`/`d412a37b`. Voltar para uma imagem anterior ao estado 46 exige restaurar o backup manual anterior àquela migração de estado, conforme "Reverter depois de uma migração de estado".
+
+### A primeira publicação da v0.4: do estado 24 ao 42, protocolo 3 ao 4 (histórico, publicada em 2026-11-17)
 
 A última publicação registrada é a v0.3.0 (estado 24, protocolo 3). A primeira
 v0.4 leva a terceira junção inteira: **18 passos, 24 → … → 42**, na primeira
