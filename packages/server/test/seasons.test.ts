@@ -38,6 +38,7 @@ import {
   rewriteState,
   send,
   signUp,
+  startGame,
   type TestApp,
 } from './helpers/app';
 import { resetTestDb, truncateAll } from './helpers/db';
@@ -602,6 +603,77 @@ describe('Temporadas no servidor (V5G-T1)', () => {
     expect(ledger.rows).toEqual([
       { game_id: seasonGameId, year: 1, points: endedData.legacy ?? endedData.score },
     ]);
+  });
+
+  it.each(['antes do fecho', 'no fecho'])(
+    'credita só o Ano 1 da Temporada com virada do Ano 2 gravada %s',
+    async (when) => {
+      clock.set(TUESDAY_LAST_SECOND);
+      const auth = await signUp(server);
+      const personal = await startGame(server, auth.accessToken, { timeScale: 3 });
+      const joined = await joinSeason(server, auth.accessToken);
+      expect(joined.status).toBe(201);
+      const seasonal = joined.body.game;
+      for (const { id } of [personal, seasonal]) {
+        await quietHorde(server, id);
+        await councilRecess(server, id);
+      }
+
+      if (when === 'antes do fecho') {
+        clock.advance(112 * HOUR);
+        expect(await advanceStaleGames(server.ctx)).toMatchObject({ advanced: 2, failed: 0 });
+      }
+      clock.set(SUNDAY_CLOSE);
+      expect(await runJobsOnce(server.ctx)).toMatchObject({ archivedSeasonGames: 1, failed: 0 });
+
+      const token = await renew(server, {
+        token: auth.accessToken,
+        refreshToken: auth.refreshToken,
+      });
+      for (const { id, seasonId } of [personal, seasonal]) {
+        const events = await call<EventsResponse>(server, 'GET', `/games/${id}/events?limit=500`, {
+          token,
+        });
+        expect(events.status).toBe(200);
+        const ended = events.body.events
+          .filter((event) => event.type === 'yearEnded')
+          .map((event) => YearEndedDataSchema.parse(event.data));
+        expect(ended.map(({ year }) => year)).toEqual([1, 2]);
+        const chronicle = await call<string>(server, 'GET', `/games/${id}/years/2/chronicle.md`, {
+          token,
+        });
+        expect(chronicle.status).toBe(200);
+        expect(chronicle.body).toContain('Crônica do Ano 2');
+
+        const ledger = await server.pool.query<{ year: number; points: number }>(
+          'select year, points from legacy_ledger where game_id = $1 order by year',
+          [id],
+        );
+        const credited = seasonId === null ? ended : ended.slice(0, 1);
+        expect(ledger.rows).toEqual(
+          credited.map(({ year, legacy, score }) => ({ year, points: legacy ?? score })),
+        );
+      }
+    },
+  );
+
+  it('preserva crédito de Legado do Ano 2 de Temporada já gravado', async () => {
+    const player = await signUp(server);
+    const joined = await joinSeason(server, player.accessToken);
+    expect(joined.status).toBe(201);
+    const { id } = joined.body.game;
+    await server.pool.query(
+      'insert into legacy_ledger (account_id, game_id, year, points) values ($1, $2, 2, 42)',
+      [player.account.id, id],
+    );
+
+    clock.set(SUNDAY_CLOSE);
+    expect(await closeExpiredSeasons(server.ctx)).toMatchObject({ archivedGames: 1, failed: 0 });
+    const ledger = await server.pool.query<{ points: number }>(
+      'select points from legacy_ledger where game_id = $1 and year = 2',
+      [id],
+    );
+    expect(ledger.rows).toEqual([{ points: 42 }]);
   });
 
   it('abre nova Temporada na segunda seguinte e permite entrar mesmo se o job ainda não fechou a anterior', async () => {

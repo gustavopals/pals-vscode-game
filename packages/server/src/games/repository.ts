@@ -175,7 +175,8 @@ export async function persistState(
       .map((event) => {
         const { year, legacy, score } = YearEndedDataSchema.parse(event.data);
         return { accountId: game.accountId, gameId: game.id, year, points: legacy ?? score };
-      });
+      })
+      .filter(({ year }) => game.seasonId === null || year === 1);
     if (credits.length > 0) {
       await tx
         .insert(legacyLedger)
