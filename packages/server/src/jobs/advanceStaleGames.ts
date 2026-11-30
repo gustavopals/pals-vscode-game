@@ -1,8 +1,8 @@
 import { advanceTo } from '@lotg/engine';
-import { and, eq, lt, notInArray } from 'drizzle-orm';
+import { and, eq, gt, isNull, lt, notInArray, or } from 'drizzle-orm';
 
 import type { AppContext } from '../context';
-import { games } from '../db/schema';
+import { games, seasons } from '../db/schema';
 import { gameTimeAt, loadGame, loadGameSeason, persistState } from '../games/repository';
 import { safeError } from '../safe-error';
 
@@ -40,6 +40,7 @@ export function failureCause(error: unknown): FailureCause {
  * lendo ou comandando agora fica para a próxima rodada, e a que der erro é pulada sem impedir as
  * outras. Sempre escreve, para `last_processed_at` andar. Garante que eventos e Crônica existam
  * para quem sumiu (GDD §14.9).
+ * A partir de `ends_at`, o avanço da partida de Temporada cabe ao job de fecho.
  *
  * É também o job que migra o estado de quem não voltou: a linha travada passa por `loadGame`
  * e a escrita do avanço grava a versão nova. Um estado que o motor não sabe ler (versão mais
@@ -56,14 +57,17 @@ export async function advanceStaleGames(ctx: AppContext): Promise<AdvanceReport>
   const failedIds: string[] = [];
 
   while (Date.now() - startedAt < BUDGET_MS) {
-    const staleBefore = new Date(ctx.clock().getTime() - ctx.config.advanceStaleAfterMs);
+    const selectionTime = ctx.clock();
+    const staleBefore = new Date(selectionTime.getTime() - ctx.config.advanceStaleAfterMs);
     const candidates = await ctx.db
       .select({ id: games.id })
       .from(games)
+      .leftJoin(seasons, eq(seasons.id, games.seasonId))
       .where(
         and(
           eq(games.status, 'active'),
           lt(games.lastProcessedAt, staleBefore),
+          or(isNull(games.seasonId), gt(seasons.endsAt, selectionTime)),
           failedIds.length > 0 ? notInArray(games.id, failedIds) : undefined,
         ),
       )
@@ -75,33 +79,32 @@ export async function advanceStaleGames(ctx: AppContext): Promise<AdvanceReport>
     for (const { id } of candidates) {
       try {
         const events = await ctx.db.transaction(async (tx) => {
-          const now = ctx.clock();
-          const stillStaleBefore = new Date(now.getTime() - ctx.config.advanceStaleAfterMs);
-          // Revalida sob o lock: outra requisição pode ter avançado a partida nesse meio-tempo.
           const [row] = await tx
             .select()
             .from(games)
-            .where(
-              and(
-                eq(games.id, id),
-                eq(games.status, 'active'),
-                lt(games.lastProcessedAt, stillStaleBefore),
-              ),
-            )
+            .where(and(eq(games.id, id), eq(games.status, 'active')))
             .for('update', { skipLocked: true });
           if (row === undefined) {
             return null;
           }
+          // Sob a trava, a partida pode já estar em dia ou a Temporada ter vencido.
+          const season = await loadGameSeason(tx, row);
+          const now = ctx.clock();
+          if (season !== null && season.endsAt.getTime() <= now.getTime()) {
+            return 'expired';
+          }
+          if (row.lastProcessedAt.getTime() >= now.getTime() - ctx.config.advanceStaleAfterMs) {
+            return null;
+          }
           const game = loadGame(row);
-          const season = await loadGameSeason(tx, game);
-          // Partida de Temporada nunca avança além do fecho semanal, mesmo antes do job de fecho.
-          const effectiveNow =
-            season !== null && now.getTime() > season.endsAt.getTime() ? season.endsAt : now;
-          const advanced = advanceTo(game.state, gameTimeAt(game, effectiveNow));
-          await persistState(tx, game, advanced.state, advanced.events, effectiveNow);
+          const advanced = advanceTo(game.state, gameTimeAt(game, now));
+          await persistState(tx, game, advanced.state, advanced.events, now);
           return advanced.events.length;
         });
-        if (events !== null) {
+        if (events === 'expired') {
+          // Sai da próxima seleção, liberando a fila mesmo se o lote inteiro venceu.
+          progressed += 1;
+        } else if (events !== null) {
           report.advanced += 1;
           report.events += events;
           progressed += 1;

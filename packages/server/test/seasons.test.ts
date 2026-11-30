@@ -16,7 +16,7 @@ import {
   type ViewResponse,
   ViewResponseSchema,
 } from '@lotg/protocol';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PURGE_AFTER_MS } from '../src/auth/service';
 import { advanceStaleGames } from '../src/jobs/advanceStaleGames';
@@ -415,6 +415,96 @@ describe('Temporadas no servidor (V5G-T1)', () => {
     expect(afterClose.body.season.seed).toBe(realSeed);
     expect(afterClose.body.game?.status).toBe('archived');
   });
+
+  it('avança a partida parada só enquanto a Temporada está no prazo', async () => {
+    const player = await signUp(server);
+    const joined = await joinSeason(server, player.accessToken);
+    expect(joined.status).toBe(201);
+    const { id } = joined.body.game;
+
+    clock.advance(2 * HOUR);
+    expect(await advanceStaleGames(server.ctx)).toMatchObject({ advanced: 1, failed: 0 });
+    expect(await countRows(server.pool, 'games', `id = '${id}' and state_version = 2`)).toBe(1);
+
+    clock.set(SUNDAY_CLOSE);
+    for (let round = 0; round < 3; round += 1) {
+      expect(await advanceStaleGames(server.ctx)).toEqual({ advanced: 0, events: 0, failed: 0 });
+      expect(
+        await countRows(
+          server.pool,
+          'games',
+          `id = '${id}' and state_version = 2 and status = 'active'`,
+        ),
+      ).toBe(1);
+      clock.advance(2 * HOUR);
+    }
+  });
+
+  it('reconfere o prazo da Temporada depois de selecionar a partida', async () => {
+    const player = await signUp(server);
+    const joined = await joinSeason(server, player.accessToken);
+    expect(joined.status).toBe(201);
+    clock.set(SUNDAY_CLOSE);
+    const jobClock = vi.fn(clock.now).mockReturnValueOnce(new Date(SUNDAY_BEFORE_CLOSE));
+
+    expect(await advanceStaleGames({ ...server.ctx, clock: jobClock })).toEqual({
+      advanced: 0,
+      events: 0,
+      failed: 0,
+    });
+    expect(
+      await countRows(server.pool, 'games', `id = '${joined.body.game.id}' and state_version = 1`),
+    ).toBe(1);
+  });
+
+  it.each([false, true])(
+    'avança a pessoal atrás de um lote inteiro de Temporada (vence durante a rodada: %s)',
+    async (expiresDuringRun) => {
+      const player = await signUp(server);
+      const joined = await joinSeason(server, player.accessToken);
+      expect(joined.status).toBe(201);
+      // Replica a fundação para preencher as 100 primeiras posições da fila.
+      await server.pool.query(
+        `with test_accounts as (
+         insert into accounts (id, display_name, created_at, last_seen_at)
+         select gen_random_uuid(), 'Jogador ' || n, g.created_at, g.created_at
+         from games g cross join generate_series(1, 99) n where g.id = $1
+         returning id
+       )
+       insert into games (id, account_id, season_id, status, seed, difficulty, time_scale,
+                          timezone, vigil_hour, schema_version, state, state_version,
+                          last_processed_at, created_at, updated_at)
+       select gen_random_uuid(), a.id, g.season_id, g.status, g.seed, g.difficulty, g.time_scale,
+              g.timezone, g.vigil_hour, g.schema_version, g.state, g.state_version,
+              g.last_processed_at, g.created_at, g.updated_at
+       from test_accounts a cross join games g where g.id = $1`,
+        [joined.body.game.id],
+      );
+      clock.set(expiresDuringRun ? WEDNESDAY_START : SUNDAY_CLOSE);
+      clock.advance(1);
+      const personal = await newPlayer(server, 'Pessoal atrás do lote');
+      clock.set(SUNDAY_CLOSE);
+      clock.advance(2 * HOUR);
+      const jobClock = vi.fn(clock.now);
+      if (expiresDuringRun) {
+        jobClock.mockReturnValueOnce(new Date(SUNDAY_BEFORE_CLOSE));
+      }
+
+      const report = await advanceStaleGames({ ...server.ctx, clock: jobClock });
+
+      expect(
+        await countRows(server.pool, 'games', `id = '${personal.game.id}' and state_version = 2`),
+      ).toBe(1);
+      expect(report).toMatchObject({ advanced: 1, failed: 0 });
+      expect(
+        await countRows(
+          server.pool,
+          'games',
+          `season_id is not null and status = 'active' and state_version = 1`,
+        ),
+      ).toBe(100);
+    },
+  );
 
   it('arquiva a partida da Temporada ao fechar no domingo 23:59 BRT (avançando até o fecho e preservando a pessoal)', async () => {
     const player = await newPlayer(server, 'Cronista');
