@@ -36,9 +36,9 @@ describe('notícias na bancada', () => {
     expect(controller.route).toBe('fief');
   });
 
-  it('espera a aba voltar à vista para marcar Guerra e Cerco como lida', async () => {
+  it('espera a aba voltar à vista e não marca o rascunho de Mundo e Legado', async () => {
     const { controller, store } = await opened();
-    if (controller.server.status === 'ready') controller.server.value.server = '0.4.0';
+    if (controller.server.status === 'ready') controller.server.value.server = '0.5.0';
     controller.setVisible(false);
     controller.navigate('news');
     await controller.markNewsRead();
