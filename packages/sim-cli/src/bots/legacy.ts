@@ -18,12 +18,27 @@ function vowsPolicy(preferences: (view: ViewState) => readonly VowId[]): Policy 
   };
 }
 
-// O econômico só arrisca a produção quando já tem o Celeiro cheio e saldo de comida.
-export const votosEconomicos = vowsPolicy((view) =>
-  view.resources.some((row) => row.id === 'food' && row.full && row.perHour >= 0)
-    ? ['scarceFood']
-    : [],
-);
+// Fatores anunciados pelo calendário e pelo Voto (GDD §4.1 e §11.5).
+const SEASONAL_FOOD = { spring: 1.2, summer: 1, autumn: 1.3, winter: 0.4 };
+const SCARCE_FOOD_FACTOR = 0.8;
+const WINTER_DAYS = 12;
+
+export const votosEconomicos = vowsPolicy((view) => {
+  const food = view.resources.find((row) => row.id === 'food');
+  const farm = view.workers.find((row) => row.resource === 'food');
+  if (!food?.full || food.perHour < 0 || farm === undefined) return [];
+
+  const eatenPerHour = farm.grossPerHour - food.perHour;
+  const winterProduction =
+    (farm.grossPerHour / SEASONAL_FOOD[view.calendar.season]) *
+    SEASONAL_FOOD.winter *
+    SCARCE_FOOD_FACTOR;
+  // A adaptação dura um dia de jogo e a visão informa esse prazo no ritmo da partida.
+  // Separe ainda um dia de consumo para oscilações de produção e gastos.
+  const dayHours = view.workersRules.adaptationSeconds / 3600;
+  const winterDeficit = Math.max(0, eatenPerHour - winterProduction) * WINTER_DAYS * dayHours;
+  return food.stock > winterDeficit + eatenPerHour * dayHours ? ['scarceFood'] : [];
+});
 export const votosPrudentes = vowsPolicy(() => []);
 export const votosOusados = vowsPolicy(() => ['mortalHeroes', 'cunningHorde']);
 export const votosMilitares = vowsPolicy(() => ['cunningHorde']);
@@ -63,14 +78,12 @@ export const reliquiasDoFeudo = relicPolicy(['wintersCloak', 'oakHeart', 'saltSt
 export const reliquiasDaGuilda = relicPolicy(['hermitsLamp', 'wintersCloak', 'oakHeart']);
 export const reliquiasDeGuerra = relicPolicy(['ancestralHorn', 'watchersEye', 'wolfBone']);
 
-function keepsRepairFirewood(
-  view: ViewState,
-  cost: ReadonlyArray<{ resource: string; amount: number }>,
-): boolean {
-  const reserve = firewoodReserve(view);
-  if (reserve === 0) return true;
+// O mapa oferece a ordem sem mostrar seu preço. O custo fixo está no GDD §8.1.
+const OUTPOST_CLAIM_WOOD = 250;
+
+function keepsOutpostFirewood(view: ViewState, woodCost: number): boolean {
   const stock = view.resources.find((row) => row.id === 'wood')?.stock ?? 0;
-  return cost.every((entry) => entry.resource !== 'wood' || entry.amount <= stock - reserve);
+  return stock - woodCost >= firewoodReserve(view);
 }
 
 export const cuidarDosPostos: Policy = {
@@ -88,10 +101,14 @@ export const cuidarDosPostos: Policy = {
         if (!hex || !('actions' in hex)) continue;
         const action = hex.actions.find((entry) => entry.type === type);
         if (action?.type === 'repairOutpost') {
-          if (keepsRepairFirewood(current, hex.outpost?.repairCost ?? [])) {
+          const woodCost = hex.outpost?.repairCost?.find((entry) => entry.resource === 'wood');
+          if (keepsOutpostFirewood(current, woodCost?.amount ?? 0)) {
             current = await act('repairOutpost', { outpostId: action.outpostId });
           }
-        } else if (action?.type === 'claimOutpost' && firewoodReserve(current) === 0) {
+        } else if (
+          action?.type === 'claimOutpost' &&
+          keepsOutpostFirewood(current, OUTPOST_CLAIM_WOOD)
+        ) {
           current = await act('claimOutpost', { hex: action.hex });
         }
       }

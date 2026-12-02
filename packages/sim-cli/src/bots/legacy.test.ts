@@ -1,7 +1,14 @@
 import { deriveViewState, type GameState } from '@lotg/engine';
 import { describe, expect, it } from 'vitest';
 
-import { accept, command, gameAt, outpostYard, YEAR } from '../../../engine/src/test-helpers';
+import {
+  accept,
+  command,
+  gameAt,
+  outpostYard,
+  WINTER,
+  YEAR,
+} from '../../../engine/src/test-helpers';
 import {
   cuidarDosPostos,
   reliquiasDaGuilda,
@@ -48,12 +55,24 @@ describe('Votos anuais', () => {
     ]);
   });
 
-  it('o econômico aceita Comida escassa com o Celeiro cheio e produção suficiente', async () => {
-    const state = gameAt(0, (draft) => {
-      draft.settlement.resources.food = 1_000_000;
-      draft.settlement.workers.farm = draft.settlement.population.villagers;
-    });
-    expect((await visit(state, votosEconomicos)).state.vows.taken).toEqual(['scarceFood']);
+  it.each([0.5, 1, 3])('o econômico exige folga para o inverno no ritmo %s', async (timeScale) => {
+    for (const [farmers, vows] of [
+      [8, ['scarceFood']],
+      [4, []],
+    ] as const) {
+      const state = gameAt(0, (draft) => {
+        draft.settings.timeScale = timeScale;
+        draft.settlement.buildings.housing = 6;
+        draft.settlement.population.villagers = 35;
+        draft.settlement.resources.food = 500_000;
+        draft.settlement.workers.farm = farmers;
+      });
+      const view = deriveViewState(state, 0);
+      const food = view.resources.find(({ id }) => id === 'food');
+      expect(food?.full).toBe(true);
+      expect(food?.perHour).toBeGreaterThan(0);
+      expect((await visit(state, votosEconomicos)).state.vows.taken).toEqual(vows);
+    }
   });
 });
 
@@ -167,5 +186,24 @@ describe('Capela, relíquias e postos', () => {
     claimed.settlement.workers.lumberMill = 0;
     claimed.settlement.resources.wood = 200_000;
     expect((await visit(claimed, cuidarDosPostos)).orders).toEqual([]);
+  });
+
+  it('reivindica um só posto quando o segundo gastaria a reserva de lenha', async () => {
+    const state = outpostYard();
+    state.lastProcessedAt = WINTER;
+    state.clock.gameTimeMs = WINTER;
+    state.settlement.population.villagers = 40;
+    state.settlement.workers.lumberMill = 0;
+    // A lareira ainda precisa de 480. É possível pagar dois postos, mas só sobra lenha após um.
+    state.settlement.resources.wood = 730_000;
+    const result = await visit(state, cuidarDosPostos);
+    expect(result.orders.map((order) => order.type)).toEqual(['claimOutpost']);
+    expect(result.state.settlement.resources.wood).toBe(480_000);
+    const view = deriveViewState(result.state, WINTER);
+    expect(
+      view.map.hexes.some(
+        (hex) => 'actions' in hex && hex.actions.some((action) => action.type === 'claimOutpost'),
+      ),
+    ).toBe(true);
   });
 });
