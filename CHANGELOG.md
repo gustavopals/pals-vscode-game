@@ -25,7 +25,7 @@ Todas as mudanças relevantes de Lords of the Guild ficam registradas aqui. O fo
 - **R2-1 (`2fd4282c`):** `mapView.ts` deixou de expor `raiderCamp` e `hordeFortress` em hexágonos explorados quando o feudo não tem Torre de Vigia (`watchtower === 0`).
 - **R2-2 (`a5288fc5`):** `mapView.ts` passou a identificar em hexágonos explorados ou reivindicados apenas destinos de expedição já conhecidos pela Guilda (`isKnownDestination`), exibindo o terreno e as ações de posto enquanto o destino estiver oculto.
 
-**Balanceamento e desvios da matriz:** ver docs/balance-v0.5.md, seção de 2026-11-30 (em medição).
+**Balanceamento e desvios da matriz:** ver [docs/balance-v0.5.md](docs/balance-v0.5.md#2026-12-02--remedição-das-políticas-de-votos-e-postos-v5h-t1c) (seção de 2026-12-02); após a remedição dos bots, o autor aceitou em 2026-12-02 os desvios medidos de soldo, Taverna, escassez, objetivos, Ameaça, desperdício e cobertura da carta `hordeSpy`.
 
 #### O que muda nas partidas em andamento
 

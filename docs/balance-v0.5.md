@@ -266,3 +266,78 @@ Nenhum teste abaixo foi afrouxado nem recebeu aprovação inventada. Permanecem 
    - *Quebra:* `hordeSpy` cai para **`9` ocorrências** em 50 sementes do Normal (abaixo do piso `≥ 10` para cartas sorteadas comuns; não foi adicionada a `measuredRare`).
    - *Causa:* a Capela Nv1 no Regular Normal altera o estado de obras/recursos no fim do ano e desloca o conjunto de cartas elegíveis em algumas sementes (enquanto a cadeia do Celeiro Comum sobe de 34→37).
    - *Proposta:* verificar após o ajuste da política da Capela/treino se `hordeSpy` volta a ≥ 10; se permanecer estruturalmente em 9 por elegibilidade sazonal, propor ao autor incluir `hordeSpy` na lista de raras medidas ou ajustar o peso da carta em `@lotg/content`.
+
+---
+
+## 2026-12-02 · Remedição das políticas de Votos e postos (V5H-T1c)
+
+**Decisões do autor em 2026-12-02:**
+
+> 1. Corrigir só as causas A e B nos bots; a causa C (treino sem piso de aldeões) fica como está.
+> 2. O que continuar vermelho depois da remedição é aceito como desvio: atualize o teste para o valor medido, com comentário "desvio aceito pelo autor em 2026-12-02 (docs/balance-v0.5.md)".
+
+### 1. Escopo, método e ambiente
+
+A comparação parte dos CSVs e blocos `MEASURED` de 2026-11-30 (`9443445b`) contra as políticas A e B em `packages/sim-cli/src/bots/legacy.ts` (`de5b422b`, com paridade das quatro constantes públicas travada contra `balance` e `vows` de `@lotg/content` em `legacy.test.ts`, mantendo intacta a guarda "bot honesto" de `bots.test.ts`, em `c3dc7da1`). Motor, conteúdo, `SLACK`, sementes, metas e a causa C (treino sem piso civil) não foram alterados.
+
+Rodadas completas uma por vez com `nice -n 19` em Node `v24.15.0`, motor `0.5.0`, estado `v46` e conteúdo `353136e056ff42a6`, salvando CSVs, relatórios Markdown e tempos em `/home/g_pals/.cache/lotg-v5h/verif/t1c/`:
+
+- `lord`: **1.330,30 s** (`exit=0`, 0 ordens recusadas, 24/24 faixas dentro).
+- `peasant`: **1.237,85 s** (`exit=0`, 0 ordens recusadas, 24/24 faixas dentro).
+- `ironKing`: **1.447,71 s** (`exit=0`, 0 ordens recusadas, 24/24 faixas dentro).
+
+Resumo das duas mudanças:
+
+- **A (`votosEconomicos`).** Mantém Celeiro cheio e saldo líquido não negativo como pré-requisitos, mas passa a projetar a produção de inverno sob `scarceFood` (`×0,8`) a partir da produção bruta e do consumo deduzido da visão (`eatenPerHour = farm.grossPerHour - food.perHour`), calculando o déficit de 12 dias de inverno e exigindo `food.stock > winterDeficit + eatenPerHour * dayHours` (onde `dayHours = view.workersRules.adaptationSeconds / 3600`).
+- **B (`cuidarDosPostos`).** Substitui `firewoodReserve(current) === 0` no `claimOutpost` pela mesma conta de reserva do reparo (`stock - woodCost >= firewoodReserve(view)`, usando 250 de madeira na reivindicação) e relê a visão devolvida após cada ordem, impedindo que uma segunda reivindicação na mesma visita invada a reserva de lenha.
+
+### 2. Antes e depois em relação a 2026-11-30 (3.600 partidas)
+
+| Dificuldade | Células alteradas em `MEASURED` | Registros alterados (de 1.200) | `years_with_vows_chosen` (30/11 → 02/12) | `outposts_claimed` (30/11 → 02/12) | `outposts_repaired` (30/11 → 02/12) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Camponês (`peasant`) | **1** | **6** | 190 → 190 | 500 → **507 (+7)** | 4 → 4 |
+| Senhor (`lord`) | **0** | **5** | 205 → 205 | 528 → **532 (+4)** | 20 → 20 |
+| Rei de Ferro (`ironKing`) | **0** | **0** | 160 → 160 | 510 → 510 | 35 → 35 |
+| **Total** | **1 / 72** | **11 / 3.600** | **555 → 555 (0)** | **1.538 → 1.549 (+11)** | **59 → 59 (0)** |
+
+A única célula alterada em `MEASURED` (gravada em `packages/sim-cli/src/bands.ts`) é:
+
+| Dificuldade | Célula | Antes (2026-11-30) | Depois (2026-12-02) | Destaque |
+| --- | --- | --- | --- | --- |
+| Camponês | `week/3/explorador` | `[3, 41], 3, 8, 9, 2754, 5000, 22334, 54` | `[3, 41], 3, 8, 9, 2846, 5000, 22334, 54` | Madeira final `+92` em `pedra-alta-049` (efeito de B; todas as demais 71 células idênticas). |
+
+**Efeito de A e B na matriz:**
+
+- **Efeito de A (`votosEconomicos`):** **0 registros alterados** nas 3.600 partidas (`years_with_vows_chosen` permanece 555). Sempre que o bot encontrava o Celeiro cheio na janela de Votos da matriz, a produção projetada para o inverno já superava o consumo com folga larga no instante da escolha; o teste unitário em `legacy.test.ts` prova a recusa sem folga para o inverno nos ritmos `0,5×`, `1×` e `3×`.
+- **Efeito de B (`cuidarDosPostos`):** **11 registros alterados** (todos no `explorador`: em Camponês, `week/3` `009`, `010`, `017`, `023`, `049` e `year/0.5` `027`; em Senhor, `week/3` `011`, `013`, `021`, `046`, `049`; em Rei de Ferro, 0). Antes de B, o bot bloqueava reivindicações sempre que `firewoodReserve(view) > 0`, mesmo com estoque suficiente para pagar 250 de madeira sem tocar a reserva; com a conta de sobra pós-gasto, reivindica quando há folga (+11 postos no total, elevando o ferro final em `lord/013` 0→50, `lord/021` 0→32, `peasant/009` 0→99 e `peasant/010` 0→105) e bloqueia a segunda reivindicação quando ela invadiria a reserva (provado em `legacy.test.ts`). Fome, frio, atraso de soldo máximo e perda de aldeões não pioraram em nenhuma das 72 células.
+
+### 3. Sementes investigadas (por que A ainda aceita em `039` e `044`, e efeito de B)
+
+Os replays em `/home/g_pals/.cache/lotg-v5h/verif/t1c/` aplicaram A e B isoladamente e juntos e registraram a visão exata nas visitas de decisão (`trace-vows.json`). Todas as horas de partida abaixo são reais; no ritmo `3×`, um dia de jogo vale `dayHours = 2/3 h` (`0,6667 h`).
+
+- **A · `lord/week/3/dedicado` `pedra-alta-039` (1 h de fome repetida no Ano 2):**
+  - **Na decisão (h 54, Ano 1, Inverno dia 10, rescaldo do Cerco):** o Celeiro está cheio (`2.200 / 2.200`), `food.perHour = +244,8/h`, com 24 aldeões + 31 soldados (consumo deduzido `211,5/h`) e 13 lavradores na Fazenda Nv6 (moral 75, `farm.grossPerHour = 456,3/h` já no fator `×0,4` do inverno). Aplicando `scarceFood` (`×0,8`), a produção projetada de inverno é `(456,3 / 0,4) × 0,4 × 0,8 = 365,04/h > 211,5/h`, logo `winterDeficit = 0`. A folga de 1 dia de consumo exige `211,5 × (2/3) = 141`; contra o estoque de `2.200`, há **margem positiva de `+2.059`**, e A aceita `scarceFood` para o Ano 2. (No Ano 3, h 114, o Celeiro está em `2.600 / 3.400`, `full = false`, e A recusa.)
+  - **Por que a fome de 1 h ainda ocorre (`h 108,67..110,00`):** 43 horas depois da decisão, no Outono do Ano 2 (`h 97,06`), `trainForSiege` treina **21 arqueiros** de uma vez (`34 → 13` aldeões, `31 → 52` soldados), subindo o consumo para `273/h` (`234/h` do exército + `39/h` civis) e zerando os lavradores da h 98 à h 102 (`−273/h` líquidos), drenando o Celeiro de `2.351` (h 96) para `413` (h 102). Na visita da h 102, o bot realoca apenas 5 lavradores na Fazenda Nv7 e entra no inverno (h 104) com `604` de comida e produção bruta de `128,7/h` sob `scarceFood` (`−144,3/h` líquidos), zerando o estoque em `108,67` até as baixas do Cerco (h 110, `52 → 41` soldados) encerrarem a fome. O critério de A enxerga apenas a visão da h 54 e não prevê a drenagem civil do treino (causa C, mantida pela decisão 1).
+- **A · `lord/week/3/regular` `pedra-alta-044` (69 h de jogo de desperdício repetidas no Ano 3):**
+  - **Na decisão do Ano 2 (h 60, Primavera dia 7):** Celeiro cheio (`2.200 / 2.200`), `food.perHour = +1.268,5/h`, 15 aldeões + 17 soldados (consumo `121,46/h`), 15 lavradores na Fazenda Nv5 (moral 70, `farm.grossPerHour = 1.389,96/h` na primavera `×1,2`). Produção projetada de inverno sob `scarceFood`: `(1.389,96 / 1,2) × 0,4 × 0,8 = 370,66/h > 121,46/h` → `winterDeficit = 0`; piso de 1 dia `121,46 × (2/3) = 80,97`; estoque `2.200` (**margem `+2.119,03`**).
+  - **Na decisão do Ano 3 (h 120, Primavera dia 13):** Celeiro cheio (`3.400 / 3.400`), `food.perHour = +1.022,5/h`, 11 aldeões + 40 soldados (consumo `213,02/h`), 10 lavradores na Fazenda Nv7 (moral 90, `farm.grossPerHour = 1.235,52/h` na primavera `×1,2`). Produção projetada de inverno sob `scarceFood`: `(1.235,52 / 1,2) × 0,4 × 0,8 = 329,47/h > 213,02/h` → `winterDeficit = 0`; piso de 1 dia `213,02 × (2/3) = 142,01`; estoque `3.400` (**margem `+3.257,99`**).
+  - **Por que o desperdício de 69 h ainda ocorre (`h 122..144`):** a partida fecha com **0 h de fome** nos três anos; o feudo tem folga real para atravessar o inverno. Após recrutar 8 aldeões na h 120 (estoque recua para `3.260` na h 121), o Celeiro volta a encher na h 122 (`3.400 / 3.400`) e permanece cheio por 23 h reais seguidas (`23 × 3 = 69 h` de jogo, saldo `+254,2` a `+289,7/h` com 5 lavradores na Fazenda Nv7) até o treino de 12 arqueiros em `144,63` baixar o estoque para `2.935` na h 145. Trata-se de excedente de verão/alocação, não de risco de fome no inverno, razão pela qual o critério de prudência de inverno de A aceita o Voto nas duas janelas.
+- **B · `lord/week/3/explorador` `pedra-alta-046`:** as duas últimas reivindicações passam da h 156 para a h 144 (madeira cai de `634` para `384` e `134`, ambos acima da reserva de `101`). O atraso de soldo segue em `24 h`, aldeões finais `19 → 17`, ouro `1.198 → 1.098` e desperdício acumulado de comida cai de `14.660` para `11.731`.
+- **B · `ironKing/week/3/explorador` `pedra-alta-028`:** as duas reivindicações permanecem na h 156 (outono do Ano 3), quando a projeção da Serraria na visão já cobria a lareira (`firewoodReserve = 0`) e sobravam `636` de madeira após os dois gastos (`1.136 → 886 → 636`). O frio (`11 h`, a partir de `162,39`) e a fome (`8 h`) vêm de realocações posteriores e ficam idênticos.
+
+### 4. Desvios aceitos pelo autor em 2026-12-02
+
+Os valores antigos são as expectativas ainda escritas nos testes ao fim de 2026-11-30 (a seção anterior traz o diagnóstico inicial da classe c). A tabela inclui as asserções seguintes de cada teste que antes ficavam encobertas pela primeira falha (em especial nas três sementes de Camponês e Rei de Ferro em `balance.test.ts`). Todos os testes abaixo foram atualizados para o valor medido com o comentário `desvio aceito pelo autor em 2026-12-02 (docs/balance-v0.5.md)` e passaram na suíte.
+
+| Teste | Valor antigo | Valor novo (medido em 2026-12-02) | Causa |
+| --- | --- | --- | --- |
+| `balance.test.ts` · entrega do primeiro herói e soldo | Atrasos positivos em Senhor: `week/3/regular` `[0, 9.3]`, `week/3/dedicado` `[0, 1.1]`, `week/3/explorador` `[0, 3.6]`, `year/0.5/regular` `0`. | `week/3/regular` `0`, `week/3/dedicado` `[0, 4.3]` (`001`), `week/3/explorador` `[0, 24]` (`046`), `year/0.5/regular` `[0, 35.9]` (`016`). | No Tranquilo (`016`), Capela, compra de lenha e treino sem piso civil (causa C) zeram o ouro. No Explorador Rápido (`046`), Voto e postos apertam a folga de soldo. |
+| `balance.test.ts` · Taverna (`explorerArrears`) | `peasant/003: 10.2`; em Senhor: `005: 2.9`, `038: 3.6`, `040: 3.3`, `046: 3.1`. | `peasant/003: 3.9` (melhora); em Senhor: `008: 4.7`, `030: 11.8`, `038: 3.6`, `040: 3.3`, `041: 5.8`, `046: 24`. | Votos, postos e expedições lendárias deslocam o caixa do Explorador no Rápido em Senhor; em `peasant/003` o atraso recua de `10,2` para `3,9 h`. |
+| `balance.test.ts` · Taverna (heróis do Explorador em Senhor) | `week/3`: `6–7`; `week/1` e `year/1`: `5–6`. | `week/3`: `4–7`; `week/1` e `year/1`: `5–7`. | Na `038`, Capela e Voto reduzem contratações no Rápido; no Normal (`013`), o herói de carta eleva o teto de 6 para 7 (mesma partida em `week/1` e `year/1`). |
+| `balance.test.ts` · Taverna (ouro final máximo no Rápido em Senhor) | `explorador` `24.048` `<` `regular` `36.325`. | `explorador` `32.430` `>` `regular` `25.049` (ambos travados no teste). | Votos, postos e expedições elevam o teto de ouro do Explorador (`039`) e reduzem o do Regular (`002`). |
+| `balance.test.ts` · escassez e partidas de aldeões (Senhor) | `week/3/regular` frio `14 h`; `week/3/dedicado` fome `0 h`, frio `9 h`; `week/3/explorador` fome `13 h`; `year/3/dedicado` fome `0 h`; `year/0.5/regular` frio `0 h`. | Respectivamente frio `15 h`, fome `3 h` / frio `6 h`, fome `14 h`, fome `3 h`, frio `3 h`. (As 9 perdas de aldeões em Senhor ficam idênticas.) | Capela + treino sem piso civil (causa C) em `016`, `035` e `043`; Voto `scarceFood` + treino em `039`; gastos com postos no Ano 2 na `001`. |
+| `balance.test.ts` · escassez (Rei de Ferro, 3 sementes) | `week/3/regular` `[0, 4, 4, 6, 0, 0]`; `week/3/dedicado` `[0, 0, 0, 5, 0, 0]`; `week/3/explorador` `[0, 9, 0, 6, 0, 0]`. | `week/3/regular` `[0, 1, 4, 6, 0, 0]`; `week/3/dedicado` `[0, 0, 0, 0, 0, 0]` (removida da tabela de não zeros); `week/3/explorador` `[0, 0, 0, 6, 0, 0]`. | Melhora nas três primeiras sementes de Rei de Ferro com a Capela e o novo caminho de obras da v0.5 (estava encoberta pela falha anterior em Senhor). |
+| `balance.test.ts` · objetivos | Piso `≥ 12` em `lord year/0.5/regular`; teto `19` em `ironKing year/0.5/explorador` (3 sementes). | Mínimo exato `11` em `lord year/0.5/regular` (`016`); teto `20` em `ironKing year/0.5/explorador` (`001`, melhora). | As 3 h de frio da `016` impedem o objetivo do inverno sem frio; em `ironKing/001`, a v0.5 conclui um objetivo adicional. |
+| `balance.test.ts` · Torre e Ameaça | `88` de `1.000` registros de ≥ 1 ano em Senhor com Ameaça final `≥ 80`. | `89` de `1.000`. | Deslocamento de 1/1.000 nos Cercos e incursões da v0.5; todos os marcos da Torre permanecem intactos e os 5 registros alterados por B em Senhor mantêm a mesma Ameaça final. |
+| `balance.test.ts` · meta de desperdício | `week/3/regular`: `42 h` de jogo seguidas (meta segue `8 h`). | `week/3/regular`: `69 h` (`044`). Normal (`≤ 7 h`) e Tranquilo (`≤ 3 h`) permanecem dentro da meta. | `044` mantém `scarceFood` nos Anos 2 e 3 e acumula 23 h reais seguidas com o Celeiro cheio no verão do Ano 3. |
+| `coverage.test.ts` · catálogo e ramos do Regular | `hordeSpy` com piso `≥ 10` em 50 sementes do Normal. | `hordeSpy` exato em `9` de 50. | A Capela Nv1 altera o estado de obras/recursos no fim do Ano 1 e desloca a elegibilidade de `hordeSpy` em uma semente. |
