@@ -11,14 +11,12 @@ export type NewsEntry = {
 
 /** Uma crônica por versão, da mais nova para a mais antiga. */
 export const NEWS_ENTRIES: readonly NewsEntry[] = [
-  // RASCUNHO A CONFIRMAR NA PUBLICAÇÃO: a v0.5 ainda não foi publicada.
-  // A data abaixo é de redação. Conferir escopo e data real antes de mudar o status.
-  // Fontes: docs/roadmap-v0.5.md (Fases B a G), CLAUDE.md; pendência D-30.
+  // Publicada por decisão do autor em 2026-12-02, com a data do deploy. Fonte: CHANGELOG.md.
   {
     version: '0.5.0',
     title: 'Mundo e Legado',
-    date: '2026-11-30',
-    status: 'draft',
+    date: '2026-12-02',
+    status: 'published',
     introduction:
       'Os batedores abriram os caminhos da serra. A próxima crônica leva o feudo para além do primeiro inverno.',
     changes: [

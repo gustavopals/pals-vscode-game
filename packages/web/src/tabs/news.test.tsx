@@ -7,7 +7,7 @@ import { NewsTab } from './News';
 
 describe('aba Novidades', () => {
   it('desenha as crônicas em ordem, com títulos, datas e ações em palavras', () => {
-    const html = renderToString(<NewsTab serverVersion="0.4.0" />);
+    const html = renderToString(<NewsTab serverVersion="0.5.0" />);
     expect(html).toContain('aria-labelledby="news-title"');
     expect(html).toContain('id="news-title" tabindex="-1"');
     let previous = -1;
@@ -22,12 +22,11 @@ describe('aba Novidades', () => {
     expect(html).not.toMatch(/style=|<script|Visual Studio Code/);
   });
 
-  it('identifica Mundo e Legado como rascunho em preparação e mantém Guerra e Cerco publicada', () => {
-    const html = renderToString(<NewsTab serverVersion="0.4.0" />);
+  it('mostra Mundo e Legado publicada e mantém Guerra e Cerco no histórico', () => {
+    const html = renderToString(<NewsTab serverVersion="0.5.0" />);
     expect(html).toContain('v0.5.0 · Mundo e Legado');
-    expect(html).toContain('Em preparação');
-    expect(html).toContain('Rascunho de <time datetime="2026-11-30">30/11/2026</time>');
-    expect(html).toContain('Esta versão ainda não foi publicada.');
+    expect(html).toContain('Publicada em <time datetime="2026-12-02">02/12/2026</time>');
+    expect(html).not.toContain('Em preparação');
     expect(html).toContain('v0.4.0 · Guerra e Cerco');
     expect(html).toContain('Publicada em <time datetime="2026-11-17">17/11/2026</time>');
   });
