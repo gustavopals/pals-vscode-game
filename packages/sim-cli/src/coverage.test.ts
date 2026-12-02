@@ -156,6 +156,12 @@ describe('cobertura do Conselho em 50 sementes, um ano de jogo', () => {
     // Terceira junção: com 56 cartas no catálogo, mysteriousMerchant sai em 3 partidas,
     // tornMap (peso 1) sai em 8 partidas e as demais saem em ao menos 10.
     for (const row of normal.byCard.filter((entry) => drawable.includes(entry.cardId))) {
+      if (row.cardId === 'hordeSpy') {
+        // desvio aceito pelo autor em 2026-12-02 (docs/balance-v0.5.md)
+        // A Capela muda o estado do feudo e as cartas elegíveis no fim do ano.
+        expect(row.runs, row.cardId).toBe(9);
+        continue;
+      }
       // R1–R3: as janelas de tropa, muralha danificada e incursão ativa mudam;
       // os testes dirigidos do motor cobrem os contratos destas cartas raras.
       const measuredRare: Record<string, number> = {

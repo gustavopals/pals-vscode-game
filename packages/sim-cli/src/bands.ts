@@ -55,16 +55,12 @@ function measured(
 
 /**
  * Linha de base medida: 50 sementes por célula, em cada dificuldade. As faixas saem daqui, pela
- * regra de `SLACK`. **A rodada atual é o fechamento da v0.5 com bots atualizados (V5H-T1,
- * 2026-11-30), em docs/balance-v0.5.md**: Capela, relíquias, Votos anuais, postos avançados e
- * expedições lendárias nos bots (commit `bb70fb66`, sobre `d412a37b`, estado 46). Mudaram 46 das
- * 72 células (16 em Camponês, 14 em Senhor, 16 em Rei de Ferro). As pioras reais da classe (b)
- * (fome em `dedicado` no Rápido de Senhor, frio no Tranquilo em `lord/year/0.5/regular` e
- * `peasant/year/0.5/dedicado`, frio em `lord/week/3/regular` e `ironKing/week/3/explorador`,
- * desperdício de 69 h em `lord/week/3/regular`, população mínima e Salão mínimo menores em
- * células afetadas) entram em `MEASURED` **somente como medição, nunca como aprovação**, e estão
- * registradas e investigadas em `docs/balance-v0.5.md`. Os testes de invariante/meta da classe (c)
- * permanecem vermelhos sem afrouxamento. A rodada anterior foi a da Fase C (2026-11-19,
+ * regra de `SLACK`. **A rodada atual é a remedição da v0.5 (V5H-T1c, 2026-12-02), em
+ * docs/balance-v0.5.md**: os bots consideram a reserva de comida do inverno para o Voto e o
+ * custo da reivindicação para preservar a reserva de lenha. A seção registra os desvios que o
+ * autor aceitou após a remedição e as expectativas exatas cobradas nos testes. Em 2026-11-30
+ * (V5H-T1), a rodada com Capela, relíquias, Votos, postos e expedições lendárias nos bots mudou
+ * 46 das 72 células. A rodada anterior foi a da Fase C (2026-11-19,
  * `week/3/*`) sobre o fechamento R1–R3 (2026-11-13), em
  * docs/balance-v0.4.md, seção 23: Paliçada sem batalha quando segura (R1), lotes/fila
  * escalados (R2), vagas do Quartel escaladas (R3) e preparo militar desde o verão. A tropa
@@ -140,16 +136,14 @@ function measured(
  */
 // Colunas: população (menor e maior), Salão, horas de fome, horas de frio, madeira, pedra e ouro
 // parados, e a maior sequência desperdiçando um recurso, em horas de jogo.
-// Fechamento v0.5 (V5H-T1, 2026-11-30): bots com Capela, relíquias, Votos, postos e lendárias
-// (estado v46, conteúdo 353136e056ff42a6); 50 sementes por célula nas três dificuldades.
-// Números da classe (b) (fome, frio, desperdício, população/Salão mínimos) entram apenas como
-// medição, nunca como aprovação — ver docs/balance-v0.5.md, seção de 2026-11-30.
+// Remedição v0.5 (V5H-T1c, 2026-12-02): estado v46, conteúdo 353136e056ff42a6,
+// 50 sementes por célula em cada dificuldade. Veja o antes/depois em docs/balance-v0.5.md.
 const MEASURED: Record<DifficultyId, Partial<Record<CellKey, Baseline>>> = {
   peasant: {
     'week/3/preguicoso': measured([28, 39], 4, 0, 0, 4250, 4250, 15481, 75),
     'week/3/regular': measured([5, 44], 4, 8, 8, 2750, 4870, 40752, 39),
     'week/3/dedicado': measured([3, 9], 4, 0, 6, 5386, 3453, 35129, 15),
-    'week/3/explorador': measured([3, 41], 3, 8, 9, 2754, 5000, 22334, 54),
+    'week/3/explorador': measured([3, 41], 3, 8, 9, 2846, 5000, 22334, 54),
     'week/1/preguicoso': measured([25, 27], 2, 0, 0, 753, 2356, 2295, 32),
     'week/1/regular': measured([14, 44], 5, 0, 0, 1998, 1241, 6125, 7),
     'week/1/dedicado': measured([4, 44], 5, 0, 0, 2137, 1893, 12471, 2),

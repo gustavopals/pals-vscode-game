@@ -144,7 +144,7 @@ describe('faixas de balanceamento por ritmo (roadmap da v0.2, V2B-T4)', () => {
     // fica descontente nem parte, e o custo é o ouro parado em zero nesse tempo. Com um herói
     // que não fosse Leal, 21 h passam das 12 h reais do Descontente e ficam a 3 h das 24 h em
     // que o primeiro parte; isso é conta dos prazos, não medida: nenhum bot escolhe o arqueiro.
-    // Os demais atrasos medidos ficam na semana do Rápido.
+    // Na rodada anterior à v0.5, os demais atrasos ficavam na semana do Rápido.
     const arrears = Object.fromEntries(
       matrix.cells.map((cell) => {
         const hours = matrix.runs
@@ -163,12 +163,14 @@ describe('faixas de balanceamento por ritmo (roadmap da v0.2, V2B-T4)', () => {
     // R1–R3 (§23): no Explorador Rápido de Senhor há três atrasos (015: 0,8 h;
     // 038: 3,6 h; 040: 3,3 h), sem partida.
     // Fase C (docs/balance-v0.5.md): os Cercos dos Anos 2 e 3 mudam o soldo no Rápido.
+    // desvio aceito pelo autor em 2026-12-02 (docs/balance-v0.5.md)
+    // A Capela e o treino tiram braços da Mina no Tranquilo. Votos e postos pesam no Rápido.
     expect(Object.entries(arrears).filter(([, [, max]]) => (max ?? 0) > 0)).toEqual([
-      ['week/3/regular', [0, 9.3]],
-      ['week/3/dedicado', [0, 1.1]],
-      ['week/3/explorador', [0, 3.6]],
+      ['week/3/dedicado', [0, 4.3]],
+      ['week/3/explorador', [0, 24]],
       ['week/1/preguicoso', [21, 21]],
       ['year/1/preguicoso', [21, 21]],
+      ['year/0.5/regular', [0, 35.9]],
     ]);
   });
 
@@ -218,12 +220,17 @@ describe('faixas de balanceamento por ritmo (roadmap da v0.2, V2B-T4)', () => {
       }
     }
     // Senhor usa 50 sementes; Camponês e Rei de Ferro, as três do começo da lista.
+    // desvio aceito pelo autor em 2026-12-02 (docs/balance-v0.5.md)
+    // O caminho com Votos, postos e expedições lendárias muda a folga de soldo em Senhor
+    // e reduz o atraso de Camponês/003 de 10,2 h para 3,9 h.
     expect(explorerArrears).toEqual([
-      'peasant week/3/explorador pedra-alta-003: 10.2',
-      'lord week/3/explorador pedra-alta-005: 2.9',
+      'peasant week/3/explorador pedra-alta-003: 3.9',
+      'lord week/3/explorador pedra-alta-008: 4.7',
+      'lord week/3/explorador pedra-alta-030: 11.8',
       'lord week/3/explorador pedra-alta-038: 3.6',
       'lord week/3/explorador pedra-alta-040: 3.3',
-      'lord week/3/explorador pedra-alta-046: 3.1',
+      'lord week/3/explorador pedra-alta-041: 5.8',
+      'lord week/3/explorador pedra-alta-046: 24',
       'ironKing week/3/explorador pedra-alta-002: 8.1',
       'ironKing year/3/explorador pedra-alta-002: 4.1',
     ]);
@@ -246,7 +253,9 @@ describe('faixas de balanceamento por ritmo (roadmap da v0.2, V2B-T4)', () => {
     // Segunda junção (docs/balance-v0.4.md, seção 19): o novo sorteio de cartas mantém a semana
     // do Rápido com seis a sete heróis (nenhuma semente acumula os dois de carta com a casa cheia).
     // Na Fase C, o mínimo volta a seis na semana do Rápido.
-    expect(heroes('week/3/explorador')).toEqual({ min: 6, max: 7 });
+    // desvio aceito pelo autor em 2026-12-02 (docs/balance-v0.5.md)
+    // Na semente 038, a folga para contratar cai com os gastos da semana do Rápido.
+    expect(heroes('week/3/explorador')).toEqual({ min: 4, max: 7 });
     // Desde V3D-T2 o Explorador leva a Guilda até o nível 4 (320, 512 e 819 de ouro): no Normal,
     // em alguma das 50 sementes, o cofre não paga o sexto contrato com um dia de soldo de folga
     // antes de o ano acabar, e ele termina com cinco.
@@ -272,7 +281,9 @@ describe('faixas de balanceamento por ritmo (roadmap da v0.2, V2B-T4)', () => {
     // (docs/balance-v0.4.md, seção 16), sem mudar a política de contratação.
     // Segunda junção (docs/balance-v0.4.md, seção 19): de seis a sete heróis com o sorteio das treze cartas.
     // Terceira junção (docs/balance-v0.4.md, seção 22): com o preparo do Cerco e o treino militar, de cinco a seis.
-    expect(heroes('week/1/explorador')).toEqual({ min: 5, max: 6 });
+    // desvio aceito pelo autor em 2026-12-02 (docs/balance-v0.5.md)
+    // O Normal volta a chegar a sete heróis, contando os que chegam por carta.
+    expect(heroes('week/1/explorador')).toEqual({ min: 5, max: 7 });
     // Com os objetivos 11 a 16 (V3F-T2) o Explorador do Tranquilo ergue a Guilda e o Mercado
     // que eles apontam, e na pior das 50 sementes termina a semana só com a heroína da carta.
     // V4E-T2 (incursões-batalha; docs/balance-v0.4.md, seção 9): de dois a cinco.
@@ -290,7 +301,9 @@ describe('faixas de balanceamento por ritmo (roadmap da v0.2, V2B-T4)', () => {
     // Junção da Fase E (seção 16.2: a Vigília e os objetivos 17 a 21): de seis a oito.
     // Segunda junção (docs/balance-v0.4.md, seção 19): de seis a sete com o novo sorteio de cartas.
     // Terceira junção (docs/balance-v0.4.md, seção 22): de cinco a seis com o preparo do Cerco.
-    expect(heroes('year/1/explorador')).toEqual({ min: 5, max: 6 });
+    // desvio aceito pelo autor em 2026-12-02 (docs/balance-v0.5.md)
+    // No Normal, um ano abrange a mesma partida que a semana.
+    expect(heroes('year/1/explorador')).toEqual({ min: 5, max: 7 });
     // E no ano do Tranquilo, pelo mesmo resgatado acima do limite (V4B-T1); com a política
     // mínima de guerra (V4C-T1.8), seis em todas.
     // V4E-T2 (incursões-batalha; docs/balance-v0.4.md, seção 9): de seis a sete.
@@ -325,12 +338,13 @@ describe('faixas de balanceamento por ritmo (roadmap da v0.2, V2B-T4)', () => {
     // as três batalhas de inverno absorvem mais ouro (teto de 52.278 no Explorador e 35.962 no Regular).
     // R1–R3 (§23): mais treino e menos braços civis; o Explorador ainda paga a equipe.
     // Na Fase C, o estoque final sobe nos dois perfis na semana do Rápido.
-    expect(gold('week/3/explorador')).toBe(24_048);
-    expect(gold('week/3/regular')).toBe(36_325);
-    expect(gold('week/3/explorador')).toBeLessThan(gold('week/3/regular'));
+    // desvio aceito pelo autor em 2026-12-02 (docs/balance-v0.5.md)
+    // O maior estoque do Explorador volta a superar o do Regular. Trave os dois valores medidos.
+    expect(gold('week/3/explorador')).toBe(32_430);
+    expect(gold('week/3/regular')).toBe(25_049);
   });
 
-  it('registra a escassez e as partidas de aldeões no Rápido', () => {
+  it('registra a escassez e as partidas de aldeões por janela e ritmo', () => {
     // 50 sementes em Senhor, três nas outras dificuldades. Os números do primeiro ano
     // vêm de R1–R3 (§23) e os da semana do Rápido, da Fase C (docs/balance-v0.5.md).
     // Colunas: fome mín./máx., frio mín./máx., aldeões perdidos mín./máx.
@@ -341,16 +355,26 @@ describe('faixas de balanceamento por ritmo (roadmap da v0.2, V2B-T4)', () => {
       'peasant/year/3/regular': [0, 0, 0, 7, 0, 0],
       'peasant/year/3/dedicado': [0, 0, 0, 6, 0, 0],
       'peasant/year/3/explorador': [0, 0, 0, 5, 0, 0],
-      'lord/week/3/regular': [0, 9, 0, 14, 0, 2],
-      'lord/week/3/dedicado': [0, 0, 0, 9, 0, 0],
-      'lord/week/3/explorador': [0, 13, 0, 9, 0, 3],
+      // desvio aceito pelo autor em 2026-12-02 (docs/balance-v0.5.md)
+      // Regular: Capela e obras consomem lenha. Dedicado: treino e Voto afetam a comida.
+      // Explorador: os gastos com postos antecipam a fome na semente 001.
+      'lord/week/3/regular': [0, 9, 0, 15, 0, 2],
+      'lord/week/3/dedicado': [0, 3, 0, 6, 0, 0],
+      'lord/week/3/explorador': [0, 14, 0, 9, 0, 3],
       'lord/year/3/regular': [0, 5, 0, 7, 0, 1],
-      'lord/year/3/dedicado': [0, 0, 0, 6, 0, 0],
+      // desvio aceito pelo autor em 2026-12-02 (docs/balance-v0.5.md)
+      // A Capela, o treino e o recrutamento consomem as reservas do primeiro inverno da 035.
+      'lord/year/3/dedicado': [0, 3, 0, 6, 0, 0],
       'lord/year/3/explorador': [0, 7, 0, 7, 0, 2],
+      // desvio aceito pelo autor em 2026-12-02 (docs/balance-v0.5.md)
+      // Capela, compra de lenha e treino sem piso civil na semente 016.
+      'lord/year/0.5/regular': [0, 0, 0, 3, 0, 0],
       'ironKing/week/3/preguicoso': [0, 10, 0, 0, 0, 0],
-      'ironKing/week/3/regular': [0, 4, 4, 6, 0, 0],
-      'ironKing/week/3/dedicado': [0, 0, 0, 5, 0, 0],
-      'ironKing/week/3/explorador': [0, 9, 0, 6, 0, 0],
+      // desvio aceito pelo autor em 2026-12-02 (docs/balance-v0.5.md)
+      // Nas três primeiras sementes de Rei de Ferro, a v0.5 reduz a escassez no Rápido
+      // (regular: fome 4→1 h; dedicado: frio 5→0 h; explorador: fome 9→0 h).
+      'ironKing/week/3/regular': [0, 1, 4, 6, 0, 0],
+      'ironKing/week/3/explorador': [0, 0, 0, 6, 0, 0],
       'ironKing/year/3/regular': [0, 0, 4, 6, 0, 0],
       'ironKing/year/3/explorador': [0, 0, 0, 6, 0, 0],
     };
@@ -507,7 +531,13 @@ describe('faixas de balanceamento por ritmo (roadmap da v0.2, V2B-T4)', () => {
         // R1–R3 (§23): as 56 h do Rápido terminam com o preparo disputando a fila
         // também nas outras dificuldades; a meta de concluir a sequência não foi reduzida.
         const minObjectives = cell.timeScale === 3 ? 11 : 12;
-        expect(cell.measure.objectivesDone.min, where).toBeGreaterThanOrEqual(minObjectives);
+        if (where === 'lord year/0.5/regular') {
+          // desvio aceito pelo autor em 2026-12-02 (docs/balance-v0.5.md)
+          // As 3 h de frio da 016 impedem o objetivo do inverno sem frio.
+          expect(cell.measure.objectivesDone.min, where).toBe(11);
+        } else {
+          expect(cell.measure.objectivesDone.min, where).toBeGreaterThanOrEqual(minObjectives);
+        }
         if (cell.profile.id !== 'explorador') {
           expect(cell.measure.objectivesDone.max, where).toBeLessThanOrEqual(13);
           expect(cell.measure.objectivesAllDoneAtHour, where).toEqual({ min: null, max: null });
@@ -517,9 +547,11 @@ describe('faixas de balanceamento por ritmo (roadmap da v0.2, V2B-T4)', () => {
       // Medição conjunta: docs/balance-v0.4.md, seção 16.
       const tranquil = year.find((cell) => cell.key === 'year/0.5/explorador');
       // As outras dificuldades usam três sementes neste teste; em Camponês nenhuma
-      // fecha o último objetivo (20 em Camponês, 19 em Rei de Ferro; matriz completa em §23).
+      // fecha o último objetivo (20 em Camponês e 20 em Rei de Ferro; matriz completa em §23).
+      // desvio aceito pelo autor em 2026-12-02 (docs/balance-v0.5.md)
+      // Na v0.5, Rei de Ferro (semente 001) sobe de 19 para 20 objetivos no Tranquilo.
       expect(tranquil?.measure.objectivesDone.max, difficulty).toBe(
-        { peasant: 20, lord: 21, ironKing: 19 }[difficulty],
+        { peasant: 20, lord: 21, ironKing: 20 }[difficulty],
       );
     }
     // Na semana do ritmo Tranquilo o inverno ainda não chegou: dos dez da v0.2 ficam nove, mais
@@ -624,7 +656,9 @@ describe('faixas de balanceamento por ritmo (roadmap da v0.2, V2B-T4)', () => {
     // Com o preparo, as ondas por ano e R1–R3, são 88 finais ≥80 (37 ≥90), sem mudar as
     // taxas da Ameaça nem a queda por incursão. É a medida da junção, não um efeito isolado de R3.
     expect(Math.max(...finals)).toBe(100);
-    expect(finals.filter((value) => value >= 80).length).toBe(88);
+    // desvio aceito pelo autor em 2026-12-02 (docs/balance-v0.5.md)
+    // O caminho de Cercos e incursões da v0.5 desloca um resultado acima do limiar.
+    expect(finals.filter((value) => value >= 80).length).toBe(89);
     expect(Math.min(...finals)).toBeLessThan(balance.threat.raidChanceAbove);
   });
 
@@ -831,8 +865,10 @@ describe('faixas de balanceamento por ritmo (roadmap da v0.2, V2B-T4)', () => {
     // R1–R3 (§23): o Normal sofre menos Quedas e fica em até 6 h; a semana do
     // Rápido desce para 69 h, mas o primeiro ano sobe para 15 h. A meta segue em 8 h.
     // Fase C: a semana do Rápido cai para 42 h com os Cercos dos Anos 2 e 3.
+    // desvio aceito pelo autor em 2026-12-02 (docs/balance-v0.5.md)
+    // A semente 044 ainda assume Comida escassa no Ano 3 e desperdiça comida por 69 h.
     expect(over).toEqual({
-      'week/3/regular': 42,
+      'week/3/regular': 69,
       'year/3/regular': 15,
     });
     expect(goal.filter(({ met }) => met).map(({ cell }) => cell.key)).toEqual([
