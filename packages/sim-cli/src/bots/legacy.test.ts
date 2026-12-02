@@ -1,3 +1,4 @@
+import { balance, vows } from '@lotg/content';
 import { deriveViewState, type GameState } from '@lotg/engine';
 import { describe, expect, it } from 'vitest';
 
@@ -11,15 +12,19 @@ import {
 } from '../../../engine/src/test-helpers';
 import {
   cuidarDosPostos,
+  OUTPOST_CLAIM_WOOD,
   reliquiasDaGuilda,
   reliquiasDeGuerra,
   reliquiasDoFeudo,
+  SCARCE_FOOD_FACTOR,
+  SEASONAL_FOOD,
   votosEconomicos,
   votosMilitares,
   votosOusados,
   votosPrudentes,
+  WINTER_DAYS,
 } from './legacy';
-import { obraMaisBarata, planejarAutomaticas } from './policies';
+import { firewoodReserve, obraMaisBarata, planejarAutomaticas } from './policies';
 import type { Act, Policy } from './types';
 
 async function visit(state: GameState, policy: Policy) {
@@ -205,5 +210,72 @@ describe('Capela, relíquias e postos', () => {
         (hex) => 'actions' in hex && hex.actions.some((action) => action.type === 'claimOutpost'),
       ),
     ).toBe(true);
+  });
+
+  it('mantém paridade das regras públicas com balance e vows de @lotg/content', async () => {
+    const seasonalFoodFromContent = Object.fromEntries(
+      balance.calendar.seasons.map((season) => [
+        season.id,
+        season.effects.production.food.num / season.effects.production.food.den,
+      ]),
+    );
+    const winterFromContent = balance.calendar.seasons.find((season) => season.id === 'winter');
+    const scarceFactorFromContent =
+      vows.scarceFood.productionMultiplier.num / vows.scarceFood.productionMultiplier.den;
+    const claimWoodFromContent = balance.outposts.cost.wood ?? 0;
+
+    expect(SEASONAL_FOOD).toEqual(seasonalFoodFromContent);
+    expect(SCARCE_FOOD_FACTOR).toBe(scarceFactorFromContent);
+    expect(WINTER_DAYS).toBe(winterFromContent?.days);
+    expect(OUTPOST_CLAIM_WOOD).toBe(claimWoodFromContent);
+
+    // Fronteira de reivindicação acompanhando exatamente balance.outposts.cost.wood.
+    const state = outpostYard();
+    state.lastProcessedAt = WINTER;
+    state.clock.gameTimeMs = WINTER;
+    state.settlement.population.villagers = 40;
+    state.settlement.workers.lumberMill = 0;
+    const reserve = firewoodReserve(deriveViewState(state, WINTER));
+    expect(reserve).toBeGreaterThan(0);
+
+    state.settlement.resources.wood = (reserve + claimWoodFromContent - 1) * 1000;
+    expect((await visit(state, cuidarDosPostos)).orders).toEqual([]);
+
+    state.settlement.resources.wood = (reserve + claimWoodFromContent) * 1000;
+    expect((await visit(state, cuidarDosPostos)).orders.map((order) => order.type)).toEqual([
+      'claimOutpost',
+    ]);
+
+    // Fronteira de Comida escassa acompanhando os fatores de estação, inverno e Voto do conteúdo.
+    const winterFood =
+      (winterFromContent!.effects.production.food.num /
+        winterFromContent!.effects.production.food.den) *
+      scarceFactorFromContent;
+    const springFood = seasonalFoodFromContent.spring!;
+    for (const [farmers, expected] of [
+      [8, true],
+      [4, false],
+    ] as const) {
+      const vowState = gameAt(0, (draft) => {
+        draft.settlement.buildings.housing = 6;
+        draft.settlement.population.villagers = 35;
+        draft.settlement.resources.food = 500_000;
+        draft.settlement.workers.farm = farmers;
+      });
+      const view = deriveViewState(vowState, 0);
+      const food = view.resources.find(({ id }) => id === 'food')!;
+      const farm = view.workers.find(({ resource }) => resource === 'food')!;
+      const eaten = farm.grossPerHour - food.perHour;
+      const dayHours = view.workersRules.adaptationSeconds / 3600;
+      const needed =
+        Math.max(0, eaten - (farm.grossPerHour / springFood) * winterFood) *
+          winterFromContent!.days *
+          dayHours +
+        eaten * dayHours;
+      expect(food.stock > needed).toBe(expected);
+      expect((await visit(vowState, votosEconomicos)).state.vows.taken).toEqual(
+        expected ? ['scarceFood'] : [],
+      );
+    }
   });
 });

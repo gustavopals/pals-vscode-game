@@ -18,10 +18,11 @@ function vowsPolicy(preferences: (view: ViewState) => readonly VowId[]): Policy 
   };
 }
 
-// Fatores anunciados pelo calendário e pelo Voto (GDD §4.1 e §11.5).
-const SEASONAL_FOOD = { spring: 1.2, summer: 1, autumn: 1.3, winter: 0.4 };
-const SCARCE_FOOD_FACTOR = 0.8;
-const WINTER_DAYS = 12;
+// Regras públicas do calendário e do Voto (GDD §4.1 e §11.5): bots só leem a visão
+// (guarda "bot honesto" em bots.test.ts); legacy.test.ts trava a paridade com balance e vows.
+export const SEASONAL_FOOD = { spring: 1.2, summer: 1, autumn: 1.3, winter: 0.4 } as const;
+export const SCARCE_FOOD_FACTOR = 0.8;
+export const WINTER_DAYS = 12;
 
 export const votosEconomicos = vowsPolicy((view) => {
   const food = view.resources.find((row) => row.id === 'food');
@@ -78,8 +79,9 @@ export const reliquiasDoFeudo = relicPolicy(['wintersCloak', 'oakHeart', 'saltSt
 export const reliquiasDaGuilda = relicPolicy(['hermitsLamp', 'wintersCloak', 'oakHeart']);
 export const reliquiasDeGuerra = relicPolicy(['ancestralHorn', 'watchersEye', 'wolfBone']);
 
-// O mapa oferece a ordem sem mostrar seu preço. O custo fixo está no GDD §8.1.
-const OUTPOST_CLAIM_WOOD = 250;
+// O mapa oferece a ordem sem mostrar seu preço. O custo fixo está no GDD §8.1 e a paridade
+// com balance.outposts.cost.wood é conferida em legacy.test.ts.
+export const OUTPOST_CLAIM_WOOD = 250;
 
 function keepsOutpostFirewood(view: ViewState, woodCost: number): boolean {
   const stock = view.resources.find((row) => row.id === 'wood')?.stock ?? 0;
