@@ -727,7 +727,7 @@ describe('resumo de uma partida', () => {
     expect(lines[1]).toBe('Partida: Senhor · Normal: um ano em 7 dias');
     expect(lines[2]).toBe(identityLine());
     expect(lines[3]).toBe(
-      'Políticas: preparar o Cerco, erguer a Paliçada, seguir os objetivos, erguer o Quartel, treinar no inverno, erguer a Torre, obra mais barata, ampliar o estoque, planejar automáticas, recrutar, responder a carta, alocar por demanda, alocar o Mestre, mandar caravana, vender o excedente, treinar soldados, erguer o Mercado, comprar lenha, guardar lenha, montar a formação, responder ao cerco preparado',
+      'Políticas: escolher os Votos, preparar o Cerco, erguer a Paliçada, seguir os objetivos, erguer o Quartel, treinar no inverno, erguer a Torre, reparar e reivindicar postos, colocar as relíquias, obra mais barata, ampliar o estoque, planejar automáticas, recrutar, responder a carta, alocar por demanda, alocar o Mestre, mandar caravana, vender o excedente, treinar soldados, erguer o Mercado, comprar lenha, guardar lenha, montar a formação, responder ao cerco preparado',
     );
   });
 

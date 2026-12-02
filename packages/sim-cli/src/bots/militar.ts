@@ -1,10 +1,11 @@
+import { reliquiasDeGuerra, votosMilitares } from './legacy';
 import {
   treinarNoInverno,
   trainForSiege,
   siegeTrainingPolicy,
   winterTrainingPolicy,
 } from './siegePreparation';
-import { economicoPolicies, preparedFor } from './economico';
+import { economyPolicies, preparedFor } from './economico';
 import { erguerFerreiro, forjarArmas } from './policies';
 import { montarFormacao } from './policies';
 import { prepararFinta } from './finta';
@@ -27,7 +28,7 @@ import { botOf, type Bot, type Policy } from './types';
 export const militarPolicies: readonly Policy[] = [
   erguerFerreiro,
   forjarArmas,
-  ...economicoPolicies.map((policy) =>
+  ...economyPolicies(votosMilitares, reliquiasDeGuerra).map((policy) =>
     policy === trainForSiege
       ? siegeTrainingPolicy(['swordsman', 'spearman', 'archer'])
       : policy === treinarNoInverno

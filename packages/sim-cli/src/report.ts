@@ -533,6 +533,16 @@ export function toCsv(rows: HourRow[]): string {
 
 /** O que uma partida simulada mediu. As horas são reais, uma amostra ao fim de cada hora. */
 export type Summary = {
+  chapel: number;
+  relicsPlaced: number;
+  relicsRemoved: number;
+  vowDecisions: number;
+  challengedYears: number;
+  outpostsClaimed: number;
+  outpostsRepaired: number;
+  ancestralVaultSent: number;
+  hermitsRefugeSent: number;
+  firstFormationHour: number | null;
   siege: SiegeCounts;
   omens: number;
   fortressDay: number | null;
@@ -734,7 +744,24 @@ export function summarize(result: SimulationResult): Summary {
     ResourceId,
     number
   >;
+  const formation = result.events.find((event) => event.type === 'formationSaved');
+  const sentTo = (modelId: string) =>
+    result.events.filter(
+      (event) => event.type === 'expeditionSent' && event.data.modelId === modelId,
+    ).length;
   return {
+    chapel: result.finalState.settlement.buildings.chapel,
+    relicsPlaced: happened('relicPlaced'),
+    relicsRemoved: happened('relicRemoved'),
+    vowDecisions: happened('vowsTaken'),
+    challengedYears: result.events.filter(
+      (event) => event.type === 'vowsTaken' && event.data.vows !== '',
+    ).length,
+    outpostsClaimed: happened('outpostClaimed'),
+    outpostsRepaired: happened('outpostRepaired'),
+    ancestralVaultSent: sentTo('ancestralVault'),
+    hermitsRefugeSent: sentTo('hermitsRefuge'),
+    firstFormationHour: formation ? realHoursSpan(formation.atMs, options.timeScale ?? 1) : null,
     siege: { ...(last?.siege ?? noSieges()) },
     hours: rows.length,
     villagers: last?.villagers ?? 0,
@@ -1093,6 +1120,8 @@ export function formatSummary(result: SimulationResult, control?: SimulationResu
     raidsLine(summary),
     `Cerco: ${summary.siege.won + summary.siege.fallen} encerrados · ${summary.siege.won} vitórias (${summary.siege.glorious} gloriosas) · ${summary.siege.fallen} quedas · ${summary.siege.wavesWon} de ${summary.siege.wavesFought} ondas vencidas · ${summary.siege.militiaCalled} aldeões convocados`,
     guildLine(summary),
+    `Capela Nv${summary.chapel} · relíquias colocadas ${summary.relicsPlaced}, retiradas ${summary.relicsRemoved} · decisões de Votos ${summary.vowDecisions}, com desafio ${summary.challengedYears}`,
+    `Postos reivindicados ${summary.outpostsClaimed}, reparados ${summary.outpostsRepaired} · expedições à Câmara dos Ancestrais ${summary.ancestralVaultSent}, ao Refúgio do Eremita ${summary.hermitsRefugeSent}`,
     marketLine(summary),
     mastersLine(summary),
     `Fila ociosa: ${idleLine(summary)}`,

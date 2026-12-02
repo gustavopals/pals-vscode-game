@@ -36,12 +36,15 @@ describe('bot explorador', () => {
     // respondida, e a obra fica planejada nesta visita.
     expect(names(exploradorPolicies)).toEqual([
       'erguer a Guilda',
+      'escolher os Votos',
       'preparar o Cerco',
       'erguer a Paliçada',
       'seguir os objetivos',
       'erguer o Quartel',
       'treinar no inverno',
       'erguer a Torre',
+      'reparar e reivindicar postos',
+      'colocar as relíquias',
       'obra mais barata',
       'ampliar o estoque',
       'planejar automáticas',

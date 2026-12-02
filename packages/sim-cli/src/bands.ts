@@ -55,10 +55,16 @@ function measured(
 
 /**
  * Linha de base medida: 50 sementes por célula, em cada dificuldade. As faixas saem daqui, pela
- * regra de `SLACK`. **A rodada atual é o fechamento R1–R3 (2026-11-13), em
- * docs/balance-v0.4.md, seção 23**: Paliçada sem batalha quando segura (R1), lotes/fila
+ * regra de `SLACK`. **A rodada atual é a remedição da v0.5 (V5H-T1c, 2026-12-02), em
+ * docs/balance-v0.5.md**: os bots consideram a reserva de comida do inverno para o Voto e o
+ * custo da reivindicação para preservar a reserva de lenha. A seção registra os desvios que o
+ * autor aceitou após a remedição e as expectativas exatas cobradas nos testes. Em 2026-11-30
+ * (V5H-T1), a rodada com Capela, relíquias, Votos, postos e expedições lendárias nos bots mudou
+ * 46 das 72 células. A rodada anterior foi a da Fase C (2026-11-19,
+ * `week/3/*`) sobre o fechamento R1–R3 (2026-11-13), em
+ * docs/balance-v0.4.md, seção 23: Paliçada sem batalha quando segura (R1), lotes/fila
  * escalados (R2), vagas do Quartel escaladas (R3) e preparo militar desde o verão. A tropa
- * maior disputa braços e reservas, e as novas faixas registram também fome, frio e perdas
+ * maior disputa braços e reservas, e as faixas registram também fome, frio e perdas
  * por moral; não aprovam esses desvios nem a taxa de Vitória. A anterior (§22) tinha Cerco com ondas
  * por ano (1/3 e 2/3), preparo militar dos bots,
  * milícia, Queda, Crônica do Ano e catálogo com 59 cartas (lote 3 e Lobo Branco), sobre a medição
@@ -130,89 +136,86 @@ function measured(
  */
 // Colunas: população (menor e maior), Salão, horas de fome, horas de frio, madeira, pedra e ouro
 // parados, e a maior sequência desperdiçando um recurso, em horas de jogo.
-// Fechamento R1–R3 (2026-11-13): tropas preservadas e lotes/vagas pelo ritmo,
-// sobre o Cerco com ondas por ano (1/3 e 2/3) e o preparo militar dos bots,
-// milícia, Queda, Crônica do Ano e 59 cartas (lote 3 e Lobo Branco); 50 sementes por célula nas
-// três dificuldades. A medição, as violações anteriores e os limites estão em docs/balance-v0.4.md,
-// seção 23, "Fechamento após R1–R3".
+// Remedição v0.5 (V5H-T1c, 2026-12-02): estado v46, conteúdo 353136e056ff42a6,
+// 50 sementes por célula em cada dificuldade. Veja o antes/depois em docs/balance-v0.5.md.
 const MEASURED: Record<DifficultyId, Partial<Record<CellKey, Baseline>>> = {
   peasant: {
-    'week/3/preguicoso': measured([28, 39], 4, 0, 0, 4250, 4250, 15495, 66),
-    'week/3/regular': measured([6, 26], 5, 8, 8, 3810, 4198, 30491, 57),
-    'week/3/dedicado': measured([3, 9], 4, 0, 6, 5949, 3146, 37440, 15),
-    'week/3/explorador': measured([4, 28], 4, 8, 9, 2803, 5750, 21136, 54),
+    'week/3/preguicoso': measured([28, 39], 4, 0, 0, 4250, 4250, 15481, 75),
+    'week/3/regular': measured([5, 44], 4, 8, 8, 2750, 4870, 40752, 39),
+    'week/3/dedicado': measured([3, 9], 4, 0, 6, 5386, 3453, 35129, 15),
+    'week/3/explorador': measured([3, 41], 3, 8, 9, 2846, 5000, 22334, 54),
     'week/1/preguicoso': measured([25, 27], 2, 0, 0, 753, 2356, 2295, 32),
-    'week/1/regular': measured([14, 35], 5, 0, 0, 1328, 1585, 5909, 8),
-    'week/1/dedicado': measured([6, 49], 5, 0, 0, 2447, 2247, 14607, 2),
-    'week/1/explorador': measured([4, 44], 4, 0, 0, 3500, 1965, 6218, 8),
+    'week/1/regular': measured([14, 44], 5, 0, 0, 1998, 1241, 6125, 7),
+    'week/1/dedicado': measured([4, 44], 5, 0, 0, 2137, 1893, 12471, 2),
+    'week/1/explorador': measured([4, 39], 4, 0, 0, 3500, 1731, 5621, 8),
     'week/0.5/preguicoso': measured([28, 29], 3, 0, 0, 1511, 2000, 280, 4.5),
     'week/0.5/regular': measured([42, 43], 4, 0, 0, 931, 778, 2083, 2),
-    'week/0.5/dedicado': measured([42, 47], 4, 0, 0, 1162, 784, 1927, 0),
+    'week/0.5/dedicado': measured([42, 48], 4, 0, 0, 1162, 784, 1927, 0),
     'week/0.5/explorador': measured([42, 45], 4, 0, 0, 736, 876, 1989, 0.5),
     'year/3/preguicoso': measured([13, 13], 1, 0, 0, 514, 403, 470, 51),
     'year/3/regular': measured([7, 31], 2, 4, 7, 300, 597, 2076, 24),
-    'year/3/dedicado': measured([7, 53], 4, 0, 6, 1882, 1591, 5854, 15),
+    'year/3/dedicado': measured([7, 50], 4, 0, 6, 1533, 1428, 6458, 15),
     'year/3/explorador': measured([7, 32], 2, 4, 7, 305, 858, 1265, 24),
     'year/1/preguicoso': measured([25, 27], 2, 0, 0, 753, 2356, 2295, 32),
-    'year/1/regular': measured([14, 35], 5, 0, 0, 1328, 1585, 5909, 8),
-    'year/1/dedicado': measured([6, 49], 5, 0, 0, 2447, 2247, 14607, 2),
-    'year/1/explorador': measured([4, 44], 4, 0, 0, 3500, 1965, 6218, 8),
-    'year/0.5/preguicoso': measured([42, 48], 4, 0, 0, 3391, 2010, 5709, 7),
-    'year/0.5/regular': measured([14, 56], 5, 0, 0, 2765, 2292, 15533, 2.5),
-    'year/0.5/dedicado': measured([4, 44], 5, 0, 0, 1725, 2114, 13840, 0),
-    'year/0.5/explorador': measured([4, 54], 5, 0, 0, 2582, 2327, 15346, 3),
+    'year/1/regular': measured([14, 44], 5, 0, 0, 1998, 1241, 6125, 7),
+    'year/1/dedicado': measured([4, 44], 5, 0, 0, 2137, 1893, 12471, 2),
+    'year/1/explorador': measured([4, 39], 4, 0, 0, 3500, 1731, 5621, 8),
+    'year/0.5/preguicoso': measured([43, 52], 4, 0, 0, 4250, 1837, 4672, 8),
+    'year/0.5/regular': measured([14, 55], 5, 0, 0, 2964, 2170, 15750, 2),
+    'year/0.5/dedicado': measured([4, 34], 5, 0, 30, 1753, 1650, 11080, 0),
+    'year/0.5/explorador': measured([4, 59], 5, 0, 0, 3016, 2271, 16895, 3.5),
   },
   lord: {
     'week/3/preguicoso': measured([17, 35], 2, 0, 0, 3400, 3400, 10885, 126),
-    'week/3/regular': measured([5, 53], 4, 9, 14, 3043, 5200, 36325, 42),
-    'week/3/dedicado': measured([3, 17], 5, 0, 9, 4929, 4968, 46980, 24),
-    'week/3/explorador': measured([4, 24], 4, 13, 9, 4194, 4000, 24048, 51),
+    'week/3/regular': measured([8, 32], 4, 9, 15, 3400, 3856, 25049, 69),
+    'week/3/dedicado': measured([3, 15], 5, 3, 6, 4415, 4847, 52542, 18),
+    'week/3/explorador': measured([5, 34], 4, 14, 9, 3792, 3758, 32430, 33),
     'week/1/preguicoso': measured([24, 28], 3, 0, 0, 1414, 1814, 1031, 31),
-    'week/1/regular': measured([13, 51], 5, 0, 0, 2305, 1511, 8116, 6),
-    'week/1/dedicado': measured([5, 53], 5, 0, 0, 1812, 1813, 14557, 2),
-    'week/1/explorador': measured([5, 53], 4, 0, 0, 2339, 2116, 8789, 9),
+    'week/1/regular': measured([14, 52], 5, 0, 0, 3400, 1606, 7529, 7),
+    'week/1/dedicado': measured([5, 43], 5, 0, 0, 2479, 1352, 13821, 3),
+    'week/1/explorador': measured([5, 52], 4, 0, 0, 3154, 2182, 9014, 10),
     'week/0.5/preguicoso': measured([28, 29], 3, 0, 0, 1321, 1600, 268, 8),
     'week/0.5/regular': measured([42, 44], 4, 0, 0, 931, 764, 1983, 2),
     'week/0.5/dedicado': measured([42, 45], 4, 0, 0, 811, 670, 1867, 0.5),
     'week/0.5/explorador': measured([41, 45], 4, 0, 0, 764, 1000, 1992, 2),
     'year/3/preguicoso': measured([13, 13], 1, 0, 0, 500, 444, 427, 54),
     'year/3/regular': measured([12, 28], 3, 5, 7, 310, 954, 1907, 15),
-    'year/3/dedicado': measured([13, 49], 5, 0, 6, 1100, 1676, 6146, 15),
+    'year/3/dedicado': measured([13, 54], 5, 3, 6, 1294, 1577, 6576, 18),
     'year/3/explorador': measured([11, 28], 3, 7, 7, 630, 1001, 1605, 18),
     'year/1/preguicoso': measured([24, 28], 3, 0, 0, 1414, 1814, 1031, 31),
-    'year/1/regular': measured([13, 51], 5, 0, 0, 2305, 1511, 8116, 6),
-    'year/1/dedicado': measured([5, 53], 5, 0, 0, 1812, 1813, 14557, 2),
-    'year/1/explorador': measured([5, 53], 4, 0, 0, 2339, 2116, 8789, 9),
-    'year/0.5/preguicoso': measured([41, 49], 4, 0, 0, 3400, 1721, 6622, 8),
-    'year/0.5/regular': measured([14, 57], 4, 0, 0, 2680, 2154, 17124, 2.5),
-    'year/0.5/dedicado': measured([4, 43], 4, 0, 0, 1359, 1922, 15569, 2),
-    'year/0.5/explorador': measured([5, 61], 4, 0, 0, 2681, 2350, 17350, 3.5),
+    'year/1/regular': measured([14, 52], 5, 0, 0, 3400, 1606, 7529, 7),
+    'year/1/dedicado': measured([5, 43], 5, 0, 0, 2479, 1352, 13821, 3),
+    'year/1/explorador': measured([5, 52], 4, 0, 0, 3154, 2182, 9014, 10),
+    'year/0.5/preguicoso': measured([43, 52], 4, 0, 0, 3400, 2306, 6870, 8),
+    'year/0.5/regular': measured([7, 58], 4, 0, 3, 2609, 2246, 16044, 3),
+    'year/0.5/dedicado': measured([4, 51], 4, 0, 0, 1948, 1888, 16925, 0.5),
+    'year/0.5/explorador': measured([5, 59], 4, 0, 0, 3197, 2342, 14921, 4),
   },
   ironKing: {
-    'week/3/preguicoso': measured([16, 44], 2, 10, 0, 3200, 3200, 24932, 126),
-    'week/3/regular': measured([6, 34], 4, 8, 7, 2325, 3229, 46108, 63),
-    'week/3/dedicado': measured([5, 30], 5, 2, 5, 3509, 3663, 84446, 30),
-    'week/3/explorador': measured([5, 34], 4, 12, 7, 3330, 3446, 32757, 63),
+    'week/3/preguicoso': measured([16, 45], 2, 10, 0, 3200, 3200, 26940, 126),
+    'week/3/regular': measured([7, 36], 4, 8, 7, 2888, 3506, 40104, 36),
+    'week/3/dedicado': measured([6, 31], 5, 2, 4, 3534, 3618, 103321, 21),
+    'week/3/explorador': measured([3, 32], 4, 12, 11, 3680, 3680, 49652, 33),
     'week/1/preguicoso': measured([24, 27], 2, 0, 0, 688, 1488, 2567, 36),
-    'week/1/regular': measured([14, 44], 3, 0, 0, 1410, 1547, 5995, 9),
-    'week/1/dedicado': measured([10, 43], 4, 0, 0, 1623, 1688, 11073, 1),
-    'week/1/explorador': measured([5, 53], 4, 0, 0, 1727, 1531, 8932, 9),
+    'week/1/regular': measured([15, 44], 3, 0, 0, 1526, 1678, 5724, 6),
+    'week/1/dedicado': measured([10, 35], 4, 0, 0, 2083, 1473, 9227, 2),
+    'week/1/explorador': measured([5, 45], 4, 0, 0, 2094, 1616, 6869, 9),
     'week/0.5/preguicoso': measured([27, 28], 3, 0, 0, 1122, 1280, 266, 8.5),
     'week/0.5/regular': measured([39, 43], 4, 0, 0, 592, 651, 2098, 0.5),
-    'week/0.5/dedicado': measured([42, 49], 4, 0, 0, 866, 704, 1827, 0),
+    'week/0.5/dedicado': measured([42, 49], 4, 0, 0, 866, 704, 1880, 0),
     'week/0.5/explorador': measured([39, 45], 4, 0, 0, 679, 758, 1998, 0),
     'year/3/preguicoso': measured([13, 13], 2, 0, 0, 264, 510, 490, 60),
     'year/3/regular': measured([8, 36], 3, 4, 7, 297, 845, 1841, 15),
-    'year/3/dedicado': measured([19, 53], 4, 2, 4, 1106, 1749, 5483, 15),
+    'year/3/dedicado': measured([19, 49], 4, 2, 4, 1194, 1614, 5280, 15),
     'year/3/explorador': measured([8, 34], 3, 2, 7, 384, 822, 1706, 21),
     'year/1/preguicoso': measured([24, 27], 2, 0, 0, 688, 1488, 2567, 36),
-    'year/1/regular': measured([14, 44], 3, 0, 0, 1410, 1547, 5995, 9),
-    'year/1/dedicado': measured([10, 43], 4, 0, 0, 1623, 1688, 11073, 1),
-    'year/1/explorador': measured([5, 53], 4, 0, 0, 1727, 1531, 8932, 9),
-    'year/0.5/preguicoso': measured([40, 46], 4, 0, 0, 3180, 1971, 6233, 8.5),
-    'year/0.5/regular': measured([9, 56], 4, 0, 0, 1938, 1949, 17517, 2),
-    'year/0.5/dedicado': measured([4, 51], 4, 0, 0, 1864, 1556, 16202, 0),
-    'year/0.5/explorador': measured([5, 57], 5, 0, 9, 2551, 1962, 15895, 3),
+    'year/1/regular': measured([15, 44], 3, 0, 0, 1526, 1678, 5724, 6),
+    'year/1/dedicado': measured([10, 35], 4, 0, 0, 2083, 1473, 9227, 2),
+    'year/1/explorador': measured([5, 45], 4, 0, 0, 2094, 1616, 6869, 9),
+    'year/0.5/preguicoso': measured([41, 50], 4, 0, 0, 2720, 1760, 5899, 8.5),
+    'year/0.5/regular': measured([15, 59], 4, 0, 0, 1294, 1714, 17862, 2),
+    'year/0.5/dedicado': measured([5, 53], 4, 0, 0, 2076, 1750, 18014, 0),
+    'year/0.5/explorador': measured([5, 55], 5, 0, 0, 2860, 1821, 17464, 3),
   },
 };
 

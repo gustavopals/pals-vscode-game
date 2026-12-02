@@ -1,69 +1,66 @@
-import { deriveViewState, type EngineViewState as ViewState } from '@lotg/engine';
+import { deriveViewState, type GameState } from '@lotg/engine';
 import { describe, expect, it } from 'vitest';
 
-import { addHero, guildHall } from '../../../engine/src/test-helpers';
-import { enviarExpedicoes, enviarExpedicoesOusado } from './policies';
+import { accept, addHero, command, guildHall } from '../../../engine/src/test-helpers';
+import { enviarExpedicoes, enviarExpedicoesOusado, erguerGuilda } from './policies';
 import type { Act, Policy } from './types';
 
-const legendaryIds = ['ancestralVault', 'hermitsRefuge'];
-
-function guildView(unlocked: boolean, discovered: boolean): ViewState {
-  const state = guildHall(0, (draft) => {
+function readyTeam(guildLevel: number, chapelLevel: number): GameState {
+  return guildHall(0, (draft) => {
     draft.settlement.buildings.townHall = 5;
-    draft.settlement.buildings.guild = unlocked ? 4 : 1;
-    draft.settlement.buildings.chapel = unlocked ? 1 : 0;
+    draft.settlement.buildings.guild = guildLevel;
+    draft.settlement.buildings.chapel = chapelLevel;
     for (const classId of ['warrior', 'archer', 'mage', 'cleric'] as const) {
       addHero(draft, { classId, level: 10 });
     }
-    if (discovered) draft.map.discovered.push('ruins');
   });
-  return deriveViewState(state, state.lastProcessedAt);
 }
 
-async function ordersFrom(policy: Policy, view: ViewState) {
-  const orders: Array<{ type: Parameters<Act>[0]; payload: unknown }> = [];
+async function send(policy: Policy, state: GameState) {
   const act: Act = async (type, payload) => {
-    orders.push({ type, payload });
-    return view;
+    state = accept(state, command<Parameters<Act>[0]>(type, payload)).state;
+    return deriveViewState(state, state.lastProcessedAt);
   };
-  await policy.run(view, act);
-  return orders;
+  await policy.run(deriveViewState(state, state.lastProcessedAt), act);
+  return state.guild.expeditions.map((expedition) => expedition.modelId);
 }
 
-describe('as expedições da Fase B ficam fora das políticas até a Fase H', () => {
+describe('destinos lendários nas políticas da Guilda', () => {
+  it.each([0, 1])(
+    'considera a Capela Nv%d ao melhorar a Guilda de uma equipe que já cabe nas vagas',
+    async (chapel) => {
+      let state = readyTeam(3, chapel);
+      state.guild.heroes = state.guild.heroes.slice(0, 2);
+      const view = deriveViewState(state, 0);
+      expect(view.guild.slots).toBe(2);
+      const orders: string[] = [];
+      const act: Act = async (type, payload) => {
+        orders.push(type);
+        state = accept(state, command<Parameters<Act>[0]>(type, payload)).state;
+        return deriveViewState(state, state.lastProcessedAt);
+      };
+      await erguerGuilda.run(view, act);
+      expect(orders).toEqual(chapel ? ['startConstruction'] : []);
+    },
+  );
+
   for (const policy of [enviarExpedicoes, enviarExpedicoesOusado]) {
     describe(policy.name, () => {
       it.each([
-        { unlocked: false, discovered: false },
-        { unlocked: false, discovered: true },
-        { unlocked: true, discovered: false },
-        { unlocked: true, discovered: true },
-      ])(
-        'preserva o envio anterior com lendárias abertas=$unlocked e caminho descoberto=$discovered',
-        async ({ unlocked, discovered }) => {
-          const view = guildView(unlocked, discovered);
-          const legendary = view.guild.available.filter((offer) =>
-            legendaryIds.includes(offer.modelId),
-          );
-          expect(legendary).toHaveLength(2);
-          expect(legendary.every((offer) => offer.canSend === unlocked)).toBe(true);
-          const beforePhaseB = {
-            ...view,
-            guild: {
-              ...view.guild,
-              available: view.guild.available.filter(
-                (offer) => !legendaryIds.includes(offer.modelId),
-              ),
-            },
-          };
-          const previous = await ordersFrom(policy, beforePhaseB);
-          expect(previous).toHaveLength(1);
-          if (policy === enviarExpedicoesOusado && !discovered) {
-            expect(previous[0]?.payload).toMatchObject({ modelId: 'patrol' });
-          }
-          expect(await ordersFrom(policy, view)).toEqual(previous);
-        },
-      );
+        [1, 1],
+        [4, 0],
+      ])('respeita a oferta com Guilda Nv%d e Capela Nv%d', async (guild, chapel) => {
+        const state = readyTeam(guild, chapel);
+        const sent = await send(policy, state);
+        expect(sent.length).toBeGreaterThan(0);
+        expect(sent).not.toContain('ancestralVault');
+        expect(sent).not.toContain('hermitsRefuge');
+        if (policy === enviarExpedicoesOusado) expect(sent[0]).toBe('patrol');
+      });
+
+      it('envia equipes às duas lendárias pelas vagas da mesma visita', async () => {
+        expect(await send(policy, readyTeam(4, 1))).toEqual(['hermitsRefuge', 'ancestralVault']);
+      });
     });
   }
 });

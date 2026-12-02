@@ -36,16 +36,16 @@ describe('notícias na bancada', () => {
     expect(controller.route).toBe('fief');
   });
 
-  it('espera a aba voltar à vista para marcar Guerra e Cerco como lida', async () => {
+  it('espera a aba voltar à vista e marca Mundo e Legado', async () => {
     const { controller, store } = await opened();
-    if (controller.server.status === 'ready') controller.server.value.server = '0.4.0';
+    if (controller.server.status === 'ready') controller.server.value.server = '0.5.0';
     controller.setVisible(false);
     controller.navigate('news');
     await controller.markNewsRead();
     expect(store.get(newsSeenKey(ACCOUNT_ID))).toBeUndefined();
     controller.setVisible(true);
     await controller.markNewsRead();
-    expect(store.get(newsSeenKey(ACCOUNT_ID))).toBe('0.4.0');
+    expect(store.get(newsSeenKey(ACCOUNT_ID))).toBe('0.5.0');
   });
 
   it('sem conta ou confirmação do servidor, permite ler sem acender nem gravar selo', async () => {

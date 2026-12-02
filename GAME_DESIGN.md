@@ -1,7 +1,7 @@
 # Lords of the Guild — Game Design Document (GDD)
 
 > **Status:** design consolidado / base para desenvolvimento com agentes de código (Codex, Claude Code)  
-> **Versão do documento:** 0.10 (com a resposta do autor à D-39, de 2026-10-26: as incursões do roteiro dos dias 25 e 37 de jogo são leves e não ferem; o lote 2 de decisões da v0.4, decisões 15 a 24, aprovado pelo autor em 2026-10-23 no [ADR 0020](docs/decisions/0020-horda-cerco-e-cronica-do-ano.md), passa ao texto; na 0.9, as regras da v0.4 do lote 1 passam a dizer o que o ADR 0019 fixou, aprovado pelo autor em 2026-10-16 e ainda não implementado, e todo prazo escrito sem unidade passa a dizer "de jogo" ou "reais"; na 0.8, as regras da v0.3 passaram a dizer o que os ADRs 0017 e 0018 fixaram: relógios, soldo e atraso, Taverna, limite de heróis, poder em inteiros, ferimento e captura, expedições desta versão, Mercado, caravanas, Mestres e objetivos 11 a 16; aprovadas pelo autor em 2026-10-05, a maior parte em bloco, e ainda não implementadas. As regras da v0.2 são as dos ADRs 0013 a 0016, confirmadas na mesma data)\
+> **Versão do documento:** 0.11 (com as regras e a implementação da v0.5, "Mundo e Legado", fechadas pelo autor em 2026-11-17 no [ADR 0022](docs/decisions/0022-regras-da-v0.5.md), decisões D-1 a D-31, e entregues até o estado 46 e protocolo 4, incluindo as correções da revisão de risco V5H-T2b de 2026-11-30; na 0.10, a resposta do autor à D-39, de 2026-10-26: as incursões do roteiro dos dias 25 e 37 de jogo são leves e não ferem, e o lote 2 de decisões da v0.4, decisões 15 a 24, aprovado em 2026-10-23 no [ADR 0020](docs/decisions/0020-horda-cerco-e-cronica-do-ano.md), passou ao texto; na 0.9, o lote 1 da v0.4, [ADR 0019](docs/decisions/0019-ferro-exercito-formacoes-e-combate-na-v0.4.md), aprovado em 2026-10-16, e a indicação explícita de "de jogo" ou "reais" em todos os prazos; na 0.8, as regras da v0.3 nos ADRs [0017](docs/decisions/0017-regras-da-v0.3-herois-taverna-e-soldo.md) e [0018](docs/decisions/0018-expedicoes-mercado-mestres-e-cartas-na-v0.3.md), aprovadas em 2026-10-05; na 0.7, as regras da v0.2 nos ADRs 0013 a 0016)\
 > **Idioma:** português (Brasil)  
 > **Plataforma inicial:** app web no navegador, com aparência de editor de código (cliente) + servidor Node.js com PostgreSQL (contas e progresso online)  
 > **Gênero:** estratégia e gerenciamento medieval assíncrono, com RPG de guilda e batalhas táticas por formação  
@@ -37,6 +37,7 @@
 - Mudanças da 0.10 (lote 2 de decisões da v0.4, [ADR 0020](docs/decisions/0020-horda-cerco-e-cronica-do-ano.md), aprovado pelo autor em 2026-10-23 e **ainda não implementado**): §8.2, §8.3, §9.5, §10.6, §11.1 a §11.4, §12.2, §17.2 e o Apêndice B, no que dependia de "a decidir (ADR 0020)"; saiu o "Avançar para o Degelo" (§2.2, §11.4).
 - Mudanças da 0.9 (o lote 1 de decisões da v0.4, [ADR 0019](docs/decisions/0019-ferro-exercito-formacoes-e-combate-na-v0.4.md), aprovado pelo autor em 2026-10-16 e **ainda não implementado**; o lote 2, decisões 15 a 24, foi fechado depois, na 0.10): §4.2 e §4.3 (os relógios da guerra e a Hora da Vigília calculada pelo motor), §5.1, §5.2 e §5.9 (ferro, armas e o soldado), §6.1 a §6.3 (Quartel, Ferreiro, Guilda no nível 4 e as unidades dos tempos), §8.2 (a incursão sem exército), §9.1 a §9.3 (comandante, Lendário e Mina Abandonada), §10.2 a §10.5 e §10.8 (soldados, a batalha em inteiros, a prévia como ordem, as formações), §11.2 e §11.4, §13.5, §14.3, §14.9 e §14.11 (a Vigília no estado), §17.1 e §18.2; e, em todo o documento, "de jogo" ou "reais" onde havia uma duração sem unidade.
 - Correções da revisão independente da Fase D (V3D-T5, 2026-10-06), ainda na 0.8, **decididas pelo agente e à espera do autor** ([pendências da v0.3](docs/pendencias-v0.3.md), D-54 a D-72): §9.1 (os bônus dos itens de um herói somam entre si; quem volta do cativeiro não deve o atraso do soldo que correu com ele preso; dá para desistir de quem está em cativeiro) e §9.3 (o que cada rótulo de risco promete, nas três Posturas; a Patrulha que rende pouco; "Covil de Lobos"; um Resgate por cativo). O estado do jogo está na versão 20.
+- Mudanças da 0.11 (as regras e a implementação da v0.5, "Mundo e Legado", fechadas no [ADR 0022](docs/decisions/0022-regras-da-v0.5.md), decisões D-1 a D-31, com estado na versão 46 e protocolo na versão 4): §4.2 (a janela de 24 h reais dos Votos), §5.1, §5.7, §6.1 e §6.2 (Capela, relíquias e Postos Avançados), §8.1 (grade hexagonal de raio 5, quatro estados de névoa, revelação por Torre/Patrulha/expedição/Rastreador, Santuário, cenário Serra do Ferro e Postos Avançados com produção, dano e reparo), §9.3 e Apêndice D (expedições lendárias Câmara dos Ancestrais e Refúgio do Eremita no Ano 1, Osso de Lobo em `whiteWolfHunt` e oito relíquias com ativação na virada do dia), §10.3, §10.6, §11.2 e §11.5 (escala +10% por ano anterior, memória da Horda entre anos com 50% no primeiro plano de ondas, Trolls no Ano 2+, quatro Votos, semente visível/escolhida e Legado na conta em `legacy_ledger`), §11.6 (Temporadas semanais em Brasília UTC−3 fixo, ranking do Ano 1 sem contas `Bot `, leitura de Crônica do Ano e Legado creditado apenas no Ano 1 da Temporada), §14.1, §14.5, §14.6, §14.11, §16.2 e §17.1.
 
 ### Índice
 
@@ -200,7 +201,7 @@ O ritmo de 2× das versões anteriores deste documento saiu da lista: ninguém j
 
 Implementação: o motor roda em **tempo de jogo**; o servidor converte tempo real em tempo de jogo com um fator `timeScale` (3, 1 ou 0,5). Todos os valores deste documento estão no ritmo Normal. O ritmo é escolhido na criação da partida e não muda durante o ano.
 
-**Como os tempos deste documento se leem fora do ritmo Normal** (ADR 0013, decisão 1). Os prazos de regra são, salvo as exceções abaixo, **tempo de jogo** e escalam com o ritmo: a adaptação de ofício (1 dia de jogo, §5.4), os efeitos de moral "por N dias" (dias de jogo, §5.7), a cadência do Conselho (4 dias de jogo, §7.1), a duração de obras e de recrutamento. O que este documento escreve como "2 h" de uma regra dessas são 2 h reais no ritmo Normal e 40 min no Rápido. São **tempo real**, iguais em qualquer ritmo, os prazos que dependem de uma pessoa voltar a tempo ([ADR 0016](docs/decisions/0016-respostas-do-autor-as-pendencias-da-v0.2.md)): a expiração da carta do Conselho (24 h reais, §7.1); na fome, a carência e o passo da deserção (12 h e 2 h reais) e a janela em que a fome que reabre é a mesma (2 h reais, §5.6); e a antecedência do aviso da Torre de Vigia (1 h e 2 h reais, §8.2). `[v0.3]` Entram na lista a espera da encruzilhada de uma expedição (12 h reais, §9.2) e os prazos do soldo em atraso (12 h, 24 h e 2 h reais, §9.1); o resto da v0.3 é tempo de jogo: o soldo por hora, os ferimentos, a rotação da Taverna, o festival, a duração dos nós, a viagem da caravana e o dia do Mercado ([ADR 0017](docs/decisions/0017-regras-da-v0.3-herois-taverna-e-soldo.md), decisões 1 e 3). `[v0.4]` **Os relógios da guerra** ([ADR 0019](docs/decisions/0019-ferro-exercito-formacoes-e-combate-na-v0.4.md), decisão 12): tudo é **tempo de jogo** (o treino, a forja, o reparo, a viagem do exército e da sabotagem, os presságios, a Fortaleza), com **duas exceções em tempo real**, as que dependem de uma pessoa estar presente: a **Hora da Vigília**, que é hora local (§4.3), e o **intervalo de 60 min reais entre as ondas do cerco**, a janela de trocar a formação (§11.2). A antecedência do aviso da Torre de Vigia nos níveis 3 a 5 e o prazo das demais decisões do cerco ficam **a decidir (ADR 0020)**. No conteúdo, constantes em tempo de jogo terminam em `Ms` e as de tempo real, em `RealMs`; o motor só conhece tempo de jogo, e um prazo real é convertido com `settings.timeScale`. Por isso "as mesmas ordens nos mesmos instantes de jogo dão o mesmo feudo em qualquer ritmo" vale para tudo, menos para esses prazos e para a aceitação de ordens limitada pelos tetos de lote e vagas por ritmo (§5.2 e §10.2, R2 de 2026-11-09 e R3 de 2026-11-11).
+**Como os tempos deste documento se leem fora do ritmo Normal** (ADR 0013, decisão 1). Os prazos de regra são, salvo as exceções abaixo, **tempo de jogo** e escalam com o ritmo: a adaptação de ofício (1 dia de jogo, §5.4), os efeitos de moral "por N dias" (dias de jogo, §5.7), a cadência do Conselho (4 dias de jogo, §7.1), a duração de obras e de recrutamento. O que este documento escreve como "2 h" de uma regra dessas são 2 h reais no ritmo Normal e 40 min no Rápido. São **tempo real**, iguais em qualquer ritmo, os prazos que dependem de uma pessoa voltar a tempo ([ADR 0016](docs/decisions/0016-respostas-do-autor-as-pendencias-da-v0.2.md)): a expiração da carta do Conselho (24 h reais, §7.1); na fome, a carência e o passo da deserção (12 h e 2 h reais) e a janela em que a fome que reabre é a mesma (2 h reais, §5.6); e a antecedência do aviso da Torre de Vigia (1 h e 2 h reais, §8.2). `[v0.3]` Entram na lista a espera da encruzilhada de uma expedição (12 h reais, §9.2) e os prazos do soldo em atraso (12 h, 24 h e 2 h reais, §9.1); o resto da v0.3 é tempo de jogo: o soldo por hora, os ferimentos, a rotação da Taverna, o festival, a duração dos nós, a viagem da caravana e o dia do Mercado ([ADR 0017](docs/decisions/0017-regras-da-v0.3-herois-taverna-e-soldo.md), decisões 1 e 3). `[v0.4]` **Os relógios da guerra** ([ADR 0019](docs/decisions/0019-ferro-exercito-formacoes-e-combate-na-v0.4.md), decisão 12): tudo é **tempo de jogo** (o treino, a forja, o reparo, a viagem do exército e da sabotagem, os presságios, a Fortaleza), com **duas exceções em tempo real**, as que dependem de uma pessoa estar presente: a **Hora da Vigília**, que é hora local (§4.3), e o **intervalo de 60 min reais entre as ondas do cerco**, a janela de trocar a formação (§11.2). A antecedência do aviso da Torre de Vigia nos níveis 3 a 5 e o prazo das demais decisões do cerco ficam **a decidir (ADR 0020)**. `[v0.5]` Entra como prazo em **tempo real** a janela de **24 h reais** para escolher os Votos do ano (na criação da partida e do fim do Cerco até 24 h reais após a virada anual, §11.5; [ADR 0022](docs/decisions/0022-regras-da-v0.5.md), D-17); a obra da Capela (30 min de jogo), as expedições lendárias e a fundação de Posto Avançado (45 min de jogo) são tempo de jogo, enquanto o calendário semanal da Temporada (§11.6, D-26) corre no relógio do servidor em Brasília (UTC−3 fixo). No conteúdo, constantes em tempo de jogo terminam em `Ms` e as de tempo real, em `RealMs`; o motor só conhece tempo de jogo, e um prazo real é convertido com `settings.timeScale`. Por isso "as mesmas ordens nos mesmos instantes de jogo dão o mesmo feudo em qualquer ritmo" vale para tudo, menos para esses prazos e para a aceitação de ordens limitada pelos tetos de lote e vagas por ritmo (§5.2 e §10.2, R2 de 2026-11-09 e R3 de 2026-11-11).
 
 **De onde vem o padrão** (ADR 0013, decisão 2a). O corpo de `POST /games` sem `timeScale` usa `GAME_TIME_SCALE`, a configuração do servidor (3 em produção, 1 nos testes); sem `difficulty`, usa `lord`. Com os campos, valem os valores enviados, que têm de estar entre os do conteúdo (`400 VALIDATION` se não estiverem). As opções das boas-vindas (rótulos, descrições e padrões) chegam ao app por `GET /v1/catalog` (§14.5): o app não escreve número de regra.
 
@@ -327,6 +328,7 @@ moral = 50
       + ajustes de cartas (duram os dias de jogo que a carta disser)
       + 5 × nível da Taverna                                     [v0.3]
       + 15 durante festival (dura 24 h de jogo)                  [v0.3]
+      + 5 com a Capela erguida (§6.1)                            [v0.5]
       → limitar entre 0 e 100
 ```
 
@@ -833,7 +835,7 @@ Após o cerco, até o fim do inverno: reparos com desconto, luto (moral −10 po
 - **Legado:** pontos ganhos pela pontuação do ano e por Feitos (multiplicados pelos Votos; ADR 0022, D-18), somados na conta (`legacy_ledger`) e visíveis na aba Reino. Na `[v0.5]`, o único desbloqueio permanente de conta liberado por Legado é o cenário **Serra do Ferro** (`ironRidge`, exige **200 pontos de Legado** na conta, conferidos pelo servidor em `POST /games` sem descontar pontos; `GET /v1/catalog` envia rótulo, descrição, custo e motivo de bloqueio, e a criação mostra a opção trancada enquanto faltar Legado); os **Votos** são livres, e os demais cenários (Vale das Brumas, Costa Salgada), novas classes de herói, novos tipos de unidade e estilos de Crônica ficam para a `[v0.6]` ([ADR 0022](docs/decisions/0022-regras-da-v0.5.md), D-18).
 - **Votos:** modificadores escolhidos do fim do Cerco até **24 h reais** depois da virada do ano (ou na criação de partida nova; sem resposta, nenhum Voto; ADR 0022, D-17) que aumentam a dificuldade e o Legado: "Sem muralhas" (+40%), "Horda astuta (astúcia 0,8)" (+25%), "Comida escassa (×0,8)" (+20%) e "Heróis mortais" (+35%). "Inverno longo (2 dias de jogo)" (+30%) fica para a `[v0.6]`, e Voto que a dificuldade escolhida já impõe (astúcia e morte em Rei de Ferro) não é oferecido (ADR 0022, D-16).
   A escolha é única por **ano de destino**, inclusive ao escolher nenhum Voto. A escolha no rescaldo vale na virada; os Votos correntes continuam até ela. Sem muralhas desativa a proteção da Paliçada e o HP nas batalhas, conserva a estrutura e impede novos reparos; a Torre continua ativa. Horda astuta muda só a astúcia para 4/5. Comida escassa aplica 4/5 só à produção de comida. Heróis mortais usa as situações de morte de Rei de Ferro; os demais ferimentos conservam suas regras.
-  Os bônus de Legado **somam**: os quatro dão +120%, fator 220/100 com piso inteiro. A pontuação anual já inclui os pontos dos Feitos e não os soma duas vezes. O evento `yearEnded` só acrescenta `vows` e `legacy` quando há Votos ativos; sem eles conserva os dados anteriores. A soma na conta pertence à Fase D. Na criação, a visão inicial oferece os Votos e a ordem `takeVows` registra a escolha, sem campo novo em `POST /games`.
+  Os bônus de Legado **somam**: os quatro dão +120%, fator 220/100 com piso inteiro. A pontuação anual já inclui os pontos dos Feitos e não os soma duas vezes. O evento `yearEnded` só acrescenta `vows` e `legacy` quando há Votos ativos; sem eles conserva os dados anteriores. Ao gravar o evento, o servidor credita `legacy ?? score` na tabela `legacy_ledger` da conta (§14.6), uma vez por partida e ano (na Temporada, só o Ano 1), e expõe o total em `GET /v1/stats` (`me.legacy`) e na aba Reino. Na criação, a visão inicial oferece os Votos e a ordem `takeVows` registra a escolha, sem campo novo em `POST /games`.
 - **Anos seguintes:** o feudo continua (edifícios, heróis, exército), com ondas +10% por ano anterior sobre o fator do ano (ADR 0022, D-13) e **Trolls** a partir do Ano 2 (o **Necromante** fica para a `[v0.6]`, ADR 0022, D-15); as expedições lendárias abrem já no Ano 1 com Capela e Guilda Nv4 (ADR 0022, D-7). A Horda **lembra** da última formação do ano anterior com **50% de peso, só no primeiro plano de ondas do ano** (ADR 0022, D-14).
 - **Semente da partida:** toda partida pessoal tem uma semente visível e pode ser criada com semente escolhida em produção (na Temporada, a semente fica escondida até o ranking fechar; ADR 0022, D-19, D-27). Duas partidas com a mesma semente e o mesmo ritmo têm o mesmo mapa, as mesmas cartas elegíveis e a mesma Horda base. Permite "desafios da semana" entre amigos.
 
@@ -1080,8 +1082,8 @@ Já governa um feudo em outra máquina?   [ Entrar com GitHub ]   [ Usar Código
 │  job horário: avança partidas paradas                                      │
 └────────────────────────────┬──────────────────────────────────────────────┘
                              ▼
-            PostgreSQL 16  (accounts · sessions · refresh_tokens · games JSONB ·
-                            commands · game_events · chronicles)
+            PostgreSQL 16  (accounts · sessions · refresh_tokens · seasons · games JSONB ·
+                            commands · game_events · legacy_ledger · chronicles)
 ```
 
 Princípios:
@@ -1141,15 +1143,15 @@ Endpoints (`/v1`, JSON; erros no formato `{ code, message, details? }`):
 | `POST /auth/refresh` | Rotaciona o token na mesma sessão; detecta reuso de qualquer antecessor | refresh |
 | `POST /auth/logout` | Revoga a sessão desta máquina | sessão |
 | `GET /me` · `PATCH /me` · `DELETE /me` | Perfil · renomear · bloquear a conta imediatamente e agendar exclusão definitiva (§14.7) | sessão |
-| `GET /games` · `POST /games` | Lista partidas · cria uma (`{ settlementName, difficulty, timeScale, vigilHourLocal, timezone, vows? }`). A partir da v0.2, `difficulty` e `timeScale` valem como enviados e têm de estar entre os valores do conteúdo (`400 VALIDATION` se não estiverem); sem `timeScale`, vale `GAME_TIME_SCALE`, e sem `difficulty`, `lord` (§4.2). Na v0.1 o ritmo era o do servidor e o `timeScale` enviado era ignorado | sessão |
+| `GET /games` · `POST /games` | Lista partidas · cria uma (`{ settlementName, timezone, vigilHourLocal, difficulty?, timeScale?, replaceActive?, seed?, scenario? }`). A partir da v0.2, `difficulty` e `timeScale` valem como enviados e têm de estar entre os valores do conteúdo (`400 VALIDATION` se não estiverem); sem `timeScale`, vale `GAME_TIME_SCALE`, e sem `difficulty`, `lord` (§4.2). Na `[v0.5]`, `seed` pode ser escolhida em produção (D-19) e `scenario` seleciona o cenário do mapa (`standard` ou `ironRidge`, exigindo 200 de Legado na conta, D-18); os Votos são escolhidos pelo comando `takeVows`, sem campo em `POST /games` | sessão |
 | `GET /games/:id/view` | Avança até agora e devolve `{ view, stateVersion }`; ETag da representação completa e `304` apenas se ela não mudou (§14.8) | sessão |
 | `POST /games/:id/commands` | Aplica `{ commandId, type, payload }`; grava status e corpo da resposta para reenvio idempotente na mesma partida (§14.8) | sessão |
 | `GET /games/:id/events?after=<seq>` | Eventos para notificações (obras, encruzilhadas, cartas, incursões, cerco) | sessão |
 | `POST /games/:id/battle-preview` | Conselho de Guerra: 200 simulações com a névoa aplicada | sessão |
-| `GET /games/:id/chronicle?year=` · `GET /games/:id/chronicle.md` | Crônica estruturada · Markdown pronto para abrir no editor. As viradas de dia e o fecho diário do desperdício não entram na Crônica; continuam em `GET /events` (ADRs [0007](docs/decisions/0007-cronica-sem-viradas-de-dia.md) e [0015](docs/decisions/0015-cronica-sem-o-fecho-diario-do-desperdicio.md)) | sessão |
-| `GET /catalog` | Catálogos estáticos de conteúdo (ETag e `304`). **Passa a existir na v0.2**, com as opções de nova partida: `{ contentHash, newGame: { difficulties: [{ id, label, description, recommended }], paces: [{ timeScale, label, description, hint, recommended }], defaults: { difficulty, timeScale } } }` ([ADR 0013](docs/decisions/0013-regras-da-v0.2-tempo-ritmo-migracao-e-economia.md), decisão 2a). `recommended` é a marca do conteúdo (Senhor e Rápido); `defaults` é o que as boas-vindas trazem marcado: `lord` e o `GAME_TIME_SCALE` do servidor quando ele é um dos ritmos oferecidos (senão, o recomendado). Os fatores de regra de cada dificuldade não saem no catálogo. Não existia na v0.1, em que o `ViewState` já trazia tudo o que o app exibia | — |
+| `GET /games/:id/chronicle?year=` · `GET /games/:id/chronicle.md` · `GET /games/:id/years/:year/chronicle.md` | Crônica estruturada · Markdown geral e Crônica do Ano pronta para abrir no editor. As viradas de dia, o fecho diário do desperdício e nós sem falha de expedição não entram na Crônica; continuam em `GET /events` (ADRs [0007](docs/decisions/0007-cronica-sem-viradas-de-dia.md) e [0015](docs/decisions/0015-cronica-sem-o-fecho-diario-do-desperdicio.md)) | sessão |
+| `GET /catalog` | Catálogos estáticos de conteúdo (ETag e `304`). **Passa a existir na v0.2**, com as opções de nova partida: `{ contentHash, newGame: { difficulties: [{ id, label, description, recommended }], paces: [{ timeScale, label, description, hint, recommended }], scenarios?: [{ id, label, description, legacyCost, costLabel, lockedReason, recommended }], defaults: { difficulty, timeScale, scenario? } } }` ([ADR 0013](docs/decisions/0013-regras-da-v0.2-tempo-ritmo-migracao-e-economia.md), decisão 2a; `[v0.5]` acrescenta `scenarios` e `defaults.scenario`, D-18). `recommended` é a marca do conteúdo (Senhor, Rápido e Terras do Feudo); `defaults` é o que as boas-vindas trazem marcado: `lord`, o `GAME_TIME_SCALE` do servidor quando ele é um dos ritmos oferecidos (senão, o recomendado) e `standard`. Os fatores de regra de cada dificuldade e os pesos de terreno não saem no catálogo. Não existia na v0.1, em que o `ViewState` já trazia tudo o que o app exibia | — |
 | `GET /health` · `GET /version` | Saúde (inclui o banco) · versão do servidor, hash do conteúdo e o que está ligado (`features.githubDevice`, verdadeiro quando há `GITHUB_CLIENT_ID`; [ADR 0010](docs/decisions/0010-version-informa-o-que-esta-ligado.md)) | — |
-| `GET /seasons/current` · `GET /leaderboard?season=<id>` | Temporada da semana e ranking `[v0.5]` | sessão |
+| `GET /seasons/current` · `POST /seasons/current/join` · `GET /leaderboard?season=<id>` | Temporada da semana, entrada na Temporada e ranking `[v0.5]` | sessão |
 | `GET /seasons/:id/chronicles/:position` | Crônica do Ano 1 do feudo listado naquela posição `[v0.5]` | sessão de participante |
 
 Regras:
@@ -1162,29 +1164,37 @@ Regras:
 ### 14.6 Banco de dados (PostgreSQL 16)
 
 ```sql
-accounts     (id uuid pk, display_name text, github_id text unique null,
-              recovery_code_hash text unique null, created_at, last_seen_at, deleted_at null)
-sessions     (id uuid pk, account_id fk, device_label text,
-              created_at, expires_at, revoked_at null)
+accounts       (id uuid pk, display_name text, github_id text unique null,
+                recovery_code_hash text unique null, ranking_listed boolean,
+                created_at, last_seen_at, deleted_at null)
+sessions       (id uuid pk, account_id fk, device_label text,
+                created_at, expires_at, revoked_at null)
 refresh_tokens (token_hash text pk, session_id fk, created_at, used_at null)
-games        (id uuid pk, account_id fk, status text,            -- active | archived
-              seed text, difficulty text, time_scale numeric, timezone text, vigil_hour smallint,
-              schema_version int, state jsonb, state_version bigint,
-              last_processed_at timestamptz, created_at, updated_at)
-commands     (game_id fk, id uuid,                              -- id = commandId; escopo: partida
-              account_id fk, seq bigint, type text, payload jsonb, request_hash text,
-              server_time timestamptz, result text, error_code text null,
-              response_status smallint, response_body jsonb,
-              pk (game_id, id), unique (game_id, seq))
-game_events  (game_id fk, seq bigint, at timestamptz, kind text, payload jsonb, pk (game_id, seq))
-chronicles   (game_id fk, year int, summary jsonb, score int, result text, created_at, pk (game_id, year))
+seasons        (id uuid pk, code text unique, starts_at timestamptz unique,
+                join_ends_at timestamptz, ends_at timestamptz, seed text,
+                difficulty text, time_scale numeric, status text,             -- open | closed [v0.5]
+                closed_at timestamptz null, created_at)
+games          (id uuid pk, account_id fk, season_id uuid fk null,            -- null = pessoal [v0.5]
+                status text,                                                  -- active | archived
+                seed text, difficulty text, time_scale numeric, timezone text, vigil_hour smallint,
+                schema_version int, state jsonb, state_version bigint,
+                last_processed_at timestamptz, created_at, updated_at)
+commands       (game_id fk, id uuid,                                          -- id = commandId; escopo: partida
+                account_id fk, seq bigint, type text, payload jsonb, request_hash text,
+                server_time timestamptz, result text, error_code text null,
+                response_status smallint, response_body jsonb,
+                pk (game_id, id), unique (game_id, seq))
+game_events    (game_id fk, seq bigint, at timestamptz, kind text, payload jsonb, pk (game_id, seq))
+legacy_ledger  (account_id fk, game_id fk, year int, points int,              -- [v0.5]
+                unique (game_id, year))
+chronicles     (game_id fk, year int, summary jsonb, score int, result text, created_at, pk (game_id, year))
 ```
 
 - O `GameState` inteiro fica em `games.state` (JSONB). Colunas espelhadas (`status`, `last_processed_at`, `account_id`) servem às consultas e ao job horário. Crônica e eventos ficam em tabelas próprias para o estado quente permanecer pequeno (meta: menos de 150 KB por partida).
 - `commands` guarda tanto o log para replay quanto o recibo de idempotência: `result` = `accepted | rejected`, `request_hash`, `response_status` e `response_body` são obrigatórios. Na v0.1, esses registros permanecem enquanto a partida existir, inclusive arquivada; não há expurgo por idade que permita executar novamente um UUID antigo. Exclusão da conta remove os recibos em cascata.
 - Cada `sessions.id` identifica uma família de refresh tokens de uma máquina. `refresh_tokens` conserva todos os hashes dessa família até a expiração da sessão ou exclusão da conta; índice único parcial em `session_id where used_at is null` permite no máximo um token não utilizado por família. A validade também depende de `sessions.expires_at`, `revoked_at` e `accounts.deleted_at`.
-- Todas as relações de propriedade usam `ON DELETE CASCADE`: conta → sessões → refresh tokens; conta → partidas → comandos/eventos/Crônicas; conta → comandos. `accounts.recovery_code_hash` permite busca única do HMAC do Código do Reino, nunca do código em claro.
-- **Uma partida ativa por conta** na v0.1. Anos encerrados viram linhas em `chronicles` e a partida segue no mesmo registro (Ano 2, 3…). Começar outra partida arquiva a atual.
+- Todas as relações de propriedade usam `ON DELETE CASCADE`: conta → sessões → refresh tokens; conta → partidas → comandos/eventos/Crônicas/`legacy_ledger`; conta → comandos/`legacy_ledger` (`games.season_id` usa `ON DELETE RESTRICT` contra `seasons`). `accounts.recovery_code_hash` permite busca única do HMAC do Código do Reino, nunca do código em claro.
+- **Uma partida ativa por conta** até a v0.4; na `[v0.5]` (`0003_seasons.sql`, D-25), dois índices únicos parciais (`games_one_active_personal_per_account` e `games_one_per_account_season`) permitem coexistirem uma partida pessoal ativa (`season_id is null`) e uma partida por Temporada (`season_id is not null`). A Crônica do Ano é montada sob demanda a partir de `game_events` e do evento `yearEnded` (`GET /games/:id/years/:year/chronicle.md`, [ADR 0020](docs/decisions/0020-horda-cerco-e-cronica-do-ano.md), decisão 22), e a partida segue no mesmo registro (Ano 2, 3…). Começar outra partida pessoal arquiva a atual; a da Temporada é arquivada ao fechar o ranking semanal.
 - Migrações versionadas em SQL (`deploy/migrations/0001_init.sql`, …), aplicadas no arranque do servidor com lock de migração. A forma do `GameState` não é esquema do banco: `schema_version` espelha o `schemaVersion` gravado dentro do estado, e quem migra o estado é o motor (§15.4).
 - Backup: `pg_dump` diário com retenção de 14 dias, agendado na plataforma de hospedagem (§14.13); restauração ensaiada em um banco descartável e registrada em `deploy/README.md`.
 
@@ -1234,7 +1244,8 @@ type UnitType = 'spearman' | 'swordsman' | 'archer' | 'knight' | 'shieldbearer' 
 type Wing = 'left' | 'center' | 'right'; type Row = 'front' | 'back';
 
 type GameState = {
-  schemaVersion: number;
+  schemaVersion: number;                                     // 46 na `[v0.5]`
+  vows: { year: number; taken: VowId[]; nextTaken: VowId[] | null; closesAtMs: number };  // `[v0.5]`, estado 44
   seed: string;
   settings: { settlementName: string; timezone: string; vigilHourLocal: number;
               difficulty: 'peasant' | 'lord' | 'ironKing'; timeScale: 3 | 1 | 0.5 };  // não mudam durante o ano (a hora e o fuso da Vigília podem mudar, só para o que ainda não foi marcado)
@@ -1256,7 +1267,8 @@ type GameState = {
     craftExperience: Record<Building, number>;                 // só os edifícios produtivos; 0 – 100 (§5.4)
     craftMasteredYear: Record<Building, number>;               // ano da última vez em que o ofício chegou a 100; 0 = nunca
     adaptation: Array<{ building: Building; count: number; untilMs: number }>;  // coortes em adaptação, em ordem de término
-    buildings: Record<Building, number>;
+    buildings: Record<Building, number>;                     // inclui `chapel` na `[v0.5]`, estado 43
+    relics: Array<{ defId: RelicId; placed: boolean; effectiveFromMs: number | null }>;  // `[v0.5]`, estado 43
     wallHp: Record<Wing, number>;
     constructionQueues: Array<null | { building: Building; targetLevel: number; startedAtMs: number; finishesAtMs: number; isRepair?: boolean }>;
     planned: Array<{ building: Building; targetLevel: number; autoStart: boolean }>;
@@ -1285,14 +1297,14 @@ type GameState = {
   army: { units: Record<UnitType, number>; trainingQueue: Array<{ unit: UnitType; remaining: number; finishesAtMs: number }>;
           formations: Array<{ id: string; name: string; slots: Record<`${Wing}:${Row}`, null | { unit: UnitType; count: number }>; commanders: Record<Wing, string | null> }>;
           activeDefenseId: string | null; siegePlan: Record<1 | 2 | 3, string | null> };
-  horde: { memory: Array<Record<UnitType, number>>; scheduledRaids: Array<{ atMs: number; kind: 'scripted' | 'threat' | 'siegeWave'; wave?: 1 | 2 | 3; composition?: EnemyComposition }>; sabotages: number; omens: Omen[] };
+  horde: { memory: Array<Record<UnitType, number>>; previousYearFormation: Record<UnitType, number> | null; scheduledRaids: Array<{ atMs: number; kind: 'scripted' | 'threat' | 'siegeWave'; wave?: 1 | 2 | 3; composition?: EnemyComposition }>; sabotages: number; omens: Omen[] };
        // `[v0.2]`: só `scheduledRaids: Array<{ id: string; atMs: number; kind: 'scripted' | 'threat'; enemy: 'wolves'; size: 'light' | 'medium'; announcedAtMs: number | null }>`,
-       // em ordem de chegada: no máximo uma sorteada por vez, e a do roteiro nasce com a partida
+       // em ordem de chegada: no máximo uma sorteada por vez, e a do roteiro nasce com a partida; `[v0.5]`, estado 44: `previousYearFormation` (50% no primeiro plano de ondas)
   market: { prices: Record<Exclude<Resource, 'gold' | 'weapons'>, number>; tradedToday: Record<Resource, number>; caravans: Caravan[] };
        // `[v0.3]`, desde V3E-T1: `{ prices; previousPrices; quoteDay; tradedToday }`, só com comida, madeira e pedra: o preço de hoje
        // e o de antes do último passeio (milésimos de ouro por unidade), o dia de jogo da cotação e o que já foi negociado nele
   objectives: { active: string[]; completed: string[] };
-  legacy: { points: number; unlocked: string[]; vows: string[] };
+  // Na implementação da `[v0.5]`, os Votos ficam em `state.vows` (acima) e os pontos de Legado da conta, na tabela `legacy_ledger` do servidor (§14.6).
   stats: Record<string, number>;
 };
 ```
@@ -1440,7 +1452,7 @@ O servidor já guarda comandos e eventos. Métricas de balanceamento (sessões p
 - **v0.2:** o estoque para no cap e o painel mostra "cheio em"; uma carta aparece a cada 4 dias de jogo (8 h reais no ritmo Normal) e expira em 24 h reais, em qualquer ritmo, com a opção automática da dificuldade; uma cadeia de 3 cartas funciona ponta a ponta; a incursão de lobos do dia 16 de jogo do ano 1 (o dia real 2 no ritmo Normal) acontece offline e aparece no Relatório; a troca de ofício reduz a produção por 1 dia de jogo (2 h reais no ritmo Normal); dificuldade e ritmo são escolhidos na criação. Os tempos se leem como na §4.2: tudo em tempo de jogo, escalando com o ritmo, menos a expiração da carta ([ADR 0013](docs/decisions/0013-regras-da-v0.2-tempo-ritmo-migracao-e-economia.md), decisão 1; [ADR 0014](docs/decisions/0014-conselho-e-ameaca-na-v0.2.md), decisão 1). "O estoque para no cap" vale para comida, madeira e pedra, não para o ouro nem para o estoque herdado de uma partida migrada (§5.5).
 - **v0.3:** o primeiro herói chega pela carta do dia 13 de jogo do ano 1 (o dia real 2 no ritmo Normal); uma expedição para na encruzilhada, notifica, e após 12 h reais sem resposta, em qualquer ritmo, segue a Postura; o relatório narra nó a nó; o Mercado respeita o volume diário; uma caravana pode ser emboscada.
 - **v0.4:** uma formação salva defende offline; a prévia e a batalha real usam o mesmo código (golden test); a Horda altera a composição em resposta à última formação (teste determinístico); o cerco ocorre na Hora da Vigília com 3 ondas, 60 min reais entre elas, e Plano de Batalha; a Crônica do Ano é gerada e exportável em Markdown; o perfil Regular do `sim-cli` fica em 65–80% de Vitória.
-- **v0.5:** mapa hexagonal com névoa em 4 estados (Desconhecido, Avistado, Explorado e Reivindicado; [ADR 0022](docs/decisions/0022-regras-da-v0.5.md), D-21); posto avançado produz; Legado e Votos aplicados ao Ano 2; duas partidas com a mesma semente geram o mesmo mapa e as mesmas cartas elegíveis; uma Temporada abre toda segunda-feira, aceita entradas até terça e publica o ranking ao fim da semana.
+- **v0.5:** mapa hexagonal com névoa em 4 estados (Desconhecido, Avistado, Explorado e Reivindicado; [ADR 0022](docs/decisions/0022-regras-da-v0.5.md), D-21); posto avançado produz; Legado e Votos aplicados ao Ano 2; duas partidas com a mesma semente geram o mesmo mapa e as mesmas cartas elegíveis; uma Temporada abre toda segunda-feira, aceita entradas até terça e publica o ranking ao fim da semana. Regras e escopo no [ADR 0022](docs/decisions/0022-regras-da-v0.5.md) (decisões D-1 a D-31); entregas e limites em [relatorio-v0.5.md](docs/relatorio-v0.5.md); provas por critério em [acceptance-v0.5.md](docs/acceptance-v0.5.md).
 
 ---
 
@@ -1470,7 +1482,7 @@ O servidor já guarda comandos e eventos. Métricas de balanceamento (sessões p
 | Estado inteiro em JSONB + log de comandos | Tabelas normalizadas por subsistema | O motor é a fonte de verdade e muda a cada versão; JSONB evita migração de esquema a cada mecânica, e o log dá replay e auditoria |
 | Avanço preguiçoso por requisição + job horário | Loop de simulação contínuo no servidor | Custo zero sem ninguém jogando, reinícios sem efeito e o mesmo resultado em qualquer horário de cálculo |
 | Fastify + Drizzle + zod compartilhado | NestJS; Express; Prisma | Menos camadas para um time pequeno ou um agente; validação e tipos vêm do mesmo pacote `protocol` |
-| Uma partida ativa por conta; anos sucessivos no mesmo registro | Várias partidas paralelas | Simplifica ranking, cache e a pergunta "qual feudo abrir" |
+| Uma partida ativa por conta (duas na `[v0.5]`: a pessoal e a da Temporada corrente, D-25); anos sucessivos no mesmo registro | Várias partidas pessoais paralelas | Simplifica ranking, cache e a pergunta "qual feudo abrir" |
 | Sem upload de saves locais | Importar JSON do jogador | Qualquer importação seria trapaça gratuita em um jogo com ranking |
 | Recibo completo por comando; recusa preserva o avanço do mundo | Recalcular a resposta no reenvio; rollback de toda recusa | Reenvios após timeout têm resultado estável e não apagam eventos ocorridos na ausência ([ADR 0004](docs/decisions/0004-comandos-e-cache-http.md)) |
 | Histórico de refresh por sessão, sem cache positivo de autorização | Guardar só o token anterior; cache de 60 s | Detectar reuso de qualquer antecessor e bloquear novas requisições após revogação, inclusive entre instâncias ([ADR 0005](docs/decisions/0005-sessoes-e-exclusao.md)) |

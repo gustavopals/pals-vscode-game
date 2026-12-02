@@ -144,7 +144,10 @@ function depotsOf(view: ViewState): Set<BuildingId | null> {
 function blockingDepots(view: ViewState): BuildingId[] {
   const blocking: BuildingId[] = [];
   for (const upgrade of view.constructions.available) {
-    if (upgrade.blockedCode !== 'EXCEEDS_STORAGE') {
+    if (
+      upgrade.blockedCode !== 'EXCEEDS_STORAGE' ||
+      (upgrade.building === 'chapel' && !upgrade.planned && !wantsChapel(view))
+    ) {
       continue;
     }
     for (const cost of upgrade.cost) {
@@ -155,6 +158,19 @@ function blockingDepots(view: ViewState): BuildingId[] {
     }
   }
   return blocking;
+}
+
+/** O primeiro nível dá moral e cura; cada ampliação precisa de outra relíquia para ocupar o lugar. */
+function wantsChapel(view: ViewState): boolean {
+  if (view.relics.slots >= Math.max(1, view.relics.items.length)) return false;
+  const chapel = view.constructions.available.find((entry) => entry.building === 'chapel');
+  // A fila ocupada pode encobrir o requisito do Salão. Só conte com a obra
+  // quando a oferta confirmar que ela pode começar ou só depende de material.
+  return (
+    chapel?.blockedCode === null ||
+    chapel?.blockedCode === 'INSUFFICIENT_RESOURCES' ||
+    chapel?.blockedCode === 'EXCEEDS_STORAGE'
+  );
 }
 
 /**
@@ -168,8 +184,7 @@ function blockingDepots(view: ViewState): BuildingId[] {
  */
 function sideBuildings(view: ViewState): Set<BuildingId | null> {
   return new Set([
-    // Fase B: a Capela só entra nas políticas na Fase H; preserve a corrida da v0.4.
-    'chapel',
+    wantsChapel(view) ? null : 'chapel',
     ...depotsOf(view),
     view.threat.watchtower.building,
     view.threat.defense.building,
@@ -192,7 +207,7 @@ function sideBuildings(view: ViewState): Set<BuildingId | null> {
 function inTheRace(view: ViewState): Upgrade[] {
   return view.constructions.available.filter(
     (upgrade) =>
-      (upgrade.building !== 'chapel' &&
+      ((upgrade.building !== 'chapel' || wantsChapel(view)) &&
         upgrade.building !== view.guild.building &&
         upgrade.building !== view.market.building &&
         upgrade.building !== view.smithy.building &&
@@ -562,9 +577,17 @@ export const erguerGuilda: Policy = {
     const { guild } = view;
     const upgrade = view.constructions.available.find((entry) => entry.building === guild.building);
     const idle = guild.heroes.filter((hero) => hero.canDepart).length;
-    // Mais gente pronta do que lugares: há uma equipe que ficaria parada nesta visita.
+    // Com a Capela e uma equipe apta, melhorar a Guilda também abre um destino.
+    // Com todas as vagas ocupadas, a oferta só informa que é preciso esperar.
+    const legendaryTeamWaiting =
+      view.relics.slots > 0 &&
+      guild.expeditions.length < guild.slots &&
+      guild.available.some(
+        (offer) =>
+          isLegendary(offer) && offer.locked && offer.eligibleHeroIds.length >= offer.teamMin,
+      );
     const wanted = guild.built
-      ? idle + guild.expeditions.length > guild.slots
+      ? idle + guild.expeditions.length > guild.slots || legendaryTeamWaiting
       : guild.heroes.length > 0 || guild.arriving.length > 0;
     if (upgrade === undefined || !wanted || !keepsFirewood(view, upgrade)) {
       return view;
@@ -641,11 +664,21 @@ const expeditionNumber = (id: string): number => Number(id.slice(id.lastIndexOf(
 type Offer = ViewState['guild']['available'][number];
 type HeroCard = ViewState['guild']['heroes'][number];
 
-/** Fase B: as lendárias só entram nas políticas na Fase H; preserve os destinos da v0.4. */
-function botDestinations(view: ViewState): Offer[] {
-  return view.guild.available.filter(
-    (offer) => offer.modelId !== 'ancestralVault' && offer.modelId !== 'hermitsRefuge',
-  );
+function isLegendary(offer: Offer): boolean {
+  return offer.modelId === 'hermitsRefuge' || offer.modelId === 'ancestralVault';
+}
+
+/** Entre as duas lendárias, procure o tesouro do destino menos visitado nos relatórios visíveis. */
+function richestFirst(view: ViewState, offers: Offer[]): Offer[] {
+  const richest = [...offers].reverse();
+  const legendary = richest.filter(isLegendary);
+  if (legendary.length < 2) return richest;
+  const journeys = [...view.guild.expeditions, ...view.guild.reports];
+  const count = (offer: Offer) => journeys.filter((entry) => entry.label === offer.label).length;
+  return [
+    ...legendary.sort((a, b) => count(a) - count(b)),
+    ...richest.filter((offer) => !legendary.includes(offer)),
+  ];
 }
 
 /**
@@ -677,12 +710,9 @@ function passesWithRoom(team: readonly HeroCard[], offer: Offer): boolean {
  * que serve (`suggestedTeam`, que já leva quem o destino exige): o bot parte dela. Quem a tela
  * sugere fica; os outros lugares vão para **a menor e mais fraca equipe que ainda passa com
  * folga**, para a experiência não ficar toda com os mesmos; se nenhuma passa, a maior e mais
- * forte que houver. `null` quando a tela diz que nenhuma equipe serve.
+ * forte que houver. O destino já passou pelo filtro `canSend` da visão.
  */
-function teamFor(view: ViewState, offer: Offer): HeroCard[] | null {
-  if (!offer.canSend) {
-    return null;
-  }
+function teamFor(view: ViewState, offer: Offer): HeroCard[] {
   const fit = view.guild.heroes
     .filter((hero) => offer.eligibleHeroIds.includes(hero.id))
     .sort((a, b) => fitOf(offer, a) - fitOf(offer, b));
@@ -727,14 +757,13 @@ export const enviarExpedicoes: Policy = {
   run: async (view, act) => {
     let current = view;
     for (let round = 0; round < current.guild.slots; round += 1) {
-      const open = botDestinations(current).filter((entry) => !entry.locked);
-      const staffed = open.flatMap((offer) => {
-        const team = teamFor(current, offer);
-        return team === null ? [] : [{ offer, team }];
-      });
-      const [first] = staffed;
-      const richest = [...staffed].reverse().find(({ offer, team }) => passesWithRoom(team, offer));
-      const choice = richest ?? first;
+      const open = current.guild.available.filter((offer) => offer.canSend);
+      const staffed = richestFirst(current, open).map((offer) => ({
+        offer,
+        team: teamFor(current, offer),
+      }));
+      const richest = staffed.find(({ offer, team }) => passesWithRoom(team, offer));
+      const choice = richest ?? staffed.find(({ offer }) => offer === open[0]);
       if (choice === undefined) {
         return current;
       }
@@ -752,12 +781,8 @@ export const enviarExpedicoes: Policy = {
   },
 };
 
-/**
- * Quantos destinos a Guilda mostra desde o primeiro dia, sem contar o Resgate: a Patrulha, a
- * Floresta e o Covil. É o que qualquer jogador vê ao erguê-la; enquanto a lista não passar
- * disso, nenhuma jornada revelou um caminho novo.
- */
-const DESTINATIONS_FROM_THE_START = 3;
+/** Destinos conhecidos antes que a Patrulha revele um caminho. */
+const INITIAL_ROUTES = new Set(['patrol', 'oldForest', 'wolfDen']);
 
 /** O número da próxima expedição, lido dos identificadores que a tela mostra. */
 function nextExpeditionNumber(view: ViewState): number {
@@ -821,23 +846,27 @@ export const enviarExpedicoesOusado: Policy = {
   run: async (view, act) => {
     let current = view;
     for (let round = 0; round < current.guild.slots; round += 1) {
-      const available = botDestinations(current);
+      const available = current.guild.available;
       const open = available.filter((offer) => offer.canSend);
       const rescue = open.find((offer) => offer.rescue);
       const patrol = open.find((offer) => !offer.rescue);
-      const known = available.filter((offer) => !offer.rescue).length;
+      // As lendárias já aparecem trancadas na Guilda inicial. Um caminho descoberto
+      // continua conhecido mesmo quando falta a equipe para percorrê-lo nesta visita.
+      const newRoute = available.some((offer) =>
+        isLegendary(offer) ? offer.canSend : !offer.rescue && !INITIAL_ROUTES.has(offer.modelId),
+      );
       const byId = (ids: readonly string[]) =>
         current.guild.heroes.filter((hero) => ids.includes(hero.id));
       let choice: { offer: Offer; team: HeroCard[] } | undefined;
       if (rescue !== undefined) {
         choice = { offer: rescue, team: strongestFor(current, rescue).slice(0, rescue.teamMax) };
-      } else if (patrol !== undefined && known <= DESTINATIONS_FROM_THE_START) {
+      } else if (patrol !== undefined && !newRoute) {
         choice = {
           offer: patrol,
           team: strongestFor(current, patrol).slice(-patrol.teamMin),
         };
       } else {
-        for (const offer of [...open].reverse()) {
+        for (const offer of richestFirst(current, open)) {
           const team = offer.rescue ? null : boldTeam(current, offer);
           if (team !== null) {
             choice = { offer, team };

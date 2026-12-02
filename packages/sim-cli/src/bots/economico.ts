@@ -1,3 +1,4 @@
+import { cuidarDosPostos, reliquiasDoFeudo, votosEconomicos } from './legacy';
 import {
   prepareSiege,
   respondPreparedSiege,
@@ -81,29 +82,36 @@ import { type Bot, botOf, type Policy } from './types';
  * As cartas vêm depois das obras e do recrutamento: o que o bot gasta com o Conselho é o que
  * sobra da visita, nunca a comida de um recruta nem o material de uma obra que podia começar.
  */
-export const economicoPolicies: readonly Policy[] = [
-  prepareSiege,
-  erguerPalicada,
-  seguirObjetivos,
-  erguerQuartel,
-  treinarNoInverno,
-  erguerTorre,
-  obraMaisBarata,
-  ampliarEstoque,
-  planejarAutomaticas,
-  recrutar,
-  responderCartas,
-  alocarPorDemanda,
-  alocarMestre,
-  mandarCaravana,
-  venderExcedente,
-  trainForSiege,
-  erguerMercado,
-  comprarLenha,
-  guardarLenha,
-  montarFormacao,
-  respondPreparedSiege,
-];
+export function economyPolicies(vows: Policy, relics: Policy): readonly Policy[] {
+  return [
+    vows,
+    prepareSiege,
+    erguerPalicada,
+    seguirObjetivos,
+    erguerQuartel,
+    treinarNoInverno,
+    erguerTorre,
+    cuidarDosPostos,
+    relics,
+    obraMaisBarata,
+    ampliarEstoque,
+    planejarAutomaticas,
+    recrutar,
+    responderCartas,
+    alocarPorDemanda,
+    alocarMestre,
+    mandarCaravana,
+    venderExcedente,
+    trainForSiege,
+    erguerMercado,
+    comprarLenha,
+    guardarLenha,
+    montarFormacao,
+    respondPreparedSiege,
+  ];
+}
+
+export const economicoPolicies = economyPolicies(votosEconomicos, reliquiasDoFeudo);
 
 export const economico = botOf(economicoPolicies);
 

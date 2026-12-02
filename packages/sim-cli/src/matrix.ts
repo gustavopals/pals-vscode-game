@@ -1413,6 +1413,16 @@ const runColumns: Array<[string, (run: MatrixRun, difficulty: DifficultyId) => s
     name,
     (run) => pick(run.summary),
   ]),
+  ['chapel', (run) => run.summary.chapel],
+  ['relics_placed', (run) => run.summary.relicsPlaced],
+  ['relics_removed', (run) => run.summary.relicsRemoved],
+  ['vow_decisions', (run) => run.summary.vowDecisions],
+  ['years_with_vows_chosen', (run) => run.summary.challengedYears],
+  ['outposts_claimed', (run) => run.summary.outpostsClaimed],
+  ['outposts_repaired', (run) => run.summary.outpostsRepaired],
+  ['ancestral_vault_sent', (run) => run.summary.ancestralVaultSent],
+  ['hermits_refuge_sent', (run) => run.summary.hermitsRefugeSent],
+  ['first_formation_hour', (run) => run.summary.firstFormationHour ?? ''],
 ];
 
 /** CSV da matriz: uma linha por partida (janela, ritmo, perfil, semente), com os valores finais. */

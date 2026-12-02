@@ -41,6 +41,9 @@ test('Novidades pela paleta e pelo teclado: leitura por conta, selo e três tema
   const war = page.getByRole('article', { name: 'v0.4.0 · Guerra e Cerco', exact: true });
   await expect(war.locator('.muted')).toHaveText('Publicada em 17/11/2026');
   await expect(war.locator('.news-draft-note')).toHaveCount(0);
+  const world05 = page.getByRole('article', { name: 'v0.5.0 · Mundo e Legado', exact: true });
+  await expect(world05.locator('.muted')).toHaveText('Publicada em 02/12/2026');
+  await expect(world05.locator('.news-draft-note')).toHaveCount(0);
 
   // Fecha e abre pelo item do menu com Enter; o foco chega ao título da leitura.
   await page.getByRole('button', { name: 'Fechar a aba Novidades' }).focus();
@@ -81,6 +84,6 @@ test('Novidades pela paleta e pelo teclado: leitura por conta, selo e três tema
       .filter((key) => key.startsWith('lords.newsSeen:'))
       .map((key) => JSON.parse(localStorage.getItem(key) ?? 'null') as unknown),
   );
-  expect(marks).toEqual(['0.4.0']);
+  expect(marks).toEqual(['0.5.0']);
   expect(world.problems).toEqual([]);
 });

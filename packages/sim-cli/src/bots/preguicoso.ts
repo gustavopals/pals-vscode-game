@@ -1,3 +1,4 @@
+import { cuidarDosPostos, reliquiasDoFeudo, votosPrudentes } from './legacy';
 import {
   ampliarEstoque,
   comidaPrimeiro,
@@ -37,10 +38,13 @@ import { botOf, type Policy } from './types';
  * mais barata da lista: é o que a matriz mede de quem tem a Taverna e não a usa.
  */
 export const preguicosoPolicies: readonly Policy[] = [
+  votosPrudentes,
   erguerPalicada,
   seguirObjetivos,
   erguerQuartel,
   erguerTorre,
+  cuidarDosPostos,
+  reliquiasDoFeudo,
   obraMaisBarata,
   ampliarEstoque,
   planejarAutomaticas,

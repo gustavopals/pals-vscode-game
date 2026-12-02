@@ -7,7 +7,7 @@
 [![CI](https://github.com/gustavopals/pals-vscode-game/actions/workflows/ci.yml/badge.svg)](https://github.com/gustavopals/pals-vscode-game/actions/workflows/ci.yml)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Node.js 22](https://img.shields.io/badge/Node.js-22-417E38?style=flat-square&logo=nodedotjs&logoColor=white)
-[![Versão: v0.1.0](https://img.shields.io/badge/vers%C3%A3o-v0.1.0-C19A55?style=flat-square)](https://github.com/gustavopals/pals-vscode-game/releases/tag/v0.1.0)
+[![Versão: v0.4.0](https://img.shields.io/badge/vers%C3%A3o-v0.4.0-C19A55?style=flat-square)](https://github.com/gustavopals/pals-vscode-game/releases/tag/v0.4.0)
 ![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-6eaf96?style=flat-square)
 
 [O jogo](#o-jogo) · [Jogue](#jogue) · [Simulador](#experimente) · [Engenharia](#engenharia) · [Roadmap](#roadmap) · [Privacidade](#privacidade) · [Documentação](#documentacao)
@@ -24,7 +24,7 @@
 
 A proposta é simples: sessões de **2 a 10 minutos**, decisões que continuam produzindo efeitos durante sua ausência e uma Crônica que conta a história do seu reino quando você volta.
 
-> **Já dá para jogar:** o jogo está no ar em **[lords.palsincomehub.com](https://lords.palsincomehub.com)**. O MVP foi fechado como [v0.1.0](https://github.com/gustavopals/pals-vscode-game/releases/tag/v0.1.0) em 2026-10-01, e a v0.2 "Estações e Conselho" foi implementada e publicada por fase em 2026-10-02, ainda sem versão etiquetada: as regras novas aguardam a confirmação do autor ([registro de mudanças](CHANGELOG.md)). Motor de economia, simulador local, API online e app web com aparência de editor ([ADR 0008](docs/decisions/0008-cliente-web-com-aparencia-de-editor.md)) estão implementados, com testes automatizados, inclusive em navegador real. As imagens deste README continuam sendo **artes conceituais**, criadas com IA para apresentar o universo do jogo: não são capturas da interface.
+> **Já dá para jogar:** o jogo está no ar em **[lords.palsincomehub.com](https://lords.palsincomehub.com)**. As versões [v0.1.0](https://github.com/gustavopals/pals-vscode-game/releases/tag/v0.1.0) ("Fundação online"), [v0.2.0](https://github.com/gustavopals/pals-vscode-game/releases/tag/v0.2.0) ("Estações e Conselho"), [v0.3.0](https://github.com/gustavopals/pals-vscode-game/releases/tag/v0.3.0) ("A Guilda") e [v0.4.0](https://github.com/gustavopals/pals-vscode-game/releases/tag/v0.4.0) ("Guerra e Cerco") estão fechadas e publicadas, e as Fases A a G da v0.5 ("Mundo e Legado", estado 46, protocolo 4) já foram implementadas e publicadas por fase ([registro de mudanças](CHANGELOG.md)). Motor determinístico, simulador local, API online e app web com aparência de editor ([ADR 0008](docs/decisions/0008-cliente-web-com-aparencia-de-editor.md)) contam com testes automatizados, inclusive em navegador real. As imagens deste README continuam sendo **artes conceituais**, criadas com IA para apresentar o universo do jogo: não são capturas da interface.
 
 ### Quatro estações. Uma história para contar.
 
@@ -34,7 +34,7 @@ A proposta é simples: sessões de **2 a 10 minutos**, decisões que continuam p
 | :---: | :---: | :---: | :---: |
 | Construir e crescer | Explorar com a Guilda | Abastecer e preparar | Resistir ao cerco |
 
-Esse é o ciclo previsto para a evolução do jogo. Desde a v0.2 **as estações têm efeito**: cada uma muda a produção e os prazos, e no inverno a lareira queima madeira, e sem ela vem o frio. O estoque tem limite, que o Celeiro e o Armazém ampliam; os aldeões têm moral e ofício; o Conselho do Feudo traz dilemas com prazo, que deixam rastro na Crônica; e os lobos atacam com ou sem você, enquanto a Torre de Vigia avisa e a Paliçada segura. A Guilda, os heróis, o exército, o cerco e o mapa são de versões futuras.
+Esse é o ciclo completo de um ano em Pedra Alta: **as estações têm efeito** na produção e nos prazos, e no inverno a lareira queima madeira, sem a qual vem o frio; o estoque tem limite ampliado pelo Celeiro e pelo Armazém; os aldeões têm moral e ofício; o Conselho do Feudo traz 59 cartas com dilemas e prazo; a Taverna e a Guilda dos Aventureiros reúnem heróis, expedições com encruzilhadas, a Capela e oito relíquias; o Mercado negocia recursos e envia caravanas, e os Mestres reforçam os edifícios; o Ferreiro e o Quartel armam cinco tipos de tropa em formações para enfrentar incursões, sabotar a Fortaleza, atacar o Acampamento e resistir às três ondas do **Cerco do Inverno** na Hora da Vigília; o mapa hexagonal revela terrenos, o Santuário e postos avançados (inclusive no Veio de Ferro); o fecho anual gera a Crônica do Ano em Markdown, soma **Legado** na conta, abre o Ano 2 com Trolls e **Votos**, permite compartilhar a **semente** e disputa a **Temporada semanal** com ranking e leitura de Crônicas.
 
 <a id="jogue"></a>
 
@@ -54,7 +54,7 @@ O que vale saber antes:
 - **A conta mora neste navegador.** Ela é anônima e fica no armazenamento do site: limpar os dados de navegação apaga o acesso. Para jogar em outro navegador ou outra máquina, gere um **Código do Reino** (paleta: "Lords: Conta: gerar Código do Reino") e guarde-o; no outro navegador, use "Usar Código do Reino", nas boas-vindas.
 - **O vínculo com o GitHub continua desligado.** O código existe, mas só foi testado com um GitHub simulado; por isso o app não mostra esses botões.
 - **Sem conexão**, o app mostra o último estado conhecido em modo leitura e volta sozinho quando o servidor responde. Nenhuma ordem fica guardada para depois.
-- **Os testes automáticos rodam em Chromium.** A v0.2 ainda não foi jogada por ninguém além dos testes e dos bots do simulador; Firefox, Safari e navegadores de celular não foram conferidos.
+- **Os testes automáticos rodam em Chromium.** O playtest externo com outras pessoas e a verificação manual em Firefox, Safari, celular físico e leitor de tela continuam pendentes ([aceitação da v0.5](docs/acceptance-v0.5.md)).
 
 <a id="experimente"></a>
 
@@ -171,8 +171,10 @@ O ESLint impede que `engine`, `content` e `protocol` importem `fastify`, `pg` ou
 
 | Comando | O que faz |
 | --- | --- |
-| `pnpm verify` | Executa lint, checagem de tipos e testes unitários |
-| `pnpm test` | Executa a suíte unitária com Vitest |
+| `pnpm verify` | Executa lint, checagem de tipos e toda a suíte unitária |
+| `pnpm verify:fast` | Portão rápido local: lint, tipos e `test:fast` (sem os 4 arquivos pesados da matriz) |
+| `pnpm test` / `pnpm test:fast` / `pnpm test:matrix` | Executa a suíte unitária completa / rápida / os 4 arquivos pesados (`balance`, `migrations`, `matrix`, `coverage`) |
+| `pnpm test:guards` / `pnpm test:changed` | Executa as 11 sentinelas entre pacotes / os testes unitários afetados pelo diff contra `main` |
 | `pnpm --filter @lotg/engine test` | Executa apenas os testes do motor |
 | `pnpm typecheck` | Confere os tipos em todos os pacotes |
 | `pnpm lint` / `pnpm format` | Verifica / aplica a formatação do código |
@@ -253,12 +255,13 @@ O passo a passo para implantar do zero, atualizar, reverter, fazer backup e rest
 | **Implantação · v0.1** — servidor público, backup e operação ([ADR 0009](docs/decisions/0009-implantacao-no-coolify.md)) | No ar; backup fora do servidor pendente |
 | **Fechamento · v0.1** — critérios de aceitação, versão e release | Fechada em 2026-10-01 ([v0.1.0](https://github.com/gustavopals/pals-vscode-game/releases/tag/v0.1.0)), com o playtest do autor; o que não foi verificado está na [aceitação](docs/acceptance-v0.1.md) |
 | **Playtest com outras pessoas** — previsto para a v0.1 e para a v0.2 | Não realizado; continua pendente |
-| **Estações e Conselho · v0.2** — estações com efeito, armazenamento, moral, Conselho, Torre, Paliçada e lobos | Implementada e publicada em 2026-10-02, sem versão etiquetada; as regras aguardam a confirmação do autor ([aceitação](docs/acceptance-v0.2.md)) |
-| **Guilda · v0.3** — heróis e exploração | Planejado ([roadmap proposto](docs/roadmap-v0.3.md)) |
-| **Guerra e Cerco · v0.4** — defesa do feudo no inverno | Planejado |
-| **Mundo, legado e polimento · v0.5–v0.6** | Planejados |
+| **Estações e Conselho · v0.2** — estações com efeito, armazenamento, moral, Conselho, Torre, Paliçada e lobos | Fechada em 2026-10-05 ([v0.2.0](https://github.com/gustavopals/pals-vscode-game/releases/tag/v0.2.0), [aceitação](docs/acceptance-v0.2.md)) |
+| **Guilda · v0.3** — heróis, Taverna, expedições com encruzilhadas, Mercado, caravanas e Mestres | Fechada em 2026-10-15 ([v0.3.0](https://github.com/gustavopals/pals-vscode-game/releases/tag/v0.3.0), [aceitação](docs/acceptance-v0.3.md)) |
+| **Guerra e Cerco · v0.4** — ferro, Ferreiro, Quartel, formações, Conselho de Guerra, Muralha, Horda, sabotagem, Acampamento, Cerco, Crônica do Ano, Reino e Novidades | Fechada em 2026-11-17 ([v0.4.0](https://github.com/gustavopals/pals-vscode-game/releases/tag/v0.4.0), [aceitação](docs/acceptance-v0.4.md)) |
+| **Mundo e Legado · v0.5** — Capela e relíquias, Ano 2 com Trolls e Votos, semente e Legado, mapa hexagonal, postos avançados e Temporadas semanais | Implementada nas Fases A–G (estado 46, protocolo 4) e em fechamento na Fase H ([roadmap](docs/roadmap-v0.5.md), [relatório](docs/relatorio-v0.5.md), [aceitação](docs/acceptance-v0.5.md)) |
+| **Polimento e Multiplayer · v0.6–v1.0** — Academia, Feitos completos, som opcional, acessibilidade auditada, inglês e interação entre feudos | Planejados |
 
-O [roadmap do MVP](MVP-ROADMAP.md) e o [roadmap da v0.2](docs/roadmap-v0.2.md) detalham tarefas e critérios de aceite, o [registro de mudanças](CHANGELOG.md) resume o que cada versão entrega e os seus limites, e o [roadmap da v0.3](docs/roadmap-v0.3.md), ainda proposto, diz o que vem depois. O [Game Design Document](GAME_DESIGN.md) apresenta a visão completa, incluindo a evolução futura para multiplayer.
+Os roadmaps ([MVP](MVP-ROADMAP.md), [v0.2](docs/roadmap-v0.2.md), [v0.3](docs/roadmap-v0.3.md), [v0.4](docs/roadmap-v0.4.md) e [v0.5](docs/roadmap-v0.5.md)) detalham tarefas e critérios de aceite, e o [registro de mudanças](CHANGELOG.md) resume o que cada versão entrega e os seus limites. O [Game Design Document](GAME_DESIGN.md) apresenta a visão completa, incluindo a evolução futura para a v0.6 e o multiplayer.
 
 <a id="privacidade"></a>
 
@@ -276,7 +279,7 @@ O [roadmap do MVP](MVP-ROADMAP.md) e o [roadmap da v0.2](docs/roadmap-v0.2.md) d
 ## Conheça as escolhas do projeto
 
 - **[Game Design Document](GAME_DESIGN.md)** — experiência, sistemas, regras e escopo de cada versão.
-- **[Plano de execução](MVP-ROADMAP.md)** — entregas, dependências e verificações do MVP; o da v0.2 está em [docs/roadmap-v0.2.md](docs/roadmap-v0.2.md), e o que espera o autor, em [docs/pendencias-v0.2.md](docs/pendencias-v0.2.md).
+- **[Plano de execução](docs/roadmap-v0.5.md)** — entregas, regime rápido e registro da v0.5 (planos anteriores: [MVP](MVP-ROADMAP.md), [v0.2](docs/roadmap-v0.2.md), [v0.3](docs/roadmap-v0.3.md) e [v0.4](docs/roadmap-v0.4.md)); o que espera decisão ou ação do autor está em [docs/pendencias-v0.5.md](docs/pendencias-v0.5.md).
 - **[Arquitetura](docs/architecture.md)** — o que foi construído, como o tempo funciona e as divergências aceitas em relação ao GDD.
 - **[Decisões de arquitetura](docs/decisions/README.md)** — contexto e justificativas dos contratos técnicos.
 - **[Implantação e operação](deploy/README.md)** — a instalação em produção, backup, reversão e ensaios.

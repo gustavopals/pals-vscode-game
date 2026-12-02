@@ -11,6 +11,24 @@ export type NewsEntry = {
 
 /** Uma crônica por versão, da mais nova para a mais antiga. */
 export const NEWS_ENTRIES: readonly NewsEntry[] = [
+  // Publicada por decisão do autor em 2026-12-02, com a data do deploy. Fonte: CHANGELOG.md.
+  {
+    version: '0.5.0',
+    title: 'Mundo e Legado',
+    date: '2026-12-02',
+    status: 'published',
+    introduction:
+      'Os batedores abriram os caminhos da serra. A próxima crônica leva o feudo para além do primeiro inverno.',
+    changes: [
+      'Amplie o Salão e erga a Capela. Guarde relíquias nos nichos para abençoar o feudo a partir da próxima manhã.',
+      'Eleve a Guilda e conduza seus veteranos às jornadas lendárias na cripta e no refúgio do eremita.',
+      'Atravesse o inverno para iniciar um novo ciclo anual. Faça Votos no começo do ano e prepare a guarda para a marcha dos trolls.',
+      'Copie a semente da partida para fundar outro feudo nas mesmas terras. Some pontos de Legado na conta e desbloqueie um novo cenário rico em ferro.',
+      'Abra o Mapa do reino para explorar os arredores entre a névoa. Envie patrulhas, amplie a visão da Torre e visite o Santuário.',
+      'Reivindique terras exploradas com postos avançados para somar colheita, madeira, pedra ou ferro contínuo, e repare os postos atingidos em combate.',
+      'Dispute a Temporada semanal a partir da aba Reino. Alterne entre seu feudo pessoal e o da disputa, acompanhe a classificação e, depois do fecho, leia as Crônicas dos feudos listados.',
+    ],
+  },
   // Fonte da data de publicação: CHANGELOG.md.
   {
     version: '0.4.0',
