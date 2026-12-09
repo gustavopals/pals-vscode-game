@@ -24,12 +24,12 @@ describe('crônicas das versões', () => {
     expect(NEWS_ENTRIES[0]).toMatchObject({
       version: '0.5.0',
       title: 'Mundo e Legado',
-      date: '2026-12-02',
+      date: '2026-12-09',
       status: 'published',
     });
     expect(latestPublishedNews('0.5.0')).toMatchObject({
       version: '0.5.0',
-      date: '2026-12-02',
+      date: '2026-12-09',
       status: 'published',
     });
     expect(latestPublishedNews('0.4.0')).toMatchObject({

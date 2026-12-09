@@ -25,7 +25,7 @@ describe('aba Novidades', () => {
   it('mostra Mundo e Legado publicada e mantém Guerra e Cerco no histórico', () => {
     const html = renderToString(<NewsTab serverVersion="0.5.0" />);
     expect(html).toContain('v0.5.0 · Mundo e Legado');
-    expect(html).toContain('Publicada em <time datetime="2026-12-02">02/12/2026</time>');
+    expect(html).toContain('Publicada em <time datetime="2026-12-09">09/12/2026</time>');
     expect(html).not.toContain('Em preparação');
     expect(html).toContain('v0.4.0 · Guerra e Cerco');
     expect(html).toContain('Publicada em <time datetime="2026-11-17">17/11/2026</time>');
