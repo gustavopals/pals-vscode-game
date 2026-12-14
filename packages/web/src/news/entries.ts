@@ -11,11 +11,11 @@ export type NewsEntry = {
 
 /** Uma crônica por versão, da mais nova para a mais antiga. */
 export const NEWS_ENTRIES: readonly NewsEntry[] = [
-  // Publicada por decisão do autor de 2026-12-02, com a data do deploy (2026-12-09). Fonte: CHANGELOG.md.
+  // Publicada por decisão do autor de 2026-12-02, com a data do deploy (2026-12-14). Fonte: CHANGELOG.md.
   {
     version: '0.5.0',
     title: 'Mundo e Legado',
-    date: '2026-12-09',
+    date: '2026-12-14',
     status: 'published',
     introduction:
       'Os batedores abriram os caminhos da serra. A próxima crônica leva o feudo para além do primeiro inverno.',

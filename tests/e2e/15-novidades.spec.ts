@@ -42,7 +42,7 @@ test('Novidades pela paleta e pelo teclado: leitura por conta, selo e três tema
   await expect(war.locator('.muted')).toHaveText('Publicada em 17/11/2026');
   await expect(war.locator('.news-draft-note')).toHaveCount(0);
   const world05 = page.getByRole('article', { name: 'v0.5.0 · Mundo e Legado', exact: true });
-  await expect(world05.locator('.muted')).toHaveText('Publicada em 09/12/2026');
+  await expect(world05.locator('.muted')).toHaveText('Publicada em 14/12/2026');
   await expect(world05.locator('.news-draft-note')).toHaveCount(0);
 
   // Fecha e abre pelo item do menu com Enter; o foco chega ao título da leitura.
