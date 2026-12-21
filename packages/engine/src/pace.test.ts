@@ -71,7 +71,7 @@ describe('ViewState.settlement: dificuldade e ritmo da partida', () => {
       difficulty: 'lord',
       difficultyLabel: 'Senhor',
       paceLabel: 'Normal: um ano em 7 dias',
-      crest: crestView('s'),
+      crest: crestView(0),
       vigil: {
         hourLocal: 20,
         timezone: 'America/Sao_Paulo',

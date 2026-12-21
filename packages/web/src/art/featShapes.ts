@@ -130,7 +130,7 @@ export const FEAT_ART: Record<string, FeatArt> = {
       [3, 'M50 18L53 24L50 29L47 24Z'],
     ],
   },
-  wordKept: {
+  wordGiven: {
     metal: 'bronze',
     shapes: [
       [1, 'M27 18H73V70H27Z'],
@@ -171,7 +171,7 @@ export const FEAT_ART: Record<string, FeatArt> = {
       [2, 'M50 46H56V75L50 84Z'],
     ],
   },
-  fromAshes: {
+  fromTheAshes: {
     metal: 'bronze',
     shapes: [
       [2, 'M26 86Q17 73 28 63Q29 72 35 73Q34 63 42 58H58Q66 63 65 73Q71 72 72 63Q83 73 74 86Z'],

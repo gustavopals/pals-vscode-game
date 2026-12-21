@@ -584,12 +584,12 @@ capturas da landing não foram executados nesta revisão; o playtest continua co
   sombra e a seco.
 - **Modo discreto:** a bancada desliga `ArtMode`, e nenhum desenho entra na página (não é escondido
   por CSS). Quem desenha chama `useArt()` e escolhe entre a arte e o texto.
-- **O que vem do servidor:** o brasão em peças, nunca calculado aqui a partir da semente; a lista dos
+- **O que vem do servidor:** o brasão em peças, nunca calculado aqui; a lista dos
   Feitos (`view.feats`) e quem foi ganho (`yearEnded.data.feats`). Uma peça ou um Feito que o app
   ainda não conhece usa o desenho de reserva. Feito novo: um relevo em `FEAT_ART`, com o mesmo id
   do conteúdo; o teste acusa o que faltar.
-- **Temporada:** o brasão sai da semente, que é uma só para todos; os feudos da mesma Temporada têm
-  o mesmo brasão.
+- **Temporada:** o brasão sai do instante da fundação, não da semente: cada feudo tem o seu e nada do
+  segredo da prova passa por ele.
 
 `tests/e2e/23-arte.spec.ts` confere os dois modos nos três temas, a 1280 e 390 px.
 `LOTG_ART_CAPTURE_DIR=<diretório>` grava as capturas.

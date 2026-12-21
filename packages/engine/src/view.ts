@@ -412,7 +412,7 @@ export function deriveViewState(
       difficultyLabel: balance.difficulties[state.settings.difficulty].label,
       // O rótulo é o do ritmo em que os prazos desta visão foram escritos.
       paceLabel: paceLabel(timeScale),
-      crest: crestView(state.seed),
+      crest: crestView(state.settings.realOriginMs),
       vigil: {
         hourLocal: state.settings.vigil.hourLocal,
         timezone: state.settings.timezone,

@@ -494,14 +494,14 @@
       "difficultyLabel": "Senhor",
       "paceLabel": "Normal: um ano em 7 dias",
       "crest": {
-        "partition": "perPale",
-        "figure": "swords",
+        "partition": "perBend",
+        "figure": "sheaf",
         "colors": {
-          "field": "azure",
-          "second": "gules",
+          "field": "gules",
+          "second": "vert",
           "figure": "gold"
         },
-        "description": "campo partido em azul e vermelho, com espadas cruzadas de ouro."
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
       },
       "vigil": {
         "hourLocal": 20,
@@ -2337,14 +2337,14 @@
       "difficultyLabel": "Senhor",
       "paceLabel": "Normal: um ano em 7 dias",
       "crest": {
-        "partition": "perPale",
-        "figure": "swords",
+        "partition": "perBend",
+        "figure": "sheaf",
         "colors": {
-          "field": "azure",
-          "second": "gules",
+          "field": "gules",
+          "second": "vert",
           "figure": "gold"
         },
-        "description": "campo partido em azul e vermelho, com espadas cruzadas de ouro."
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
       },
       "vigil": {
         "hourLocal": 20,
@@ -4206,14 +4206,14 @@
       "difficultyLabel": "Senhor",
       "paceLabel": "Normal: um ano em 7 dias",
       "crest": {
-        "partition": "perPale",
-        "figure": "swords",
+        "partition": "perBend",
+        "figure": "sheaf",
         "colors": {
-          "field": "azure",
-          "second": "gules",
+          "field": "gules",
+          "second": "vert",
           "figure": "gold"
         },
-        "description": "campo partido em azul e vermelho, com espadas cruzadas de ouro."
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
       },
       "vigil": {
         "hourLocal": 20,
@@ -6112,14 +6112,14 @@
       "difficultyLabel": "Senhor",
       "paceLabel": "Normal: um ano em 7 dias",
       "crest": {
-        "partition": "perPale",
-        "figure": "swords",
+        "partition": "perBend",
+        "figure": "sheaf",
         "colors": {
-          "field": "azure",
-          "second": "gules",
+          "field": "gules",
+          "second": "vert",
           "figure": "gold"
         },
-        "description": "campo partido em azul e vermelho, com espadas cruzadas de ouro."
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
       },
       "vigil": {
         "hourLocal": 20,
@@ -8223,14 +8223,14 @@
       "difficultyLabel": "Senhor",
       "paceLabel": "Normal: um ano em 7 dias",
       "crest": {
-        "partition": "perPale",
-        "figure": "swords",
+        "partition": "perBend",
+        "figure": "sheaf",
         "colors": {
-          "field": "azure",
-          "second": "gules",
+          "field": "gules",
+          "second": "vert",
           "figure": "gold"
         },
-        "description": "campo partido em azul e vermelho, com espadas cruzadas de ouro."
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
       },
       "vigil": {
         "hourLocal": 20,
@@ -10373,14 +10373,14 @@
       "difficultyLabel": "Senhor",
       "paceLabel": "Normal: um ano em 7 dias",
       "crest": {
-        "partition": "perPale",
-        "figure": "swords",
+        "partition": "perBend",
+        "figure": "sheaf",
         "colors": {
-          "field": "azure",
-          "second": "gules",
+          "field": "gules",
+          "second": "vert",
           "figure": "gold"
         },
-        "description": "campo partido em azul e vermelho, com espadas cruzadas de ouro."
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
       },
       "vigil": {
         "hourLocal": 20,
@@ -12655,14 +12655,14 @@
       "difficultyLabel": "Senhor",
       "paceLabel": "Normal: um ano em 7 dias",
       "crest": {
-        "partition": "perPale",
-        "figure": "swords",
+        "partition": "perBend",
+        "figure": "sheaf",
         "colors": {
-          "field": "azure",
-          "second": "gules",
+          "field": "gules",
+          "second": "vert",
           "figure": "gold"
         },
-        "description": "campo partido em azul e vermelho, com espadas cruzadas de ouro."
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
       },
       "vigil": {
         "hourLocal": 20,
@@ -14776,14 +14776,14 @@
       "difficultyLabel": "Senhor",
       "paceLabel": "Normal: um ano em 7 dias",
       "crest": {
-        "partition": "perPale",
-        "figure": "swords",
+        "partition": "perBend",
+        "figure": "sheaf",
         "colors": {
-          "field": "azure",
-          "second": "gules",
+          "field": "gules",
+          "second": "vert",
           "figure": "gold"
         },
-        "description": "campo partido em azul e vermelho, com espadas cruzadas de ouro."
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
       },
       "vigil": {
         "hourLocal": 20,
@@ -16893,14 +16893,14 @@
       "difficultyLabel": "Senhor",
       "paceLabel": "Normal: um ano em 7 dias",
       "crest": {
-        "partition": "perPale",
-        "figure": "swords",
+        "partition": "perBend",
+        "figure": "sheaf",
         "colors": {
-          "field": "azure",
-          "second": "gules",
+          "field": "gules",
+          "second": "vert",
           "figure": "gold"
         },
-        "description": "campo partido em azul e vermelho, com espadas cruzadas de ouro."
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
       },
       "vigil": {
         "hourLocal": 20,
@@ -19002,13 +19002,13 @@
       "paceLabel": "Rápido: um ano em 56 horas",
       "crest": {
         "partition": "perBend",
-        "figure": "oak",
+        "figure": "sheaf",
         "colors": {
-          "field": "sable",
-          "second": "gules",
-          "figure": "silver"
+          "field": "gules",
+          "second": "vert",
+          "figure": "gold"
         },
-        "description": "campo fendido em preto e vermelho, com carvalho de prata."
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
       },
       "vigil": {
         "hourLocal": 20,
@@ -21233,13 +21233,13 @@
       "paceLabel": "Rápido: um ano em 56 horas",
       "crest": {
         "partition": "perBend",
-        "figure": "oak",
+        "figure": "sheaf",
         "colors": {
-          "field": "sable",
-          "second": "gules",
-          "figure": "silver"
+          "field": "gules",
+          "second": "vert",
+          "figure": "gold"
         },
-        "description": "campo fendido em preto e vermelho, com carvalho de prata."
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
       },
       "vigil": {
         "hourLocal": 20,
@@ -23446,14 +23446,14 @@
       "difficultyLabel": "Senhor",
       "paceLabel": "Rápido: um ano em 56 horas",
       "crest": {
-        "partition": "perPale",
-        "figure": "swords",
+        "partition": "perBend",
+        "figure": "sheaf",
         "colors": {
-          "field": "azure",
-          "second": "gules",
+          "field": "gules",
+          "second": "vert",
           "figure": "gold"
         },
-        "description": "campo partido em azul e vermelho, com espadas cruzadas de ouro."
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
       },
       "vigil": {
         "hourLocal": 20,
@@ -25637,14 +25637,14 @@
       "difficultyLabel": "Senhor",
       "paceLabel": "Rápido: um ano em 56 horas",
       "crest": {
-        "partition": "perPale",
-        "figure": "swords",
+        "partition": "perBend",
+        "figure": "sheaf",
         "colors": {
-          "field": "azure",
-          "second": "gules",
+          "field": "gules",
+          "second": "vert",
           "figure": "gold"
         },
-        "description": "campo partido em azul e vermelho, com espadas cruzadas de ouro."
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
       },
       "vigil": {
         "hourLocal": 20,
@@ -27838,14 +27838,14 @@
       "difficultyLabel": "Senhor",
       "paceLabel": "Rápido: um ano em 56 horas",
       "crest": {
-        "partition": "perPale",
-        "figure": "swords",
+        "partition": "perBend",
+        "figure": "sheaf",
         "colors": {
-          "field": "azure",
-          "second": "gules",
+          "field": "gules",
+          "second": "vert",
           "figure": "gold"
         },
-        "description": "campo partido em azul e vermelho, com espadas cruzadas de ouro."
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
       },
       "vigil": {
         "hourLocal": 20,
@@ -30099,14 +30099,14 @@
       "difficultyLabel": "Senhor",
       "paceLabel": "Rápido: um ano em 56 horas",
       "crest": {
-        "partition": "perPale",
-        "figure": "swords",
+        "partition": "perBend",
+        "figure": "sheaf",
         "colors": {
-          "field": "azure",
-          "second": "gules",
+          "field": "gules",
+          "second": "vert",
           "figure": "gold"
         },
-        "description": "campo partido em azul e vermelho, com espadas cruzadas de ouro."
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
       },
       "vigil": {
         "hourLocal": 20,
@@ -32300,14 +32300,14 @@
       "difficultyLabel": "Senhor",
       "paceLabel": "Rápido: um ano em 56 horas",
       "crest": {
-        "partition": "perPale",
-        "figure": "swords",
+        "partition": "perBend",
+        "figure": "sheaf",
         "colors": {
-          "field": "azure",
-          "second": "gules",
+          "field": "gules",
+          "second": "vert",
           "figure": "gold"
         },
-        "description": "campo partido em azul e vermelho, com espadas cruzadas de ouro."
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
       },
       "vigil": {
         "hourLocal": 20,
@@ -34454,14 +34454,14 @@
       "difficultyLabel": "Senhor",
       "paceLabel": "Rápido: um ano em 56 horas",
       "crest": {
-        "partition": "perPale",
-        "figure": "sun",
+        "partition": "perBend",
+        "figure": "sheaf",
         "colors": {
-          "field": "purpure",
-          "second": "azure",
+          "field": "gules",
+          "second": "vert",
           "figure": "gold"
         },
-        "description": "campo partido em púrpura e azul, com sol de ouro."
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
       },
       "vigil": {
         "hourLocal": 20,
@@ -36540,14 +36540,14 @@
       "difficultyLabel": "Senhor",
       "paceLabel": "Normal: um ano em 7 dias",
       "crest": {
-        "partition": "perPale",
-        "figure": "swords",
+        "partition": "perBend",
+        "figure": "sheaf",
         "colors": {
-          "field": "sable",
-          "second": "gules",
+          "field": "gules",
+          "second": "vert",
           "figure": "gold"
         },
-        "description": "campo partido em preto e vermelho, com espadas cruzadas de ouro."
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
       },
       "vigil": {
         "hourLocal": 20,
@@ -38603,14 +38603,14 @@
       "difficultyLabel": "Rei de Ferro",
       "paceLabel": "Normal: um ano em 7 dias",
       "crest": {
-        "partition": "bordure",
-        "figure": "swords",
+        "partition": "perBend",
+        "figure": "sheaf",
         "colors": {
           "field": "gules",
-          "second": "silver",
+          "second": "vert",
           "figure": "gold"
         },
-        "description": "campo vermelho, com espadas cruzadas de ouro e bordadura de prata."
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
       },
       "vigil": {
         "hourLocal": 20,
@@ -40456,11 +40456,11 @@
         "partition": "perBend",
         "figure": "sheaf",
         "colors": {
-          "field": "sable",
+          "field": "gules",
           "second": "vert",
-          "figure": "silver"
+          "figure": "gold"
         },
-        "description": "campo fendido em preto e verde, com feixe de trigo de prata."
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
       },
       "vigil": {
         "hourLocal": 20,
@@ -42673,14 +42673,14 @@
       "difficultyLabel": "Senhor",
       "paceLabel": "Normal: um ano em 7 dias",
       "crest": {
-        "partition": "quarterly",
-        "figure": "sun",
+        "partition": "perBend",
+        "figure": "sheaf",
         "colors": {
-          "field": "vert",
-          "second": "azure",
+          "field": "gules",
+          "second": "vert",
           "figure": "gold"
         },
-        "description": "campo esquartelado em verde e azul, com sol de ouro."
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
       },
       "vigil": {
         "hourLocal": 20,
@@ -44932,14 +44932,14 @@
       "difficultyLabel": "Senhor",
       "paceLabel": "Rápido: um ano em 56 horas",
       "crest": {
-        "partition": "perPale",
-        "figure": "wolf",
+        "partition": "perBend",
+        "figure": "sheaf",
         "colors": {
-          "field": "vert",
-          "second": "gules",
-          "figure": "silver"
+          "field": "gules",
+          "second": "vert",
+          "figure": "gold"
         },
-        "description": "campo partido em verde e vermelho, com cabeça de lobo de prata."
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
       },
       "vigil": {
         "hourLocal": 20,
@@ -47346,14 +47346,14 @@
       "difficultyLabel": "Senhor",
       "paceLabel": "Normal: um ano em 7 dias",
       "crest": {
-        "partition": "perPale",
-        "figure": "swords",
+        "partition": "perBend",
+        "figure": "sheaf",
         "colors": {
-          "field": "purpure",
-          "second": "sable",
+          "field": "gules",
+          "second": "vert",
           "figure": "gold"
         },
-        "description": "campo partido em púrpura e preto, com espadas cruzadas de ouro."
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
       },
       "vigil": {
         "hourLocal": 20,
@@ -49812,14 +49812,14 @@
       "difficultyLabel": "Rei de Ferro",
       "paceLabel": "Tranquilo: um ano em 14 dias",
       "crest": {
-        "partition": "perPale",
-        "figure": "wolf",
+        "partition": "perBend",
+        "figure": "sheaf",
         "colors": {
-          "field": "azure",
+          "field": "gules",
           "second": "vert",
-          "figure": "silver"
+          "figure": "gold"
         },
-        "description": "campo partido em azul e verde, com cabeça de lobo de prata."
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
       },
       "vigil": {
         "hourLocal": 20,
@@ -52305,14 +52305,14 @@
       "difficultyLabel": "Senhor",
       "paceLabel": "Rápido: um ano em 56 horas",
       "crest": {
-        "partition": "chief",
-        "figure": "sun",
+        "partition": "perBend",
+        "figure": "sheaf",
         "colors": {
-          "field": "vert",
-          "second": "silver",
+          "field": "gules",
+          "second": "vert",
           "figure": "gold"
         },
-        "description": "campo verde, com sol de ouro sob um chefe de prata."
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
       },
       "vigil": {
         "hourLocal": 20,
@@ -54799,13 +54799,13 @@
       "paceLabel": "Normal: um ano em 7 dias",
       "crest": {
         "partition": "perBend",
-        "figure": "key",
+        "figure": "sheaf",
         "colors": {
-          "field": "sable",
-          "second": "gules",
-          "figure": "silver"
+          "field": "gules",
+          "second": "vert",
+          "figure": "gold"
         },
-        "description": "campo fendido em preto e vermelho, com chave de prata."
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
       },
       "vigil": {
         "hourLocal": 20,
@@ -57506,14 +57506,14 @@
       "difficultyLabel": "Senhor",
       "paceLabel": "Tranquilo: um ano em 14 dias",
       "crest": {
-        "partition": "waves",
-        "figure": "key",
+        "partition": "perBend",
+        "figure": "sheaf",
         "colors": {
-          "field": "purpure",
-          "second": "gold",
-          "figure": "silver"
+          "field": "gules",
+          "second": "vert",
+          "figure": "gold"
         },
-        "description": "campo púrpura, com chave de prata sobre ondas de ouro."
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
       },
       "vigil": {
         "hourLocal": 20,
@@ -59987,13 +59987,13 @@
       "paceLabel": "Normal: um ano em 7 dias",
       "crest": {
         "partition": "perBend",
-        "figure": "key",
+        "figure": "sheaf",
         "colors": {
-          "field": "sable",
-          "second": "purpure",
-          "figure": "silver"
+          "field": "gules",
+          "second": "vert",
+          "figure": "gold"
         },
-        "description": "campo fendido em preto e púrpura, com chave de prata."
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
       },
       "vigil": {
         "hourLocal": 20,
@@ -62188,14 +62188,14 @@
       "difficultyLabel": "Senhor",
       "paceLabel": "Rápido: um ano em 56 horas",
       "crest": {
-        "partition": "perPale",
-        "figure": "stag",
+        "partition": "perBend",
+        "figure": "sheaf",
         "colors": {
-          "field": "vert",
-          "second": "azure",
+          "field": "gules",
+          "second": "vert",
           "figure": "gold"
         },
-        "description": "campo partido em verde e azul, com cabeça de cervo de ouro."
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
       },
       "vigil": {
         "hourLocal": 20,
@@ -64420,14 +64420,14 @@
       "difficultyLabel": "Senhor",
       "paceLabel": "Normal: um ano em 7 dias",
       "crest": {
-        "partition": "perPale",
-        "figure": "oak",
+        "partition": "perBend",
+        "figure": "sheaf",
         "colors": {
           "field": "gules",
-          "second": "azure",
-          "figure": "silver"
+          "second": "vert",
+          "figure": "gold"
         },
-        "description": "campo partido em vermelho e azul, com carvalho de prata."
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
       },
       "vigil": {
         "hourLocal": 20,
@@ -66678,14 +66678,14 @@
       "difficultyLabel": "Senhor",
       "paceLabel": "Rápido: um ano em 56 horas",
       "crest": {
-        "partition": "quarterly",
-        "figure": "oak",
+        "partition": "perBend",
+        "figure": "sheaf",
         "colors": {
-          "field": "sable",
+          "field": "gules",
           "second": "vert",
           "figure": "gold"
         },
-        "description": "campo esquartelado em preto e verde, com carvalho de ouro."
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
       },
       "vigil": {
         "hourLocal": 20,
@@ -69041,14 +69041,14 @@
       "difficultyLabel": "Senhor",
       "paceLabel": "Normal: um ano em 7 dias",
       "crest": {
-        "partition": "perPale",
-        "figure": "swords",
+        "partition": "perBend",
+        "figure": "sheaf",
         "colors": {
-          "field": "azure",
-          "second": "gules",
+          "field": "gules",
+          "second": "vert",
           "figure": "gold"
         },
-        "description": "campo partido em azul e vermelho, com espadas cruzadas de ouro."
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
       },
       "vigil": {
         "hourLocal": 20,
@@ -71206,14 +71206,14 @@
       "difficultyLabel": "Senhor",
       "paceLabel": "Rápido: um ano em 56 horas",
       "crest": {
-        "partition": "perPale",
-        "figure": "swords",
+        "partition": "perBend",
+        "figure": "sheaf",
         "colors": {
-          "field": "azure",
-          "second": "gules",
+          "field": "gules",
+          "second": "vert",
           "figure": "gold"
         },
-        "description": "campo partido em azul e vermelho, com espadas cruzadas de ouro."
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
       },
       "vigil": {
         "hourLocal": 20,
@@ -73324,14 +73324,14 @@
       "difficultyLabel": "Senhor",
       "paceLabel": "Normal: um ano em 7 dias",
       "crest": {
-        "partition": "perPale",
-        "figure": "swords",
+        "partition": "perBend",
+        "figure": "sheaf",
         "colors": {
-          "field": "azure",
-          "second": "gules",
+          "field": "gules",
+          "second": "vert",
           "figure": "gold"
         },
-        "description": "campo partido em azul e vermelho, com espadas cruzadas de ouro."
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
       },
       "vigil": {
         "hourLocal": 20,
@@ -75450,14 +75450,14 @@
       "difficultyLabel": "Senhor",
       "paceLabel": "Normal: um ano em 7 dias",
       "crest": {
-        "partition": "perPale",
-        "figure": "swords",
+        "partition": "perBend",
+        "figure": "sheaf",
         "colors": {
-          "field": "azure",
-          "second": "gules",
+          "field": "gules",
+          "second": "vert",
           "figure": "gold"
         },
-        "description": "campo partido em azul e vermelho, com espadas cruzadas de ouro."
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
       },
       "vigil": {
         "hourLocal": 20,

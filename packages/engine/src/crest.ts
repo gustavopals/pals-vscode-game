@@ -13,20 +13,11 @@ import { hashText } from './hash';
 import type { CrestView } from './types';
 
 /**
- * O brasão do feudo (ADR 0023), calculado na visão a partir da semente: sem sorteio, sem estado e
- * sem mudar nada da partida. Renomear o feudo não o troca, e o nome de fundação não fica no
- * estado, então o nome não entra na conta.
+ * O brasão do feudo (ADR 0023), calculado na visão a partir do instante da fundação: sem sorteio,
+ * sem estado novo e sem mudar nada da partida. O instante é próprio de cada feudo e nunca muda, então
+ * dois feudos da mesma Temporada têm brasões diferentes e renomear o feudo não troca o dele.
  *
- * **A semente da Temporada continua escondida (D-27).** O brasão é um número entre 0 e
- * `CREST_COUNT - 1`: quem o vê, quantas vezes for e com quantas contas for, aprende no máximo
- * log2(CREST_COUNT) bits (menos de 11), e a semente da Temporada tem 96. Todos os feudos da mesma
- * Temporada têm o mesmo brasão, então entrar com outra conta não acrescenta nada; se o nome
- * entrasse na conta, cada conta nova daria mais bits.
- *
- * Também não ajuda a prever sorteios. Os fluxos do motor saem de `hashText(seed + ':' + nome)`,
- * que continua de um estado de 32 bits comum a todos eles. Aqui o texto começa por outro prefixo
- * (`brasao:` antes da semente), o que parte de outro estado, e `scramble` espalha os 32 bits antes
- * da redução: sem ela, os bits baixos do FNV-1a, que só dependem de bits baixos, passariam direto.
+ * **A semente não entra na conta**, de propósito: a da Temporada é secreta até o fecho (D-27).
  */
 
 const FIELDS = Object.keys(crestFields) as CrestFieldId[];
@@ -45,7 +36,7 @@ const DIVISIONS: readonly Division[] = PARTITIONS.flatMap((partition) =>
   ),
 );
 
-/** Quantos brasões diferentes existem: é também o teto do que um brasão diz sobre a semente. */
+/** Quantos brasões diferentes existem. */
 export const CREST_COUNT = DIVISIONS.length * METALS.length * FIGURES.length;
 
 /** O embaralhamento final do MurmurHash3: cada bit da entrada mexe em todos os da saída. */
@@ -75,6 +66,6 @@ export function crestAt(index: number): CrestView {
   };
 }
 
-export function crestView(seed: string): CrestView {
-  return crestAt(scramble(hashText(`brasao:${seed}`)) % CREST_COUNT);
+export function crestView(foundedAtMs: number): CrestView {
+  return crestAt(scramble(hashText(`brasao:${foundedAtMs}`)) % CREST_COUNT);
 }
