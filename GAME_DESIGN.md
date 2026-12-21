@@ -862,7 +862,7 @@ O ranking mostra a pontuação, o resultado do Cerco e a quantidade de Feitos do
 | Heróis podem morrer | Não (a captura vira ferimento grave) | Não (captura) | **Sim** (onde o nó marca captura) | v0.3 |
 | Capacidade de armazenamento (§5.5) | ×1,25 | ×1,0 | ×0,8 | **v0.2** |
 | Cartas: opção automática ao expirar (§7.1) | Sempre a melhor | Conservadora | Pior | **v0.2** |
-| Legado | ×0,5 | ×1,0 | ×1,5 | v0.5 |
+| Legado | ×1,0 | ×1,0 | ×1,0 | v0.5 (só os Votos multiplicam; ADR 0023) |
 
 A v0.2 usa **três linhas**: capacidade de armazenamento, deserção por fome e a opção automática das cartas ([ADR 0013](docs/decisions/0013-regras-da-v0.2-tempo-ritmo-migracao-e-economia.md), decisão 19a); as outras entram com as mecânicas das suas versões. Na linha da fome, a dificuldade só decide **se** há deserção: os prazos dela (12 h reais de carência, um aldeão a cada 2 h reais) e o piso de 3 aldeões são os mesmos em Senhor e em Rei de Ferro, em qualquer ritmo (§5.6). Na linha das cartas, "melhor", "conservadora" e "pior" são a orientação de quem escreve: a opção de cada dificuldade é **marcada em cada carta** (`autoResolve`, §7.2), sempre sem custo nem requisito, e o motor não a calcula ([ADR 0014](docs/decisions/0014-conselho-e-ameaca-na-v0.2.md), decisão 9). A exceção também é marcada na carta e vale igual nas três dificuldades: a opção que o conselho aplica quando o feudo já tem o que ela exige (§7.1), usada só pela cadeia da Paliçada. A dificuldade é escolhida na criação da partida (§13.9); sem escolha, vale Senhor (§4.2). No primeiro lote de cartas, Camponês e Senhor ficam com a mesma opção em todas (a que não tira nada do feudo, §7.1); só Rei de Ferro se distingue. A diferença entre "sempre a melhor" e "conservadora" fica para as cartas que tiverem duas opções sem custo e sem perda.
 
@@ -1024,7 +1024,7 @@ As listas de escolha permitem jogar inteiramente pelo teclado: `Alocar trabalhad
 
 ### 13.7 Acessibilidade e tema
 
-Navegação por teclado em todas as superfícies (ordem lógica, foco visível, foco preso dentro de diálogos e da paleta), ARIA nos grids, nada comunicado só por cor (ícones e texto acompanham), `prefers-reduced-motion` respeitado (animações são zero por padrão), números formatados em pt-BR, textos sem truncamento em larguras a partir de 480 px.
+Navegação por teclado em todas as superfícies (ordem lógica, foco visível, foco preso dentro de diálogos e da paleta), ARIA nos grids, nada comunicado só por cor (ícones e texto acompanham), `prefers-reduced-motion` respeitado (animações são zero por padrão, com uma exceção na `[v0.6]`: movimento leve só no panorama do feudo, desligável, nenhum no modo discreto nem com movimento reduzido ([ADR 0023](docs/decisions/0023-regras-da-v0.6.md))), números formatados em pt-BR, textos sem truncamento em larguras a partir de 480 px.
 
 Três temas, escolhidos pelo jogador e lembrados no navegador: escuro (padrão), claro e alto contraste. Na primeira visita vale `prefers-color-scheme`. Os temas são conjuntos de valores para as variáveis `--vscode-*`; nenhum componente tem cor fixa.
 
@@ -1402,7 +1402,9 @@ O servidor já guarda comandos e eventos. Métricas de balanceamento (sessões p
 | v0.3 | Guilda | Taverna, heróis, expedições com encruzilhadas, Mercado e caravanas, Mestres | "Tenho uma equipe e histórias para contar" |
 | v0.4 | Guerra e Cerco | Quartel, Ferreiro, ferro e armas, Muralha, formações, Conselho de Guerra, Horda adaptativa, presságios, Fortaleza e sabotagem, Cerco, milícia, Crônica do Ano | **A semana completa.** "Passei a semana me preparando e valeu" |
 | v0.5 | Mundo e Legado | Mapa hexagonal, postos avançados, Capela e relíquias, Legado, Votos, anos seguintes, sementes, Temporadas semanais com ranking | "Quero jogar o Ano 2 de outro jeito" |
-| v0.6 | Polimento | Academia, Feitos completos, som opcional, acessibilidade auditada, desempenho, localização en-US | Pronto para divulgação ampla |
+| v0.6 | Histórias que voltam | Renome do ano ao vivo, Feitos à vista, postos com nome, Oferenda no Santuário, panorama do feudo e arte nas telas, cartas que lembram, rival com nome, Promessa do Ano, laços entre heróis ([ADR 0023](docs/decisions/0023-regras-da-v0.6.md)) | "Quero saber no que deu a escolha que eu fiz" |
+| v0.7 | Saber e mistério | Academia, Feitos de longo prazo, cena do Cerco, mistério de vários anos | "Este ano vou por outro caminho" |
+| Depois | Polimento | Som opcional, acessibilidade auditada, desempenho, localização en-US | Pronto para divulgação ampla |
 | v1.0 | Multiplayer | Alianças, mercado entre jogadores, PvP, proteção a novatos | Mundo compartilhado |
 
 **Execução da v0.2:** o [roadmap de Estações e Conselho](docs/roadmap-v0.2.md) detalha as tarefas, a jornada do jogador, os cenários de aceitação e o playtest. A §8 daquele documento reúne as decisões de regra, cada uma com uma premissa recomendada (incluindo tempos no ritmo 3×, migração, armazenamento e recuperação). As premissas foram **aplicadas por delegação do autor em 2026-10-01**, registradas nos ADRs [0013](docs/decisions/0013-regras-da-v0.2-tempo-ritmo-migracao-e-economia.md) e [0014](docs/decisions/0014-conselho-e-ameaca-na-v0.2.md) e trazidas a este GDD na versão 0.7; aguardam a confirmação do autor em [docs/pendencias-v0.2.md](docs/pendencias-v0.2.md). A §12 traz propostas de experiência e cartas, e o Apêndice B, os nomes propostos para estado, comandos, eventos e `ViewState`. Propostas não alteram as regras deste GDD até a decisão ser registrada. O Apêndice B continua sendo uma amostra de 12 cartas, e não o catálogo completo da meta de 60.

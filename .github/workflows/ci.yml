@@ -173,6 +173,8 @@ jobs:
   # passarem. Chama a API do Coolify com um token que fica no segredo COOLIFY_DEPLOY_TOKEN
   # (permissões read e deploy). A API vai primeiro; o app só é trocado com ela saudável. A página
   # de apresentação (ADR 0012) vai por último: é independente do jogo e não o derruba.
+  # Parte dos IPs do GitHub não consegue conectar à VPS (ver health.yml). Se a máquina sorteada for uma
+  # delas, nada é implantado e o deploy passa para outra; só falha depois da terceira.
   deploy:
     name: deploy (Coolify)
     needs: [verify, matrix, integration, e2e, landing, docker]
@@ -183,6 +185,8 @@ jobs:
     concurrency:
       group: deploy-production
       cancel-in-progress: false
+    outputs:
+      alcanca: ${{ steps.rota.outputs.alcanca }}
     env:
       COOLIFY_API: https://app.palsincomehub.com/api/v1
       COOLIFY_TOKEN: ${{ secrets.COOLIFY_DEPLOY_TOKEN }}
@@ -192,46 +196,103 @@ jobs:
       LANDING_URL: https://lordsoftheguild.palsincomehub.com
       LANDING_UUID: d0eskxfxv0vp8x47yhbuvnyf
     steps:
-      # Só para ter scripts/landing-smoke.sh; o que vai ao ar é o que o Coolify busca no main.
-      - uses: actions/checkout@v4
-      - name: Implantar a API, o app e a página de apresentação
+      - id: rota
+        name: Esta máquina alcança o servidor?
         run: |
-          set -euo pipefail
-          coolify() { curl --silent --show-error --fail --max-time 30 -H "Authorization: Bearer $COOLIFY_TOKEN" "$@"; }
+          for _ in 1 2 3; do
+            if curl --silent --show-error --output /dev/null --connect-timeout 8 --max-time 15 "$PUBLIC_URL/v1/health"; then
+              echo "alcanca=sim" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "alcanca=nao" >> "$GITHUB_OUTPUT"
+          echo "::notice::Esta máquina não alcança o servidor; nada foi implantado por ela."
+      # Só para ter os scripts; o que vai ao ar é o que o Coolify busca no main.
+      - if: steps.rota.outputs.alcanca == 'sim'
+        uses: actions/checkout@v4
+      - if: steps.rota.outputs.alcanca == 'sim'
+        name: Implantar a API, o app e a página de apresentação
+        run: scripts/deploy-coolify.sh
 
-          deploy() {
-            local name=$1 uuid=$2 id status
-            id=$(coolify -X POST "$COOLIFY_API/deploy?uuid=$uuid" | jq -r '.deployments[0].deployment_uuid')
-            echo "$name: deploy $id na fila"
-            for _ in $(seq 1 90); do
-              status=$(coolify "$COOLIFY_API/deployments/$id" | jq -r '.status')
-              case "$status" in
-                finished) echo "$name: implantado"; return 0 ;;
-                failed | cancelled*) echo "::error::$name: o deploy terminou como $status"; return 1 ;;
-              esac
-              sleep 10
-            done
-            echo "::error::$name: o deploy não terminou em 15 minutos"
-            return 1
-          }
+  deploy-2:
+    name: deploy (Coolify, 2ª máquina)
+    needs: deploy
+    if: needs.deploy.outputs.alcanca == 'nao'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    outputs:
+      alcanca: ${{ steps.rota.outputs.alcanca }}
+    env:
+      COOLIFY_API: https://app.palsincomehub.com/api/v1
+      COOLIFY_TOKEN: ${{ secrets.COOLIFY_DEPLOY_TOKEN }}
+      PUBLIC_URL: https://lords.palsincomehub.com
+      API_UUID: bkybag7rv7glgbh9zhv1ysu9
+      WEB_UUID: mbixhquvhyrqhduh3bzgoho1
+      LANDING_URL: https://lordsoftheguild.palsincomehub.com
+      LANDING_UUID: d0eskxfxv0vp8x47yhbuvnyf
+    steps:
+      - id: rota
+        name: Esta máquina alcança o servidor?
+        run: |
+          for _ in 1 2 3; do
+            if curl --silent --show-error --output /dev/null --connect-timeout 8 --max-time 15 "$PUBLIC_URL/v1/health"; then
+              echo "alcanca=sim" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "alcanca=nao" >> "$GITHUB_OUTPUT"
+          echo "::notice::Esta máquina não alcança o servidor; nada foi implantado por ela."
+      # Só para ter os scripts; o que vai ao ar é o que o Coolify busca no main.
+      - if: steps.rota.outputs.alcanca == 'sim'
+        uses: actions/checkout@v4
+      - if: steps.rota.outputs.alcanca == 'sim'
+        name: Implantar a API, o app e a página de apresentação
+        run: scripts/deploy-coolify.sh
 
-          healthy() {
-            for _ in $(seq 1 30); do
-              if [ "$(curl --silent --max-time 10 "$PUBLIC_URL/v1/health" | jq -r '.status + "/" + .db' 2>/dev/null)" = "ok/ok" ]; then
-                return 0
-              fi
-              sleep 5
-            done
-            echo "::error::/v1/health não respondeu ok depois do deploy"
-            return 1
-          }
-
-          deploy API "$API_UUID"
-          healthy
-          deploy app "$WEB_UUID"
-          healthy
-          curl --silent --show-error --fail --max-time 10 "$PUBLIC_URL/" | grep --quiet '<title>Lords of the Guild</title>'
-          echo "No ar: $(curl --silent --max-time 10 "$PUBLIC_URL/v1/version")"
-
-          deploy "página de apresentação" "$LANDING_UUID"
-          scripts/landing-smoke.sh "$LANDING_URL"
+  deploy-3:
+    name: deploy (Coolify, 3ª máquina)
+    needs: deploy-2
+    if: needs.deploy-2.outputs.alcanca == 'nao'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    outputs:
+      alcanca: ${{ steps.rota.outputs.alcanca }}
+    env:
+      COOLIFY_API: https://app.palsincomehub.com/api/v1
+      COOLIFY_TOKEN: ${{ secrets.COOLIFY_DEPLOY_TOKEN }}
+      PUBLIC_URL: https://lords.palsincomehub.com
+      API_UUID: bkybag7rv7glgbh9zhv1ysu9
+      WEB_UUID: mbixhquvhyrqhduh3bzgoho1
+      LANDING_URL: https://lordsoftheguild.palsincomehub.com
+      LANDING_UUID: d0eskxfxv0vp8x47yhbuvnyf
+    steps:
+      - id: rota
+        name: Esta máquina alcança o servidor?
+        run: |
+          for _ in 1 2 3; do
+            if curl --silent --show-error --output /dev/null --connect-timeout 8 --max-time 15 "$PUBLIC_URL/v1/health"; then
+              echo "alcanca=sim" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "alcanca=nao" >> "$GITHUB_OUTPUT"
+          echo "::notice::Esta máquina não alcança o servidor; nada foi implantado por ela."
+      # Só para ter os scripts; o que vai ao ar é o que o Coolify busca no main.
+      - if: steps.rota.outputs.alcanca == 'sim'
+        uses: actions/checkout@v4
+      - if: steps.rota.outputs.alcanca == 'sim'
+        name: Implantar a API, o app e a página de apresentação
+        run: scripts/deploy-coolify.sh
+      - if: steps.rota.outputs.alcanca != 'sim'
+        run: |
+          echo "::error::Três máquinas seguidas não alcançaram o servidor: nada foi implantado."
+          exit 1

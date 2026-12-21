@@ -4,9 +4,12 @@ Todas as mudanças relevantes de Lords of the Guild ficam registradas aqui. O fo
 
 ## [Não lançado]
 
-### 0.5.0 — Mundo e Legado (candidata, sem data de publicação)
+**Corrigido**
+- O monitor de saúde deixou de avisar queda quando só uma máquina do GitHub não alcança o servidor (`7c1d3e08`), e o deploy da CI passa para outra máquina no mesmo caso.
 
-**v0.5 "Mundo e Legado"** (GDD §8.1, §11.5, §11.6 e §16.2; plano em [roadmap-v0.5.md](docs/roadmap-v0.5.md)): o feudo ergue a Capela e guarda relíquias, atravessa o Ano 2 com Trolls e Votos, escolhe e compartilha sementes, soma Legado na conta, explora o mapa hexagonal com postos avançados e disputa a Temporada semanal. As Fases A a G foram publicadas por fase até o estado **46** e protocolo **4** (`96d8f7b2`), e as correções da revisão independente de risco foram integradas em `d412a37b`. Esta nota é candidata: a versão `0.5.0` ainda não recebeu data, tag nem SHA de release, a entrada de Novidades continua em rascunho e o aceite humano permanece aberto. Entregas e limites em [relatorio-v0.5.md](docs/relatorio-v0.5.md); provas por critério em [acceptance-v0.5.md](docs/acceptance-v0.5.md).
+## [0.5.0] — 2026-12-14
+
+**v0.5 "Mundo e Legado"** (GDD §8.1, §11.5, §11.6 e §16.2; plano em [roadmap-v0.5.md](docs/roadmap-v0.5.md)): o feudo ergue a Capela e guarda relíquias, atravessa o Ano 2 com Trolls e Votos, escolhe e compartilha sementes, soma Legado na conta, explora o mapa hexagonal com postos avançados e disputa a Temporada semanal. As Fases A a G foram publicadas por fase até o estado **46** e protocolo **4** (`96d8f7b2`), e as correções da revisão independente de risco foram integradas em `d412a37b`. A 0.5.0 foi publicada em 2026-12-14 (`5df547c8`, estado 46, protocolo 4), com backup manual antes; o job de deploy precisou ser refeito porque o servidor reiniciou no meio. O aceite humano permanece aberto. Entregas e limites em [relatorio-v0.5.md](docs/relatorio-v0.5.md); provas por critério em [acceptance-v0.5.md](docs/acceptance-v0.5.md).
 
 **Decisões do autor ([ADR 0022](docs/decisions/0022-regras-da-v0.5.md), 2026-11-17):** D-1 aprovada (regime rápido e "sem resposta vale a recomendada") e D-2 a D-31 valendo com a recomendação da tabela (uma versão do estado por fase publicada: B = 43, C = 44, E = 45, F = 46; D e G sem versão de estado; ideias da §8 fora do escopo até escolha explícita na D-31).
 
@@ -27,7 +30,7 @@ Todas as mudanças relevantes de Lords of the Guild ficam registradas aqui. O fo
 
 **Balanceamento e desvios da matriz:** ver [docs/balance-v0.5.md](docs/balance-v0.5.md#2026-12-02--remedição-das-políticas-de-votos-e-postos-v5h-t1c) (seção de 2026-12-02); após a remedição dos bots, o autor aceitou em 2026-12-02 os desvios medidos de soldo, Taverna, escassez, objetivos, Ameaça, desperdício e cobertura da carta `hordeSpy`.
 
-#### O que muda nas partidas em andamento
+### O que muda nas partidas em andamento
 
 - Partidas da v0.4 (estado 42) e das fases intermediárias migram em até **quatro passos (42 → 43 → 44 → 45 → 46)** sob a trava da partida, sem sortear no `rng`, sem criar identificadores e sem emitir eventos retroativos: a grade hexagonal nasce de `state.seed` com o gerador congelado no passo 44 → 45, marcando como `Explorado` o que já consta em `map.discovered` e avistando os anéis da Torre concluída.
 - O protocolo permanece em **4** (todas as mudanças entram por adição na visão, nos comandos e nas rotas `/v1`); clientes na v0.4 não recebem `426`.

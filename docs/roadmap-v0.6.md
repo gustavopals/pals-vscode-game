@@ -1,8 +1,8 @@
 # Roadmap da v0.6 — "Histórias que voltam"
 
-> **Versão 0.2 do plano** (2026-12-21, depois da revisão independente do Codex), sobre o `main` `7c1d3e08`: v0.5.0 publicada, estado
-> **46**, protocolo **4**. **Só o que está em "Já decidido" (§3) está aprovado**; o autor responde
-> à §4. "Proposta" marca regra, nome ou número que ainda não existe. Insumos em
+> **Versão 1.0 do plano, aprovada pelo autor em 2026-12-21** ([ADR 0023](decisions/0023-regras-da-v0.6.md)), sobre o `main` `7c1d3e08`: v0.5.0 publicada, estado
+> **46**, protocolo **4**. Escopo: Fases **A a D** e o fechamento G; a Academia (E e F) é da
+> **v0.7**. Nas decisões da §4 sem resposta própria vale a recomendada. "Proposta" marca regra, nome ou número que ainda não existe. Insumos em
 > [planejamento-v0.6](planejamento-v0.6/): dois levantamentos técnicos, três desenhos, a direção
 > visual e a [maquete](planejamento-v0.6/maquete/index.html). Regime, sentinelas e publicação: os
 > do [roadmap da v0.5](roadmap-v0.5.md), §2.
@@ -49,7 +49,8 @@ O feudo continua movimentado; **falta novidade, não atividade**. E um feudo do 
 ## 2. As fases
 
 ```text
-A Renome ─► B Rosto do feudo ─► C Memória ─► D Laços ─► E Academia ─► F Ano completo ─► G Fechamento
+v0.6: A Renome ─► B Rosto do feudo ─► C Memória ─► D Laços ─► G Fechamento
+v0.7: E Academia ─► F Ano completo
 ```
 
 | Fase | O que entrega | Estado | Tam. |
@@ -58,14 +59,14 @@ A Renome ─► B Rosto do feudo ─► C Memória ─► D Laços ─► E Acad
 | **B. Rosto do feudo** | Panorama vivo, mapa ilustrado, retratos dos heróis, cartas com cena | — | G |
 | **C. Memória** | Ecos (primeiro lote), rival com nome, Promessa do Ano, volta curta que conta algo | 48 | G |
 | **D. Laços** | Laços e rixas entre heróis, segundo lote de Ecos, o ano em quatro quadros | 49 | G |
-| **E. Academia** | Edifício, pesquisas de verão e inverno, agendamento | 50 | G |
-| **F. Ano completo** | Pesquisas de primavera e outono, Tradição, Feitos de longo prazo, cena do Cerco | 51 | G |
+| **E. Academia** (v0.7) | Edifício, pesquisas de verão e inverno, agendamento | 50 | G |
+| **F. Ano completo** (v0.7) | Pesquisas de primavera e outono, Tradição, Feitos de longo prazo, cena do Cerco | 51 | G |
 | **G. Fechamento** | Bots, matriz, medição de anos longos, revisão de risco, documentos, 0.6.0 | — | M |
 
 **Por que esta ordem.** A Fase A é a escolhida pelo autor. A B vem logo depois porque o panorama
 é o que mais muda a primeira impressão e não toca regra. C e D atacam o vazio medido do dia 8 em
-diante. A Academia fica para depois porque é a mecânica mais cara e quase nada muda no dia 1; se
-o tempo apertar, **A a D já formam uma v0.6 inteira** e E e F viram a versão seguinte.
+diante. A Academia ficou para a v0.7 por decisão do autor: é a mecânica mais cara e quase
+nada muda no dia 1. O desenho das fases E e F fica aqui como ponto de partida.
 
 ## 3. Já decidido pelo autor (2026-12-21)
 
@@ -73,11 +74,17 @@ o tempo apertar, **A a D já formam uma v0.6 inteira** e E e F viram a versão s
 - A primeira fase tem as quatro entregas: pontuação ao vivo, copiar resultado, Cartógrafo com
   postos batizados, Oferenda no Santuário.
 - Cópia externa de backup: agora não.
+- **Visual:** o estilo da maquete é o do jogo, com movimento leve só no panorama (E-3, E-4, E-5).
+- **Tamanho:** Fases A a D nesta versão; Academia na v0.7 (E-2).
+- **Pontos:** só as 12 primeiras expedições do ano pontuam (E-6).
+- **Começar a Fase A**, com a recomendação valendo no que não foi comentado (E-1). Publicar cada
+  fase continua pedindo autorização.
 - Novidades, profundidade e gráficos mais trabalhados, para o dia 1 e o dia 20.
 
 ## 4. Decisões do autor
 
-Vale a regra da D-1 da v0.5, se o autor a mantiver: **sem resposta, vale a recomendada**.
+Respondidas em 2026-12-21: E-1 a E-6 pelo autor (§3); nas demais vale a recomendada, até ele dizer
+outra coisa.
 
 | # | Pergunta | Recomendação |
 | --- | --- | --- |
@@ -215,7 +222,7 @@ recusa legível, evento na Crônica, explicação na visão e teste.
 | **V6D-T2** Ecos, lote 2 (M) | Mais 12, incluindo os que citam herói, laço, posto pelo nome e rival. | cobertura |
 | **V6D-T3** O ano em quatro quadros (M) | O feudo no fim de cada estação, na Crônica do Ano. Evento de fim de estação grava só o que já era público; ano anterior à fase fica em texto. | tamanho do dado gravado |
 
-### Fase E — Academia, primeiras lições (estado 50)
+### Fase E — Academia, primeiras lições (v0.7; estado 50)
 
 | Tarefa | Entrega | Testes e aceite |
 | --- | --- | --- |
@@ -223,7 +230,7 @@ recusa legível, evento na Crônica, explicação na visão e teste.
 | **V6E-T2** Pesquisa (G) | Uma por estação entre três; 6 h de jogo, 4 h no Nv2; vaga própria; a próxima pode ser agendada; cancelar em curso devolve 80%; conclui mesmo se a estação virar; vale até a mesma estação voltar. | viradas, exclusão, replay, `nextPollMs` |
 | **V6E-T3** Verão e inverno (G) | Seis pesquisas sem comida nem combate. A tela diz o que mudou ("+210 de madeira nesta estação"). | divisão exata com Oferenda, relíquia e posto juntos |
 
-### Fase F — Ano completo (estado 51)
+### Fase F — Ano completo (v0.7; estado 51)
 
 | Tarefa | Entrega | Testes e aceite |
 | --- | --- | --- |
@@ -233,9 +240,9 @@ recusa legível, evento na Crônica, explicação na visão e teste.
 
 ### Fase G — Fechamento
 
-- **Em toda fase com regra (A, C, D, E, F), antes de publicar:** pelo menos um bot usa a mecânica
+- **Em toda fase com regra (A, C e D), antes de publicar:** pelo menos um bot usa a mecânica
   nova, experimento de cada opção contra nenhuma e revisão independente do risco.
-- **V6G-T1** Todos os perfis usam as mecânicas novas e mais de dois exploram; matriz remedida; **rodada nova de nove anos no 3×**, que hoje não existe (a matriz para no Ano 3).
+- **V6G-T1** Todos os perfis usam Oferenda e Promessa e mais de dois exploram; matriz remedida; **rodada nova de nove anos no 3×**, que hoje não existe (a matriz para no Ano 3).
 - **V6G-T2** GDD, arquitetura, READMEs, aceite, roteiro de 15 minutos, versão 0.6.0. Tag do autor.
 
 ## 7. Como saber se funcionou
@@ -269,7 +276,7 @@ jogando.
 
 ## 9. Fora da v0.6
 
-Mistério do Sino Submerso e coleção de curiosidades (v0.7); aposentadoria de heróis, anos marcados,
+Academia, Tradição, Feitos de longo prazo e cena do Cerco (v0.7, Fases E e F); mistério do Sino Submerso e coleção de curiosidades (v0.7); aposentadoria de heróis, anos marcados,
 casas vizinhas e livro da linhagem (candidatos à v0.7); temperamento do rival na Horda; Necromante,
 Caçada ao Dragão, plantas, Inverno longo; cenários e classes pelo Legado; som, inglês, auditoria
 completa de acessibilidade; cópia externa de backup (decisão de 2026-12-21); interação entre feudos.
@@ -279,3 +286,4 @@ O GDD §16 chama a v0.6 de "Polimento": corrigir ao aprovar este plano.
 
 | Tarefa | Data | Commit | Agente | Resultado |
 | --- | --- | --- | --- | --- |
+| V6A-T0 | 2026-12-21 | este commit | Claude Opus 5.5 | CHANGELOG da 0.5.0 fechado; GDD alinhado ao ADR 0023; deploy da CI passa por até três máquinas (`scripts/deploy-coolify.sh`). **Não verificado:** o deploy novo, que só roda no `main`; a medição inicial da §7, ainda por fazer; `CLAUDE.md`, que espera a decisão do autor sobre o PR #10. |
