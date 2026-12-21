@@ -1,5 +1,6 @@
 import type { ViewState } from '@lotg/protocol';
 
+import { HeroPortrait, Portrait, WithoutArt } from '../art/Portrait';
 import { allocateTo, LEAVING_HORIZON_SECONDS } from '../game/beforeLeaving';
 import {
   arrearsDeadlines,
@@ -74,13 +75,24 @@ function HeroSheet(props: {
   const rescueBlocked = rescue === null ? null : blockedReason(rescue);
   return (
     <li class="hero" data-hero={hero.id} aria-busy={props.busy || props.arming}>
+      <HeroPortrait hero={hero} />
       <p class="hero-name">
-        <Icon name={HERO_ICON} /> <strong>{hero.name}</strong> · {hero.classLabel} · Nv{hero.level}
+        <WithoutArt>
+          <Icon name={HERO_ICON} />{' '}
+        </WithoutArt>
+        <strong>{hero.name}</strong> · {hero.classLabel} · Nv{hero.level}
         <Traits traits={hero.traits} />
       </p>
       <p id={about} class="hero-sheet muted">
         <Explained why={hero.powerBreakdown}>Poder {formatNumber(hero.power)}</Explained> ·{' '}
         {xpLine(hero)} · Soldo {wageOf(hero.wagePerHour)} · {hero.statusText}
+        {/* O rosto em palavras: é o que o retrato mostra, para quem não o vê. */}
+        {hero.look === undefined ? null : (
+          <>
+            {' '}
+            · <Explained why={hero.look.description}>Aparência</Explained>
+          </>
+        )}
         {hero.wageNextLevelText === null ? null : <> · {hero.wageNextLevelText}</>}
         {hero.discontent ? (
           <span class="warning">
@@ -210,6 +222,7 @@ function Arriving(props: { arriving: ArrivingHero; elapsed: number }) {
   const { arriving } = props;
   return (
     <li class="hero hero-arriving">
+      <Portrait classId={arriving.classId} traitIds={arriving.traitIds} />
       <p class="hero-name">
         <Icon name="watch" /> <strong>{arriving.name}</strong> · {arriving.classLabel}
         <Traits traits={arriving.traits} />

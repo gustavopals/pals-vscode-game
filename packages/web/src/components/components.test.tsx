@@ -2791,6 +2791,8 @@ describe('cores', () => {
     expect(names).toContain(THEMES_FILE);
     expect(component.sort()).toEqual([
       '../art/art.css',
+      '../art/portrait.css',
+      '../art/portraitArt.css',
       '../styles.css',
       '../workbench/workbench.css',
     ]);

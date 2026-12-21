@@ -1,5 +1,6 @@
 import type { ViewState } from '@lotg/protocol';
 
+import { Portrait, WithoutArt } from '../art/Portrait';
 import { isNewBuilding } from '../ui/format';
 import {
   festivalCost,
@@ -30,8 +31,12 @@ function Offer(props: { offer: TavernOffer; disabled: boolean; busy: boolean; ac
   const about = elementId(offer.offerId);
   return (
     <li class="hero" aria-busy={props.busy}>
+      <Portrait classId={offer.classId} traitIds={offer.traitIds} />
       <p class="hero-name">
-        <Icon name={HERO_ICON} /> <strong>{offer.name}</strong> · {offer.classLabel} · Nv
+        <WithoutArt>
+          <Icon name={HERO_ICON} />{' '}
+        </WithoutArt>
+        <strong>{offer.name}</strong> · {offer.classLabel} · Nv
         {offer.level}
         <Traits traits={offer.traits} />
       </p>

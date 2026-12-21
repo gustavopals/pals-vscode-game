@@ -201,11 +201,11 @@ describe('o pacote do app', () => {
     const traitEffects = Object.values(content.heroTraits)
       .filter((trait) => Object.keys(trait.effects).length > 0)
       .map((trait) => asJavaScript(trait.effects).slice(1, -1));
-    expect(
-      [...traitKeys.filter((key) => key !== 'morale'), ...traitEffects].filter((secret) =>
-        code.includes(secret),
-      ),
-    ).toEqual([]);
+    // A chave inteira: o identificador público do traço (`greedy`, que o retrato desenha) começa
+    // como a chave escondida do efeito (`greed`).
+    const wholeKey = (key: string) => new RegExp(`\\b${key}\\b`).test(code);
+    expect(traitKeys.filter((key) => key !== 'morale' && wholeKey(key))).toEqual([]);
+    expect(traitEffects.filter((secret) => code.includes(secret))).toEqual([]);
     const classes = Object.values(content.heroClasses).map((entry) =>
       asJavaScript(entry.attributes),
     );
