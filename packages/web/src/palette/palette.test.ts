@@ -2308,6 +2308,67 @@ describe('recrutar, renomear e nova partida', () => {
     });
   });
 
+  it('link do resultado do ano com partida ativa: avisa do arquivamento primeiro e traz tudo preenchido (V6A-T2)', async () => {
+    const { run, answers, shown, api } = await setup();
+    answers.push(true, 'Vila do Link');
+    await run('lords.newGame', {
+      seed: 'semente-do-link',
+      askSeed: true,
+      link: { pace: 0.5, difficulty: 'ironKing', scenario: 'standard', warnings: [] },
+    });
+    // Sem as listas de escolha: uma confirmação com a prova inteira e o nome do feudo.
+    expect(shown.map((entry) => entry.kind)).toEqual(['confirm', 'input']);
+    const confirm = shownAs(shown, 0, 'confirm');
+    expect(confirm.title).toBe('Começar uma nova partida?');
+    expect(confirm.detail?.[0]).toContain('Aceitar arquiva o feudo atual');
+    expect(confirm.detail?.join(' ')).toContain('Rei de Ferro');
+    expect(confirm.detail?.join(' ')).toContain('Tranquilo');
+    expect(confirm.detail?.join(' ')).toContain('Terras do Feudo');
+    expect(confirm.detail).toContain('Semente: semente-do-link.');
+    expect(api.state.gameRequests.at(-1)).toMatchObject({
+      settlementName: 'Vila do Link',
+      seed: 'semente-do-link',
+      difficulty: 'ironKing',
+      timeScale: 0.5,
+      scenario: 'standard',
+      replaceActive: true,
+    });
+  });
+
+  it('link com Serra do Ferro sem Legado: explica por quê e cai no cenário padrão; parâmetros ignorados aparecem como aviso', async () => {
+    const { run, answers, shown, api } = await setup();
+    api.state.stats.me.legacy = 40;
+    answers.push(true, 'Vila do Ferro');
+    await run('lords.newGame', {
+      seed: 'x',
+      askSeed: true,
+      link: {
+        pace: null,
+        difficulty: null,
+        scenario: 'ironRidge',
+        warnings: ['O link trouxe um parâmetro desconhecido (“extra”); ele foi ignorado.'],
+      },
+    });
+    const detail = shownAs(shown, 0, 'confirm').detail?.join(' ') ?? '';
+    expect(detail).toContain('Serra do Ferro está trancado');
+    expect(detail).toContain('Requer 200 pontos de Legado');
+    expect(detail).toContain('parâmetro desconhecido');
+    expect(api.state.gameRequests.at(-1)).toMatchObject({ scenario: 'standard' });
+  });
+
+  it('desistir na confirmação do link não funda nem arquiva nada', async () => {
+    const { run, answers, shown, api } = await setup();
+    const before = api.state.gameRequests.length;
+    answers.push(false);
+    await run('lords.newGame', {
+      seed: 'x',
+      askSeed: true,
+      link: { pace: 3, difficulty: null, scenario: null, warnings: [] },
+    });
+    expect(shown.map((entry) => entry.kind)).toEqual(['confirm']);
+    expect(api.state.gameRequests).toHaveLength(before);
+  });
+
   it('aceitar os padrões nas listas manda exatamente o que estava marcado', async () => {
     const { run, answers, shown, api } = await setup();
     // Uma primeira passada só para ver as listas; desiste na terceira.

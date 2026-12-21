@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { catalogFixture } from '../test-helpers';
 import {
+  applyLink,
   choiceSummary,
   difficultyDescription,
   difficultyLine,
@@ -148,5 +149,60 @@ describe('opções de nova partida', () => {
     expect(difficultyDescription(null, 'lord')).toBeNull();
     expect(difficultyDescription({ ...options, difficulties: [] }, 'lord')).toBeNull();
     expect(calm?.hint).toContain('uma vez por dia');
+  });
+});
+
+describe('link do resultado do ano (V6A-T2)', () => {
+  const link = (patch: Partial<Parameters<typeof applyLink>[1]> = {}) => ({
+    pace: null,
+    difficulty: null,
+    scenario: null,
+    ...patch,
+  });
+
+  it('preenche tudo o que o link traz e o servidor oferece', () => {
+    const applied = applyLink(
+      options,
+      link({ pace: 0.5, difficulty: 'ironKing', scenario: 'ironRidge' }),
+      300,
+    );
+    expect(applied).toEqual({
+      picked: { difficulty: 'ironKing', timeScale: 0.5, scenario: 'ironRidge' },
+      notes: [],
+    });
+    expect(resolveChoice(options, applied.picked, 300)).toEqual({
+      difficulty: 'ironKing',
+      timeScale: 0.5,
+      scenario: 'ironRidge',
+    });
+  });
+
+  it('um link sem nada além da semente não escolhe nada', () => {
+    expect(applyLink(options, link(), 0)).toEqual({ picked: {}, notes: [] });
+  });
+
+  it('Serra do Ferro sem Legado suficiente explica por quê e cai no cenário padrão', () => {
+    const applied = applyLink(options, link({ scenario: 'ironRidge' }), 120);
+    expect(applied.picked).toEqual({});
+    expect(applied.notes).toHaveLength(1);
+    expect(applied.notes[0]).toContain('Serra do Ferro');
+    expect(applied.notes[0]).toContain('Requer 200 pontos de Legado na conta.');
+    expect(applied.notes[0]).toContain('Legado atual: 120');
+    expect(applied.notes[0]).toContain('Terras do Feudo');
+    expect(resolveChoice(options, applied.picked, 120).scenario).toBe('standard');
+    // Sem o Legado lido ainda, o cenário também fica trancado.
+    expect(applyLink(options, link({ scenario: 'ironRidge' }), null).picked).toEqual({});
+  });
+
+  it('opção que este servidor não oferece é ignorada com uma nota', () => {
+    const applied = applyLink(options, link({ pace: 7, difficulty: 'lord' }), 0);
+    expect(applied.picked).toEqual({ difficulty: 'lord' });
+    expect(applied.notes).toEqual(['O ritmo do link não é oferecido aqui; vale o padrão.']);
+    const { scenarios: _s, ...legacyCatalog } = options;
+    void _s;
+    expect(applyLink(legacyCatalog, link({ scenario: 'standard' }), 0)).toEqual({
+      picked: {},
+      notes: ['Este servidor não oferece cenários; o do link foi ignorado.'],
+    });
   });
 });

@@ -115,6 +115,14 @@ export function YearChronicle(props: {
         >
           <Icon name="desktop-download" /> Baixar a Crônica do Ano
         </button>
+        <button
+          type="button"
+          class="secondary"
+          disabled={props.completedYears.length === 0 || props.loading}
+          onClick={() => props.actions.run('lords.copyYearResult', props.selected ?? undefined)}
+        >
+          <Icon name="copy" /> Copiar o resultado do ano
+        </button>
       </div>
     </section>
   );

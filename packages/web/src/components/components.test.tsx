@@ -97,6 +97,12 @@ const welcome = (
     options: NewGameOptions | null;
     legacy: number | null;
     initialSeed: string | null;
+    initialLink: {
+      pace: number | null;
+      difficulty: string | null;
+      scenario: string | null;
+      warnings: string[];
+    } | null;
     openSeed: boolean;
   }> = {},
 ) =>
@@ -190,6 +196,63 @@ describe('boas-vindas', () => {
     expect(page).toContain('name="seed"');
     expect(page).toContain('value="semente-do-link"');
     expect(page).not.toContain('Escolher semente…');
+  });
+});
+
+describe('boas-vindas: link do resultado do ano (V6A-T2)', () => {
+  const options = catalogFixture().newGame;
+  const checked = (page: string, name: string) =>
+    (page.match(/<input[^>]*type="radio"[^>]*>/g) ?? [])
+      .filter(
+        (tag) => new RegExp(`\\sname="${name}"`).test(tag) && /\schecked(=|\s|>|\/)/.test(tag),
+      )
+      .map((tag) => /\svalue="([^"]*)"/.exec(tag)?.[1]);
+
+  it('vem tudo preenchido: dificuldade, ritmo e cenário do link, e a semente', () => {
+    const page = welcome({
+      options,
+      legacy: 500,
+      initialSeed: 'pedra-alta-42',
+      initialLink: { pace: 0.5, difficulty: 'ironKing', scenario: 'ironRidge', warnings: [] },
+    });
+    expect(page).toContain('data-testid="welcome-link"');
+    expect(page).toContain('Você chegou por um link');
+    expect(checked(page, 'difficulty')).toEqual(['ironKing']);
+    expect(checked(page, 'pace')).toEqual(['0.5']);
+    expect(checked(page, 'scenario')).toEqual(['ironRidge']);
+    expect(page).toContain('value="pedra-alta-42"');
+    expect(page).not.toContain('welcome-link-notes');
+  });
+
+  it('Serra do Ferro sem Legado suficiente explica por quê e fica no cenário padrão', () => {
+    const page = welcome({
+      options,
+      legacy: 10,
+      initialLink: { pace: null, difficulty: null, scenario: 'ironRidge', warnings: [] },
+    });
+    expect(checked(page, 'scenario')).toEqual(['standard']);
+    expect(page).toContain('welcome-link-notes');
+    expect(page).toContain('Serra do Ferro está trancado');
+    expect(page).toContain('Requer 200 pontos de Legado na conta.');
+  });
+
+  it('o aviso de parâmetro ignorado aparece, escapado, e não quebra a tela', () => {
+    const page = welcome({
+      options,
+      initialLink: {
+        pace: null,
+        difficulty: null,
+        scenario: null,
+        warnings: ['O link trouxe um parâmetro desconhecido (“<b>x</b>”); ele foi ignorado.'],
+      },
+    });
+    expect(page).toContain('&lt;b');
+    expect(page).not.toContain('<b>x</b>');
+    expect(checked(page, 'difficulty')).toEqual(['lord']);
+  });
+
+  it('sem link, nada muda', () => {
+    expect(welcome({ options })).not.toContain('welcome-link');
   });
 });
 

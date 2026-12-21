@@ -481,6 +481,22 @@ body,
   user-select: all;
 }
 
+.dialog-text {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 10px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--vscode-input-border, var(--vscode-editorWidget-border));
+  border-radius: 2px;
+  background: var(--vscode-input-background);
+  color: var(--vscode-input-foreground);
+  font-family: var(--vscode-editor-font-family, monospace);
+  font-size: 0.95em;
+  line-height: 1.4;
+  resize: vertical;
+}
+
 .validation {
   margin-top: 4px;
   padding: 3px 8px;

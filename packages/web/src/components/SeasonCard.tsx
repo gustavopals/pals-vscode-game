@@ -38,6 +38,18 @@ function Ranking(props: { value: LeaderboardResponse; previous: boolean; actions
             ? 'Você ainda não tem posição neste ranking.'
             : `Sua posição: ${ordinal(me.position)}.`}
       </p>
+      {me.yearResult === undefined ? null : (
+        <p class="season-copy">
+          <button
+            type="button"
+            class="secondary"
+            onClick={() => props.actions.run('lords.copySeasonResult')}
+          >
+            <Icon name="copy" /> Copiar o resultado do ano
+          </button>
+          <span class="muted">Do seu feudo na semana, com o link da mesma prova.</span>
+        </p>
+      )}
       {entries.length === 0 ? (
         <p class="muted">Nenhum feudo listado nesta semana.</p>
       ) : (

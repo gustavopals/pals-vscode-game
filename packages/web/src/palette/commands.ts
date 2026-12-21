@@ -8,9 +8,17 @@ import {
 import { awaitGithubAuthorization } from '../account/githubDevice';
 import { type ConflictChoice, conflictOptions } from '../account/githubLink';
 import { validateRecoveryCode } from '../account/recoveryCode';
-import type { Controller } from '../app/controller';
+import { type Controller, hasLinkContent, type PendingLink } from '../app/controller';
 import type { Dialogs, PickItem, Validation } from '../app/dialogs';
 import type { Route } from '../app/router';
+import {
+  buildYearResultText,
+  newGameUrl,
+  siegeLabelOf,
+  type SiegeResult,
+  type YearResultInput,
+  yearResultFromEvents,
+} from '../ui/shareResult';
 import {
   emergencySignature,
   emergencyTerms,
@@ -22,6 +30,7 @@ import {
   type Wave,
 } from '../ui/siege';
 import {
+  applyLink,
   choiceSummary,
   difficultyLine,
   isScenarioLocked,
@@ -229,6 +238,13 @@ export type CommandEnv = {
    * o botão de um objetivo chega às construções ou à lista dos objetivos.
    */
   reveal(elementId: string): void;
+  /**
+   * Põe um texto na área de transferência. Recusa quando o navegador não deixa (sem contexto
+   * seguro, permissão negada); sem esta função o texto vai para um campo selecionável.
+   */
+  copy?(text: string): Promise<void>;
+  /** A página sem o `#`: origem e caminho, para os links que o app escreve. */
+  pageUrl?(): string;
 };
 
 /**
@@ -4313,29 +4329,103 @@ export function createCommands(
       : { message: 'Até 64 caracteres, sem caracteres de controle.', severity: 'error' };
   };
 
-  const parseNewGameArg = (arg: unknown): { seed: string | null; askSeed: boolean } => {
+  const parseLinkArg = (value: unknown): PendingLink | null => {
+    if (typeof value !== 'object' || value === null) {
+      return null;
+    }
+    const record = value as Record<string, unknown>;
+    const text = (entry: unknown) => (typeof entry === 'string' ? entry : null);
+    const link: PendingLink = {
+      pace: typeof record.pace === 'number' && record.pace > 0 ? record.pace : null,
+      difficulty: text(record.difficulty),
+      scenario: text(record.scenario),
+      warnings: Array.isArray(record.warnings)
+        ? record.warnings.filter((entry): entry is string => typeof entry === 'string')
+        : [],
+    };
+    return hasLinkContent(link) ? link : null;
+  };
+
+  const parseNewGameArg = (
+    arg: unknown,
+  ): { seed: string | null; askSeed: boolean; link: PendingLink | null } => {
     if (typeof arg === 'string') {
       const parsed = GameSeedSchema.safeParse(arg);
-      return { seed: parsed.success ? parsed.data : null, askSeed: false };
+      return { seed: parsed.success ? parsed.data : null, askSeed: false, link: null };
     }
     if (typeof arg === 'object' && arg !== null) {
-      const record = arg as { seed?: unknown; askSeed?: unknown };
+      const record = arg as { seed?: unknown; askSeed?: unknown; link?: unknown };
       const parsed = typeof record.seed === 'string' ? GameSeedSchema.safeParse(record.seed) : null;
       return {
         seed: parsed?.success ? parsed.data : null,
         askSeed: record.askSeed === true,
+        link: parseLinkArg(record.link),
       };
     }
-    return { seed: null, askSeed: false };
+    return { seed: null, askSeed: false, link: null };
+  };
+
+  /**
+   * Um link do resultado do ano abre a prova inteira, já preenchida: o jogador vê tudo e
+   * confirma. Quem já tem feudo lê primeiro que aceitar arquiva o atual. O que o link trouxe e
+   * não vale (parâmetro inválido, cenário trancado) vem escrito, e o padrão ocupa o lugar.
+   */
+  const startFromLink = async (hasFief: boolean, seed: string | null, link: PendingLink) => {
+    const options = controller.newGameOptions;
+    const applied =
+      options === null
+        ? { picked: {} as Partial<NewGameChoice>, notes: [] as string[] }
+        : applyLink(options, link, controller.accountLegacy);
+    const choice =
+      options === null
+        ? undefined
+        : resolveChoice(options, applied.picked, controller.accountLegacy);
+    const confirmed = await dialogs.confirm({
+      title: hasFief ? 'Começar uma nova partida?' : 'Começar a partir do link',
+      detail: [
+        ...(hasFief
+          ? [
+              controller.seasonFief === null
+                ? 'Aceitar arquiva o feudo atual: ele não pode mais receber ordens.'
+                : 'Aceitar arquiva o feudo pessoal: ele não pode mais receber ordens.',
+            ]
+          : []),
+        ...(options === null || choice === undefined
+          ? []
+          : [
+              `O link abre a mesma prova: ${choiceSummary(options, choice)}. ${choice.scenario === undefined ? 'Os dois' : 'As escolhas'} não mudam durante o ano.`,
+            ]),
+        ...(seed === null ? [] : [`Semente: ${seed}.`]),
+        ...link.warnings,
+        ...applied.notes,
+      ],
+      confirmLabel: hasFief ? 'Começar outro feudo' : 'Continuar',
+    });
+    if (!confirmed) {
+      return;
+    }
+    const settlementName = await dialogs.input({
+      title: 'Nova partida',
+      prompt: 'Nome do feudo, de 2 a 24 caracteres.',
+      value: 'Pedra Alta',
+      confirmLabel: 'Fundar o feudo',
+      validate: nameValidation,
+    });
+    if (settlementName !== undefined) {
+      await controller.attempt(async () => {
+        await controller.startNewGame(settlementName, choice, seed ?? undefined);
+        controller.navigate('fief');
+      });
+    }
   };
 
   const askAndStartNewGame = async (arg?: unknown) => {
-    const { seed: initialSeed, askSeed } = parseNewGameArg(arg);
+    const { seed: initialSeed, askSeed, link } = parseNewGameArg(arg);
     // Uma função, para o compilador não supor que a conta é a mesma depois de uma espera.
     const accountNow = () => controller.account.state;
     if (accountNow().kind === 'signedOut') {
       if (initialSeed !== null || askSeed) {
-        controller.setPendingSeed(initialSeed, true);
+        controller.setPendingSeed(initialSeed, true, link);
       }
       controller.navigate('welcome');
       return;
@@ -4348,9 +4438,13 @@ export function createCommands(
     const state = accountNow();
     if (state.kind === 'signedOut') {
       if (initialSeed !== null || askSeed) {
-        controller.setPendingSeed(initialSeed, true);
+        controller.setPendingSeed(initialSeed, true, link);
       }
       controller.navigate('welcome');
+      return;
+    }
+    if (link !== null) {
+      await startFromLink(state.gameId !== null, initialSeed, link);
       return;
     }
     let chosenSeed: string | undefined = initialSeed ?? undefined;
@@ -4507,6 +4601,179 @@ export function createCommands(
       // O arquivo é o texto limpo: as marcas de expedição só servem à aba Crônica.
       env.download(`cronica-${slug || 'feudo'}.md`, stripChronicleLinks(markdown));
     });
+
+  /**
+   * Copia o texto para a área de transferência. Se o navegador recusar, o texto aparece em um
+   * campo selecionado e com o foco, para o jogador copiar à mão. Devolve se foi copiado.
+   */
+  const copyText = async (text: string, what: string, label: string): Promise<boolean> => {
+    try {
+      if (env.copy === undefined) {
+        throw new Error('sem área de transferência');
+      }
+      await env.copy(text);
+      controller.toast({ kind: 'info', text: `${what} copiado para a área de transferência.` });
+      return true;
+    } catch {
+      const handle = dialogs.info({
+        title: 'Copie o texto à mão',
+        paragraphs: [
+          'O navegador não deixou copiar sozinho. O texto está selecionado: copie com Ctrl+C (ou Cmd+C) e feche.',
+        ],
+        selectableText: { label, value: text },
+      });
+      await handle.closed;
+      return false;
+    }
+  };
+
+  /**
+   * Copia o resultado de um ano encerrado. Fica presa à partida, ao ano e à Temporada em que
+   * começou: se o feudo mudar durante a leitura, nada é copiado. Nunca junta dados de dois feudos.
+   */
+  const copyYearResult = oneAtATime(async (arg) => {
+    const view = requireView();
+    if (view === null) return;
+    const gameId = controller.session.gameId;
+    if (gameId === null) return;
+    const opening = controller.gameOpening;
+    const seasonId = controller.seasonIdOfGame(gameId);
+    const years = view.calendar.completedYears ?? [];
+    const year =
+      typeof arg === 'number' ? arg : (controller.selectedChronicleYear ?? years.at(-1) ?? null);
+    if (year === null || !years.includes(year)) {
+      controller.toast({ kind: 'info', text: 'Ainda não há um ano encerrado para copiar.' });
+      return;
+    }
+    const stillHere = () =>
+      sameGame(gameId) &&
+      controller.gameOpening === opening &&
+      controller.seasonIdOfGame(gameId) === seasonId;
+    const recordsNow = () =>
+      yearResultFromEvents(
+        year,
+        controller.yearEvents,
+        controller.view?.feats,
+        controller.view?.vows,
+        controller.vowLabels,
+      );
+    if (recordsNow() === null) {
+      await controller.loadYearRecords(year);
+      if (!stillHere()) return;
+    }
+    const [markdown, summary, board] = await Promise.all([
+      controller.readYearChronicleText(gameId, year),
+      seasonId === null ? controller.readGameSummary(gameId) : Promise.resolve(null),
+      seasonId === null ? Promise.resolve(null) : controller.readSeasonBoard(seasonId),
+    ]);
+    if (!stillHere()) return;
+    const record = recordsNow();
+    if (record === null) {
+      controller.toast({
+        kind: 'warning',
+        text: `Os registros do Ano ${year} ainda não chegaram a este navegador. Tente de novo em instantes.`,
+      });
+      return;
+    }
+    const now = controller.view ?? view;
+    const scenario = now.map.scenario ?? null;
+    let link: YearResultInput['link'] = { kind: 'none' };
+    const base = env.pageUrl?.() ?? 'http://localhost/';
+    if (seasonId === null) {
+      if (now.seed !== undefined && summary !== null) {
+        link = {
+          kind: 'url',
+          url: newGameUrl(base, now.seed, {
+            pace: summary.timeScale,
+            difficulty: now.settlement.difficulty,
+            scenario,
+          }),
+        };
+      }
+    } else if (board !== null) {
+      // D-27: a semente da Temporada só sai no resumo depois do fecho; a visão nunca a traz.
+      link =
+        board.season.seed === null
+          ? { kind: 'season-pending' }
+          : {
+              kind: 'url',
+              url: newGameUrl(base, board.season.seed, {
+                pace: board.season.timeScale,
+                difficulty: board.season.difficulty,
+                scenario,
+              }),
+            };
+    }
+    const text = buildYearResultText({
+      ...record,
+      name: now.settlement.name,
+      siegeLabel: markdown === null ? null : siegeLabelOf(markdown),
+      difficultyLabel: now.settlement.difficultyLabel,
+      paceLabel: now.settlement.paceLabel,
+      scenarioLabel: now.map.scenarioLabel ?? null,
+      seasonCode: board?.season.code ?? null,
+      link,
+    });
+    await copyText(text, `O resultado do Ano ${year}`, 'Resultado do ano');
+  });
+
+  /**
+   * Copia o resultado do próprio jogador na Temporada já fechada, a partir do ranking
+   * (`me.yearResult`): vale mesmo quando o feudo arquivado já não está à mão.
+   */
+  const copySeasonResult = oneAtATime(async () => {
+    const first = controller.seasonRanking;
+    const account = controller.account.state;
+    if (first.status !== 'ready' || account.kind === 'signedOut') return;
+    const { season, me } = first.value;
+    const result = me.yearResult;
+    if (result === undefined || season.seed === null) {
+      controller.toast({
+        kind: 'info',
+        text: 'O seu resultado desta Temporada ainda não está disponível para copiar.',
+      });
+      return;
+    }
+    await controller.loadCatalog();
+    const options = controller.newGameOptions;
+    const stillHere = () => {
+      const ranking = controller.seasonRanking;
+      const now = controller.account.state;
+      return (
+        ranking.status === 'ready' &&
+        ranking.value.season.id === season.id &&
+        now.kind !== 'signedOut' &&
+        now.accountId === account.accountId
+      );
+    };
+    if (!stillHere()) return;
+    const pace = options?.paces.find((entry) => entry.timeScale === season.timeScale);
+    const text = buildYearResultText({
+      name: result.settlementName,
+      year: result.year,
+      score: result.score,
+      siegeResult: result.siegeOutcome as SiegeResult,
+      siegeLabel: result.siegeOutcomeText,
+      feats: result.feats,
+      vows: result.vows,
+      difficultyLabel:
+        options?.difficulties.find((entry) => entry.id === season.difficulty)?.label ??
+        season.difficulty,
+      paceLabel: pace === undefined ? `${season.timeScale}×` : `${pace.label}: ${pace.description}`,
+      scenarioLabel:
+        options?.scenarios?.find((entry) => entry.id === result.scenario)?.label ?? null,
+      seasonCode: season.code,
+      link: {
+        kind: 'url',
+        url: newGameUrl(env.pageUrl?.() ?? 'http://localhost/', season.seed, {
+          pace: season.timeScale,
+          difficulty: season.difficulty,
+          scenario: result.scenario,
+        }),
+      },
+    });
+    await copyText(text, 'O resultado da Temporada', 'Resultado da Temporada');
+  });
 
   const downloadYearChronicle = oneAtATime(async (arg) => {
     const view = requireView();
@@ -5120,6 +5387,20 @@ export function createCommands(
       palette: true,
       when: hasGame,
       run: downloadYearChronicle,
+    },
+    {
+      id: 'lords.copyYearResult',
+      title: 'Copiar o resultado do ano',
+      palette: true,
+      when: () => hasGame() && (controller.view?.calendar.completedYears ?? []).length > 0,
+      run: copyYearResult,
+    },
+    {
+      id: 'lords.copySeasonResult',
+      title: 'Copiar o resultado da Temporada',
+      palette: false,
+      when: signedIn,
+      run: copySeasonResult,
     },
     {
       id: 'lords.selectChronicleYear',

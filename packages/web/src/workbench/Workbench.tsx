@@ -66,6 +66,7 @@ function TabContent(props: {
           options={controller.newGameOptions}
           legacy={controller.accountLegacy}
           initialSeed={controller.pendingSeed}
+          initialLink={controller.pendingLink}
           openSeed={controller.openSeedField}
           actions={actions}
         />

@@ -7,6 +7,7 @@ import {
   type CreateGameRequest,
   type GameEvent,
   type GameSummary,
+  type LeaderboardResponse,
   type StatsResponse,
   type ViewState,
 } from '@lotg/protocol';
@@ -518,8 +519,13 @@ export const ACCOUNT_ID = '11111111-1111-4111-8111-111111111111';
 export const GAME_ID = '22222222-2222-4222-8222-222222222222';
 const CREATED_AT = '2026-10-01T12:00:00.000Z';
 
-export function gameEvent(seq: number, type: GameEvent['type'], text = `Evento ${seq}.`) {
-  return { seq, type, at: CREATED_AT, atMs: seq * 1000, text, data: {} } satisfies GameEvent;
+export function gameEvent(
+  seq: number,
+  type: GameEvent['type'],
+  text = `Evento ${seq}.`,
+  data: GameEvent['data'] = {},
+) {
+  return { seq, type, at: CREATED_AT, atMs: seq * 1000, text, data } satisfies GameEvent;
 }
 
 type ErrorBody = { code: string; message: string; details?: unknown };
@@ -684,6 +690,8 @@ export function fakeApi() {
     rankingListed: true,
     /** O que `GET /stats` responde; `me.listed` segue `rankingListed`. */
     stats: statsFixture(),
+    /** O que `GET /leaderboard?season=<id>` responde, por Temporada. */
+    leaderboards: {} as Record<string, LeaderboardResponse>,
   };
 
   const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
@@ -804,6 +812,12 @@ export function fakeApi() {
       state.account = null;
       state.game = null;
       return json({ deletedAt: CREATED_AT, purgeAfter: '2026-10-08T12:00:00.000Z' }, 202);
+    }
+    if (path === '/leaderboard') {
+      const board = state.leaderboards[url.searchParams.get('season') ?? ''];
+      return board === undefined
+        ? error(404, 'NOT_FOUND', 'Temporada não encontrada.')
+        : json(board);
     }
     if (path === '/games' && method === 'GET') {
       return json({ games: state.game === null ? [] : [state.game] });

@@ -33,6 +33,7 @@ async function capture(page: Page, name: string): Promise<void> {
 }
 
 const card = (page: Page) => page.getByRole('region', { name: 'Temporada', exact: true });
+const clipboard = (page: Page) => page.evaluate(() => navigator.clipboard.readText());
 const selector = (page: Page) => page.getByRole('button', { name: /^Trocar de feudo/ });
 
 test('inscreve outro feudo, guarda a escolha e publica ranking e Crônica no fecho', async ({
@@ -41,6 +42,7 @@ test('inscreve outro feudo, guarda a escolha e publica ranking e Crônica no fec
   request,
 }) => {
   test.setTimeout(65_000);
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await world.jump(nextMonday() - Date.now());
   const page = await world.open(context);
   await page.setViewportSize({ width: 1366, height: 1000 });
@@ -116,6 +118,20 @@ test('inscreve outro feudo, guarda a escolha e publica ranking e Crônica no fec
   const personalPath = new URL(personal.url).pathname;
   expect(polled.every((url) => !new URL(url).pathname.startsWith(personalPath))).toBe(true);
 
+  // D-27, antes do fecho: o Ano 1 do feudo da Temporada já fechou, o texto sai sem link e a
+  // semente só vem com o ranking.
+  await world.passTime(3 * DAY, page);
+  await palette(page, 'Abrir a Crônica');
+  const yearTab = page.getByRole('tabpanel', { name: 'Crônica' });
+  await yearTab.getByLabel('Ano', { exact: true }).selectOption('1');
+  await yearTab.getByRole('button', { name: 'Copiar o resultado do ano' }).click();
+  await expect.poll(() => clipboard(page)).toContain('fechou o Ano 1');
+  const early = await clipboard(page);
+  expect(early).toContain(`fechou o Ano 1 na Temporada ${current.season.code}`);
+  expect(early).toContain('A semente da Temporada sai com o ranking');
+  expect(early).not.toContain('http');
+  expect(early).not.toContain('Senhora das Pontes');
+
   await palette(page, 'Lords: Temporada');
   const remaining = Date.parse(current.season.endsAt) - (Date.now() + world.offsetMs);
   await world.jump(remaining + 5_000, page);
@@ -131,6 +147,25 @@ test('inscreve outro feudo, guarda a escolha e publica ranking e Crônica no fec
     'aria-current',
     'true',
   );
+
+  // Depois do fecho, a semente vem do resumo da Temporada e o bloco privado do ranking copia.
+  const closing = await session(page);
+  const closed = (await (
+    await request.get(`${API}/v1/leaderboard?season=${current.season.id}`, {
+      headers: closing.headers,
+    })
+  ).json()) as LeaderboardResponse;
+  expect(closed.season.seed).not.toBeNull();
+  expect(closed.me.yearResult).toMatchObject({ settlementName: 'Vigia da Lua', year: 1 });
+  await card(page).getByRole('button', { name: 'Copiar o resultado do ano' }).click();
+  await expect.poll(() => clipboard(page)).toContain('Vigia da Lua fechou o Ano 1');
+  const late = await clipboard(page);
+  expect(late).toContain(`Vigia da Lua fechou o Ano 1 na Temporada ${current.season.code}`);
+  expect(late).toContain(
+    `/#/nova?seed=${encodeURIComponent(closed.season.seed!)}&pace=3&difficulty=lord&scenario=standard`,
+  );
+  expect(late).not.toContain('Senhora das Pontes');
+  expect(late).not.toContain('A semente da Temporada sai');
 
   for (const theme of THEMES) {
     await applyTheme(page, theme);

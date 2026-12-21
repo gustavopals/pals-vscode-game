@@ -118,3 +118,51 @@ export function difficultyDescription(
 ): string | null {
   return options?.difficulties.find((entry) => entry.id === difficulty)?.description ?? null;
 }
+
+/**
+ * O que um link do resultado do ano pede, confrontado com o que o servidor oferece e o Legado da
+ * conta: as escolhas que valem e, para cada uma que não vale, uma nota que diz por quê. O que
+ * não vale some da escolha, e `resolveChoice` põe o padrão no lugar.
+ */
+export function applyLink(
+  options: NewGameOptions,
+  link: { pace: number | null; difficulty: string | null; scenario: string | null },
+  legacy: number | null,
+): { picked: Partial<NewGameChoice>; notes: string[] } {
+  const picked: Partial<NewGameChoice> = {};
+  const notes: string[] = [];
+  const difficulty = options.difficulties.find((entry) => entry.id === link.difficulty);
+  if (link.difficulty !== null) {
+    if (difficulty === undefined) {
+      notes.push('A dificuldade do link não é oferecida aqui; vale o padrão.');
+    } else {
+      picked.difficulty = difficulty.id;
+    }
+  }
+  const pace = options.paces.find((entry) => entry.timeScale === link.pace);
+  if (link.pace !== null) {
+    if (pace === undefined) {
+      notes.push('O ritmo do link não é oferecido aqui; vale o padrão.');
+    } else {
+      picked.timeScale = pace.timeScale;
+    }
+  }
+  if (link.scenario !== null) {
+    const scenarios = options.scenarios ?? [];
+    const scenario = scenarios.find((entry) => entry.id === link.scenario);
+    if (scenarios.length === 0) {
+      notes.push('Este servidor não oferece cenários; o do link foi ignorado.');
+    } else if (scenario === undefined) {
+      notes.push('O cenário do link não é oferecido aqui; vale o padrão.');
+    } else if (isScenarioLocked(scenario, legacy)) {
+      const fallback = options.scenarios?.find((entry) => entry.id === options.defaults.scenario);
+      const reason = scenarioLockedText(scenario, legacy);
+      notes.push(
+        `${scenario.label} está trancado para esta conta${reason === null ? '.' : `: ${reason}`} O feudo começa em ${fallback?.label ?? 'o cenário padrão'}.`,
+      );
+    } else {
+      picked.scenario = scenario.id;
+    }
+  }
+  return { picked, notes };
+}

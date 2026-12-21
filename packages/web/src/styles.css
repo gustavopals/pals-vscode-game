@@ -849,6 +849,24 @@ progress::-webkit-progress-value {
   margin-top: 12px;
 }
 
+.welcome .welcome-link {
+  margin: 0 0 14px;
+  padding: 8px 12px;
+  border: 1px solid var(--vscode-inputValidation-infoBorder, var(--vscode-panel-border));
+  background: var(--vscode-inputValidation-infoBackground, var(--vscode-editor-background));
+  overflow-wrap: anywhere;
+}
+
+.welcome .welcome-link p {
+  margin: 0;
+}
+
+.welcome .welcome-link-notes {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  color: var(--vscode-editorWarning-foreground, var(--vscode-foreground));
+}
+
 .welcome .welcome-actions {
   margin-top: 8px;
 }
@@ -3068,6 +3086,14 @@ table.ranking tr.ranking-mine td:first-child {
 .season-ranking h3,
 .season-position {
   margin: 0 0 8px;
+}
+
+.season-ranking .season-copy {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 4px 0 10px;
 }
 
 .season-ranking-scroll {

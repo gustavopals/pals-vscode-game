@@ -13,6 +13,7 @@ import {
   type CommandType,
   type CurrentSeasonResponse,
   type GameEvent,
+  type GameSummary,
   type LeaderboardResponse,
   type ReturnReport,
   type SeasonChronicleResponse,
@@ -101,6 +102,22 @@ const CHRONICLE_LINES = 20;
  * Crônica escreve bem mais que 20 linhas.
  */
 const CHRONICLE_LOOKBACK = 200;
+
+/** O que um link `#/nova` pediu além da semente. */
+export type PendingLink = {
+  pace: number | null;
+  difficulty: string | null;
+  scenario: string | null;
+  warnings: string[];
+};
+
+/** O link trouxe algo além da semente (uma escolha ou um aviso). */
+export const hasLinkContent = (link: PendingLink | null): link is PendingLink =>
+  link !== null &&
+  (link.pace !== null ||
+    link.difficulty !== null ||
+    link.scenario !== null ||
+    link.warnings.length > 0);
 
 /** Os eventos anuais preservados fora da janela de 20 linhas da Crônica recente (V5C-T4). */
 const isYearRecordEvent = (event: GameEvent): boolean =>
@@ -305,6 +322,8 @@ export class Controller {
   catalog: Loadable<NewGameOptions> = { status: 'idle' };
   /** Semente pedida pelo endereço (`#/nova?seed=…`) para preencher a tela de boas-vindas. */
   pendingSeed: string | null = null;
+  /** O que o mesmo link trouxe além da semente: ritmo, dificuldade, cenário e o que foi ignorado. */
+  pendingLink: PendingLink | null = null;
   /** Campo de semente aberto nas boas-vindas (ex.: ao chegar por `#/nova`). */
   openSeedField = false;
   /** A aba do navegador está à vista. */
@@ -447,8 +466,9 @@ export class Controller {
   }
 
   /** Define a semente pré-preenchida para a tela de boas-vindas (`#/nova?seed=…`). */
-  setPendingSeed(seed: string | null, open = seed !== null): void {
+  setPendingSeed(seed: string | null, open = seed !== null, link: PendingLink | null = null): void {
     this.pendingSeed = seed;
+    this.pendingLink = hasLinkContent(link) ? link : null;
     this.openSeedField = open;
     this.changes.emit();
   }
@@ -457,11 +477,15 @@ export class Controller {
    * Ao abrir a página: retoma a conta guardada e, se houver partida, abre a sessão. `requested`
    * é a aba pedida pelo endereço (`#/feudo`); depois de uma ausência longa vale a aba Hoje.
    */
-  async start(requested: Route | null = null, newGame?: { seed: string | null }): Promise<void> {
+  async start(
+    requested: Route | null = null,
+    newGame?: { seed: string | null; link?: PendingLink | null },
+  ): Promise<void> {
     this.previousAccount = this.account.restore();
     this.fiefChoice = this.restoreFiefChoice(this.previousAccount);
     if (newGame !== undefined && !this.hasGame) {
       this.pendingSeed = newGame.seed;
+      this.pendingLink = hasLinkContent(newGame.link ?? null) ? (newGame.link ?? null) : null;
       this.openSeedField = true;
       requested = 'welcome';
     }
@@ -1826,6 +1850,7 @@ export class Controller {
         ...(trimmedSeed ? { seed: trimmedSeed } : {}),
       });
       this.pendingSeed = null;
+      this.pendingLink = null;
       this.openSeedField = false;
       return result;
     });
@@ -1842,6 +1867,7 @@ export class Controller {
         ...(trimmedSeed ? { seed: trimmedSeed } : {}),
       });
       this.pendingSeed = null;
+      this.pendingLink = null;
       this.openSeedField = false;
       if (this.fiefChoice === 'season') {
         this.fiefChoice = 'personal';
@@ -2507,6 +2533,74 @@ export class Controller {
             : describeError(error).message,
       };
       this.changes.emit();
+      return null;
+    }
+  }
+
+  /**
+   * Os registros anuais (encerramento, Feitos, Votos) de um ano, quando a janela recente da
+   * Crônica não os trouxe. Só vale se o feudo aberto for o mesmo ao fim da leitura.
+   */
+  async loadYearRecords(year: number): Promise<void> {
+    const gameId = this.session.gameId;
+    const opening = this.gameOpening;
+    if (gameId === null) return;
+    try {
+      const { entries } = await this.client.getChronicle(gameId, { year, limit: 500 });
+      if (this.gameOpening !== opening || this.session.gameId !== gameId) return;
+      const records = entries.filter(isYearRecordEvent);
+      if (records.length > 0) {
+        this.yearEvents = mergeBySeq(records, this.yearEvents);
+        this.changes.emit();
+      }
+    } catch (error) {
+      this.log(`Registros do Ano ${year} indisponíveis: ${describeError(error).message}`);
+    }
+  }
+
+  /**
+   * O texto da Crônica do Ano de uma partida, sem mexer no ano escolhido na aba. `null` se não
+   * veio; quem chama decide o que dizer.
+   */
+  async readYearChronicleText(gameId: string, year: number): Promise<string | null> {
+    if (
+      this.session.gameId === gameId &&
+      this.selectedChronicleYear === year &&
+      this.yearChronicleDocument.status === 'ready'
+    ) {
+      return this.yearChronicleDocument.value;
+    }
+    try {
+      return await this.client.getYearChronicleMarkdown(gameId, year);
+    } catch (error) {
+      this.log(`Crônica do Ano ${year} indisponível: ${describeError(error).message}`);
+      return null;
+    }
+  }
+
+  /** A partida como o servidor a guarda (ritmo exato, dificuldade); `null` se não veio. */
+  async readGameSummary(gameId: string): Promise<GameSummary | null> {
+    try {
+      return (await this.client.listGames()).find((game) => game.id === gameId) ?? null;
+    } catch (error) {
+      this.log(`Partidas indisponíveis: ${describeError(error).message}`);
+      return null;
+    }
+  }
+
+  /** A Temporada a que uma partida da conta pertence; `null` para o feudo pessoal. */
+  seasonIdOfGame(gameId: string): string | null {
+    const state = this.account.state;
+    if (state.kind === 'signedOut') return null;
+    return state.seasonGames?.find((game) => game.id === gameId)?.seasonId ?? null;
+  }
+
+  /** O ranking e o resumo de uma Temporada (a semente só vem depois do fecho, D-27). */
+  async readSeasonBoard(seasonId: string): Promise<LeaderboardResponse | null> {
+    try {
+      return await this.client.getLeaderboard(seasonId);
+    } catch (error) {
+      this.log(`Temporada indisponível: ${describeError(error).message}`);
       return null;
     }
   }

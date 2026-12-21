@@ -73,6 +73,23 @@ describe('Crônica do Ano no app', () => {
     expect(html).toContain('O primeiro inverno');
     expect(html).not.toContain('Baixar Crônica (Markdown)');
   });
+  it('o botão "Copiar o resultado do ano" só vale com um ano encerrado (V6A-T2)', () => {
+    const actions = { run: () => {}, order: () => {}, playNow: () => {} };
+    const render = (completedYears: number[]) =>
+      renderToString(
+        <ChronicleTab
+          document={{ status: 'ready', value: '# Crônica completa' }}
+          completedYears={completedYears}
+          selectedYear={null}
+          actions={actions}
+        />,
+      );
+    const button = (html: string) =>
+      /<button[^>]*>(?:(?!<\/button>).)*Copiar o resultado do ano/.exec(html)?.[0] ?? '';
+    expect(button(render([1]))).not.toBe('');
+    expect(button(render([1]))).not.toContain('disabled');
+    expect(button(render([]))).toContain('disabled');
+  });
   it('seleciona um ano, baixa o texto anual com nome próprio e mantém o download geral', async () => {
     const made = await setup();
     await made.run('lords.selectChronicleYear', 1);

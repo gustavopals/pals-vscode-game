@@ -2,6 +2,7 @@ import { DisplayNameSchema, GameSeedSchema } from '@lotg/protocol';
 import { useEffect, useState } from 'preact/hooks';
 
 import {
+  applyLink,
   difficultyLine,
   isScenarioLocked,
   type NewGameChoice,
@@ -108,6 +109,13 @@ export function Welcome(props: {
   legacy?: number | null;
   /** Semente preenchida pelo endereço (`#/nova?seed=…`); `null` sem pedido. */
   initialSeed?: string | null;
+  /** O que o mesmo link trouxe além da semente: a prova inteira, para conferir e confirmar. */
+  initialLink?: {
+    pace: number | null;
+    difficulty: string | null;
+    scenario: string | null;
+    warnings: string[];
+  } | null;
   /** Abre o campo de semente já na primeira exibição (ex.: ao chegar por `#/nova`). */
   openSeed?: boolean;
   actions: Actions;
@@ -136,7 +144,14 @@ export function Welcome(props: {
   const seedValid = trimmedSeed === '' || GameSeedSchema.safeParse(trimmedSeed).success;
   const ready = validName(ruler) && validName(settlementName) && seedValid;
   const legacy = props.legacy === undefined ? (account === null ? 0 : null) : props.legacy;
-  const choice = options === null ? undefined : resolveChoice(options, picked, legacy);
+  // O link vale até o jogador escolher outra coisa; o que ele pediu e não vale vira nota.
+  const linked =
+    options === null || props.initialLink == null
+      ? { picked: {} as Partial<NewGameChoice>, notes: [] as string[] }
+      : applyLink(options, props.initialLink, legacy);
+  const choice =
+    options === null ? undefined : resolveChoice(options, { ...linked.picked, ...picked }, legacy);
+  const linkNotes = [...(props.initialLink?.warnings ?? []), ...linked.notes];
   const scenarios = options?.scenarios;
   const hasScenarios = scenarios !== undefined && scenarios.length > 0;
 
@@ -160,6 +175,21 @@ export function Welcome(props: {
         mundo continua andando com a aba fechada.
       </p>
       <form onSubmit={submit}>
+        {props.initialLink == null ? null : (
+          <div class="welcome-link" role="status" data-testid="welcome-link">
+            <p>
+              <Icon name="link" /> Você chegou por um link do resultado de um feudo. Confira a prova
+              abaixo e confirme.
+            </p>
+            {linkNotes.length === 0 ? null : (
+              <ul class="welcome-link-notes">
+                {linkNotes.map((note) => (
+                  <li key={note}>{note}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
         {account === null ? (
           <label>
             Como devemos chamar quem governa?

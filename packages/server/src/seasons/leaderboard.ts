@@ -1,4 +1,11 @@
-import { scoringFeats, siegeTexts, YearEndedDataSchema, yearChronicleTexts } from '@lotg/content';
+import {
+  scoringFeats,
+  siegeTexts,
+  type VowId,
+  vows,
+  YearEndedDataSchema,
+  yearChronicleTexts,
+} from '@lotg/content';
 import type { LeaderboardResponse, SeasonChronicleResponse } from '@lotg/protocol';
 import { and, asc, eq, exists, isNull, lte, or, sql } from 'drizzle-orm';
 
@@ -8,6 +15,7 @@ import type { Tx } from '../db/client';
 import { accounts, gameEvents, games, type SeasonRow, seasons } from '../db/schema';
 import { buildYearChronicleMarkdown, readYearChronicleRows } from '../games/chronicle';
 import { NON_TEST_ACCOUNT } from '../stats/service';
+import { SEASON_SCENARIO } from './calendar';
 import { toSeasonSummary } from './service';
 
 // Leem calendário, preferência e eventos gravados na mesma fotografia, sem avançar partidas.
@@ -82,6 +90,33 @@ function rankedSeasonGames(tx: Tx, season: SeasonRow) {
     .as('ranked');
 }
 
+type YearEnded = ReturnType<typeof YearEndedDataSchema.parse>;
+
+function siegeOutcomeText(result: YearEnded['siegeResult']): string {
+  return result === 'none' ? yearChronicleTexts.siegeResults.none : siegeTexts.result[result];
+}
+
+/** Os nomes que o jogador vê no próprio resultado, a partir do `yearEnded` gravado. */
+function toYearResult(
+  settlementName: string,
+  ended: YearEnded,
+): NonNullable<LeaderboardResponse['me']['yearResult']> {
+  const earned = ended.feats.split(',');
+  const taken = (ended.vows ?? '').split(',');
+  return {
+    year: ended.year,
+    settlementName,
+    score: ended.score,
+    siegeOutcome: ended.siegeResult,
+    siegeOutcomeText: siegeOutcomeText(ended.siegeResult),
+    feats: scoringFeats.filter((feat) => earned.includes(feat.id)).map((feat) => feat.label),
+    vows: (Object.keys(vows) as VowId[])
+      .filter((id) => taken.includes(id))
+      .map((id) => vows[id].label),
+    scenario: SEASON_SCENARIO,
+  };
+}
+
 export async function readLeaderboard(
   ctx: AppContext,
   accountId: string,
@@ -109,7 +144,11 @@ export async function readLeaderboard(
       .where(or(ranked.visible, eq(ranked.accountId, accountId)))
       .orderBy(asc(ranked.position));
 
-    me.position = rows.find((row) => row.mine)?.position ?? null;
+    const own = rows.find((row) => row.mine);
+    me.position = own?.position ?? null;
+    if (own !== undefined) {
+      me.yearResult = toYearResult(own.settlementName, YearEndedDataSchema.parse(own.data));
+    }
     const entries = rows
       .filter((row) => row.visible)
       .map((row) => {
@@ -119,10 +158,7 @@ export async function readLeaderboard(
           settlementName: row.settlementName,
           score: ended.score,
           siegeOutcome: ended.siegeResult,
-          siegeOutcomeText:
-            ended.siegeResult === 'none'
-              ? yearChronicleTexts.siegeResults.none
-              : siegeTexts.result[ended.siegeResult],
+          siegeOutcomeText: siegeOutcomeText(ended.siegeResult),
           feats: ended.feats.split(',').filter((id) => scoringFeats.some((feat) => feat.id === id))
             .length,
           mine: row.mine,

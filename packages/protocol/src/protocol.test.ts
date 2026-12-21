@@ -96,6 +96,7 @@ import {
   GithubDeviceStartResponseSchema,
   JoinSeasonRequestSchema,
   JoinSeasonResponseSchema,
+  LeaderboardResponseSchema,
   ReturnReportSchema,
   SeasonSummarySchema,
   type GameEvent,
@@ -3238,6 +3239,41 @@ describe('contratos da Temporada (V5G-T1, protocolo 4 por adição)', () => {
       { ...openSeason, extra: true },
     ]) {
       expect(SeasonSummarySchema.safeParse(bad).success).toBe(false);
+    }
+  });
+
+  it('LeaderboardResponseSchema: `me.yearResult` é adição opcional, privada e estrita (V6A-T2)', () => {
+    const board = {
+      season: openSeason,
+      published: true,
+      entries: [],
+      me: { position: 2, listed: false },
+    };
+    // Resposta anterior à adição, sem o bloco: continua valendo.
+    expect(LeaderboardResponseSchema.safeParse(board).error).toBeUndefined();
+    const yearResult = {
+      year: 1,
+      settlementName: 'Vigia do Norte',
+      score: 120,
+      siegeOutcome: 'victory',
+      siegeOutcomeText: 'Vitória',
+      feats: ['Resgate'],
+      vows: [],
+      scenario: 'standard',
+    };
+    expect(
+      LeaderboardResponseSchema.safeParse({ ...board, me: { ...board.me, yearResult } }).error,
+    ).toBeUndefined();
+    for (const bad of [
+      { ...yearResult, scenario: 'lua' },
+      { ...yearResult, year: 0 },
+      { ...yearResult, accountId: 'x' },
+      { ...yearResult, feats: 'Resgate' },
+    ]) {
+      expect(
+        LeaderboardResponseSchema.safeParse({ ...board, me: { ...board.me, yearResult: bad } })
+          .success,
+      ).toBe(false);
     }
   });
 

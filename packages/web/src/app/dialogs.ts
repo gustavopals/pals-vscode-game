@@ -61,6 +61,11 @@ export type InfoOptions = {
   paragraphs: string[];
   /** Um texto para copiar (Código do Reino, código do GitHub), com o botão "Copiar". */
   code?: string;
+  /**
+   * Um texto comprido que o jogador copia à mão (a área de transferência foi negada): campo só de
+   * leitura, selecionado e com o foco ao abrir.
+   */
+  selectableText?: { label: string; value: string };
   link?: { href: string; label: string };
   /** Linha de andamento, anunciada a leitores de tela quando muda. */
   status?: string;

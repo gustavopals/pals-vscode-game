@@ -11,7 +11,7 @@ import { controllerActions } from './app/actions';
 import { Controller } from './app/controller';
 import { DialogHost } from './app/DialogHost';
 import { DialogService } from './app/dialogs';
-import { formatHash, formatNewGameHash, parseHashTarget } from './app/router';
+import { formatHash, formatNewGameHash, type ParsedHash, parseHashTarget } from './app/router';
 import { browserNotifier, type NotificationApi } from './notifications/browserNotifications';
 import { Toasts } from './notifications/Toasts';
 import { isPaletteShortcut, openPalette } from './palette/CommandPalette';
@@ -72,6 +72,10 @@ const commands = createCommands(controller, dialogs, {
     link.remove();
     URL.revokeObjectURL(url);
   },
+  copy: (text) =>
+    // Sem contexto seguro não há `navigator.clipboard`: o texto vai para um campo selecionável.
+    navigator.clipboard?.writeText(text) ?? Promise.reject(new Error('sem área de transferência')),
+  pageUrl: () => `${window.location.origin}${window.location.pathname}`,
   reload: () => window.location.reload(),
   sleep: (ms) => new Promise((done) => setTimeout(done, ms)),
   currentTheme,
@@ -175,6 +179,14 @@ function App() {
 
 // --- O que liga o controlador ao navegador ----------------------------------------
 
+/** O que o endereço `#/nova` trouxe além da semente. */
+const linkOf = (target: Extract<ParsedHash, { kind: 'newGame' }>) => ({
+  pace: target.pace,
+  difficulty: target.difficulty,
+  scenario: target.scenario,
+  warnings: target.warnings,
+});
+
 const syncTheme = () => applyTheme(document.documentElement, currentTheme());
 /**
  * Põe a aba atual no endereço. Uma navegação do jogador cria uma entrada no histórico; uma
@@ -184,8 +196,9 @@ const syncTheme = () => applyTheme(document.documentElement, currentTheme());
 let correcting = true;
 const syncHash = () => {
   const hash =
-    controller.route === 'welcome' && controller.pendingSeed !== null
-      ? formatNewGameHash(controller.pendingSeed)
+    controller.route === 'welcome' &&
+    (controller.pendingSeed !== null || controller.pendingLink !== null)
+      ? formatNewGameHash(controller.pendingSeed, controller.pendingLink ?? {})
       : formatHash(controller.route);
   if (window.location.hash === hash) {
     return;
@@ -212,10 +225,14 @@ window.addEventListener('hashchange', () => {
     if (controller.hasGame) {
       syncHash();
       correcting = false;
-      controller.runCommand('lords.newGame', { seed: target.seed, askSeed: true });
+      controller.runCommand('lords.newGame', {
+        seed: target.seed,
+        askSeed: true,
+        link: linkOf(target),
+      });
       return;
     }
-    controller.setPendingSeed(target.seed, true);
+    controller.setPendingSeed(target.seed, true, linkOf(target));
     controller.navigate('welcome');
   } else if (target !== null && target.route !== controller.route) {
     controller.navigate(target.route);
@@ -246,7 +263,9 @@ watchOtherTabs(window, (change) => controller.handleTabChange(change));
 const initialTarget = parseHashTarget(window.location.hash);
 const started = controller.start(
   initialTarget?.kind === 'route' ? initialTarget.route : null,
-  initialTarget?.kind === 'newGame' ? { seed: initialTarget.seed } : undefined,
+  initialTarget?.kind === 'newGame'
+    ? { seed: initialTarget.seed, link: linkOf(initialTarget) }
+    : undefined,
 );
 
 const root = document.getElementById('root');
@@ -260,6 +279,10 @@ void started.then(() => {
   // Só depois da primeira abertura as mudanças de aba passam a mexer no endereço.
   controller.onChange(syncHash);
   if (initialTarget?.kind === 'newGame' && controller.hasGame) {
-    controller.runCommand('lords.newGame', { seed: initialTarget.seed, askSeed: true });
+    controller.runCommand('lords.newGame', {
+      seed: initialTarget.seed,
+      askSeed: true,
+      link: linkOf(initialTarget),
+    });
   }
 });

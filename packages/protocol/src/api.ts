@@ -512,6 +512,26 @@ export const LeaderboardEntrySchema = z.strictObject({
 });
 export type LeaderboardEntry = z.infer<typeof LeaderboardEntrySchema>;
 
+/**
+ * O resultado do Ano 1 do próprio jogador na Temporada, derivado do `yearEnded` gravado, com os
+ * nomes já escritos (o app não importa o conteúdo). Privado: só o leitor o recebe, esteja ou não
+ * na listagem. Opcional por adição no protocolo 4.
+ */
+export const SeasonYearResultSchema = z.strictObject({
+  year: z.number().int().positive(),
+  settlementName: z.string(),
+  score: count,
+  siegeOutcome: z.string(),
+  siegeOutcomeText: z.string(),
+  /** Nomes dos Feitos que pontuaram, na ordem do catálogo. */
+  feats: z.array(z.string()),
+  /** Nomes dos Votos firmados no ano. */
+  vows: z.array(z.string()),
+  /** O cenário da Temporada, para o link do resultado. */
+  scenario: ScenarioSchema,
+});
+export type SeasonYearResult = z.infer<typeof SeasonYearResultSchema>;
+
 export const LeaderboardResponseSchema = z.strictObject({
   season: SeasonSummarySchema,
   published: z.boolean(),
@@ -519,6 +539,7 @@ export const LeaderboardResponseSchema = z.strictObject({
   me: z.strictObject({
     position: LeaderboardEntrySchema.shape.position.nullable(),
     listed: z.boolean(),
+    yearResult: SeasonYearResultSchema.optional(),
   }),
 });
 export type LeaderboardResponse = z.infer<typeof LeaderboardResponseSchema>;

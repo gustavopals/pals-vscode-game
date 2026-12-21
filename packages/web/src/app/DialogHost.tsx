@@ -4,7 +4,7 @@ import { QuickPick } from '../palette/CommandPalette';
 import { type DialogService, type DialogState, nextFocusIndex } from './dialogs';
 
 const FOCUSABLE =
-  'button:not(:disabled), input:not(:disabled), select:not(:disabled), a[href], [tabindex="0"]';
+  'button:not(:disabled), input:not(:disabled), textarea:not(:disabled), select:not(:disabled), a[href], [tabindex="0"]';
 
 type Resolve = (value: unknown) => void;
 
@@ -86,6 +86,17 @@ function InfoBody(props: {
           </button>
         </div>
       )}
+      {state.selectableText === undefined ? null : (
+        <textarea
+          class="dialog-text"
+          readOnly
+          rows={9}
+          data-autofocus
+          aria-label={state.selectableText.label}
+          value={state.selectableText.value}
+          onFocus={(event) => event.currentTarget.select()}
+        />
+      )}
       {state.link === undefined ? null : (
         <p>
           <a href={state.link.href} target="_blank" rel="noopener noreferrer">
@@ -100,7 +111,9 @@ function InfoBody(props: {
       <div class="dialog-actions">
         <button
           type="button"
-          data-autofocus={state.code === undefined ? true : undefined}
+          data-autofocus={
+            state.code === undefined && state.selectableText === undefined ? true : undefined
+          }
           onClick={() => props.resolve(undefined)}
         >
           {state.closeLabel ?? 'Fechar'}
@@ -167,7 +180,7 @@ export function DialogHost(props: {
       box.current?.querySelector<HTMLElement>('[data-autofocus]') ??
       box.current?.querySelector<HTMLElement>(FOCUSABLE);
     target?.focus();
-    if (target instanceof HTMLInputElement) {
+    if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) {
       target.select();
     }
 
