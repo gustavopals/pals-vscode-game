@@ -169,6 +169,13 @@ describe('a visão', () => {
     expect(JSON.stringify(view)).not.toMatch(/"(mark|markId|storyId)"/);
   });
 
+  it('o aviso de que será lembrada não diz se já foi', () => {
+    const { state } = turn(yearDay(2, 3, [['abrigou', 1]]));
+    const again = cloneState(state);
+    again.council.marks.push({ id: 'retribuiu', year: 1 });
+    expect(storiesView(again, 1, memory)).toEqual(storiesView(state, 1, memory));
+  });
+
   it('marcas diferentes, a mesma visão', () => {
     const plain = yearDay(1, 5, []);
     const marked = yearDay(1, 5, [['segredo', 1]]);

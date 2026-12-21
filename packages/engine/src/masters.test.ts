@@ -328,7 +328,20 @@ describe('a vaga aberta deixa o Mestre entrar no mesmo instante (M-1)', () => {
     expect(peeked).toEqual(advanceTo(start, end).state);
   });
 
-  it('uma partida de versão anterior, com a vaga já aberta, o recebe na fronteira', () => {
+  it('antes do ano da regra, a entrada continua como era', () => {
+    const old = cloneState(
+      fief((state) => (state.settlement.population.villagers += housingVacancy(state))),
+    );
+    bringMaster(old, 'odo');
+    old.rules.memory = 2;
+    old.settlement.population.villagers -= 2;
+    const order = command('setWorkers', { building: 'farm', count: 3 });
+    expect(ofType(accept(old, order).events, 'masterArrived')).toEqual([]);
+    old.rules.memory = 1;
+    expect(ofType(accept(old, order).events, 'masterArrived')).toHaveLength(1);
+  });
+
+  it('uma partida com a vaga já aberta, o recebe na fronteira', () => {
     const old = cloneState(
       fief((state) => (state.settlement.population.villagers += housingVacancy(state))),
     );

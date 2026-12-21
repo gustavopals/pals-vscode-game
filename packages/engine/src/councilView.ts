@@ -262,9 +262,8 @@ export function optionView(
     lockedReason: lock === null ? null : `${sentenceCase(lock)}.`,
     effectsText: effectsText(state, option, timeScale, heroes, cardId),
     hint: option.hint,
-    ...(mark === null || state.council.marks.some((entry) => entry.id === mark)
-      ? {}
-      : { remembered: true as const }),
+    // Só o conteúdo decide o aviso: se ele sumisse depois da primeira vez, diria o que está marcado.
+    ...(mark === null ? {} : { remembered: true as const }),
   };
 }
 

@@ -31,7 +31,7 @@ import { recallStranded, settleExpeditions } from './expeditionTurn';
 import { turnHorde } from './hordeTurn';
 import { resetHordeYear } from './hordePlan';
 import { turnMarket } from './marketTurn';
-import { settleMasterArrivals } from './masterTurn';
+import { settleMasterArrivals, settleMasterVacancy } from './masterTurn';
 import { turnMorale } from './moraleTurn';
 import { hasUnsettledObjectives } from './objectives';
 import { recoverHeroes, restoreTiles } from './outcomes';
@@ -249,7 +249,7 @@ export function processEventsAt(
   settleCampaign(draft, atMs, events);
   // Os Mestres à porta uma terceira vez (M-1): a carta, a incursão, o Cerco ou a campanha que
   // levou aldeões ou soldados abriu a vaga agora, e não quando alguém olhar o feudo.
-  settleMasterArrivals(draft, atMs, events);
+  settleMasterVacancy(draft, atMs, events);
   // As caravanas que chegam, na ordem do identificador, com a emboscada de quem foi sem escolta
   // sorteada no fluxo de cada uma. Depois das obras (a Torre de Vigia que fica pronta neste
   // instante já baixa o risco) e da virada do dia (o preço que andou agora não muda o da
@@ -380,7 +380,7 @@ export function advanceWith(
   settleCartographer(draft, draft.lastProcessedAt, events);
   announceRaids(draft, draft.lastProcessedAt, events);
   // E para o Mestre à porta com a vaga já aberta, que uma versão anterior deixava esperar (M-1).
-  settleMasterArrivals(draft, draft.lastProcessedAt, events);
+  settleMasterVacancy(draft, draft.lastProcessedAt, events);
   settleTavern(draft, draft.lastProcessedAt, events);
   expireExpeditionUnlocks(draft, draft.lastProcessedAt);
   recallStranded(draft, draft.lastProcessedAt, events);

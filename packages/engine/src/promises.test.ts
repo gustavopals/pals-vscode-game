@@ -34,7 +34,7 @@ describe('a escolha', () => {
     const code = (result: ReturnType<typeof make>) => (result.ok ? null : result.code);
     expect(code(make(state, 'warmHearths', 2))).toBe('PROMISE_YEAR');
     expect(code(make(state, promisesOf(2)[0]!.id))).toBe('INVALID_PROMISE');
-    expect(code(make(accepted(state, 'warmHearths').state, 'openRoads'))).toBe('ALREADY_PROMISED');
+    expect(code(make(accepted(state, 'warmHearths').state, 'openDoors'))).toBe('ALREADY_PROMISED');
     expect(code(make(gameAt(SUMMER + DAY), 'warmHearths'))).toBe('PROMISE_CLOSED');
     expect(
       code(
@@ -49,7 +49,7 @@ describe('a escolha', () => {
   it('a visão oferece, depois acompanha; fora da primavera, sem promessa, some', () => {
     const state = spring();
     expect(promiseView(state)).toMatchObject({ made: null, options: [{}, {}, {}] });
-    expect(promiseView(accepted(state, 'openRoads').state)).toMatchObject({
+    expect(promiseView(accepted(state, 'openDoors').state)).toMatchObject({
       options: [],
       made: { progress: { current: 0, total: 8 }, fulfilled: false },
     });
@@ -57,12 +57,18 @@ describe('a escolha', () => {
   });
 });
 
+it('a frase do objetivo diz o mesmo número que a conta', () => {
+  for (const { goal, measure } of promises) {
+    expect(goal.match(/\d+/)?.[0]).toBe('target' in measure ? String(measure.target) : undefined);
+  }
+});
+
 describe('o cumprimento', () => {
   it('a que se conta se cumpre na hora, uma vez, sem mexer na pontuação', () => {
-    const state = spring((draft) => (draft.stats['chronicle:expeditions'] = 8));
-    const { state: kept, events } = accepted(state, 'openRoads');
+    const state = spring((draft) => (draft.stats['chronicle:cardsAnswered'] = 8));
+    const { state: kept, events } = accepted(state, 'openDoors');
     expect(events.map((event) => event.type)).toEqual(['promiseMade', 'promiseKept']);
-    expect(promiseView(kept)?.text).toContain('Senhor das Estradas');
+    expect(promiseView(kept)?.text).toContain('Senhor da Porta Aberta');
     const score = (game: GameState) =>
       calculateYearScore(game, calendarAt(game.lastProcessedAt)).score;
     expect(score(kept)).toBe(score(state));

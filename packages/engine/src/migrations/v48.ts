@@ -65,12 +65,17 @@ export const stateV48: Shape = (value, path) => {
     open: { storyId: string; instanceId: string }[];
     told: string[];
   };
+  const last = Number((value.ids as StoredState).story ?? 0);
+  const issued = (id: string) =>
+    /^story-[1-9][0-9]*$/.test(id) && Number(id.slice('story-'.length)) <= last;
   if (new Set(told).size !== told.length) return `${at('council.stories.told')}: história repetida`;
   if (
     open.some((entry) => !told.includes(entry.storyId)) ||
-    new Set(open.map((entry) => entry.storyId)).size !== open.length
+    new Set(open.map((entry) => entry.storyId)).size !== open.length ||
+    new Set(open.map((entry) => entry.instanceId)).size !== open.length ||
+    open.some((entry) => !issued(entry.instanceId))
   )
-    return `${at('council.stories.open')}: história aberta sem registro ou repetida`;
+    return `${at('council.stories.open')}: história aberta sem registro, repetida ou fora do contador`;
   return null;
 };
 
