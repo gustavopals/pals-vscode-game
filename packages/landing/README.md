@@ -44,17 +44,19 @@ Os testes de unidade leem as páginas e as folhas de estilo como texto: polític
 | `src/main.ts`, `src/season.ts` | O único script: a faixa do alto veste a cor da estação que está sob ela e marca o nome dela no índice |
 | `src/site.ts` | Os endereços do jogo e da página, com os padrões de produção |
 | `src/fonts/` | Fraunces (em pé e em itálico) e Instrument Sans (subconjunto latino), com o texto da licença de cada uma |
-| `src/assets/` | A pintura das estações em duas larguras (AVIF e WebP) e as capturas do jogo (WebP sem perda): a aba Feudo larga e estreita, a barra no modo discreto, a folha da encruzilhada da aba Guilda e o painel do Cerco da aba Exército, largo e estreito |
+| `src/assets/` | A pintura das estações em duas larguras (AVIF e WebP) e as capturas do jogo, listadas em "Capturas do jogo" (AVIF e WebP; as que são só texto, em WebP sem perda) |
 | `public/` | Ícone, `robots.txt`, `licencas.txt` e `og.png`, a imagem da prévia do link |
 
 ## O almanaque
 
 A página é o **Almanaque de Pedra Alta**: o ano do jogo contado em quatro estações, e o chão escurece com ele. Papel claro na abertura, verde pálido na Primavera, trigo no Verão, vinho no Outono e noite no Inverno; depois do Inverno, o papel volta ("Depois do inverno, outra primavera."). O título é "Um ano inteiro para preparar um inverno.", e cada estação conta o que o jogador faz nela:
 
-- **Primavera**, "Plante antes de sonhar.": os ofícios e as obras, a fome e o frio, e o Conselho, com a carta "Estrangeira ferida" palavra por palavra e o tamanho do baralho.
-- **Verão**, "A estrada rende, e cobra.": os heróis (as fichas de Edda e Rolf), as expedições com a encruzilhada (captura real), as três Posturas, os quatro desfechos e os onze destinos, o Mercado com as caravanas e os quatro Mestres.
+- **Primavera**, "Plante antes de sonhar.": os ofícios e as obras, a fome e o frio, e o Conselho, com a carta "Estrangeira ferida" palavra por palavra, uma carta com cena (captura real) e o tamanho do baralho.
+- **Verão**, "A estrada rende, e cobra.": os heróis (as fichas de Edda e Rolf e os retratos da equipe, em captura real), as expedições com a encruzilhada (captura real), as três Posturas, os quatro desfechos e os onze destinos, o mapa ilustrado (captura real) com os postos que ganham nome e a Oferenda no Santuário, o Mercado com as caravanas e os quatro Mestres.
 - **Outono**, "Ferro, pátio e presságio.": o ferro e o Ferreiro, as cinco tropas do Quartel com quem vence quem, uma formação desenhada pela página (três alas, frente e retaguarda, um comandante por ala), a Defesa ativa, os presságios, a sabotagem da Fortaleza e o Acampamento.
-- **Inverno**, "Três ondas, uma muralha.": o Cerco do Inverno com o Plano de Batalha (captura real do painel do Cerco), as três ondas pelo nome, a milícia, os três fins possíveis e a Crônica do Ano com os Feitos.
+- **Inverno**, "Três ondas, uma muralha.": o Cerco do Inverno com o Plano de Batalha (captura real do painel do Cerco), as três ondas pelo nome, a milícia, os três fins possíveis, o Renome do ano, a Crônica do Ano com os Feitos e os selos, e o resultado que se copia com link.
+
+Cada estação abre com uma captura do panorama do feudo: recém-fundado ao amanhecer, crescido de dia, ao entardecer e na noite do Cerco. No celular a mesma imagem é cortada pelos lados (`.shot-panorama`, 2 por 1), e o castelo fica no meio.
 
 Três regras de desenho sustentam a página:
 
@@ -81,40 +83,52 @@ O que os testes não alcançam e quem edita precisa manter:
 
 - **As outras formas de dizer a mesma coisa.** Uma expressão regular não pega "um ano de jogo dura 56 horas", "não custa nada" ou o nome de outro editor. Promessa de duração, preço, multijogador e marca de editor continuam proibidos, com ou sem teste. O título fala em "um ano inteiro": é o ano do jogo, e a página não diz quanto ele dura.
 - **Nenhum número de regra no texto** (custos, taxas, prazos). As capturas mostram números porque são a tela do jogo; a página não os repete. As contagens que o texto traz ("cinco tropas", "três ondas", o tamanho do baralho) são de coisas que a página lista pelo nome ou que um teste confere.
-- **O texto corrido é da página, e não é conferido palavra por palavra.** Ele parafraseia o que o jogo faz (a Paliçada que pode repelir sem batalha, o Plano que vale com o jogador fora, a Horda que guarda a formação, a milícia cujas baixas são permanentes, a Queda que não encerra a partida). Quando uma regra dessas mudar, o parágrafo muda junto.
+- **O texto corrido é da página, e não é conferido palavra por palavra.** Ele parafraseia o que o jogo faz (a Paliçada que pode repelir sem batalha, o Plano que vale com o jogador fora, a Horda que guarda a formação, a milícia cujas baixas são permanentes, a Queda que não encerra a partida). O mesmo vale para o que as Fases A e B da v0.6 trouxeram: o panorama, os retratos, o mapa, os postos com nome, a Oferenda, o Renome e o link do resultado (que leva a terra, e nunca o feudo). Quando uma regra dessas mudar, o parágrafo muda junto.
+- **Som e movimento.** O jogo não tem som. O panorama se mexe de leve, e a página diz isso: não volte a escrever que o jogo "não tem animação". No modo discreto os desenhos somem.
+- **As cenas das cartas são por tema**, e não uma por carta: não prometa uma cena para cada uma.
 - **A pintura é arte conceitual**, gerada por IA, e a página diz isso em cada janela e no cólofon. O jogo tem a cara das capturas, e é com uma captura que a página abre. As capturas mostram os ícones do app (Codicons, CC BY 4.0): o crédito fica no cólofon e em `public/licencas.txt`.
-- **O que ainda não existe** só pode aparecer num parágrafo "No horizonte", sem data. Hoje ele está vazio e foi retirado: a guerra e o Cerco saíram com a v0.4; relíquias, Legado, o mapa desenhado, os postos avançados e as Temporadas, com a v0.5. Para prometer algo novo, volte com "No horizonte, sem data: …" e ajuste `page.test.ts`.
+- **O que ainda não existe** só pode aparecer num parágrafo "No horizonte", sem data. Hoje ele está vazio e foi retirado: a guerra e o Cerco saíram com a v0.4; relíquias, Legado, o mapa desenhado, os postos avançados e as Temporadas, com a v0.5. O que as Fases A e B da v0.6 entregaram entrou direto nas estações; o que falta da v0.6 (cartas que lembram, rival com nome, Promessa do Ano, laços entre heróis) não é citado. Para prometer algo novo, volte com "No horizonte, sem data: …" e ajuste `page.test.ts`.
 - **Nada de terceiros**: nenhuma letra, script, imagem ou medição de audiência de outra origem. A política de conteúdo barra, e o GDD §18.1 proíbe telemetria.
 
 ## Capturas do jogo
 
-As imagens do jogo são capturas de verdade, feitas por um roteiro que joga uma partida curta no app compilado, contra a API no ritmo de produção:
+As imagens do jogo são capturas de verdade, feitas por um roteiro que joga no app compilado, contra a API no ritmo de produção:
 
 ```bash
 pnpm dev:up              # o roteiro usa o db_test; não rode junto com test:e2e nem test:integration
 pnpm capture:landing     # tests/landing/capture/: PNG em packages/landing/test-results/capture/
 ```
 
-São seis imagens, todas em 2×:
+Para rodar ao lado de outra suíte, dê a ele banco e portas próprios: `TEST_DATABASE_URL`, `E2E_API_PORT` (padrão 3190) e `E2E_WEB_PORT` (padrão 4190). A página compilada sobe sempre na 4174.
 
-| Arquivo | O que é | Janela |
+Todas saem em 2×; o `width` e o `height` em `index.html` são os do arquivo, e mudam juntos:
+
+| Arquivo | O que é | Arquivo em pixels |
 |---|---|---|
-| `jogo-feudo` | A aba Feudo, a da abertura | 1040 × 765 |
-| `jogo-feudo-estreito` | A mesma aba, para os celulares | 480 × 780 |
-| `jogo-discreto-barra` | A barra de status no modo discreto | 1280 de largura |
-| `jogo-encruzilhada` | A folha da encruzilhada na aba Guilda (só o elemento) | 1040 × 1100 |
-| `jogo-cerco` | O alto do painel do Cerco na aba Exército, do título até as duas primeiras ondas | 1040 × 1500 |
-| `jogo-cerco-estreito` | O mesmo painel, até a primeira onda, para os celulares | 480 × 2600 |
+| `jogo-feudo` | A aba Feudo, a da abertura | 2080 × 1530 |
+| `jogo-feudo-estreito` | A mesma aba, para os celulares | 960 × 1560 |
+| `jogo-discreto-barra` | A barra de status no modo discreto | 2560 × 50 |
+| `jogo-panorama-primavera`, `-verao`, `-outono`, `-inverno` | Só o panorama, um por estação | 1824 × 500 |
+| `jogo-carta`, `jogo-carta-estreito` | A carta "A notícia da primavera", no tema claro | 1520 × 1064 e 824 × 1324 |
+| `jogo-equipe`, `jogo-equipe-estreito` | A lista da equipe, com os retratos | 1068 × 1230 e 824 × 1260 |
+| `jogo-encruzilhada` | A folha da encruzilhada na aba Guilda | 628 × 1582 |
+| `jogo-mapa` | O mapa e a ficha do posto Vigia do Corvo | 2040 × 1212 |
+| `jogo-mapa-estreito` | Só o mapa, para os celulares | 1342 × 1204 |
+| `jogo-cerco`, `jogo-cerco-estreito` | O painel do Cerco, até as duas primeiras ondas ou até a primeira | 1320 × 1196 e 824 × 1294 |
 
-A API das capturas (`tests/landing/capture/server.ts`) tem três rotas de controle copiadas do servidor dos testes em navegador: `/__test/hero` põe Edda e Rolf no feudo; `/__test/crossroads` põe a Guilda de pé e os dois na encruzilhada da primeira variante da Floresta Antiga, com a Postura Equilibrada e 12 h de prazo; `/__test/siege` põe o feudo às vésperas do Cerco (Quartel, Paliçada e Torre de pé, a muralha inteira, soldados, duas formações salvas, uma delas a Defesa ativa, e as três ondas marcadas). **A partida das capturas está na Primavera do ano 1**: o Cerco foi posto de fora, e por isso a captura dele é só o painel (que diz "Ano 1 · Inverno"), sem o cabeçalho do feudo. O roteiro imprime o tamanho de cada recorte em pixels de CSS; o `width` e o `height` das imagens em `index.html` são o dobro, e mudam juntos.
+**Para sair sempre igual**, o roteiro fixa três coisas. A semente da partida é `pedra-alta`. O relógio do servidor fica parado em `FOUNDED_AT` (`tests/landing/capture/server.ts`) e só anda quando o roteiro manda: o brasão e os rostos saem do instante da fundação, e mudar essa data troca os dois. A hora do navegador é fixada em cada captura, porque é ela que dá a luz do panorama: 6 h, 10 h, 18 h e noite.
 
-O roteiro confere se os cinco pedaços da aba Feudo que o texto alternativo descreve (`REGIONS`: árvore, tabela de recursos, trabalhadores, obra em andamento e barra de status) continuam onde estavam; se a tela do jogo mudar de disposição, ele falha, e o texto alternativo e a legenda precisam ser relidos. A página nova não prende rótulos à captura: não há posição em porcentagem para rever. O recorte do Cerco falha se as duas primeiras ondas deixarem de estar na mesma fileira.
+**O feudo das capturas é montado de fora.** As rotas `/__test/*` do servidor das capturas passam o tempo no motor de verdade (dois anos, com os Cercos deles) e então ajustam o estado: `estate` dá os edifícios, a gente, o estoque e as tropas; `hero`, a equipe; `card`, a carta na mesa; `map`, a névoa e os postos; `crossroads`, a encruzilhada; `siege`, as ondas marcadas, sem os presságios de outra Horda; `quiet` cala o Conselho e as incursões. Todo estado ajustado passa pela validação do motor. A tela é a do jogo; a partida é que foi arrumada para a foto.
 
-O roteiro clica depressa nos botões de trabalhador e, com a máquina carregada, já perdeu um clique (falha em "Trabalhadores (5/5)"): rodar de novo resolve. Depois de rodar:
+O roteiro confere se o que o texto alternativo e a legenda da abertura descrevem (panorama, nome do feudo, tabela, trabalhadores, obra e barra) está à vista. Se a tela mudar de disposição, ele falha, e os textos precisam ser relidos. O recorte do Cerco falha se as duas primeiras ondas deixarem de estar na mesma fileira. As outras capturas são conferidas no olho.
 
-1. Converter os seis PNG para WebP sem perda, com o mesmo nome, em `src/assets/` (por exemplo `magick jogo-feudo.png -define webp:lossless=true jogo-feudo.webp`). O repositório não tem ferramenta de imagem: a conversão é feita à mão. Faça isso antes do passo 3: `pnpm test:e2e:landing` esvazia `packages/landing/test-results/`, com os PNG dentro.
-2. Rodar `pnpm capture:landing -g prévia` de novo, para a imagem da prévia do link (`public/og.png`) usar a captura nova. A prévia é composta com a própria página: o título, a marca, a captura da aba Feudo e a tira das quatro estações.
+Depois de rodar:
+
+1. Converter os PNG para `src/assets/`: `python3 tests/landing/capture/convert.py` (precisa do Pillow 11.3 ou mais novo, que não é dependência do repositório; leva cerca de um minuto). Espere terminar antes de qualquer outro passo: uma nova execução do roteiro ou `pnpm test:e2e:landing` apaga a pasta com os PNG.
+2. Rodar `pnpm capture:landing -g prévia`, para a imagem da prévia do link (`public/og.png`) usar a captura nova. A prévia é composta com a própria página: o título, a marca, a aba Feudo sem a árvore e a tira das quatro estações.
 3. Olhar o resultado: `pnpm test:e2e:landing` grava a página inteira, em computador e em celular, em `packages/landing/test-results/`.
+
+As imagens abaixo da abertura têm `loading="lazy"`: só pesam para quem desce até elas.
 
 A pintura das estações vem de `docs/assets/readme/seasons.png`, redimensionada para 2143 e 1400 px de largura e gravada em AVIF e WebP. A pasta `docs/` não entra no contexto do Docker: o que a página usa precisa estar neste pacote.
 

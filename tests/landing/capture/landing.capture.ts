@@ -1,263 +1,315 @@
 import { resolve } from 'node:path';
 
-import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 
 /**
- * As imagens que a página de apresentação mostra do jogo são capturas de verdade, feitas aqui:
- * uma partida curta jogada no app compilado, contra a API no ritmo de produção, com o relógio
- * adiantado entre uma visita e outra. Como rodar e o que fazer com os arquivos:
- * packages/landing/README.md, seção "Capturas do jogo".
+ * As imagens que a página de apresentação mostra do jogo são capturas de verdade, feitas aqui: um
+ * feudo no app compilado, contra a API no ritmo de produção. O porte do feudo é posto pelo
+ * servidor das capturas (server.ts); o que a tela mostra dele é do jogo. Como rodar e o que
+ * fazer com os arquivos: packages/landing/README.md, seção "Capturas do jogo".
  */
 
 const ROOT = resolve(import.meta.dirname, '../../..');
 const OUT = resolve(ROOT, 'packages/landing/test-results/capture');
-const API = 'http://127.0.0.1:3190';
+const API = `http://127.0.0.1:${process.env.E2E_API_PORT ?? 3190}`;
 const LANDING = 'http://localhost:4174';
 const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
+/** Quanto dura um dia do feudo no relógio de quem joga, no ritmo de produção (ADR 0011). */
+const DAY = 40 * MINUTE;
+/** O ano do jogo: 24 dias de Primavera, 24 de Verão, 24 de Outono e 12 de Inverno. */
+const YEAR = 84 * DAY;
 
-/*
- * A janela larga do herói e a estreita dos celulares, em pixels de CSS; as capturas saem em 2×.
- * A larga é alta o bastante para a árvore lateral aparecer inteira, com os objetivos abertos como
- * um jogador novo os vê (desde a V3C-T4, com a linha "Guilda"), e ainda sobrar abaixo dela a
- * barra de status; a estreita mostra os quatro ofícios e corta antes do título seguinte. Se uma delas
- * mudar, mudam juntos `width` e `height` da imagem em packages/landing/index.html.
+/**
+ * As janelas, em pixels de CSS; as capturas saem em 2×. Se uma mudar, mudam juntos `width` e
+ * `height` da imagem em packages/landing/index.html (o roteiro imprime o tamanho de cada recorte).
  */
 const WIDE = { width: 1040, height: 765 };
 const NARROW = { width: 480, height: 780 };
-/** A janela da captura da Guilda: a largura do herói, alta o bastante para a folha da encruzilhada. */
-const TALL = { width: WIDE.width, height: 1100 };
-/** A janela da captura do Exército: alta o bastante para o painel do Cerco inteiro. */
-const SIEGE = { width: WIDE.width, height: 1500 };
 
-/**
- * Onde ficam, em % da captura larga, os cinco pedaços da tela que o texto alternativo e a
- * legenda da captura descrevem (a árvore, a tabela de recursos, os trabalhadores, a obra em
- * andamento e a barra de status). A página nova não prende rótulos à captura, mas continua a
- * dizer o que ela mostra: se a tela do jogo mudar de disposição, esta conferência falha e o
- * texto alternativo em packages/landing/index.html precisa ser relido.
- *
- * Cada pedaço é medido pela parte que aparece na captura, acima da barra de status. A lista dos
- * trabalhadores continua para baixo da dobra: a altura de `steppers` vai do primeiro ofício até
- * a barra. A árvore hoje cabe inteira; se crescer até a barra, a altura dela muda e a conferência
- * falha.
- */
-const REGIONS = {
-  tree: { x: 4.6, y: 4.5, w: 28.8, h: 91.5 },
-  table: { x: 35, y: 24.3, w: 30.2, h: 20.4 },
-  steppers: { x: 35, y: 60.7, w: 30.2, h: 36.1 },
-  work: { x: 68.3, y: 24.3, w: 30.2, h: 10.9 },
-  status: { x: 0, y: 96.7, w: 100, h: 3.3 },
-} as const;
-const TOLERANCE = 1.5;
-
-const fief = (page: Page) => page.getByRole('tabpanel', { name: 'Feudo' });
-const addWorker = (page: Page, building: string) =>
-  fief(page).getByRole('button', { name: `Pôr mais um trabalhador em ${building}` });
-const upgrade = (page: Page, work: string) =>
-  fief(page).getByRole('listitem').filter({ hasText: work }).getByRole('button', {
-    name: 'Melhorar',
-  });
-const recruit = (page: Page) => fief(page).getByRole('button', { name: 'Recrutar 1 aldeão' });
+/** O feudo crescido das capturas. O castelo de pedra pede o Salão e a Paliçada no alto. */
+const GROWN = {
+  villagers: 30,
+  morale: 70,
+  buildings: {
+    townHall: 6,
+    farm: 6,
+    lumberMill: 5,
+    quarry: 5,
+    goldMine: 4,
+    housing: 7,
+    granary: 8,
+    warehouse: 8,
+    watchtower: 3,
+    palisade: 5,
+    tavern: 3,
+    guild: 3,
+    market: 3,
+    smithy: 3,
+    barracks: 5,
+    chapel: 2,
+  },
+  workers: { farm: 6, lumberMill: 3, quarry: 6, goldMine: 12 },
+  units: { spearman: 8, swordsman: 4, archer: 12 },
+  stock: { food: 1900, wood: 3600, stone: 2600, iron: 240, gold: 2900 },
+};
 
 test.describe.configure({ mode: 'serial' });
 
-test('jogo: a aba Feudo, a encruzilhada, o Cerco e a barra de status no modo discreto', async ({
+test('jogo: o feudo nas quatro estações, a carta, a equipe, a encruzilhada, o mapa e o Cerco', async ({
   browser,
   request,
 }) => {
-  let offsetMs = 0;
+  let now = 0;
   const control = async (path: string, data: Record<string, unknown> = {}) => {
     const response = await request.post(`${API}/__test/${path}`, { data });
-    expect(response.ok(), `controle ${path}`).toBe(true);
+    expect(response.ok(), `controle ${path}: ${await response.text()}`).toBe(true);
+    const { now: at } = (await response.json()) as { now?: string };
+    if (at !== undefined) now = Date.parse(at);
   };
-  const open = async (context: BrowserContext, path = '/') => {
-    const page = await context.newPage();
-    await page.clock.install({ time: new Date(Date.now() + offsetMs) });
-    await page.goto(path);
-    return page;
-  };
-  /** Adianta o servidor e a página e espera o ciclo de atualização que o salto dispara. */
-  const passTime = async (ms: number, page: Page) => {
-    await control('advance', { ms });
-    offsetMs += ms;
-    // Só conta a leitura de eventos que o salto dispara, não uma que já estava em voo.
-    const synced = page.waitForResponse(
-      (response) => /\/games\/[^/]+\/events/.test(response.url()) && response.ok(),
-    );
-    await page.clock.fastForward(ms);
-    await synced;
-  };
-  /** A captura mostra o topo do painel, sem cursor de texto nem ponteiro sobre um botão. */
-  const shoot = async (page: Page, name: string) => {
-    await page.evaluate(() => {
-      for (const element of document.querySelectorAll('*')) {
-        if (element.scrollTop > 0) element.scrollTop = 0;
-      }
-    });
-    await page.mouse.move(8, 8);
-    await page.screenshot({
-      path: resolve(OUT, `${name}.png`),
-      caret: 'hide',
-      animations: 'disabled',
-    });
-  };
-
   await control('reset');
-  const context = await newContext(browser, WIDE);
-  const page = await open(context);
 
-  // Primeira visita: dois campos, um clique; comida, madeira e pedra; casas; gente nova.
-  const welcome = page.getByRole('tabpanel', { name: 'Boas-vindas' });
-  await welcome.getByLabel('Como devemos chamar quem governa?').fill('Lia');
-  await welcome.getByRole('button', { name: 'Jogar agora' }).click();
-  await expect(page.getByRole('heading', { name: 'Pedra Alta', level: 1 })).toBeVisible();
-  for (const building of ['Fazenda', 'Fazenda', 'Serraria', 'Serraria', 'Pedreira']) {
-    await addWorker(page, building).click();
-  }
-  await expect(fief(page).getByRole('heading', { name: 'Trabalhadores (5/5)' })).toBeVisible();
-  await upgrade(page, 'Habitações Nv1 → Nv2').click();
-  await expect(fief(page).locator('.active-construction')).toBeVisible();
-  await recruit(page).click();
-  await expect(fief(page).getByText('A caminho 1')).toBeVisible();
-  await recruit(page).click();
-  // Saltar no tempo com uma ordem ainda em voo cria uma corrida que o tempo de verdade não tem.
-  await expect(fief(page).getByText('A caminho 2')).toBeVisible();
-
-  // Segunda visita, quarenta minutos depois: os recém-chegados ganham ofício.
-  await passTime(40 * MINUTE, page);
-  await expect(fief(page).getByRole('heading', { name: 'Trabalhadores (5/7)' })).toBeVisible();
-  await addWorker(page, 'Pedreira').click();
-  await addWorker(page, 'Serraria').click();
-  await expect(fief(page).getByRole('heading', { name: 'Trabalhadores (7/7)' })).toBeVisible();
-
-  // Terceira visita, uma hora depois: a Serraria entra em obras e a captura pega a obra no meio.
-  await passTime(60 * MINUTE, page);
-  await upgrade(page, 'Serraria Nv1 → Nv2').click();
-  await expect(fief(page).locator('.active-construction')).toContainText('Serraria');
-  await passTime(40_000, page);
-  await recruit(page).click();
-  await expect(fief(page).getByText('A caminho 1')).toBeVisible();
-
-  await shoot(page, 'jogo-feudo');
-
-  // As cinco regiões rotuladas continuam onde a folha de estilos da página espera?
-  const STATUS_BAR = 'footer[aria-label="Barra de status"]';
-  const rectOf = async (selector: string) => {
-    const rect = await page.locator(selector).first().boundingBox();
-    if (rect === null) throw new Error(`A captura não tem ${selector}.`);
-    return rect;
+  const context = await browser.newContext({
+    deviceScaleFactor: 2,
+    locale: 'pt-BR',
+    timezoneId: 'America/Sao_Paulo',
+    colorScheme: 'dark',
+  });
+  // A semente decide o mapa: com ela fixa, a captura dele é a mesma a cada execução.
+  await context.route('**/v1/games', async (route) => {
+    const founding = route.request();
+    if (founding.method() !== 'POST') return route.fallback();
+    const choices = founding.postDataJSON() as Record<string, unknown>;
+    return route.continue({ postData: JSON.stringify({ ...choices, seed: 'pedra-alta' }) });
+  });
+  // Uma página por vez, sempre no mesmo contexto: a sessão renova o token dela e segue.
+  let open: Page | null = null;
+  /**
+   * Abre o jogo em uma aba, com o relógio do navegador na hora pedida. A luz do panorama sai
+   * dessa hora (5 às 8 amanhece, 17 às 20 entardece): fixá-la é o que deixa a cena estável.
+   */
+  const visit = async (
+    path: string,
+    tab: string,
+    { hour = 10, viewport = WIDE, light = false } = {},
+  ): Promise<{ page: Page; panel: Locator }> => {
+    await open?.close();
+    const page = await context.newPage();
+    open = page;
+    await page.setViewportSize(viewport);
+    await page.emulateMedia({ colorScheme: light ? 'light' : 'dark', reducedMotion: 'reduce' });
+    const local = new Date(now - 3 * HOUR);
+    local.setUTCHours(hour + 3, 0, 0, 0);
+    await page.clock.install({ time: local });
+    const panel = page.getByRole('tabpanel', { name: tab });
+    const go = () =>
+      expect(async () => {
+        await page.goto(path);
+        await expect(panel).toBeVisible({ timeout: 2_000 });
+      }).toPass({ timeout: 20_000 });
+    // A volta de uma ausência longa abre o Relatório de Retorno em Hoje, depois da primeira
+    // leitura: a ida à aba é repetida quando a página sossega.
+    await go();
+    await page.waitForLoadState('networkidle');
+    await go();
+    return { page, panel };
   };
-  const percent = (value: number, total: number) => Math.round((value / total) * 1000) / 10;
-  /** O pedaço em % da captura, cortado em `floor`: o que passa dali para baixo não aparece. */
-  const box = async (selector: string, floor: number) => {
-    const rect = await rectOf(selector);
-    return {
-      x: percent(rect.x, WIDE.width),
-      y: percent(rect.y, WIDE.height),
-      w: percent(rect.width, WIDE.width),
-      h: percent(Math.min(rect.y + rect.height, floor) - rect.y, WIDE.height),
-    };
+  /** Deixa o tempo passar no motor, sem cartas nem incursões, e repõe o porte do feudo. */
+  const comeBack = async (ms: number) => {
+    await control('quiet');
+    await control('advance', { ms });
+    await control('estate', GROWN);
   };
-  const fold = (await rectOf(STATUS_BAR)).y;
-  const measured = {
-    tree: await box('[role="tree"]', fold),
-    table: await box('[role="tabpanel"] table', fold),
-    steppers: await box('.workers', fold),
-    work: await box('.active-construction', fold),
-    status: await box(STATUS_BAR, WIDE.height),
-  };
-  for (const [name, expected] of Object.entries(REGIONS)) {
-    const found = measured[name as keyof typeof REGIONS];
-    for (const side of ['x', 'y', 'w', 'h'] as const) {
-      expect(
-        Math.abs(found[side] - expected[side]),
-        `a disposição da tela mudou (${name}.${side}: ${found[side]}%, era ${expected[side]}%): releia o texto alternativo da captura em packages/landing/index.html`,
-      ).toBeLessThanOrEqual(TOLERANCE);
+  const still = { caret: 'hide', animations: 'disabled' } as const;
+  /** Guarda o recorte pedido, sem ponteiro sobre botão nenhum, e diz o tamanho dele. */
+  const shoot = async (page: Page, name: string, target: Locator, height?: number) => {
+    await page.mouse.move(8, 8);
+    const box = await target.boundingBox();
+    const bottom = (page.viewportSize()?.height ?? 0) - 24;
+    // A janela é alta o bastante para nada rolar: rolando, o cabeçalho fixo cobriria o recorte.
+    if (box === null || box.y + (height ?? box.height) > bottom) {
+      throw new Error(`${name} não cabe inteiro na janela.`);
     }
+    const clip = {
+      x: Math.round(box.x),
+      y: Math.round(box.y),
+      width: Math.round(box.width),
+      height: Math.round(height ?? box.height),
+    };
+    await page.screenshot({ path: resolve(OUT, `${name}.png`), clip, ...still });
+    console.log(`${name}: ${clip.width * 2} × ${clip.height * 2} px`);
+  };
+  const scene = (panel: Locator, season: string, hour: string, mood = 'peace') =>
+    expect(panel.locator('.panorama .pan')).toHaveClass(
+      new RegExp(`pan-${season} pan-${hour} pan-${mood}`),
+    );
+  /** O panorama sozinho, na largura em que a página o mostra. */
+  const panorama = async (
+    name: string,
+    season: string,
+    light: string,
+    hour: number,
+    mood?: string,
+  ) => {
+    const { page, panel } = await visit('/#/feudo', 'Feudo', {
+      hour,
+      viewport: { width: 1260, height: 800 },
+    });
+    await scene(panel, season, light, mood);
+    // O botão de recolher fica por cima do desenho; a captura é só do desenho.
+    await page.getByRole('button', { name: 'Panorama do feudo' }).evaluate((button) => {
+      button.hidden = true;
+    });
+    await shoot(page, name, panel.locator('.panorama .pan'));
+  };
+
+  // Primavera do Ano 1: o feudo recém-fundado, pela porta da frente, ao amanhecer.
+  const first = await visit('/', 'Boas-vindas');
+  await first.panel.getByLabel('Como devemos chamar quem governa?').fill('Lia');
+  await first.panel.getByRole('button', { name: 'Jogar agora' }).click();
+  await expect(first.page.getByRole('heading', { name: 'Pedra Alta', level: 1 })).toBeVisible();
+  await control('quiet');
+  await panorama('jogo-panorama-primavera', 'spring', 'dawn', 6);
+
+  // O mesmo feudo, crescido: uma carta na mesa, no tema claro.
+  await control('estate', GROWN);
+  await control('card', { cardId: 'springNews' });
+  for (const [name, viewport] of [
+    ['jogo-carta', { width: 1200, height: 1000 }],
+    ['jogo-carta-estreito', { width: NARROW.width, height: 1800 }],
+  ] as const) {
+    const council = await visit('/#/conselho', 'Conselho', { light: true, viewport });
+    const card = council.panel.getByRole('article', { name: 'A notícia da primavera' });
+    await expect(card.locator('.card-scene svg')).toHaveCount(1);
+    await shoot(council.page, name, card);
   }
 
-  // A mesma conta em uma janela estreita, como em um celular.
-  const narrow = await newContext(browser, NARROW, await context.storageState());
-  const small = await open(narrow, '/#/feudo');
-  await expect(small.getByRole('heading', { name: 'Pedra Alta', level: 1 })).toBeVisible();
-  await expect(fief(small).getByRole('heading', { name: 'Trabalhadores (7/7)' })).toBeVisible();
-  await shoot(small, 'jogo-feudo-estreito');
-  await narrow.close();
+  // Verão do Ano 3: a aba Feudo da abertura, com uma obra de verdade em andamento. Os dois anos
+  // passam no motor, com os Cercos deles, e o porte do feudo é reposto no fim.
+  await comeBack(2 * YEAR + 34.5 * DAY);
+  // A equipe: os dois irmãos da carta e dois nomes da Taverna, um de cada classe.
+  for (const hero of [
+    { name: 'Edda', classId: 'warrior', gender: 'f', level: 4, traits: ['loyal'] },
+    { name: 'Rolf', classId: 'archer', gender: 'm', level: 3, traits: ['prudent'] },
+    { name: 'Leonor', classId: 'mage', gender: 'f', level: 3, traits: [] },
+    { name: 'Egas', classId: 'cleric', gender: 'm', level: 2, traits: [] },
+  ]) {
+    await control('hero', hero);
+  }
+  const fief = await visit('/#/feudo', 'Feudo');
+  await scene(fief.panel, 'summer', 'day');
+  await fief.panel
+    .getByRole('listitem')
+    .filter({ hasText: 'Mina de Ouro Nv4' })
+    .getByRole('button', { name: 'Melhorar' })
+    .click();
+  await expect(fief.panel.locator('.active-construction')).toContainText('Mina de Ouro');
+  /**
+   * A captura da abertura, larga ou estreita. Confere que o que o texto alternativo e a legenda
+   * da página descrevem está mesmo à vista: se a tela mudar, isto falha e o texto é relido.
+   */
+  const opening = async (
+    name: string,
+    viewport: typeof WIDE,
+    shown: (panel: Locator) => Locator[],
+  ) => {
+    const { page, panel } = await visit('/#/feudo', 'Feudo', { viewport });
+    await scene(panel, 'summer', 'day');
+    for (const piece of [
+      panel.locator('.panorama .pan'),
+      panel.getByRole('heading', { name: 'Pedra Alta', level: 1 }),
+      panel.getByRole('table').first(),
+      page.getByRole('contentinfo', { name: 'Barra de status' }),
+      ...shown(panel),
+    ]) {
+      await expect(piece, `fora da captura ${name}: releia o texto dela`).toBeInViewport({
+        ratio: 0.9,
+      });
+    }
+    await page.mouse.move(8, 8);
+    await page.screenshot({ path: resolve(OUT, `${name}.png`), ...still });
+  };
+  await opening('jogo-feudo', WIDE, (panel) => [
+    panel.page().getByRole('tree', { name: 'Feudo' }).locator('[data-node="fief"]'),
+    panel.locator('.active-construction'),
+    panel.getByRole('heading', { name: /^Trabalhadores/ }),
+  ]);
+  await opening('jogo-feudo-estreito', NARROW, () => []);
+  await panorama('jogo-panorama-verao', 'summer', 'day', 10);
 
-  // A Guilda: Edda e Rolf na encruzilhada da Floresta Antiga, à espera da palavra do senhor. A
-  // captura é só a folha da encruzilhada, como a aba Guilda a mostra.
-  await control('hero', { name: 'Edda', classId: 'warrior', gender: 'f' });
-  await control('hero', { name: 'Rolf', classId: 'archer', gender: 'm' });
-  await control('crossroads', { posture: 'balanced' });
-  // A janela é mais alta que a do herói, para a folha inteira caber abaixo do cabeçalho fixo
-  // do painel, que de outro modo cobriria o alto dela.
-  const guildContext = await newContext(browser, TALL, await context.storageState());
-  const guildPage = await open(guildContext, '/#/guilda');
-  const crossroads = guildPage
-    .getByRole('tabpanel', { name: 'Guilda' })
-    .locator('article[data-crossroads]');
+  // Os retratos, na lista da equipe.
+  for (const [name, width] of [
+    ['jogo-equipe', 1480],
+    ['jogo-equipe-estreito', NARROW.width],
+  ] as const) {
+    const guild = await visit('/#/guilda', 'Guilda', { viewport: { width, height: 2600 } });
+    const team = guild.panel.getByRole('list', { name: 'A equipe' });
+    await expect(team.locator('svg.portrait')).toHaveCount(4);
+    await shoot(guild.page, name, team);
+  }
+
+  // Edda e Rolf na encruzilhada da Floresta Antiga, à espera da palavra do senhor.
+  await control('crossroads');
+  const road = await visit('/#/guilda', 'Guilda', { viewport: { width: 1040, height: 2600 } });
+  const crossroads = road.panel.locator('article[data-crossroads]');
   await expect(crossroads).toContainText('A trilha se divide');
   await expect(crossroads).toContainText('Equilibrada');
-  await crossroads.evaluate((card) => card.scrollIntoView({ block: 'center' }));
-  await guildPage.mouse.move(8, 8);
-  await crossroads.screenshot({
-    path: resolve(OUT, 'jogo-encruzilhada.png'),
-    caret: 'hide',
-    animations: 'disabled',
-  });
-  const crossroadsBox = await crossroads.boundingBox();
-  console.log(
-    `jogo-encruzilhada: ${Math.round(crossroadsBox?.width ?? 0)} × ${Math.round(crossroadsBox?.height ?? 0)} px de CSS (a imagem sai em 2×)`,
-  );
-  await guildContext.close();
+  await expect(crossroads.locator('.card-scene svg')).toHaveCount(1);
+  await shoot(road.page, 'jogo-encruzilhada', crossroads);
 
-  // O Exército: o feudo às vésperas do Cerco do Inverno, com o Plano de Batalha por onda. A
-  // captura é o alto do painel do Cerco, do título até a última onda da primeira fileira (as
-  // duas primeiras na janela larga, a primeira na estreita); a terceira onda e a muralha
-  // continuam abaixo do corte.
+  // O mapa: três postos de pé, dois com nome, e a equipe na estrada.
+  await control('map', {
+    outposts: [
+      { hex: '-3,0', name: 'Vigia do Corvo' },
+      { hex: '0,-2', name: 'Marco do Norte' },
+      { hex: '2,1', name: null },
+    ],
+  });
+  const map = await visit('/#/mapa', 'Mapa', { viewport: { width: 1400, height: 1200 } });
+  await expect(map.page.locator('.hex-map-svg .map-art')).toBeVisible();
+  await map.page.locator('g[data-hex="-3,0"]').click();
+  await expect(map.page.locator('#hex-sheet-title')).toHaveText('Vigia do Corvo');
+  await shoot(map.page, 'jogo-mapa', map.page.locator('.map-layout'));
+  await shoot(map.page, 'jogo-mapa-estreito', map.page.locator('.hex-map-stage'));
+
+  // Outono, ao entardecer.
+  await comeBack(24 * DAY);
+  await panorama('jogo-panorama-outono', 'autumn', 'dusk', 18);
+
+  // Inverno: o painel do Cerco às vésperas da primeira onda; depois, a Horda diante dos portões.
+  await comeBack(18 * DAY);
   await control('siege', { inMinutes: 90 });
-  for (const [name, viewport, lastWave] of [
-    ['jogo-cerco', SIEGE, 2],
+  for (const [name, viewport, shown] of [
+    ['jogo-cerco', { width: 1040, height: 2600 }, 2],
     ['jogo-cerco-estreito', { width: NARROW.width, height: 2600 }, 1],
   ] as const) {
-    const armyContext = await newContext(browser, viewport, await context.storageState());
-    const armyPage = await open(armyContext, '/#/exercito');
-    const siege = armyPage.getByTestId('siege-panel');
-    await expect(siege).toBeVisible();
-    await expect(siege.locator('.siege-wave')).toHaveCount(3);
-    await siege.evaluate((card) => card.scrollIntoView({ block: 'center' }));
-    await armyPage.mouse.move(8, 8);
-    const panel = await siege.boundingBox();
+    const army = await visit('/#/exercito', 'Exército', { viewport });
+    const siege = army.page.getByTestId('siege-panel');
     const waves = siege.locator('.siege-wave');
-    const first = await waves.first().boundingBox();
-    const wave = await waves.nth(lastWave - 1).boundingBox();
-    if (panel === null || first === null || wave === null) {
-      throw new Error('A captura não tem o painel do Cerco.');
-    }
-    // Corta logo abaixo da fileira, antes de a onda seguinte aparecer.
-    if (first.y !== (lastWave === 2 ? wave.y : first.y)) {
+    await expect(waves).toHaveCount(3);
+    // Corta logo abaixo da primeira fileira de ondas, antes de a seguinte aparecer.
+    const [panel, first, last] = await Promise.all([
+      siege.boundingBox(),
+      waves.first().boundingBox(),
+      waves.nth(shown - 1).boundingBox(),
+    ]);
+    if (panel === null || first === null || last === null || first.y !== last.y) {
       throw new Error('As ondas do Cerco mudaram de disposição: reveja o corte da captura.');
     }
-    const height = Math.round(wave.y + wave.height - panel.y) + 6;
-    await armyPage.screenshot({
-      path: resolve(OUT, `${name}.png`),
-      clip: { x: panel.x, y: panel.y, width: panel.width, height },
-      caret: 'hide',
-      animations: 'disabled',
-    });
-    console.log(`${name}: ${Math.round(panel.width)} × ${height} px de CSS (a imagem sai em 2×)`);
-    await armyContext.close();
+    await shoot(army.page, name, siege, last.y + last.height - panel.y + 6);
   }
+  await control('advance', { ms: 1.52 * HOUR });
+  await panorama('jogo-panorama-inverno', 'winter', 'night', 22, 'siege');
 
   // Modo discreto: a barra de status vira um contador.
-  await page.setViewportSize({ width: 1280, height: WIDE.height });
-  await page.keyboard.press('F1');
-  await page.getByRole('combobox').fill('modo discreto');
-  await page.keyboard.press('Enter');
-  const status = page.getByRole('contentinfo', { name: 'Barra de status' });
+  const quiet = await visit('/#/feudo', 'Feudo', { viewport: { width: 1280, height: 765 } });
+  await quiet.page.keyboard.press('F1');
+  await quiet.page.getByRole('combobox').fill('modo discreto');
+  await quiet.page.keyboard.press('Enter');
+  const status = quiet.page.getByRole('contentinfo', { name: 'Barra de status' });
   await expect(status).toHaveText(/^\s*\d\d:\d\d\s*Comandos\s*F1\s*$/);
-  await page.mouse.move(8, 8);
-  await status.screenshot({ path: resolve(OUT, 'jogo-discreto-barra.png') });
+  await quiet.page.mouse.move(8, 8);
+  await status.screenshot({ path: resolve(OUT, 'jogo-discreto-barra.png'), ...still });
   await context.close();
 });
 
@@ -289,33 +341,20 @@ test('prévia do link: o título do almanaque ao lado da captura do jogo, em 120
       .opening-text { display: block; }
       .opening .kicker { font-size: 17px; }
       .opening h1 { max-width: 6.2em; margin-top: 18px; font-size: 84px; line-height: 0.95; }
-      .screen { position: absolute; left: 600px; top: 112px; width: 860px; margin: 0; }
-      .screen img { box-shadow: -14px 14px 0 var(--vermilion); }
+      /* Só a aba Feudo, sem a árvore: assim o panorama cabe inteiro, com o castelo no meio. */
+      .screen { position: absolute; left: 600px; top: 112px; width: 600px; height: 496px;
+        margin: 0; overflow: hidden; box-shadow: -14px 14px 0 var(--vermilion); }
+      .screen img { width: 900px; max-width: none; margin-left: -301px; border: 0;
+        box-shadow: none; }
       .calendar { position: absolute; left: 0; right: 0; top: 608px; border: 0; }
       .calendar ol { grid-template-columns: repeat(4, 1fr); }
       .calendar a { height: 22px; padding: 0; }
     `,
   });
-  await expect(page.getByRole('img', { name: /Captura real do jogo/ })).toBeVisible();
+  await expect(page.locator('.screen img')).toBeVisible();
   await page.screenshot({
     path: resolve(ROOT, 'packages/landing/public/og.png'),
     clip: { x: 0, y: 0, width: 1200, height: 630 },
   });
   await context.close();
 });
-
-function newContext(
-  browser: Browser,
-  viewport: { width: number; height: number },
-  storageState?: Awaited<ReturnType<BrowserContext['storageState']>>,
-) {
-  return browser.newContext({
-    viewport,
-    deviceScaleFactor: 2,
-    locale: 'pt-BR',
-    timezoneId: 'America/Sao_Paulo',
-    colorScheme: 'dark',
-    baseURL: 'http://localhost:4190',
-    ...(storageState ? { storageState } : {}),
-  });
-}

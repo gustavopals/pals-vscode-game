@@ -14,6 +14,7 @@ import {
   masterTexts,
   namedHeroes,
   omenTexts,
+  postNames,
   siegeTexts,
   units,
   unitTexts,
@@ -151,7 +152,7 @@ describe('index.html', () => {
     for (const image of tags(html, 'img')) {
       const source = attribute(image, 'src') ?? '';
       const alt = attribute(image, 'alt') ?? '';
-      if (/\/jogo-(feudo|encruzilhada|cerco)/.test(source)) expect(alt).toMatch(/^Captura real/);
+      if (/\/jogo-(?!discreto)/.test(source)) expect(alt).toMatch(/^Captura real/);
       if (/pedra-alta-estacoes/.test(source)) expect(alt).toMatch(/^Arte conceitual:/);
     }
   });
@@ -401,6 +402,39 @@ describe('index.html', () => {
       expect(attribute(image, 'src')).toBe('/src/assets/jogo-cerco.webp');
       expect(attribute(image, 'alt')).toMatch(/^Captura real do jogo, na aba Exército:/);
       expect(shot).toContain('/src/assets/jogo-cerco-estreito.webp');
+    });
+
+    it('as capturas da carta, da equipe, do mapa e dos panoramas mostram o que o texto diz', () => {
+      const alt = (name: string) =>
+        attribute(
+          tags(html, 'img').find(
+            (image) => attribute(image, 'src') === `/src/assets/${name}.webp`,
+          ) ?? '',
+          'alt',
+        ) ?? '';
+      const card = councilCards.find((item) => item.id === 'springNews');
+      expect(card?.options).toHaveLength(3);
+      expect(alt('jogo-carta')).toContain(`a carta “${card?.title}”`);
+      // Uma pessoa de cada classe, com o nome da classe no gênero dela.
+      for (const heroClass of [
+        heroClasses.warrior.labelFeminine,
+        heroClasses.archer.label,
+        heroClasses.mage.labelFeminine,
+        heroClasses.cleric.label,
+      ]) {
+        expect(alt('jogo-equipe')).toContain(heroClass);
+      }
+      expect(Object.keys(heroClasses)).toHaveLength(4);
+      expect(postNames.suggestions.flat()).toContain('Vigia do Corvo');
+      expect(alt('jogo-mapa')).toContain('Vigia do Corvo');
+      for (const [season, label] of [
+        ['primavera', 'primavera'],
+        ['verao', 'verão'],
+        ['outono', 'outono'],
+        ['inverno', 'Cerco'],
+      ] as const) {
+        expect(alt(`jogo-panorama-${season}`)).toContain(label);
+      }
     });
 
     it('a Crônica citada não traz viradas de dia (ADR 0007)', () => {

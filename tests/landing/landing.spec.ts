@@ -287,6 +287,16 @@ test.describe('o ano em quatro estações', () => {
     expect(plan.natural).toBe(isPhone(page) ? 824 : 1320);
     // As capturas saem em 2×: desenhadas maiores que a metade, ficariam borradas.
     expect(plan.shown).toBeLessThanOrEqual(plan.natural / 2);
+    // A carta, a equipe, o mapa e os quatro panoramas também carregam, sem passar do tamanho deles.
+    const others = page.locator(
+      '.shot-card img, .shot-team img, .shot-map img, .shot-panorama img',
+    );
+    await expect(others).toHaveCount(7);
+    for (const image of await others.all()) {
+      const shot = await size(image);
+      expect(shot.natural, shot.source).toBeGreaterThan(0);
+      expect(shot.shown, shot.source).toBeLessThanOrEqual(shot.natural / 2);
+    }
     // A carta do Conselho, as fichas, as tropas, as alas e as ondas estão lá.
     await expect(page.locator('.card-title')).toHaveText('Estrangeira ferida');
     await expect(page.locator('.sheet')).toHaveCount(2);
