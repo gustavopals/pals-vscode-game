@@ -3,6 +3,7 @@ import { collectionFeats, featRules, scoringFeats, yearChronicleTexts } from '@l
 import { featKey } from './chronicle';
 import { knownLands } from './feats';
 import { rumorStarted } from './featStreaks';
+import { isThreatWatched } from './threat';
 import type { FeatView, GameState } from './types';
 import { yearStat } from './yearStats';
 
@@ -51,7 +52,7 @@ export function featView(
     if (
       feat.id === 'saboteur' &&
       fromAutumn &&
-      (feat.earned || state.map.tiles.hordeFortress?.threatActive)
+      (feat.earned || (isThreatWatched(state) && state.map.tiles.hordeFortress?.threatActive))
     ) {
       feat.progress = {
         current: Math.min(yearStat(state, 'sabotages'), featRules.sabotagesPerYear),

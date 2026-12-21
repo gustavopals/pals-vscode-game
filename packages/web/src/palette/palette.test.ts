@@ -2369,6 +2369,20 @@ describe('recrutar, renomear e nova partida', () => {
     expect(api.state.gameRequests).toHaveLength(before);
   });
 
+  it('sem as opções do servidor, o link com prova não funda outra em silêncio', async () => {
+    const { run, shown, api, controller } = await setup();
+    const before = api.state.gameRequests.length;
+    api.state.catalog = null;
+    await run('lords.newGame', {
+      seed: 'x',
+      askSeed: true,
+      link: { pace: 0.5, difficulty: 'ironKing', scenario: null, warnings: [] },
+    });
+    expect(shown).toEqual([]);
+    expect(api.state.gameRequests).toHaveLength(before);
+    expect(controller.toasts.at(-1)?.text).toContain('não chegaram do servidor');
+  });
+
   it('aceitar os padrões nas listas manda exatamente o que estava marcado', async () => {
     const { run, answers, shown, api } = await setup();
     // Uma primeira passada só para ver as listas; desiste na terceira.

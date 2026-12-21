@@ -10109,11 +10109,7 @@
           "description": "Enviar três sabotagens no mesmo ano.",
           "scoring": true,
           "scope": "year",
-          "earned": false,
-          "progress": {
-            "current": 0,
-            "total": 3
-          }
+          "earned": false
         },
         {
           "id": "rescue",
@@ -10190,8 +10186,8 @@
       ],
       "highlights": [
         "cartographer",
-        "saboteur",
-        "belovedLord"
+        "belovedLord",
+        "wordGiven"
       ]
     },
     "yearProgress": {
@@ -59633,11 +59629,7 @@
           "description": "Enviar três sabotagens no mesmo ano.",
           "scoring": true,
           "scope": "year",
-          "earned": false,
-          "progress": {
-            "current": 0,
-            "total": 3
-          }
+          "earned": false
         },
         {
           "id": "rescue",
@@ -59714,8 +59706,8 @@
       ],
       "highlights": [
         "cartographer",
-        "saboteur",
-        "belovedLord"
+        "belovedLord",
+        "wordGiven"
       ]
     },
     "yearProgress": {
@@ -66916,11 +66908,7 @@
           "description": "Enviar três sabotagens no mesmo ano.",
           "scoring": true,
           "scope": "year",
-          "earned": false,
-          "progress": {
-            "current": 0,
-            "total": 3
-          }
+          "earned": false
         },
         {
           "id": "rescue",
@@ -66997,8 +66985,8 @@
       ],
       "highlights": [
         "cartographer",
-        "saboteur",
-        "belovedLord"
+        "belovedLord",
+        "wordGiven"
       ]
     },
     "yearProgress": {

@@ -4444,6 +4444,17 @@ export function createCommands(
    */
   const startFromLink = async (hasFief: boolean, seed: string | null, link: PendingLink) => {
     const options = controller.newGameOptions;
+    // Sem as opções do servidor não dá para conferir a prova: seguir abriria outra, em silêncio.
+    if (
+      options === null &&
+      (link.pace !== null || link.difficulty !== null || link.scenario !== null)
+    ) {
+      controller.toast({
+        kind: 'info',
+        text: 'As opções da prova não chegaram do servidor. Abra o link de novo em instantes; nada mudou no seu feudo.',
+      });
+      return;
+    }
     const applied =
       options === null
         ? { picked: {} as Partial<NewGameChoice>, notes: [] as string[] }

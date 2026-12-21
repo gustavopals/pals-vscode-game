@@ -44,6 +44,12 @@ it('omite segredos até a resolução e só sugere Sabotador a partir do outono'
   expect(before.yearProgress).toMatchObject({ previousScore: null, record: null });
   const autumn = gameAt(48 * DAY_MS);
   autumn.map.tiles.hordeFortress = { type: 'hordeFortress', threatActive: true };
+  // Sem Torre, a Fortaleza no mapa é segredo: o progresso do Sabotador não a denuncia.
+  const hidden = view(autumn).feats;
+  autumn.map.tiles.hordeFortress.threatActive = false;
+  expect(view(autumn).feats).toEqual(hidden);
+  autumn.map.tiles.hordeFortress.threatActive = true;
+  autumn.settlement.buildings.watchtower = 1;
   autumn.stats['chronicle:sabotages'] = 2;
   const known = view(autumn);
   expect(known.yearProgress?.nextFeat).toContain('Sabotador');

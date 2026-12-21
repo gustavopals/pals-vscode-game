@@ -213,12 +213,12 @@ export function parseHashTarget(hash: string): ParsedHash | null {
     }
 
     const known = new Set(['seed', 'pace', 'difficulty', 'scenario']);
-    for (const name of new Set(params.keys())) {
-      if (!known.has(name)) {
-        warnings.push(
-          `O link trouxe um parâmetro desconhecido (${quoted(name)}); ele foi ignorado.`,
-        );
-      }
+    const unknown = [...new Set(params.keys())].filter((name) => !known.has(name));
+    for (const name of unknown.slice(0, 3)) {
+      warnings.push(`O link trouxe um parâmetro desconhecido (${quoted(name)}); ele foi ignorado.`);
+    }
+    if (unknown.length > 3) {
+      warnings.push('O link trouxe outros parâmetros desconhecidos; eles foram ignorados.');
     }
     return { kind: 'newGame', seed, pace, difficulty, scenario, warnings };
   }

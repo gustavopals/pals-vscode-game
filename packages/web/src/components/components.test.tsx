@@ -251,6 +251,13 @@ describe('boas-vindas: link do resultado do ano (V6A-T2)', () => {
     expect(checked(page, 'difficulty')).toEqual(['lord']);
   });
 
+  it('sem as opções do servidor, a prova do link espera em vez de abrir outra', () => {
+    const initialLink = { pace: 0.5, difficulty: 'ironKing', scenario: null, warnings: [] };
+    const waiting = welcome({ options: null, initialLink });
+    expect(waiting).toContain('Esperando as opções da prova');
+    expect(waiting).not.toContain('Confira a prova abaixo');
+  });
+
   it('sem link, nada muda', () => {
     expect(welcome({ options })).not.toContain('welcome-link');
   });

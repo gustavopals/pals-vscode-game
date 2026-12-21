@@ -142,7 +142,13 @@ export function Welcome(props: {
   const ruler = account?.displayName ?? displayName;
   const trimmedSeed = seed.trim();
   const seedValid = trimmedSeed === '' || GameSeedSchema.safeParse(trimmedSeed).success;
-  const ready = validName(ruler) && validName(settlementName) && seedValid;
+  // O link pediu uma prova e as opções ainda não chegaram: fundar agora abriria outra, em silêncio.
+  const link = props.initialLink ?? null;
+  const proofPending =
+    options === null &&
+    link !== null &&
+    (link.pace !== null || link.difficulty !== null || link.scenario !== null);
+  const ready = validName(ruler) && validName(settlementName) && seedValid && !proofPending;
   const legacy = props.legacy === undefined ? (account === null ? 0 : null) : props.legacy;
   // O link vale até o jogador escolher outra coisa; o que ele pediu e não vale vira nota.
   const linked =
@@ -178,8 +184,10 @@ export function Welcome(props: {
         {props.initialLink == null ? null : (
           <div class="welcome-link" role="status" data-testid="welcome-link">
             <p>
-              <Icon name="link" /> Você chegou por um link do resultado de um feudo. Confira a prova
-              abaixo e confirme.
+              <Icon name="link" /> Você chegou por um link do resultado de um feudo.{' '}
+              {proofPending
+                ? 'Esperando as opções da prova. Se demorar, recarregue a página.'
+                : 'Confira a prova abaixo e confirme.'}
             </p>
             {linkNotes.length === 0 ? null : (
               <ul class="welcome-link-notes">

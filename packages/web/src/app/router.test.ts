@@ -149,6 +149,8 @@ describe('link do resultado do ano (V6A-T2)', () => {
       'O link trouxe um cenário desconhecido (“lua”); ele foi ignorado.',
       'O link trouxe um parâmetro desconhecido (“extra”); ele foi ignorado.',
     ]);
+    const flood = Array.from({ length: 500 }, (_, index) => `p${index}=1`).join('&');
+    expect((parseHashTarget(`#/nova?${flood}`) as { warnings: string[] }).warnings).toHaveLength(4);
     expect(parseHashTarget('#/nova?pace=0')).toMatchObject({
       pace: null,
       warnings: ['O link trouxe um ritmo inválido (“0”); ele foi ignorado.'],
