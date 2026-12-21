@@ -42,7 +42,7 @@ export function claimOutpost(
   const id = nextId(draft, 'outpost');
   const readyAtMs = nowMs + durationMs;
   payResources(draft, cost);
-  draft.map.outposts.push({ id, hex: key, status: 'building', readyAtMs });
+  draft.map.outposts.push({ id, name: null, hex: key, status: 'building', readyAtMs });
   emit(
     events,
     draft,

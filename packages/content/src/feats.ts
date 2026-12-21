@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /** Os seis Feitos anuais da v0.4 (GDD, Apêndice E). Sem Legado ou bônus de poder. */
-export const feats = [
+export const scoringFeats = [
   { id: 'firstWinter', label: 'Primeiro Inverno', description: 'Sobreviver ao Cerco do Inverno.' },
   { id: 'intactWall', label: 'Muralha Intacta', description: 'Conquistar uma Vitória Gloriosa.' },
   {
@@ -18,6 +18,7 @@ export const feats = [
   { id: 'rescue', label: 'Resgate', description: 'Recuperar um herói capturado.' },
 ] as const;
 
+export const feats = scoringFeats;
 export type FeatId = (typeof feats)[number]['id'];
 
 export const featRules = {
@@ -43,6 +44,14 @@ export type YearEndedData = z.infer<typeof YearEndedDataSchema>;
 
 /** Apresentação do documento anual; as frases dos acontecimentos vêm dos próprios eventos. */
 export const yearChronicleTexts = {
+  renown: {
+    limited: 'Expedições enviadas (até {limite})',
+    siege: 'Vitória no Cerco',
+    glorious: 'Bônus de Vitória Gloriosa',
+    rescue: 'Resgate um herói capturado para conquistar o Feito Resgate.',
+    sabotage: 'Faltam {quantidade} sabotagens para o Feito Sabotador.',
+    lastSabotage: 'Falta uma sabotagem para o Feito Sabotador.',
+  },
   title: 'Crônica do Ano {ano} — {feudo}',
   siege: 'O Cerco do Inverno',
   statistics: 'O ano em números',

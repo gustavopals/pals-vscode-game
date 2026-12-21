@@ -850,6 +850,7 @@ const balanceFields = z.strictObject({
     populationMax: nonNegInt,
     battlesWon: nonNegInt,
     expeditions: nonNegInt,
+    expeditionLimit: positiveInt,
     cards: nonNegInt,
     siegeVictory: nonNegInt,
     siegeGlorious: nonNegInt,

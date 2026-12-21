@@ -2,14 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { CURRENT_SCHEMA_VERSION, currentShape, migrateState } from './migrations';
 import { stateV43 } from './migrations/v43';
 import { revealWaveThree } from './hordePlan';
-import { mapBeforeGrid, gameAt, HOUR, YEAR, newGame } from './test-helpers';
+import { beforeRenown, mapBeforeGrid, gameAt, HOUR, YEAR, newGame } from './test-helpers';
 import { siegeYard } from './siege.test-helpers';
 
 describe('Fase C: passo 43 → 44', () => {
   it('acrescenta memória nula sem mudar gerador, ids ou prazos', () => {
     const { previousYearFormation, ...horde } = newGame().horde;
     void previousYearFormation;
-    const { vows: initialVows, ...withoutVows } = newGame();
+    const { vows: initialVows, ...withoutVows } = beforeRenown(newGame());
     const old = { ...withoutVows, schemaVersion: 43, horde, map: mapBeforeGrid(withoutVows.map) };
     const before = JSON.stringify(old);
     expect(stateV43(old, '')).toBeNull();
@@ -17,6 +17,8 @@ describe('Fase C: passo 43 → 44', () => {
     expect(migrated).toEqual({
       ...old,
       schemaVersion: CURRENT_SCHEMA_VERSION,
+      rules: { renown: 2 },
+      offering: null,
       map: newGame().map,
       vows: initialVows,
       migratedAtMs: 0,
@@ -42,7 +44,7 @@ describe('Fase C: passo 43 → 44', () => {
     (pace) => {
       const fresh = gameAt(YEAR + HOUR);
       fresh.settings.timeScale = pace;
-      const { vows, ...withoutVows } = fresh;
+      const { vows, ...withoutVows } = beforeRenown(fresh);
       const { previousYearFormation, ...horde } = withoutVows.horde;
       void vows;
       void previousYearFormation;

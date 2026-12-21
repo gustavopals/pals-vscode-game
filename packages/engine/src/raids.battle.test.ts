@@ -304,14 +304,14 @@ describe('postos avançados na incursão-batalha (V5F-T2)', () => {
     before.map.hexes['1,0']!.fog = 'claimed';
     before.map.hexes['-3,0']!.fog = 'claimed';
     before.map.outposts = [
-      { id: 'outpost-1', hex: '1,0', status: 'active', readyAtMs: null },
-      { id: 'outpost-2', hex: '-3,0', status: 'active', readyAtMs: null },
+      { id: 'outpost-1', hex: '1,0', status: 'active', name: null, readyAtMs: null },
+      { id: 'outpost-2', hex: '-3,0', status: 'active', name: null, readyAtMs: null },
     ];
     const { state, events } = advanceTo(before, WOLVES_AT);
     const here = at(events, WOLVES_AT);
     expect(state.map.outposts).toEqual([
-      { id: 'outpost-1', hex: '1,0', status: 'active', readyAtMs: null },
-      { id: 'outpost-2', hex: '-3,0', status: 'damaged', readyAtMs: null },
+      { id: 'outpost-1', hex: '1,0', status: 'active', name: null, readyAtMs: null },
+      { id: 'outpost-2', hex: '-3,0', status: 'damaged', name: null, readyAtMs: null },
     ]);
     expect(here.find((event) => event.type === 'outpostDamaged')).toMatchObject({
       data: { outpostId: 'outpost-2', hex: '-3,0', battleId: 'battle-1' },
@@ -326,7 +326,9 @@ describe('postos avançados na incursão-batalha (V5F-T2)', () => {
     const before = beforeWolves();
     before.ids.outpost = 1;
     before.map.hexes['-3,0']!.fog = 'claimed';
-    before.map.outposts = [{ id: 'outpost-1', hex: '-3,0', status: 'active', readyAtMs: null }];
+    before.map.outposts = [
+      { id: 'outpost-1', hex: '-3,0', status: 'active', name: null, readyAtMs: null },
+    ];
     before.army.units.spearman = 30;
     before.army.units.archer = 30;
     before.ids.formation = 1;

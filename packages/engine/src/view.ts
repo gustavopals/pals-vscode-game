@@ -1,3 +1,4 @@
+import { yearProgress } from './yearScore';
 import { vowsView } from './vowsView';
 import { relics } from '@lotg/content';
 import { relicIsActive } from './relics';
@@ -530,6 +531,7 @@ export function deriveViewState(
     market: marketView(state, timeScale),
     smithy: smithyView(state, timeScale),
     relics: relicsView(state, timeScale),
+    yearProgress: yearProgress(state, date),
     vows: vowsView(state, timeScale),
     army,
     siege: siege.siege,

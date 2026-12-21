@@ -19,12 +19,12 @@ function increment(state: GameState, key: string): void {
 }
 
 /** Mesma população habitante da visão: aldeões, Mestres e soldados; heróis não ocupam casa. */
+export function yearPopulationMax(state: GameState): number {
+  return Math.max(yearStat(state, 'populationMax'), inhabitants(state));
+}
+
 export function recordYearPopulation(state: GameState): void {
-  const population = inhabitants(state);
-  state.stats[`${YEAR_STAT_PREFIX}populationMax`] = Math.max(
-    yearStat(state, 'populationMax'),
-    population,
-  );
+  state.stats[`${YEAR_STAT_PREFIX}populationMax`] = yearPopulationMax(state);
 }
 
 /** Cada ocorrência conta uma vez, na emissão real; prévias e nós intermediários não contam. */

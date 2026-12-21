@@ -937,6 +937,15 @@ progress::-webkit-progress-value {
   max-width: 640px;
 }
 
+.renown {
+  margin-block: 12px;
+  overflow-wrap: anywhere;
+}
+.renown summary {
+  cursor: pointer;
+  color: var(--vscode-textLink-foreground);
+}
+
 .today .primary {
   margin-top: 20px;
 }

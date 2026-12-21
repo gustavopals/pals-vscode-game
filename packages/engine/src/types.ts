@@ -567,7 +567,9 @@ export type MarketState = {
   caravans: Caravan[];
 };
 
+export type BlessingId = 'seed' | 'road' | 'vigil';
 export type Outpost = {
+  name: string | null;
   id: string;
   hex: `${number},${number}`;
   status: 'building' | 'active' | 'damaged';
@@ -583,7 +585,14 @@ export type Outpost = {
  * estados gravados em produção, e eles só chegam aqui por `migrateState`.
  */
 export type GameState = {
-  schemaVersion: 46;
+  schemaVersion: 47;
+  rules: { renown: number };
+  offering: {
+    year: number;
+    blessingId: BlessingId;
+    activeFromMs: number;
+    previousId: BlessingId | null;
+  } | null;
   /** Ano corrente e escolha seguinte, preservada sem perder os efeitos do rescaldo. */
   vows: { year: number; taken: VowId[]; closesAtMs: number; nextTaken: VowId[] | null };
   seed: string;
@@ -2886,8 +2895,19 @@ export type MapHexView =
       actions: MapActionView[];
     };
 
+/** O Renome do ano até aqui: só fatos que o jogador já conhece (roadmap da v0.6, §5.2). */
+export type YearProgress = {
+  year: number;
+  score: number;
+  breakdown: { label: string; points: number }[];
+  previousScore: number | null;
+  record: number | null;
+  nextFeat: string | null;
+};
+
 /** Tudo que a interface exibe, já calculado. A UI só formata números (GDD §14.5). */
 export type ViewState = {
+  yearProgress?: YearProgress | undefined;
   map: {
     radius: number;
     scenario?: ScenarioId | undefined;

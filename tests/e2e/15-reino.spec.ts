@@ -167,3 +167,16 @@ test.describe('Reino', () => {
     expect(world.problems).toEqual([]);
   });
 });
+
+test('Renome abre no Reino em 390 px', async ({ context, world }) => {
+  const page = await world.open(context);
+  await playNow(page);
+  await palette(page, 'Reino: estatísticas');
+  await page.setViewportSize({ width: 390, height: 844 });
+  const panel = kingdom(page);
+  const row = panel.getByText('População máxima', { exact: true });
+  await expect(row).toBeHidden();
+  await panel.locator('summary').filter({ hasText: 'Renome do Ano 1' }).click();
+  await expect(row).toBeVisible();
+  expect(await overflow(page)).toEqual({ page: 0, content: 0 });
+});

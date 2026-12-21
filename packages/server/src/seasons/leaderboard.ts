@@ -1,4 +1,4 @@
-import { siegeTexts, YearEndedDataSchema, yearChronicleTexts } from '@lotg/content';
+import { scoringFeats, siegeTexts, YearEndedDataSchema, yearChronicleTexts } from '@lotg/content';
 import type { LeaderboardResponse, SeasonChronicleResponse } from '@lotg/protocol';
 import { and, asc, eq, exists, isNull, lte, or, sql } from 'drizzle-orm';
 
@@ -123,7 +123,8 @@ export async function readLeaderboard(
             ended.siegeResult === 'none'
               ? yearChronicleTexts.siegeResults.none
               : siegeTexts.result[ended.siegeResult],
-          feats: ended.feats.split(',').filter(Boolean).length,
+          feats: ended.feats.split(',').filter((id) => scoringFeats.some((feat) => feat.id === id))
+            .length,
           mine: row.mine,
           chronicleAvailable: viewer.joined,
         };

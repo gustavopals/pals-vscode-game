@@ -561,8 +561,20 @@ export function Today(props: {
   const decisions = (
     <PendingDecisions view={props.view} elapsed={elapsed} online={online} actions={props.actions} />
   );
+  const { yearProgress } = props.view;
   const objectives = (
-    <ObjectivesPanel view={props.view} online={online} actions={props.actions} brief />
+    <>
+      <ObjectivesPanel view={props.view} online={online} actions={props.actions} brief />
+      {yearProgress && (
+        <p class="renown">
+          Renome do Ano {yearProgress.year}: {yearProgress.score} até aqui.
+          {yearProgress.previousScore !== null
+            ? ` O ano passado fechou em ${yearProgress.previousScore}.`
+            : null}{' '}
+          {yearProgress.nextFeat}
+        </p>
+      )}
+    </>
   );
   // Uma decisão com prazo passa na frente do que preparar; a seção vazia fica no fim.
   const waiting = props.view.pendingDecisions.length > 0;

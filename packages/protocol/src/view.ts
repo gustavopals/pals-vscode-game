@@ -1496,6 +1496,16 @@ const mapHexSchema = z.union([
 ]);
 
 export const ViewStateSchema = z.strictObject({
+  yearProgress: z
+    .strictObject({
+      year: z.int().positive(),
+      score: z.int().nonnegative(),
+      breakdown: z.array(z.strictObject({ label: z.string(), points: z.int().nonnegative() })),
+      previousScore: z.int().nonnegative().nullable(),
+      record: z.int().nonnegative().nullable(),
+      nextFeat: z.string().nullable(),
+    })
+    .optional(),
   map: z
     .strictObject({
       radius: z.int().nonnegative(),

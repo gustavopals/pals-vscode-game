@@ -95,7 +95,12 @@ it('v46 danifica o posto ativo mais distante na incursão e permite repairOutpos
       new URL('../../engine/src/__fixtures__/state-v46-fresh.json', import.meta.url),
       'utf8',
     ),
-  ) as StoredState & Pick<GameState, 'ids' | 'map' | 'horde' | 'settlement'>;
+  ) as StoredState &
+    Pick<GameState, 'ids' | 'horde' | 'settlement'> & {
+      map: Omit<GameState['map'], 'outposts'> & {
+        outposts: Omit<GameState['map']['outposts'][number], 'name'>[];
+      };
+    };
   const near = '1,0';
   const far = '-3,0';
   before.map.hexes[near]!.fog = 'claimed';
@@ -338,6 +343,9 @@ function beforeSecondJoin<T>(state: T): T {
   const copy = JSON.parse(JSON.stringify(state)) as {
     siege?: unknown;
     vows?: unknown;
+    rules?: unknown;
+    offering?: unknown;
+    stats?: Record<string, unknown>;
     army?: Record<string, unknown>;
     settlement?: Record<string, unknown> & {
       forge?: Record<string, unknown> | null;
@@ -358,6 +366,9 @@ function beforeSecondJoin<T>(state: T): T {
   // Fase C: os retratos históricos continuam sem memória entre anos.
   delete copy.horde?.previousYearFormation;
   delete copy.vows;
+  delete copy.rules;
+  delete copy.offering;
+  delete copy.stats?.renownRecord;
   delete copy.map?.expeditionUnlocks;
   expect(copy.map?.outposts).toEqual([]);
   delete copy.map?.outposts;
@@ -2216,6 +2227,7 @@ describe('recibos da versão anterior', () => {
     expect(replay.status).toBe(200);
     expect(replay.headers[REPLAYED]).toBe('true');
     expect(replay.body).toEqual(v1Receipt.responseBody);
+    expect(replay.body).not.toHaveProperty('view.yearProgress');
 
     const conflict = await send<ApiError>(
       server,

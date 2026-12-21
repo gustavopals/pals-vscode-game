@@ -242,6 +242,9 @@ function stripComposition(copy: Draft): void {
   delete copy.settlement?.relics;
   delete copy.horde?.previousYearFormation;
   delete copy.vows;
+  delete copy.rules;
+  delete copy.offering;
+  delete copy.stats?.renownRecord;
   // Terceira junção: comparações com formas anteriores removem só os campos posteriores.
   delete copy.army?.campaign;
   delete copy.council?.bonuses;
@@ -257,7 +260,7 @@ function stripComposition(copy: Draft): void {
   delete copy.guild?.tavern?.extraOffer;
   delete copy.horde?.sabotages;
   delete copy.map?.expeditionUnlocks;
-  if (copy.schemaVersion === 46 && copy.map && Object.hasOwn(copy.map, 'outposts')) {
+  if (copy.schemaVersion >= 46 && copy.map && Object.hasOwn(copy.map, 'outposts')) {
     expect(copy.map.outposts).toEqual([]);
     expect(copy.ids.outpost).toBe(0);
   }
@@ -734,6 +737,77 @@ function fingerprint(text: string): string {
 // Segunda junção: v35 conserva os bytes do main; v36/v37 foram regravados após integrar
 // cartas, objetivos e Vigília (docs/balance-v0.4.md, seção "Segunda junção").
 const FROZEN: Record<string, string> = {
+  'state-v46-campaign-defeated.json': '25ada4ee',
+  'state-v46-campaign-marching.json': '01aaa72f',
+  'state-v46-campaign-returning.json': '46907742',
+  'state-v46-caravan-escort.json': '607f39c2',
+  'state-v46-caravan.json': 'c8d19deb',
+  'state-v46-chapel.json': 'c6e5deee',
+  'state-v46-cold.json': '0a715a58',
+  'state-v46-construction.json': '538e725d',
+  'state-v46-council-encounters.json': '7ae555d7',
+  'state-v46-council-hidden.json': '7b095d51',
+  'state-v46-council-risk.json': '626eaf94',
+  'state-v46-council.json': '2406dba5',
+  'state-v46-crafts.json': '499520b0',
+  'state-v46-den-cleared.json': 'abcb5464',
+  'state-v46-expedition-crossroads.json': 'fdcca486',
+  'state-v46-expedition-returning.json': '18ef1e7c',
+  'state-v46-expedition.json': 'f60537e5',
+  'state-v46-famine-3x.json': '3b6eb03a',
+  'state-v46-famine-ended.json': '87672027',
+  'state-v46-famine-half.json': '9a9b2e81',
+  'state-v46-famine-resumed.json': '5c91dcde',
+  'state-v46-famine-smithy.json': 'f70c36ad',
+  'state-v46-famine.json': '2d756887',
+  'state-v46-fresh.json': '71a13ffd',
+  'state-v46-guild.json': 'c6121618',
+  'state-v46-hero-captured.json': 'ff02fa70',
+  'state-v46-hero-injured.json': '99c5ed09',
+  'state-v46-hero-promised.json': '58535b5a',
+  'state-v46-horde-omens-exact.json': '7fd89029',
+  'state-v46-horde-omens-partial.json': '717f33b9',
+  'state-v46-horde-omens-vague.json': 'a4996147',
+  'state-v46-horde-previous-year.json': '687ce456',
+  'state-v46-housing-full.json': '7ec9d742',
+  'state-v46-iron-king-half.json': 'e5617f23',
+  'state-v46-iron-ridge.json': 'c26fab3f',
+  'state-v46-market-council-effects.json': '3018c50b',
+  'state-v46-market-opening.json': '42c8fcc1',
+  'state-v46-market.json': '3377e654',
+  'state-v46-master-waiting.json': '52634059',
+  'state-v46-masters.json': '69fab543',
+  'state-v46-migrated-3x.json': 'a24cb6f9',
+  'state-v46-migrated-iron-king-caravan.json': '4831817d',
+  'state-v46-migrated-iron-king-half.json': 'f2c7e96e',
+  'state-v46-migrated-peasant-3x.json': 'e2847067',
+  'state-v46-morale.json': 'a1d3538c',
+  'state-v46-objectives.json': '8820b28f',
+  'state-v46-outposts.json': '9d740cf1',
+  'state-v46-palisade.json': '3a141e6a',
+  'state-v46-peasant-3x.json': 'dd7f3f3a',
+  'state-v46-queues.json': 'eccd3697',
+  'state-v46-raid-announced.json': '5d3770fa',
+  'state-v46-raid.json': 'c372530f',
+  'state-v46-relics.json': 'd509d3c8',
+  'state-v46-siege-between-waves.json': '111bfd74',
+  'state-v46-siege-ended.json': 'd5dd2817',
+  'state-v46-siege-scheduled.json': '1e1189f8',
+  'state-v46-smithy-forging.json': '13375a55',
+  'state-v46-storage.json': 'a6f1d730',
+  'state-v46-tavern-busy.json': '08bd1acf',
+  'state-v46-tavern.json': '2a9fe1a0',
+  'state-v46-threat.json': 'b1313f38',
+  'state-v46-trolls.json': 'f111d140',
+  'state-v46-vigil-fixed-offset.json': '589ab418',
+  'state-v46-vows-active.json': '682afaa7',
+  'state-v46-vows-next-year.json': 'dc292aee',
+  'state-v46-wage-arrears-ended.json': '917de535',
+  'state-v46-wage-arrears-resumed.json': '48ef92f1',
+  'state-v46-wage-arrears.json': '54da80f4',
+  'state-v46-warehouse-full.json': '7b8afc59',
+  'state-v46-week-scripted.json': 'bd8e918d',
+  'state-v46-white-wolf-window.json': '25f9d11c',
   'state-v45-campaign-defeated.json': '80675120',
   'state-v45-campaign-marching.json': '8a0f34ad',
   'state-v45-campaign-returning.json': 'f291e274',
@@ -8453,5 +8527,18 @@ describe('versão 31 → 32 (V4E-T1.2: a muralha)', () => {
     expect(repairing((repair) => (repair.toHp.left = 30))).not.toBeNull();
     expect(repairing((repair) => (repair.toHp.right = 120))).not.toBeNull();
     expect(repairing((repair) => (repair.untilMs = 0))).not.toBeNull();
+  });
+});
+
+describe('versão 46 → 47', () => {
+  it('v47 mantém todos os retratos v46 válidos sem inventar um ano encerrado', () => {
+    for (const fixture of fixtures.filter((f) => f.version === 46)) {
+      const before = read(fixture) as Draft;
+      const after = migrateState(before, { timeScale: 1 });
+      expect(after.rules.renown).toBe(before.clock.year + 1);
+      expect(after.stats.renownRecord).toBe(before.stats.yearScore);
+      expect(after.rng).toEqual(before.rng);
+      expect(after.ids).toEqual(before.ids);
+    }
   });
 });

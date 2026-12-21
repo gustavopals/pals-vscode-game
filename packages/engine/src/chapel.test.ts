@@ -5,6 +5,7 @@ import { currentShape, migrateState } from './migrations';
 import { applyHarm } from './outcomes';
 import { cloneState } from './state';
 import {
+  beforeRenown,
   mapBeforeGrid,
   accept,
   addHero,
@@ -95,7 +96,7 @@ describe('Capela — V5B-T1', () => {
       Object.entries(fresh.settlement.buildings).filter(([id]) => id !== 'chapel'),
     );
     const old = {
-      ...fresh,
+      ...beforeRenown(fresh),
       schemaVersion: 42,
       map: mapBeforeGrid(fresh.map),
       horde: Object.fromEntries(
@@ -109,7 +110,11 @@ describe('Capela — V5B-T1', () => {
     delete (old as unknown as Record<string, unknown>).vows;
     const snapshot = JSON.stringify(old);
     const migrated = migrateState(old, { timeScale: 1 });
-    expect(migrated).toEqual({ ...fresh, migratedAtMs: fresh.lastProcessedAt });
+    expect(migrated).toEqual({
+      ...fresh,
+      rules: { renown: 2 },
+      migratedAtMs: fresh.lastProcessedAt,
+    });
     expect(JSON.stringify(old)).toBe(snapshot);
     expect(migrateState(migrated, { timeScale: 1 })).toBe(migrated);
     for (const chapel of [-1, 4, 1.5, undefined]) {

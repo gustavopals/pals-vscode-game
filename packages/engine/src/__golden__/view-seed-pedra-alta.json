@@ -1582,6 +1582,31 @@
       "slots": 0,
       "items": []
     },
+    "yearProgress": {
+      "year": 1,
+      "score": 5,
+      "breakdown": [
+        {
+          "label": "População máxima",
+          "points": 5
+        },
+        {
+          "label": "Batalhas vencidas ou resistidas",
+          "points": 0
+        },
+        {
+          "label": "Expedições enviadas (até 12)",
+          "points": 0
+        },
+        {
+          "label": "Cartas resolvidas",
+          "points": 0
+        }
+      ],
+      "previousScore": null,
+      "record": null,
+      "nextFeat": null
+    },
     "vows": {
       "offer": [
         {
@@ -3408,6 +3433,31 @@
     "relics": {
       "slots": 0,
       "items": []
+    },
+    "yearProgress": {
+      "year": 1,
+      "score": 5,
+      "breakdown": [
+        {
+          "label": "População máxima",
+          "points": 5
+        },
+        {
+          "label": "Batalhas vencidas ou resistidas",
+          "points": 0
+        },
+        {
+          "label": "Expedições enviadas (até 12)",
+          "points": 0
+        },
+        {
+          "label": "Cartas resolvidas",
+          "points": 0
+        }
+      ],
+      "previousScore": null,
+      "record": null,
+      "nextFeat": null
     },
     "vows": {
       "offer": [
@@ -5272,6 +5322,31 @@
     "relics": {
       "slots": 0,
       "items": []
+    },
+    "yearProgress": {
+      "year": 1,
+      "score": 8,
+      "breakdown": [
+        {
+          "label": "População máxima",
+          "points": 8
+        },
+        {
+          "label": "Batalhas vencidas ou resistidas",
+          "points": 0
+        },
+        {
+          "label": "Expedições enviadas (até 12)",
+          "points": 0
+        },
+        {
+          "label": "Cartas resolvidas",
+          "points": 0
+        }
+      ],
+      "previousScore": null,
+      "record": null,
+      "nextFeat": null
     },
     "vows": {
       "offer": [
@@ -7367,6 +7442,31 @@
       "slots": 0,
       "items": []
     },
+    "yearProgress": {
+      "year": 1,
+      "score": 18,
+      "breakdown": [
+        {
+          "label": "População máxima",
+          "points": 18
+        },
+        {
+          "label": "Batalhas vencidas ou resistidas",
+          "points": 0
+        },
+        {
+          "label": "Expedições enviadas (até 12)",
+          "points": 0
+        },
+        {
+          "label": "Cartas resolvidas",
+          "points": 0
+        }
+      ],
+      "previousScore": null,
+      "record": null,
+      "nextFeat": null
+    },
     "vows": {
       "offer": [],
       "taken": [],
@@ -9434,6 +9534,31 @@
     "relics": {
       "slots": 0,
       "items": []
+    },
+    "yearProgress": {
+      "year": 1,
+      "score": 18,
+      "breakdown": [
+        {
+          "label": "População máxima",
+          "points": 18
+        },
+        {
+          "label": "Batalhas vencidas ou resistidas",
+          "points": 0
+        },
+        {
+          "label": "Expedições enviadas (até 12)",
+          "points": 0
+        },
+        {
+          "label": "Cartas resolvidas",
+          "points": 0
+        }
+      ],
+      "previousScore": null,
+      "record": null,
+      "nextFeat": "Faltam 3 sabotagens para o Feito Sabotador."
     },
     "vows": {
       "offer": [],
@@ -11715,6 +11840,31 @@
       "slots": 0,
       "items": []
     },
+    "yearProgress": {
+      "year": 1,
+      "score": 20,
+      "breakdown": [
+        {
+          "label": "População máxima",
+          "points": 20
+        },
+        {
+          "label": "Batalhas vencidas ou resistidas",
+          "points": 0
+        },
+        {
+          "label": "Expedições enviadas (até 12)",
+          "points": 0
+        },
+        {
+          "label": "Cartas resolvidas",
+          "points": 0
+        }
+      ],
+      "previousScore": null,
+      "record": null,
+      "nextFeat": null
+    },
     "vows": {
       "offer": [],
       "taken": [],
@@ -13794,6 +13944,31 @@
       "slots": 0,
       "items": []
     },
+    "yearProgress": {
+      "year": 1,
+      "score": 12,
+      "breakdown": [
+        {
+          "label": "População máxima",
+          "points": 12
+        },
+        {
+          "label": "Batalhas vencidas ou resistidas",
+          "points": 0
+        },
+        {
+          "label": "Expedições enviadas (até 12)",
+          "points": 0
+        },
+        {
+          "label": "Cartas resolvidas",
+          "points": 0
+        }
+      ],
+      "previousScore": null,
+      "record": null,
+      "nextFeat": null
+    },
     "vows": {
       "offer": [],
       "taken": [],
@@ -15869,6 +16044,31 @@
       "slots": 0,
       "items": []
     },
+    "yearProgress": {
+      "year": 1,
+      "score": 3,
+      "breakdown": [
+        {
+          "label": "População máxima",
+          "points": 3
+        },
+        {
+          "label": "Batalhas vencidas ou resistidas",
+          "points": 0
+        },
+        {
+          "label": "Expedições enviadas (até 12)",
+          "points": 0
+        },
+        {
+          "label": "Cartas resolvidas",
+          "points": 0
+        }
+      ],
+      "previousScore": null,
+      "record": null,
+      "nextFeat": null
+    },
     "vows": {
       "offer": [],
       "taken": [],
@@ -17934,6 +18134,31 @@
     "relics": {
       "slots": 0,
       "items": []
+    },
+    "yearProgress": {
+      "year": 1,
+      "score": 23,
+      "breakdown": [
+        {
+          "label": "População máxima",
+          "points": 23
+        },
+        {
+          "label": "Batalhas vencidas ou resistidas",
+          "points": 0
+        },
+        {
+          "label": "Expedições enviadas (até 12)",
+          "points": 0
+        },
+        {
+          "label": "Cartas resolvidas",
+          "points": 0
+        }
+      ],
+      "previousScore": null,
+      "record": null,
+      "nextFeat": null
     },
     "vows": {
       "offer": [],
@@ -20098,6 +20323,31 @@
     "relics": {
       "slots": 0,
       "items": []
+    },
+    "yearProgress": {
+      "year": 1,
+      "score": 7,
+      "breakdown": [
+        {
+          "label": "População máxima",
+          "points": 5
+        },
+        {
+          "label": "Batalhas vencidas ou resistidas",
+          "points": 0
+        },
+        {
+          "label": "Expedições enviadas (até 12)",
+          "points": 0
+        },
+        {
+          "label": "Cartas resolvidas",
+          "points": 2
+        }
+      ],
+      "previousScore": null,
+      "record": null,
+      "nextFeat": null
     },
     "vows": {
       "offer": [
@@ -22271,6 +22521,31 @@
       "slots": 0,
       "items": []
     },
+    "yearProgress": {
+      "year": 1,
+      "score": 7,
+      "breakdown": [
+        {
+          "label": "População máxima",
+          "points": 5
+        },
+        {
+          "label": "Batalhas vencidas ou resistidas",
+          "points": 0
+        },
+        {
+          "label": "Expedições enviadas (até 12)",
+          "points": 0
+        },
+        {
+          "label": "Cartas resolvidas",
+          "points": 2
+        }
+      ],
+      "previousScore": null,
+      "record": null,
+      "nextFeat": null
+    },
     "vows": {
       "offer": [
         {
@@ -24399,6 +24674,31 @@
     "relics": {
       "slots": 0,
       "items": []
+    },
+    "yearProgress": {
+      "year": 1,
+      "score": 12,
+      "breakdown": [
+        {
+          "label": "População máxima",
+          "points": 12
+        },
+        {
+          "label": "Batalhas vencidas ou resistidas",
+          "points": 0
+        },
+        {
+          "label": "Expedições enviadas (até 12)",
+          "points": 0
+        },
+        {
+          "label": "Cartas resolvidas",
+          "points": 0
+        }
+      ],
+      "previousScore": null,
+      "record": null,
+      "nextFeat": "Faltam 3 sabotagens para o Feito Sabotador."
     },
     "vows": {
       "offer": [],
@@ -26559,6 +26859,31 @@
       "slots": 0,
       "items": []
     },
+    "yearProgress": {
+      "year": 1,
+      "score": 12,
+      "breakdown": [
+        {
+          "label": "População máxima",
+          "points": 12
+        },
+        {
+          "label": "Batalhas vencidas ou resistidas",
+          "points": 0
+        },
+        {
+          "label": "Expedições enviadas (até 12)",
+          "points": 0
+        },
+        {
+          "label": "Cartas resolvidas",
+          "points": 0
+        }
+      ],
+      "previousScore": null,
+      "record": null,
+      "nextFeat": "Faltam 3 sabotagens para o Feito Sabotador."
+    },
     "vows": {
       "offer": [],
       "taken": [],
@@ -28718,6 +29043,31 @@
     "relics": {
       "slots": 0,
       "items": []
+    },
+    "yearProgress": {
+      "year": 1,
+      "score": 12,
+      "breakdown": [
+        {
+          "label": "População máxima",
+          "points": 12
+        },
+        {
+          "label": "Batalhas vencidas ou resistidas",
+          "points": 0
+        },
+        {
+          "label": "Expedições enviadas (até 12)",
+          "points": 0
+        },
+        {
+          "label": "Cartas resolvidas",
+          "points": 0
+        }
+      ],
+      "previousScore": null,
+      "record": null,
+      "nextFeat": "Faltam 3 sabotagens para o Feito Sabotador."
     },
     "vows": {
       "offer": [],
@@ -30937,6 +31287,31 @@
       "slots": 0,
       "items": []
     },
+    "yearProgress": {
+      "year": 1,
+      "score": 12,
+      "breakdown": [
+        {
+          "label": "População máxima",
+          "points": 12
+        },
+        {
+          "label": "Batalhas vencidas ou resistidas",
+          "points": 0
+        },
+        {
+          "label": "Expedições enviadas (até 12)",
+          "points": 0
+        },
+        {
+          "label": "Cartas resolvidas",
+          "points": 0
+        }
+      ],
+      "previousScore": null,
+      "record": null,
+      "nextFeat": "Faltam 3 sabotagens para o Feito Sabotador."
+    },
     "vows": {
       "offer": [],
       "taken": [],
@@ -33094,6 +33469,31 @@
       "slots": 0,
       "items": []
     },
+    "yearProgress": {
+      "year": 1,
+      "score": 15,
+      "breakdown": [
+        {
+          "label": "População máxima",
+          "points": 14
+        },
+        {
+          "label": "Batalhas vencidas ou resistidas",
+          "points": 0
+        },
+        {
+          "label": "Expedições enviadas (até 12)",
+          "points": 0
+        },
+        {
+          "label": "Cartas resolvidas",
+          "points": 1
+        }
+      ],
+      "previousScore": null,
+      "record": null,
+      "nextFeat": null
+    },
     "vows": {
       "offer": [],
       "taken": [],
@@ -35093,6 +35493,31 @@
     "relics": {
       "slots": 0,
       "items": []
+    },
+    "yearProgress": {
+      "year": 1,
+      "score": 5,
+      "breakdown": [
+        {
+          "label": "População máxima",
+          "points": 5
+        },
+        {
+          "label": "Batalhas vencidas ou resistidas",
+          "points": 0
+        },
+        {
+          "label": "Expedições enviadas (até 12)",
+          "points": 0
+        },
+        {
+          "label": "Cartas resolvidas",
+          "points": 0
+        }
+      ],
+      "previousScore": null,
+      "record": null,
+      "nextFeat": null
     },
     "vows": {
       "offer": [
@@ -37103,6 +37528,31 @@
       "slots": 0,
       "items": []
     },
+    "yearProgress": {
+      "year": 1,
+      "score": 6,
+      "breakdown": [
+        {
+          "label": "População máxima",
+          "points": 5
+        },
+        {
+          "label": "Batalhas vencidas ou resistidas",
+          "points": 0
+        },
+        {
+          "label": "Expedições enviadas (até 12)",
+          "points": 0
+        },
+        {
+          "label": "Cartas resolvidas",
+          "points": 1
+        }
+      ],
+      "previousScore": null,
+      "record": null,
+      "nextFeat": null
+    },
     "vows": {
       "offer": [],
       "taken": [],
@@ -38966,6 +39416,31 @@
     "relics": {
       "slots": 0,
       "items": []
+    },
+    "yearProgress": {
+      "year": 1,
+      "score": 8,
+      "breakdown": [
+        {
+          "label": "População máxima",
+          "points": 5
+        },
+        {
+          "label": "Batalhas vencidas ou resistidas",
+          "points": 0
+        },
+        {
+          "label": "Expedições enviadas (até 12)",
+          "points": 0
+        },
+        {
+          "label": "Cartas resolvidas",
+          "points": 3
+        }
+      ],
+      "previousScore": null,
+      "record": null,
+      "nextFeat": null
     },
     "vows": {
       "offer": [],
@@ -41112,6 +41587,31 @@
     "relics": {
       "slots": 0,
       "items": []
+    },
+    "yearProgress": {
+      "year": 1,
+      "score": 5,
+      "breakdown": [
+        {
+          "label": "População máxima",
+          "points": 5
+        },
+        {
+          "label": "Batalhas vencidas ou resistidas",
+          "points": 0
+        },
+        {
+          "label": "Expedições enviadas (até 12)",
+          "points": 0
+        },
+        {
+          "label": "Cartas resolvidas",
+          "points": 0
+        }
+      ],
+      "previousScore": null,
+      "record": null,
+      "nextFeat": null
     },
     "vows": {
       "offer": [
@@ -43348,6 +43848,31 @@
     "relics": {
       "slots": 0,
       "items": []
+    },
+    "yearProgress": {
+      "year": 1,
+      "score": 7,
+      "breakdown": [
+        {
+          "label": "População máxima",
+          "points": 7
+        },
+        {
+          "label": "Batalhas vencidas ou resistidas",
+          "points": 0
+        },
+        {
+          "label": "Expedições enviadas (até 12)",
+          "points": 0
+        },
+        {
+          "label": "Cartas resolvidas",
+          "points": 0
+        }
+      ],
+      "previousScore": null,
+      "record": null,
+      "nextFeat": null
     },
     "vows": {
       "offer": [],
@@ -45691,6 +46216,31 @@
     "relics": {
       "slots": 0,
       "items": []
+    },
+    "yearProgress": {
+      "year": 1,
+      "score": 10,
+      "breakdown": [
+        {
+          "label": "População máxima",
+          "points": 5
+        },
+        {
+          "label": "Batalhas vencidas ou resistidas",
+          "points": 0
+        },
+        {
+          "label": "Expedições enviadas (até 12)",
+          "points": 5
+        },
+        {
+          "label": "Cartas resolvidas",
+          "points": 0
+        }
+      ],
+      "previousScore": null,
+      "record": null,
+      "nextFeat": null
     },
     "vows": {
       "offer": [
@@ -48145,6 +48695,31 @@
       "slots": 0,
       "items": []
     },
+    "yearProgress": {
+      "year": 1,
+      "score": 15,
+      "breakdown": [
+        {
+          "label": "População máxima",
+          "points": 5
+        },
+        {
+          "label": "Batalhas vencidas ou resistidas",
+          "points": 0
+        },
+        {
+          "label": "Expedições enviadas (até 12)",
+          "points": 10
+        },
+        {
+          "label": "Cartas resolvidas",
+          "points": 0
+        }
+      ],
+      "previousScore": null,
+      "record": null,
+      "nextFeat": null
+    },
     "vows": {
       "offer": [],
       "taken": [],
@@ -50581,6 +51156,31 @@
       "slots": 0,
       "items": []
     },
+    "yearProgress": {
+      "year": 1,
+      "score": 15,
+      "breakdown": [
+        {
+          "label": "População máxima",
+          "points": 5
+        },
+        {
+          "label": "Batalhas vencidas ou resistidas",
+          "points": 0
+        },
+        {
+          "label": "Expedições enviadas (até 12)",
+          "points": 10
+        },
+        {
+          "label": "Cartas resolvidas",
+          "points": 0
+        }
+      ],
+      "previousScore": null,
+      "record": null,
+      "nextFeat": null
+    },
     "vows": {
       "offer": [],
       "taken": [],
@@ -53013,6 +53613,31 @@
     "relics": {
       "slots": 0,
       "items": []
+    },
+    "yearProgress": {
+      "year": 1,
+      "score": 10,
+      "breakdown": [
+        {
+          "label": "População máxima",
+          "points": 5
+        },
+        {
+          "label": "Batalhas vencidas ou resistidas",
+          "points": 0
+        },
+        {
+          "label": "Expedições enviadas (até 12)",
+          "points": 5
+        },
+        {
+          "label": "Cartas resolvidas",
+          "points": 0
+        }
+      ],
+      "previousScore": null,
+      "record": null,
+      "nextFeat": null
     },
     "vows": {
       "offer": [
@@ -55663,6 +56288,31 @@
       "slots": 0,
       "items": []
     },
+    "yearProgress": {
+      "year": 1,
+      "score": 10,
+      "breakdown": [
+        {
+          "label": "População máxima",
+          "points": 5
+        },
+        {
+          "label": "Batalhas vencidas ou resistidas",
+          "points": 0
+        },
+        {
+          "label": "Expedições enviadas (até 12)",
+          "points": 5
+        },
+        {
+          "label": "Cartas resolvidas",
+          "points": 0
+        }
+      ],
+      "previousScore": null,
+      "record": null,
+      "nextFeat": "Resgate um herói capturado para conquistar o Feito Resgate."
+    },
     "vows": {
       "offer": [],
       "taken": [],
@@ -58151,6 +58801,31 @@
       "slots": 0,
       "items": []
     },
+    "yearProgress": {
+      "year": 1,
+      "score": 10,
+      "breakdown": [
+        {
+          "label": "População máxima",
+          "points": 5
+        },
+        {
+          "label": "Batalhas vencidas ou resistidas",
+          "points": 0
+        },
+        {
+          "label": "Expedições enviadas (até 12)",
+          "points": 5
+        },
+        {
+          "label": "Cartas resolvidas",
+          "points": 0
+        }
+      ],
+      "previousScore": null,
+      "record": null,
+      "nextFeat": null
+    },
     "vows": {
       "offer": [],
       "taken": [],
@@ -60324,6 +60999,31 @@
       "slots": 0,
       "items": []
     },
+    "yearProgress": {
+      "year": 1,
+      "score": 5,
+      "breakdown": [
+        {
+          "label": "População máxima",
+          "points": 5
+        },
+        {
+          "label": "Batalhas vencidas ou resistidas",
+          "points": 0
+        },
+        {
+          "label": "Expedições enviadas (até 12)",
+          "points": 0
+        },
+        {
+          "label": "Cartas resolvidas",
+          "points": 0
+        }
+      ],
+      "previousScore": null,
+      "record": null,
+      "nextFeat": null
+    },
     "vows": {
       "offer": [],
       "taken": [],
@@ -62473,6 +63173,31 @@
     "relics": {
       "slots": 0,
       "items": []
+    },
+    "yearProgress": {
+      "year": 1,
+      "score": 5,
+      "breakdown": [
+        {
+          "label": "População máxima",
+          "points": 5
+        },
+        {
+          "label": "Batalhas vencidas ou resistidas",
+          "points": 0
+        },
+        {
+          "label": "Expedições enviadas (até 12)",
+          "points": 0
+        },
+        {
+          "label": "Cartas resolvidas",
+          "points": 0
+        }
+      ],
+      "previousScore": null,
+      "record": null,
+      "nextFeat": "Faltam 3 sabotagens para o Feito Sabotador."
     },
     "vows": {
       "offer": [],
@@ -64729,6 +65454,31 @@
     "relics": {
       "slots": 0,
       "items": []
+    },
+    "yearProgress": {
+      "year": 1,
+      "score": 5,
+      "breakdown": [
+        {
+          "label": "População máxima",
+          "points": 5
+        },
+        {
+          "label": "Batalhas vencidas ou resistidas",
+          "points": 0
+        },
+        {
+          "label": "Expedições enviadas (até 12)",
+          "points": 0
+        },
+        {
+          "label": "Cartas resolvidas",
+          "points": 0
+        }
+      ],
+      "previousScore": null,
+      "record": null,
+      "nextFeat": null
     },
     "vows": {
       "offer": [],
@@ -67038,6 +67788,31 @@
       "slots": 0,
       "items": []
     },
+    "yearProgress": {
+      "year": 1,
+      "score": 5,
+      "breakdown": [
+        {
+          "label": "População máxima",
+          "points": 5
+        },
+        {
+          "label": "Batalhas vencidas ou resistidas",
+          "points": 0
+        },
+        {
+          "label": "Expedições enviadas (até 12)",
+          "points": 0
+        },
+        {
+          "label": "Cartas resolvidas",
+          "points": 0
+        }
+      ],
+      "previousScore": null,
+      "record": null,
+      "nextFeat": null
+    },
     "vows": {
       "offer": [],
       "taken": [],
@@ -69064,6 +69839,31 @@
     "relics": {
       "slots": 0,
       "items": []
+    },
+    "yearProgress": {
+      "year": 1,
+      "score": 12,
+      "breakdown": [
+        {
+          "label": "População máxima",
+          "points": 12
+        },
+        {
+          "label": "Batalhas vencidas ou resistidas",
+          "points": 0
+        },
+        {
+          "label": "Expedições enviadas (até 12)",
+          "points": 0
+        },
+        {
+          "label": "Cartas resolvidas",
+          "points": 0
+        }
+      ],
+      "previousScore": null,
+      "record": null,
+      "nextFeat": null
     },
     "vows": {
       "offer": [],
@@ -71193,6 +71993,31 @@
       "slots": 0,
       "items": []
     },
+    "yearProgress": {
+      "year": 1,
+      "score": 10,
+      "breakdown": [
+        {
+          "label": "População máxima",
+          "points": 10
+        },
+        {
+          "label": "Batalhas vencidas ou resistidas",
+          "points": 0
+        },
+        {
+          "label": "Expedições enviadas (até 12)",
+          "points": 0
+        },
+        {
+          "label": "Cartas resolvidas",
+          "points": 0
+        }
+      ],
+      "previousScore": null,
+      "record": null,
+      "nextFeat": null
+    },
     "vows": {
       "offer": [],
       "taken": [],
@@ -73309,6 +74134,31 @@
       "slots": 0,
       "items": []
     },
+    "yearProgress": {
+      "year": 1,
+      "score": 5,
+      "breakdown": [
+        {
+          "label": "População máxima",
+          "points": 5
+        },
+        {
+          "label": "Batalhas vencidas ou resistidas",
+          "points": 0
+        },
+        {
+          "label": "Expedições enviadas (até 12)",
+          "points": 0
+        },
+        {
+          "label": "Cartas resolvidas",
+          "points": 0
+        }
+      ],
+      "previousScore": null,
+      "record": null,
+      "nextFeat": null
+    },
     "vows": {
       "offer": [
         {
@@ -75401,6 +76251,31 @@
     "relics": {
       "slots": 0,
       "items": []
+    },
+    "yearProgress": {
+      "year": 1,
+      "score": 5,
+      "breakdown": [
+        {
+          "label": "População máxima",
+          "points": 5
+        },
+        {
+          "label": "Batalhas vencidas ou resistidas",
+          "points": 0
+        },
+        {
+          "label": "Expedições enviadas (até 12)",
+          "points": 0
+        },
+        {
+          "label": "Cartas resolvidas",
+          "points": 0
+        }
+      ],
+      "previousScore": null,
+      "record": null,
+      "nextFeat": null
     },
     "vows": {
       "offer": [

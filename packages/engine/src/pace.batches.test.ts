@@ -8,7 +8,15 @@ import { currentShape, migrateState, migrationSteps } from './migrations';
 import { stateV41 } from './migrations/v41';
 import { recruitmentBlock, recruitmentDurationMs } from './population';
 import { seasonAt } from './clock';
-import { mapBeforeGrid, accept, apply, barracksYard, command, MINUTE } from './test-helpers';
+import {
+  beforeRenown,
+  mapBeforeGrid,
+  accept,
+  apply,
+  barracksYard,
+  command,
+  MINUTE,
+} from './test-helpers';
 import { MILLI, paceScaled } from './units';
 import { deriveViewState } from './view';
 
@@ -172,7 +180,7 @@ it('a guarda atual aceita o lote ampliado sem afrouxar as guardas históricas ou
   const serialized = JSON.stringify(result.state);
   expect(currentShape(result.state, '')).toBeNull();
   expect(JSON.stringify(result.state)).toBe(serialized);
-  const { vows: currentVows, ...previousState } = result.state;
+  const { vows: currentVows, ...previousState } = beforeRenown(result.state);
   expect(currentVows.taken).toEqual([]);
   const { expeditionUnlocks, ...oldMap } = mapBeforeGrid(result.state.map);
   const { previousYearFormation, ...oldHorde } = result.state.horde;

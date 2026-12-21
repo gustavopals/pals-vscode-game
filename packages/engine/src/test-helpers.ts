@@ -93,6 +93,14 @@ export function outpostYard() {
   return state;
 }
 
+/** Retira os campos de raiz da v47 ao montar uma entrada histórica. */
+export function beforeRenown(state: GameState) {
+  const { rules, offering, ...rest } = state;
+  void rules;
+  void offering;
+  return rest;
+}
+
 /** Campos gravados nas versões 42–44, para construir entradas históricas. */
 export function mapBeforeGrid({ tiles, threat, discovered, expeditionUnlocks }: GameState['map']) {
   return { tiles, threat, discovered, expeditionUnlocks };

@@ -60,7 +60,15 @@ describe('cenário golden de 7 dias', () => {
           eventsSoFar: day.eventsSoFar + seen.length,
           state: {
             ...day.state,
-            schemaVersion: 46,
+            schemaVersion: 47,
+            rules: { renown: 1 },
+            offering: null,
+            stats: {
+              ...day.state.stats,
+              ...(day.state.stats.yearScore === undefined
+                ? {}
+                : { renownRecord: day.state.stats.yearScore }),
+            },
             ids: { ...day.state.ids, outpost: 0 },
             map: { ...day.state.map, outposts: [], radius, scenario, hexes: dayHexes },
           },

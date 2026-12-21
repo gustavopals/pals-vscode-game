@@ -830,6 +830,12 @@ O jogador pode **convocar a milícia** só com uma incursão forte ou o cerco **
 
 Após o cerco, até o fim do inverno: reparos com desconto, luto (moral −10 por 1 dia de jogo se houve mortos) ou festa (moral +15 se Vitória Gloriosa). Ao fim das 168 h reais do ano (no ritmo Normal) publica-se a **Crônica do Ano**, montada **pelo servidor** a partir dos eventos do ano e de um evento `yearEnded` com as estatísticas (população máxima, batalhas, expedições, cartas), a **pontuação** (pesos inteiros no conteúdo) e os seis Feitos do cerco, sem lista no estado ([ADR 0020](docs/decisions/0020-horda-cerco-e-cronica-do-ano.md)), decisão 22). Pode ser exportada como Markdown no editor (§13.6). **"Avançar para o Degelo" não existe**: o jogador espera o fim do ano.
 
+**Renome do ano** `[v0.6]`. Hoje mostra os pontos até aqui, a pontuação do ano anterior quando conhecida e, quando houver, uma sugestão de Feito. No Reino, a conta abre por parcela e mostra o recorde dos anos fechados da partida. O Renome inclui o maior número de habitantes do ano (aldeões, soldados e Mestres), 10 pontos por batalha vencida ou resistida, 5 por envio entre as primeiras 12 expedições e 1 por carta resolvida, inclusive por expiração. A Crônica registra todos os envios. Vencer o Cerco vale 100 pontos, com mais 50 pela Vitória Gloriosa.
+
+Cada um dos seis Feitos anuais vale 25 pontos uma vez no ano. São Primeiro Inverno, Muralha Intacta, Regicida da Horda, A Finta, Sabotador e Resgate. Sabotador conta envios, inclusive depois do teto. A conta só inclui fatos conhecidos. Regicida e Sabotador só aparecem a partir do outono. A Finta e o resultado do Cerco só entram depois do desfecho. Os Votos multiplicam apenas o Legado.
+
+**Exemplo de pontuação.** Com 18 habitantes no auge, duas batalhas vencidas, 13 expedições, seis cartas resolvidas, Vitória comum e apenas Primeiro Inverno, a casa soma **229** de Renome (18 + 20 + 60 + 6 + 100 + 25). Na regra anterior, as 13 expedições valiam 65 e o total era 234.
+
 ### 11.5 Legado e anos seguintes `[v0.5]`
 
 - **Legado:** pontos ganhos pela pontuação do ano e por Feitos (multiplicados pelos Votos; ADR 0022, D-18), somados na conta (`legacy_ledger`) e visíveis na aba Reino. Na `[v0.5]`, o único desbloqueio permanente de conta liberado por Legado é o cenário **Serra do Ferro** (`ironRidge`, exige **200 pontos de Legado** na conta, conferidos pelo servidor em `POST /games` sem descontar pontos; `GET /v1/catalog` envia rótulo, descrição, custo e motivo de bloqueio, e a criação mostra a opção trancada enquanto faltar Legado); os **Votos** são livres, e os demais cenários (Vale das Brumas, Costa Salgada), novas classes de herói, novos tipos de unidade e estilos de Crônica ficam para a `[v0.6]` ([ADR 0022](docs/decisions/0022-regras-da-v0.5.md), D-18).
@@ -1244,7 +1250,9 @@ type UnitType = 'spearman' | 'swordsman' | 'archer' | 'knight' | 'shieldbearer' 
 type Wing = 'left' | 'center' | 'right'; type Row = 'front' | 'back';
 
 type GameState = {
-  schemaVersion: number;                                     // 46 na `[v0.5]`
+  schemaVersion: number;                                     // 47 na Fase A da v0.6
+  rules: { renown: number };
+  offering: { year: number; blessingId: BlessingId; activeFromMs: number; previousId: BlessingId | null } | null;
   vows: { year: number; taken: VowId[]; nextTaken: VowId[] | null; closesAtMs: number };  // `[v0.5]`, estado 44
   seed: string;
   settings: { settlementName: string; timezone: string; vigilHourLocal: number;
@@ -1288,7 +1296,7 @@ type GameState = {
          tiles: Record<string, { type: TileType; threatActive: boolean }>;
          hexes: Record<`${number},${number}`, { terrain: TerrainId; fog: 'unknown' | 'sighted' | 'explored' | 'claimed'; site?: MapSiteId }>;
          discovered: string[]; expeditionUnlocks: Record<string, number>;
-         outposts: Array<{ id: string; hex: `${number},${number}`; status: 'building' | 'active' | 'damaged'; readyAtMs: number | null }> };
+         outposts: Array<{ id: string; name: string | null; hex: `${number},${number}`; status: 'building' | 'active' | 'damaged'; readyAtMs: number | null }> };
   guild: { heroes: Hero[]; expeditions: Expedition[]; tavernOffers: Array<{ hero: Hero; price: number; untilMs: number }> };
        // `[v0.3]`, até V3C-T2: `{ heroes: Hero[]; arriving: Array<{ namedHeroId: string; atMs: number }>; wageArrears; lastWageArrears }`. `arriving` são os heróis
        // que uma carta prometeu e que ainda não chegaram; o herói guarda `gender: 'f' | 'm'`. Com a Taverna (V3C-T2): `tavernOffers: Array<{ offerId; templateId; name; gender; price }>`
@@ -1377,6 +1385,8 @@ Bots com estratégias (`econômico`, `militar`, `explorador`, `preguiçoso`) jog
 **Na v0.2** existem o `econômico` e o `preguiçoso`. Um bot é uma lista de políticas ("recrutar", "obra mais barata", "comida primeiro"), e cada mecânica nova entra como uma política a mais; uma política só lê o `ViewState`, como o jogador. A matriz de balanceamento (`pnpm -s sim -- --matrix`) joga três perfis de visita (1, 2 e 4 sessões por dia real) em cada ritmo oferecido (§4.2), com 50 sementes fixas, em duas janelas que não se misturam: 7 dias reais e um ano de jogo completo, na dificuldade pedida; há faixas para as três (§12.1). A de Senhor roda inteira na CI, e as outras duas, com as primeiras sementes. O bot econômico prepara o feudo para o tempo que o perfil passa fora: um jogador sabe quando volta, e o bot recebe esse prazo de quem o monta. Enquanto o autor não fixa metas por ritmo, as faixas são o valor medido com uma folga explícita, inclusive um teto de excedente parado por material, e os sinais de tédio (fila de obras ociosa, aldeões sem ofício, excedente parado, a hora em que as obras acabam) saem em todo relatório, com a hora de cada marco de progresso (Salão nos níveis 2, 3 e 4, Celeiro, Armazém). A meta de desperdício da §15.2 é medida em toda partida como a maior sequência de horas de jogo seguidas com um recurso indo ao chão, e a matriz diz, célula a célula do perfil Regular, se ela cabe nas 8 h. Na rodada da Fase C ela é cumprida nos ritmos Normal e Tranquilo, nas três dificuldades; no ritmo Rápido, em que 8 h de jogo são 2 h 40 reais e a ausência de quem joga duas vezes por dia vale 36 h de jogo, não é, e o que passa dela fica guardado em teste, para não piorar calado. Com a capacidade de 1.000 e os 50 de ouro do objetivo 4 ([ADR 0016](docs/decisions/0016-respostas-do-autor-as-pendencias-da-v0.2.md)), em Senhor, no ritmo Normal, uma das 50 sementes voltou a passar dela, com 9 h de madeira (docs/balance-v0.2.md, seção 18). `pnpm -s sim -- --perf` mede o motor na volta de ausências longas ([ADR 0013](docs/decisions/0013-regras-da-v0.2-tempo-ritmo-migracao-e-economia.md), decisão 5; [docs/balance-v0.2.md](docs/balance-v0.2.md)).
 
 ### 15.4 Testes automatizados
+
+- **Estado 47** ([ADR 0023](docs/decisions/0023-regras-da-v0.6.md)). O teto de envios (§11.4) vale desde o Ano 1 nas partidas novas. Em partida migrada, `rules.renown` marca o ano seguinte ao que estava em curso no estado salvo, inclusive na Temporada. A migração toma o último resultado conhecido como recorde inicial e preserva os resultados e créditos já registrados. Os postos começam sem nome e a Oferenda começa nula.
 
 - **Unitários:** produção, consumo, custos, gates, filas, escassez, moral, cartas, expedições, batalha (tabelas de contra-ataque, muralha, flanco, moral).
 - **Propriedade (fast-check):** invariante de `advanceTo` por segmentos; recursos nunca negativos nem acima do cap; nenhum comando duplica recursos.

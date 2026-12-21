@@ -188,6 +188,9 @@ test.describe('Votos e Ano 2 (V5C-T4)', () => {
     // Na aba Hoje, a escolha permanece visível com a janela encerrada e sem repetir item aberto.
     await page.getByRole('tab', { name: 'Hoje' }).click();
     const todayYearTwo = page.getByRole('tabpanel', { name: 'Hoje' });
+    await expect(todayYearTwo).toContainText(
+      /Renome do Ano 2: \d+ até aqui\. O ano passado fechou em \d+\./,
+    );
     await expect(todayYearTwo.getByTestId('vows-closed')).toBeVisible();
     await expect(todayYearTwo.getByTestId('vows-taken-list')).toContainText(firstVow!.label);
     await expect(todayYearTwo.getByTestId('vows-taken-list')).toContainText(secondVow!.label);

@@ -1,4 +1,4 @@
-import type { StatsResponse } from '@lotg/protocol';
+import type { StatsResponse, ViewState } from '@lotg/protocol';
 
 import type { Loadable } from '../app/controller';
 import type { Actions } from '../components/actions';
@@ -133,21 +133,37 @@ function Mine(props: { stats: StatsResponse; actions: Actions }) {
 
 /**
  * A aba Reino (ADR 0021): os totais de todo o reino, o ranking de ouro pelo nome do feudo e as
- * estatísticas do próprio jogador, com a posição dele. Só mostra o que `GET /v1/stats` trouxe.
+ * estatísticas do próprio jogador, com a posição dele. O Renome vem da visão do feudo ativo.
  */
 export function KingdomTab(props: {
+  yearProgress?: ViewState['yearProgress'];
   stats: Loadable<StatsResponse>;
   signedIn: boolean;
   season?: Omit<SeasonCardProps, 'actions'>;
   actions: Actions;
 }) {
-  const { stats, actions } = props;
+  const { stats, actions, yearProgress } = props;
   return (
     <div class="document kingdom">
       <h1>
         <Icon name="graph" /> Reino
       </h1>
       <p class="lead">Os feudos de todo o reino, lado a lado.</p>
+      {props.signedIn && yearProgress && (
+        <details class="renown">
+          <summary>
+            Renome do Ano {yearProgress.year}: {yearProgress.score} até aqui
+          </summary>
+          <ul>
+            {yearProgress.breakdown.map((row) => (
+              <li key={row.label}>
+                <span>{row.label}</span>: {row.points}
+              </li>
+            ))}
+          </ul>
+          {yearProgress.record !== null && <p>Recorde da partida: {yearProgress.record}.</p>}
+        </details>
+      )}
       {props.signedIn && props.season !== undefined ? (
         <SeasonCard {...props.season} actions={actions} />
       ) : null}

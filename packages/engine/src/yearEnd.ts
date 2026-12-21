@@ -1,42 +1,21 @@
 import { legacyPoints, vowsForYear } from './vows';
-import { balance, feats, featRules, type FeatId } from '@lotg/content';
 
 import { emit } from './chronicle';
-import { yearOf } from './clock';
+import { calendarAt } from './clock';
 import type { GameEvent, GameState } from './types';
-import { recordYearPopulation, resetYearStats, yearStat } from './yearStats';
+import { resetYearStats } from './yearStats';
+import { calculateYearScore } from './yearScore';
 
 /** Fecha o ano antes da abertura do seguinte e de restoreTiles, sem sorteio nem lista nova no estado. */
 export function endYear(draft: GameState, atMs: number, events: GameEvent[]): void {
-  const year = yearOf(atMs) - 1;
-  recordYearPopulation(draft);
-  const result = draft.stats[`siegeResult:${year}`];
-  const won = result === 1 || result === 2;
-  const achieved: Record<FeatId, boolean> = {
-    firstWinter: won,
-    intactWall: result === 2,
-    hordeKingslayer: yearStat(draft, 'warlordsSlain') > 0,
-    feint: won && yearStat(draft, 'feint') === 1,
-    saboteur: yearStat(draft, 'sabotages') >= featRules.sabotagesPerYear,
-    rescue: yearStat(draft, 'heroesRescued') > 0,
-  };
-  const earned = feats.filter((feat) => achieved[feat.id]).map((feat) => feat.id);
-  const populationMax = yearStat(draft, 'populationMax');
-  const battles = yearStat(draft, 'battles');
-  const battlesWon = yearStat(draft, 'battlesWon');
-  const expeditions = yearStat(draft, 'expeditions');
-  const cards = yearStat(draft, 'cards');
-  const weights = balance.score;
-  const score =
-    populationMax * weights.populationMax +
-    battlesWon * weights.battlesWon +
-    expeditions * weights.expeditions +
-    cards * weights.cards +
-    (won ? weights.siegeVictory : 0) +
-    (result === 2 ? weights.siegeGlorious : 0) +
-    earned.length * weights.feat;
+  // A virada já pertence à primavera seguinte. Os habitantes são os de agora.
+  const date = calendarAt(atMs - 1);
+  const { year } = date;
+  const { score, earned, populationMax, battles, battlesWon, expeditions, cards, result } =
+    calculateYearScore(draft, date);
   const taken = vowsForYear(draft, year);
   draft.stats.yearScore = score;
+  draft.stats.renownRecord = Math.max(draft.stats.renownRecord ?? 0, score);
   draft.stats.yearFeats = earned.length;
   draft.stats.yearsEnded = (draft.stats.yearsEnded ?? 0) + 1;
   emit(

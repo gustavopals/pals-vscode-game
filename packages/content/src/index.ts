@@ -176,6 +176,7 @@ export { campaignTexts } from './campaign';
 export { siegeTexts } from './siege';
 export {
   feats,
+  scoringFeats,
   featRules,
   yearChronicleTexts,
   YearEndedDataSchema,

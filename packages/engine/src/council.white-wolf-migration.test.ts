@@ -41,6 +41,12 @@ describe('versão 41 → 42: prazos das expedições liberadas por carta', () =>
         ...before,
         ids: { ...before.ids, outpost: 0 },
         schemaVersion: CURRENT_SCHEMA_VERSION,
+        rules: { renown: before.clock.year + 1 },
+        offering: null,
+        stats: {
+          ...before.stats,
+          ...(before.stats.yearScore === undefined ? {} : { renownRecord: before.stats.yearScore }),
+        },
         horde: { ...before.horde, previousYearFormation: null },
         vows: expect.objectContaining({ year: before.clock.year, taken: [], nextTaken: null }),
         settlement: {
@@ -91,6 +97,8 @@ describe('versão 41 → 42: prazos das expedições liberadas por carta', () =>
     delete old.settlement.relics;
     delete old.horde.previousYearFormation;
     delete old.vows;
+    delete old.rules;
+    delete old.offering;
     delete old.settlement.buildings.chapel;
     expect(stateV41(old, '')).toBeNull();
     expect(stateV41({ ...state, schemaVersion: 41 }, '')).not.toBeNull();

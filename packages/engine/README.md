@@ -4,7 +4,7 @@ O motor de Lords of the Guild: funções puras e determinísticas que decidem tu
 
 ## A Horda aprende (v0.4, V4E-T3)
 
-Introduzida no estado **34**; a terceira junção foi publicada na **0.4.0**, estado **42**, protocolo **4**. Na v0.5, a Fase B usa o estado **43**, a Fase C usa **44**, a Fase E usa **45** e a Fase F usa **46** (atual), mantendo o protocolo **4**. O passo 33 → 34 preserva
+Introduzida no estado **34**; a terceira junção foi publicada na **0.4.0**, estado **42**, protocolo **4**. Na v0.5, a Fase B usa o estado **43**, a Fase C usa **44**, a Fase E usa **45** e a Fase F usa **46**. A Fase A da v0.6 usa **47** (atual), mantendo o protocolo **4**. O passo 33 → 34 preserva
 as incursões já marcadas e cria memória nula, preparação nula e presságios vazios;
 não consome sorteios, cria eventos ou recalcula o passado.
 
@@ -123,15 +123,28 @@ A fome congela a fila de recrutamento e recusa ordens novas; a produção cai pa
 Na virada anual, `processCalendar` emite `yearEnded` antes de `yearStarted` e de
 `restoreTiles`, ainda antes da subida da Ameaça. Essa ordem mantém as linhas de
 abertura e restauração depois do fecho anterior na sequência persistida, para que
-apareçam somente na crônica do novo ano. `yearEnd.ts` calcula estatísticas, resultado do cerco,
-pontuação e os seis Feitos sem sorteio. A população máxima usa `inhabitants`;
+apareçam somente na crônica do novo ano. A visão e `endYear` usam a função pura `calculateYearScore`
+de `yearScore.ts`. O fecho usa a data do último milissegundo do ano e o estado
+após as chegadas do instante da virada. O máximo inclui os habitantes atuais
+mesmo antes do registro em `stats` (`yearPopulationMax`).
 `yearStats.ts` conta batalhas reais, envios de expedição, cartas resolvidas e
 acontecimentos dos Feitos na emissão dos eventos. O ensaio e a primeira onda
 registram os efetivos que permitem conferir A Finta.
 
 Os pesos e textos ficam no conteúdo (`balance.score`, `feats.ts`). `stats` já é
 um mapa aberto: os contadores `chronicle:*` são zerados ao fechar o ano, e o
-documento completo fica nos eventos, sem lista nova no estado ou migração.
+documento completo fica nos eventos. Só o fecho grava `stats.yearScore` e
+`stats.renownRecord`, o melhor resultado fechado nesta partida. Sem resultado
+conhecido, o recorde fica ausente no estado e nulo na visão.
+
+Na v47, a partir de `rules.renown`, só os primeiros `balance.score.expeditionLimit`
+envios (12) pontuam. O evento conserva a quantidade real, inclusive para Sabotador.
+Os seis `scoringFeats` são os mesmos no cálculo e na contagem do ranking.
+`yearProgress` é opcional no protocolo 4 para preservar recibos anteriores.
+A conta só revela o Cerco, A Finta e Regicida após a resolução. A sugestão
+prioriza Resgate se houver cativo. Do outono em diante, com a Fortaleza ativa,
+também pode sugerir Sabotador.
+
 Partidas que já passaram da virada não recebem fecho retroativo. Critérios e
 pesos aprovados em bloco pelo autor: propostas G-19/G-20 nas pendências.
 
@@ -805,7 +818,7 @@ A revisão independente da Fase B (V3B-T3) não confirmou defeito, mas registrou
 
 ## Versões do estado e migração
 
-O `GameState` tem um número de versão, `schemaVersion`, e há estados gravados em produção. Um estado gravado só entra no motor por `migrateState`, que o leva da versão em que foi escrito até `CURRENT_SCHEMA_VERSION` (hoje, 46):
+O `GameState` tem um número de versão, `schemaVersion`, e há estados gravados em produção. Um estado gravado só entra no motor por `migrateState`, que o leva da versão em que foi escrito até `CURRENT_SCHEMA_VERSION` (hoje, 47):
 
 - É **pura**: não altera a entrada e, para a mesma entrada, devolve sempre o mesmo estado. O ritmo vem de fora (`context.timeScale`, que o servidor lê de `games.time_scale`), porque na versão 1 ele não estava no estado.
 - É **sequencial**: os passos rodam em ordem (1 → 2 → 3 …). Cada passo confere, antes de mexer, a **forma exata** da versão de que parte, e o resultado final é conferido contra a forma da versão atual.
@@ -861,6 +874,7 @@ O `GameState` tem um número de versão, `schemaVersion`, e há estados gravados
 | 44 | V5C-T1/T2/T3 (Fase C) | `horde.previousYearFormation: null` e Votos vazios no passo 43→44, com prazo pela fronteira e pelo ritmo gravado. Guarda aceita a escala por ano sem alterar as guardas históricas. Retratos v43 congelados. |
 | 45 | V5E-T1 / V5E-T4 (Fase E) | Grade axial pela semente e `map.scenario` (`'standard' \| 'ironRidge'`). O passo 44 → 45 congela posições, pesos e hash, grava `scenario: 'standard'` e traz destinos descobertos como explorados. Os 69 retratos v44 ficam congelados. |
 | 46 | V5F-T1 (Fase F) | O passo 45 → 46 acrescenta `map.outposts: []` e `ids.outpost: 0`. Os 70 retratos v45 ficam congelados. O retrato v46 de postos tem um Veio ativo com resto acumulado e outro posto em obra. |
+| 47 | V6A-T1 (Fase A) | O passo 46 → 47 grava `rules.renown = clock.year + 1` (1 na criação), `offering: null` e `name: null` nos postos. Se houver `stats.yearScore`, ele inicia `stats.renownRecord`. Os 71 retratos v46 ficam congelados. |
 
 **`migratedAtMs` é a fronteira da atualização mais recente** ([ADR 0013](../../docs/decisions/0013-regras-da-v0.2-tempo-ritmo-migracao-e-economia.md), decisão 4): o instante de jogo em que a última migração encontrou a partida, isto é, até onde uma versão anterior das regras a simulou. Nas partidas que nasceram na versão atual, é `null`.
 
@@ -918,7 +932,7 @@ UPDATE_GOLDEN=1 pnpm --filter @lotg/engine test  # regrava; confira o diff antes
 pnpm --filter @lotg/engine test -- --coverage    # cobertura do motor
 ```
 
-Na V5E-T1, `view-seed-pedra-alta.json` ganha o mapa nas 35 visões. `scenario-7-days.json` conserva a referência v44. A expectativa de cada dia incorpora a grade do retrato `state-v45-week-scripted.json` da mesma semente. A V5F-T1 acrescenta à expectativa `map.outposts: []`, `ids.outpost: 0` e a versão 46. Assim compara por inteiro as ordens, os eventos e os sete estados produzidos pelo motor.
+Na V5E-T1, `view-seed-pedra-alta.json` ganha o mapa nas 35 visões. `scenario-7-days.json` conserva a referência v44. A expectativa de cada dia incorpora a grade do retrato `state-v45-week-scripted.json` da mesma semente. A V5F-T1 acrescenta à expectativa `map.outposts: []`, `ids.outpost: 0` e a versão 46. A V6A-T1 incorpora a versão 47, a regra desde o Ano 1, a Oferenda nula e o recorde ao fechar o ano. O golden da visão recebe somente `yearProgress` nos 35 momentos. Assim compara por inteiro as ordens, os eventos e os sete estados produzidos pelo motor.
 
 Mudar uma regra exige atualizar o golden correspondente e o GDD (GDD §18.3).
 

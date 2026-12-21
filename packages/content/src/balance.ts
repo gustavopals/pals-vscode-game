@@ -809,6 +809,7 @@ export type Balance = {
     readonly populationMax: number;
     readonly battlesWon: number;
     readonly expeditions: number;
+    readonly expeditionLimit: number;
     readonly cards: number;
     readonly siegeVictory: number;
     readonly siegeGlorious: number;
@@ -1481,6 +1482,7 @@ export const balance: Balance = {
     populationMax: 1,
     battlesWon: 10,
     expeditions: 5,
+    expeditionLimit: 12,
     cards: 1,
     siegeVictory: 100,
     siegeGlorious: 50,

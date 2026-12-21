@@ -38,7 +38,9 @@ export function createInitialState(seed: string, settings: GameCreationSettings)
   ) as Record<BuildingId, number>;
 
   return {
-    schemaVersion: 46,
+    schemaVersion: 47,
+    rules: { renown: 1 },
+    offering: null,
     vows: {
       year: 1,
       taken: [],

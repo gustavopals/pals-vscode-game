@@ -244,7 +244,9 @@ describe('postos avançados', () => {
   it('migra o v45 por adição e só aceita postos com identidade, hexágono e prazo coerentes', () => {
     expect(migrateState(v45, { timeScale: 1 })).toEqual({
       ...v45,
-      schemaVersion: 46,
+      schemaVersion: 47,
+      rules: { renown: 2 },
+      offering: null,
       migratedAtMs: v45.lastProcessedAt,
       ids: { ...v45.ids, outpost: 0 },
       map: { ...v45.map, outposts: [] },
@@ -300,9 +302,9 @@ describe('postos avançados', () => {
 
     const struck = advanceTo(sighted, raidAt);
     expect(struck.state.map.outposts).toEqual([
-      { id: 'outpost-1', hex: '1,0', status: 'active', readyAtMs: null },
-      { id: 'outpost-2', hex: '-2,1', status: 'active', readyAtMs: null },
-      { id: 'outpost-3', hex: mine, status: 'damaged', readyAtMs: null },
+      { id: 'outpost-1', hex: '1,0', status: 'active', name: null, readyAtMs: null },
+      { id: 'outpost-2', hex: '-2,1', status: 'active', name: null, readyAtMs: null },
+      { id: 'outpost-3', hex: mine, status: 'damaged', name: null, readyAtMs: null },
     ]);
     expect(struck.state.map.hexes[mine]!.fog).toBe('claimed');
     expect(netRates(struck.state).iron).toBe(0);
@@ -358,9 +360,9 @@ describe('postos avançados', () => {
     scheduleBreachingRaid(struck.state, raid2At, 'raid-breach-2');
     const struck2 = advanceTo(struck.state, raid2At);
     expect(struck2.state.map.outposts).toEqual([
-      { id: 'outpost-1', hex: '1,0', status: 'active', readyAtMs: null },
-      { id: 'outpost-2', hex: '-2,1', status: 'damaged', readyAtMs: null },
-      { id: 'outpost-3', hex: mine, status: 'damaged', readyAtMs: null },
+      { id: 'outpost-1', hex: '1,0', status: 'active', name: null, readyAtMs: null },
+      { id: 'outpost-2', hex: '-2,1', status: 'damaged', name: null, readyAtMs: null },
+      { id: 'outpost-3', hex: mine, status: 'damaged', name: null, readyAtMs: null },
     ]);
     expect(struck2.events.find((event) => event.type === 'outpostDamaged')).toMatchObject({
       data: { outpostId: 'outpost-2', hex: '-2,1' },
@@ -383,9 +385,9 @@ describe('postos avançados', () => {
 
     const orderA = buildPair('-2,1', '-1,-1');
     expect(orderA.state.map.outposts).toEqual([
-      { id: 'outpost-1', hex: '-2,1', status: 'damaged', readyAtMs: null },
-      { id: 'outpost-2', hex: '-1,-1', status: 'active', readyAtMs: null },
-      { id: 'outpost-3', hex: mine, status: 'building', readyAtMs: 2 * ready },
+      { id: 'outpost-1', hex: '-2,1', status: 'damaged', name: null, readyAtMs: null },
+      { id: 'outpost-2', hex: '-1,-1', status: 'active', name: null, readyAtMs: null },
+      { id: 'outpost-3', hex: mine, status: 'building', name: null, readyAtMs: 2 * ready },
     ]);
     expect(orderA.events.find((event) => event.type === 'outpostDamaged')?.data).toMatchObject({
       outpostId: 'outpost-1',
@@ -394,9 +396,9 @@ describe('postos avançados', () => {
 
     const orderB = buildPair('-1,-1', '-2,1');
     expect(orderB.state.map.outposts).toEqual([
-      { id: 'outpost-1', hex: '-1,-1', status: 'damaged', readyAtMs: null },
-      { id: 'outpost-2', hex: '-2,1', status: 'active', readyAtMs: null },
-      { id: 'outpost-3', hex: mine, status: 'building', readyAtMs: 2 * ready },
+      { id: 'outpost-1', hex: '-1,-1', status: 'damaged', name: null, readyAtMs: null },
+      { id: 'outpost-2', hex: '-2,1', status: 'active', name: null, readyAtMs: null },
+      { id: 'outpost-3', hex: mine, status: 'building', name: null, readyAtMs: 2 * ready },
     ]);
     expect(orderB.events.find((event) => event.type === 'outpostDamaged')?.data).toMatchObject({
       outpostId: 'outpost-1',
@@ -491,6 +493,7 @@ describe('postos avançados', () => {
       id: 'outpost-1',
       hex: mine,
       status: 'active',
+      name: null,
       readyAtMs: null,
     });
     expect(repaired.state.map.hexes[mine]!.fog).toBe('claimed');
@@ -551,8 +554,8 @@ describe('postos avançados', () => {
     const fell = advanceTo(fallState, fallState.siege!.atMs + 2 * HOUR);
     expect(fell.state.siege!.result).toBe('fall');
     expect(fell.state.map.outposts).toEqual([
-      { id: 'outpost-1', hex: '1,0', status: 'active', readyAtMs: null },
-      { id: 'outpost-2', hex: mine, status: 'damaged', readyAtMs: null },
+      { id: 'outpost-1', hex: '1,0', status: 'active', name: null, readyAtMs: null },
+      { id: 'outpost-2', hex: mine, status: 'damaged', name: null, readyAtMs: null },
     ]);
     expect(fell.events.find((event) => event.type === 'outpostDamaged')).toMatchObject({
       data: { outpostId: 'outpost-2', hex: mine },

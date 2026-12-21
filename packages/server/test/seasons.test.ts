@@ -107,6 +107,38 @@ describe('Temporadas no servidor (V5G-T1)', () => {
     clock.set(MONDAY_OPEN);
   });
 
+  it('preserva a conta da mesma Temporada quando o segundo feudo migra atrasado', async () => {
+    const first = await newPlayer(server, 'Ana');
+    const late = await newPlayer(server, 'Beto');
+    const a = (await joinSeason(server, first.token, 'Serra Alta')).body.game.id;
+    const b = (await joinSeason(server, late.token, 'Serra Baixa')).body.game.id;
+    // Ambos começaram na v46. O controle já fecha com a regra sem teto.
+    for (const id of [a, b])
+      await rewriteState(server, id, (state) => {
+        state.stats['chronicle:expeditions'] = 13;
+        state.rules.renown = 2;
+      });
+    await server.pool.query(
+      "update games set schema_version=46, state=jsonb_set(state - 'rules' - 'offering', '{schemaVersion}', '46') where id=$1",
+      [b],
+    );
+    clock.advance(56 * HOUR);
+    const close = async (id: string, player: typeof first) => {
+      await renew(server, player);
+      const result = await call<ViewResponse>(server, 'GET', `/games/${id}/view`, {
+        token: player.token,
+      });
+      expect(result.status).toBe(200);
+      const saved = await server.pool.query(
+        "select payload->'data' as data from game_events where game_id=$1 and kind='yearEnded'",
+        [id],
+      );
+      return YearEndedDataSchema.parse(saved.rows[0].data);
+    };
+    const closed = await close(a, first);
+    expect(closed.expeditions).toBe(13);
+    expect(await close(b, late)).toEqual(closed);
+  });
   it('exige autenticação nas rotas da Temporada', async () => {
     expect((await call(server, 'GET', '/seasons/current')).status).toBe(401);
     expect(
