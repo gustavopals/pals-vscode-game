@@ -1,4 +1,5 @@
-import { balance, scoringFeats, featRules, yearChronicleTexts, type FeatId } from '@lotg/content';
+import { balance, scoringFeats, featRules, yearChronicleTexts } from '@lotg/content';
+import { featView } from './featView';
 import type { CalendarDate } from './clock';
 import type { GameState, YearProgress } from './types';
 import { yearPopulationMax, yearStat } from './yearStats';
@@ -10,7 +11,7 @@ export function calculateYearScore(state: GameState, { year, season }: CalendarD
   const fromAutumn = season.id === 'autumn' || season.id === 'winter';
   const result = state.stats[`siegeResult:${year}`];
   const won = result === 1 || result === 2;
-  const achieved: Record<FeatId, boolean> = {
+  const achieved: Record<(typeof scoringFeats)[number]['id'], boolean> = {
     firstWinter: won,
     intactWall: result === 2,
     hordeKingslayer: fromAutumn && result !== undefined && yearStat(state, 'warlordsSlain') > 0,
@@ -54,26 +55,19 @@ export function calculateYearScore(state: GameState, { year, season }: CalendarD
   };
 }
 
-function nextFeat(state: GameState, fromAutumn: boolean): string | null {
-  if (!yearStat(state, 'heroesRescued') && state.guild.heroes.some((h) => h.status === 'captured'))
-    return renown.rescue;
-  if (!fromAutumn || !state.map.tiles.hordeFortress?.threatActive) return null;
-  const remaining = featRules.sabotagesPerYear - yearStat(state, 'sabotages');
-  if (remaining <= 0) return null;
-  return remaining === 1
-    ? renown.lastSabotage
-    : renown.sabotage.replace('{quantidade}', String(remaining));
-}
-
-export function yearProgress(state: GameState, date: CalendarDate): YearProgress {
+export function yearProgress(state: GameState, date: CalendarDate) {
   const { year } = date;
-  const { score, breakdown, fromAutumn } = calculateYearScore(state, date);
+  const { score, breakdown, fromAutumn, earned } = calculateYearScore(state, date);
+  const { feats, nextFeat } = featView(state, year, earned, fromAutumn);
   return {
-    year,
-    score,
-    breakdown,
-    previousScore: year === 1 ? null : (state.stats.yearScore ?? null),
-    record: state.stats.renownRecord ?? null,
-    nextFeat: nextFeat(state, fromAutumn),
+    feats,
+    yearProgress: {
+      year,
+      score,
+      breakdown,
+      previousScore: year === 1 ? null : (state.stats.yearScore ?? null),
+      record: state.stats.renownRecord ?? null,
+      nextFeat,
+    },
   };
 }

@@ -655,7 +655,9 @@
   "cardsDrawn:masonsMeal": 1,
   "cardsAnswered": 3,
   "chronicle:cards": 3,
+  "streak:wordGiven": 3,
   "cardsDrawn:collapsedWell": 1,
-  "cardsDrawn:woundedStranger": 1
+  "cardsDrawn:woundedStranger": 1,
+  "house:wordGiven": 1
  }
 }

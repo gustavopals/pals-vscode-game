@@ -24,6 +24,7 @@ describe('os avisos do Retorno com a guerra (V4H-T4.1)', () => {
     'hordeAlerted',
     'armyReturned',
     'yearEnded',
+    'featEarned',
   ] as const)('%s informa em Todas, respeita o silêncio e não vira alarme essencial', (type) => {
     const event = gameEvent(1, type, 'Uma notícia da ausência.');
     expect(decideNotifications(input([event])).show).toEqual([event]);
@@ -33,12 +34,18 @@ describe('os avisos do Retorno com a guerra (V4H-T4.1)', () => {
     expect(isEssential(event)).toBe(false);
   });
 
-  it('a Crônica do Ano tem ícone próprio e respeita a cota dos informativos', () => {
+  it('a Crônica do Ano e os Feitos têm ícone próprio e respeitam a cota dos informativos', () => {
     const ended = gameEvent(1, 'yearEnded');
     expect(eventIcon(ended)).toBe('book');
     const out = decideNotifications(input([ended], { history: [100, 200, 300] }));
     expect(out.show).toEqual([]);
     expect(out.badge).toBe(1);
+
+    const feat = gameEvent(2, 'featEarned', 'Os escribas registram um novo Feito: Cartógrafo.');
+    expect(eventIcon(feat)).toBe('star-full');
+    const capped = decideNotifications(input([feat], { history: [100, 200, 300] }));
+    expect(capped.show).toEqual([]);
+    expect(capped.badge).toBe(1);
   });
 
   it('a Queda continua alarme, à frente da forja e do fechamento anual', () => {

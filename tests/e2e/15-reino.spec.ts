@@ -168,7 +168,10 @@ test.describe('Reino', () => {
   });
 });
 
-test('Renome abre no Reino em 390 px', async ({ context, world }) => {
+test('Renome e Feitos abrem no Reino em 390 px, teclado e modo discreto', async ({
+  context,
+  world,
+}) => {
   const page = await world.open(context);
   await playNow(page);
   await palette(page, 'Reino: estatísticas');
@@ -178,5 +181,12 @@ test('Renome abre no Reino em 390 px', async ({ context, world }) => {
   await expect(row).toBeHidden();
   await panel.locator('summary').filter({ hasText: 'Renome do Ano 1' }).click();
   await expect(row).toBeVisible();
+  await panel.locator('summary').filter({ hasText: 'Feitos' }).press('Enter');
+  await expect(panel.getByText('Cartógrafo', { exact: true })).toBeVisible();
+  await expect(panel.getByText('Por Um Fio')).toHaveCount(0);
+  expect(await overflow(page)).toEqual({ page: 0, content: 0 });
+
+  await palette(page, 'modo discreto');
+  await expect(panel.getByText('Cartógrafo', { exact: true })).toBeVisible();
   expect(await overflow(page)).toEqual({ page: 0, content: 0 });
 });

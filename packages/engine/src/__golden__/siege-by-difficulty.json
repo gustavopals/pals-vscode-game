@@ -785,6 +785,17 @@
               "waves": 3,
               "deaths": 0
             }
+          },
+          {
+            "type": "featEarned",
+            "atMs": 597600000,
+            "text": "Os escribas de Pedra Alta registram um novo Feito no ano 1: Rei de Ferro.",
+            "data": {
+              "year": 1,
+              "id": "ironKing",
+              "label": "Rei de Ferro",
+              "section": "Outros Feitos"
+            }
           }
         ],
         "wall": {

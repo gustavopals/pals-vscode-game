@@ -2905,8 +2905,18 @@ export type YearProgress = {
   nextFeat: string | null;
 };
 
+export type FeatView = {
+  id: string;
+  label: string;
+  description: string;
+  scope: 'year' | 'house';
+  earned: boolean;
+  progress?: { current: number; total: number } | undefined;
+};
+
 /** Tudo que a interface exibe, já calculado. A UI só formata números (GDD §14.5). */
 export type ViewState = {
+  feats?: { catalog: FeatView[]; highlights: string[] } | undefined;
   yearProgress?: YearProgress | undefined;
   map: {
     radius: number;

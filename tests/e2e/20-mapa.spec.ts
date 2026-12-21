@@ -45,6 +45,7 @@ test.describe('20 · Aba Mapa (V5E-T3)', () => {
 
     const mapSvg = page.locator('svg.hex-map-svg');
     await expect(mapSvg).toBeVisible();
+    await expect(page.locator('.map-known-lands')).toContainText('Terras conhecidas: 4 de 37');
     await expect(mapSvg.locator('g[data-hex]')).toHaveCount(91);
     // CSP: nenhum atributo style dentro do SVG.
     await expect(mapSvg.locator('[style]')).toHaveCount(0);

@@ -647,6 +647,7 @@
  },
  "stats": {
   "chronicle:populationMax": 12,
+  "chronicle:scarcity": 1,
   "cardsDrawn": 1,
   "cardsDrawn:springSeeds": 1
  }

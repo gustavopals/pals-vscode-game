@@ -1496,6 +1496,23 @@ const mapHexSchema = z.union([
 ]);
 
 export const ViewStateSchema = z.strictObject({
+  feats: z
+    .strictObject({
+      catalog: z.array(
+        z.strictObject({
+          id: z.string(),
+          label: z.string(),
+          description: z.string(),
+          scope: z.enum(['year', 'house']),
+          earned: z.boolean(),
+          progress: z
+            .strictObject({ current: z.int().nonnegative(), total: z.int().positive() })
+            .optional(),
+        }),
+      ),
+      highlights: z.array(z.string()).max(3),
+    })
+    .optional(),
   yearProgress: z
     .strictObject({
       year: z.int().positive(),

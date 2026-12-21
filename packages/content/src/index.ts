@@ -177,12 +177,13 @@ export { siegeTexts } from './siege';
 export {
   feats,
   scoringFeats,
+  collectionFeats,
   featRules,
   yearChronicleTexts,
   YearEndedDataSchema,
   type YearEndedData,
 } from './feats';
-export type { FeatId } from './feats';
+export type { FeatId, CollectionFeatId } from './feats';
 export {
   mapRules,
   terrains,

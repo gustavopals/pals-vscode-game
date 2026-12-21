@@ -43,6 +43,26 @@ export function YearChronicle(props: {
             : 'Cada ano encerrado reúne as estações, o Cerco, a pontuação e os Feitos. Anos sem registro de encerramento ficam indisponíveis.'}
         </p>
       </div>
+      {years.map((year) => {
+        const earnedFeats = props.events?.filter(
+          (event) => event.type === 'featEarned' && Number(event.data.year) === year,
+        );
+        if (!earnedFeats || earnedFeats.length === 0) return null;
+        const sectionLabel =
+          typeof earnedFeats[0]!.data.section === 'string' && earnedFeats[0]!.data.section !== ''
+            ? `${earnedFeats[0]!.data.section} · Ano ${year}`
+            : `Ano ${year}`;
+        return (
+          <section key={year} class="year-chronicle-feats" data-testid={`year-feats-${year}`}>
+            <h3>{sectionLabel}</h3>
+            <ul>
+              {earnedFeats.map((event) => (
+                <li key={event.seq}>{event.data.label}</li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
       {summaries.length === 0 ? null : (
         <div class="year-chronicle-legacy" data-testid="year-chronicle-legacy">
           {summaries.map((entry) => (

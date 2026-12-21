@@ -203,4 +203,54 @@ describe('Crônica do Ano no app', () => {
     expect(html).not.toContain('<img');
     expect(html).toContain('&lt;img');
   });
+
+  it('mostra a seção de Feitos novos do ano encerrado e deixa a Crônica antiga inalterada', () => {
+    const oldHtml = renderToString(
+      <ChronicleTab
+        document={{ status: 'ready', value: '# Crônica completa' }}
+        yearDocument={{ status: 'ready', value: markdown }}
+        selectedYear={1}
+        completedYears={[1]}
+        events={[]}
+        actions={{ run: () => {}, order: () => {}, playNow: () => {} }}
+      />,
+    );
+    expect(oldHtml).not.toContain('year-chronicle-feats');
+
+    const withCollection = renderToString(
+      <ChronicleTab
+        document={{ status: 'ready', value: '# Crônica completa' }}
+        yearDocument={{
+          status: 'ready',
+          value: `${markdown}\n## Outros Feitos\n\n- Os escribas registram um novo Feito no ano 1: Cartógrafo.\n`,
+        }}
+        selectedYear={1}
+        completedYears={[1]}
+        events={[
+          {
+            seq: 9,
+            at: '2026-12-21T12:00:00.000Z',
+            atMs: 1000,
+            type: 'featEarned',
+            text: 'Os escribas registram um novo Feito no ano 1: Cartógrafo.',
+            data: { year: 1, id: 'cartographer', label: 'Cartógrafo', section: 'Outros Feitos' },
+          },
+          {
+            seq: 10,
+            at: '2026-12-21T12:01:00.000Z',
+            atMs: 2000,
+            type: 'featEarned',
+            text: 'Os escribas registram um novo Feito no ano 2: Palavra Dada.',
+            data: { year: 2, id: 'wordGiven', label: 'Palavra Dada', section: 'Outros Feitos' },
+          },
+        ]}
+        actions={{ run: () => {}, order: () => {}, playNow: () => {} }}
+      />,
+    );
+    expect(withCollection).not.toMatch(/\sstyle=/i);
+    expect(withCollection).toContain('year-chronicle-feats');
+    expect(withCollection).toContain('Outros Feitos · Ano 1');
+    expect(withCollection).toContain('<li>Cartógrafo</li>');
+    expect(withCollection).not.toContain('Palavra Dada');
+  });
 });

@@ -71,6 +71,7 @@ describe('Ranking e Crônicas da Temporada (V5G-T2)', () => {
     const firstJoin = await join(first.token, 'Vigia do Norte');
     // Mais um Feito em cada partida. O motor registra o Feito e a pontuação no fecho real.
     await rewriteState(server, firstJoin.game.id, (state) => {
+      for (const hex of Object.values(state.map.hexes)) hex.fog = 'explored';
       state.stats['chronicle:heroesRescued'] = 1;
     });
     clock.set(new Date(Date.parse(MONDAY) + 1_000).toISOString());
@@ -125,6 +126,15 @@ describe('Ranking e Crônicas da Temporada (V5G-T2)', () => {
     );
     const ended = YearEndedDataSchema.parse(rows[0]?.data);
     expect(ended.feats).toContain('rescue');
+    expect(ended.feats).not.toContain('cartographer');
+    expect(
+      (
+        await server.pool.query(
+          "select seq from game_events where game_id = $1 and kind = 'featEarned' and payload -> 'data' ->> 'id' = 'cartographer'",
+          [firstJoin.game.id],
+        )
+      ).rows,
+    ).toHaveLength(1);
     const after = await call<LeaderboardResponse>(server, 'GET', path, { token: first.token });
     expect(after.status).toBe(200);
     expect(after.headers['cache-control']).toBe('private, no-store');

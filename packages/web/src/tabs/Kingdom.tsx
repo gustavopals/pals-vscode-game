@@ -136,6 +136,7 @@ function Mine(props: { stats: StatsResponse; actions: Actions }) {
  * estatísticas do próprio jogador, com a posição dele. O Renome vem da visão do feudo ativo.
  */
 export function KingdomTab(props: {
+  feats?: ViewState['feats'];
   yearProgress?: ViewState['yearProgress'];
   stats: Loadable<StatsResponse>;
   signedIn: boolean;
@@ -149,6 +150,31 @@ export function KingdomTab(props: {
         <Icon name="graph" /> Reino
       </h1>
       <p class="lead">Os feudos de todo o reino, lado a lado.</p>
+      {props.signedIn && props.feats && (
+        <details class="feats-panel">
+          <summary>Feitos</summary>
+          {[true, false].map((earned) => {
+            const items = props.feats!.catalog.filter((feat) => feat.earned === earned);
+            return (
+              items.length > 0 && (
+                <section key={String(earned)} class="feats-group">
+                  <h3>{earned ? 'Conquistados' : 'Por conquistar'}</h3>
+                  <ul class="feats-list">
+                    {items.map((feat) => (
+                      <li key={feat.id} class="feat-item">
+                        <strong>{feat.label}</strong> ·{' '}
+                        {feat.scope === 'year' ? 'do ano' : 'da casa'}
+                        {feat.progress && ` · ${feat.progress.current} de ${feat.progress.total}`}
+                        <p class="muted">{feat.description}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )
+            );
+          })}
+        </details>
+      )}
       {props.signedIn && yearProgress && (
         <details class="renown">
           <summary>

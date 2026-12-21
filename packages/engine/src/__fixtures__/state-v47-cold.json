@@ -1177,6 +1177,7 @@
   "chronicle:rehearsal:right:back:shieldbearer": 0,
   "chronicle:rehearsal:right:back:militia": 0,
   "seasonsSurvived:autumn": 1,
-  "cardsDrawn:hordeDeserter": 1
+  "cardsDrawn:hordeDeserter": 1,
+  "chronicle:scarcity": 1
  }
 }

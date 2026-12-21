@@ -1,3 +1,4 @@
+import { recordMoraleDay } from './feats';
 import {
   balance,
   chronicleTemplates,
@@ -38,6 +39,7 @@ import type { GameEvent, GameState } from './types';
  */
 export function turnMorale(draft: GameState, atMs: number, events: GameEvent[]): void {
   recalculate(draft, atMs, events);
+  recordMoraleDay(draft, atMs, events);
   drawArrival(draft, atMs, events);
   drawDeparture(draft, atMs, events);
   desertFromFamine(draft, atMs, events);

@@ -388,6 +388,7 @@ export function MapTab(props: {
   const selectedHex =
     activeKey === null ? undefined : map.hexes.find((hex) => hexKey(hex.q, hex.r) === activeKey);
   const threats = activeThreatSites(view);
+  const knownLands = view.feats?.catalog.find((feat) => feat.id === 'cartographer')?.progress;
 
   return (
     <div class="panel map-panel">
@@ -412,6 +413,11 @@ export function MapTab(props: {
             Use as setas para percorrer os hexágonos e Enter para abrir a ficha.
           </p>
         </div>
+        {knownLands && (
+          <p class="map-known-lands">
+            Terras conhecidas: {knownLands.current} de {knownLands.total}
+          </p>
+        )}
         {map.hexes.length === 0 ? (
           <p class="muted">O mapa do feudo ainda não está disponível nesta visão.</p>
         ) : (

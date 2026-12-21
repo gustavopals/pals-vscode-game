@@ -1582,6 +1582,115 @@
       "slots": 0,
       "items": []
     },
+    "feats": {
+      "catalog": [
+        {
+          "id": "firstWinter",
+          "label": "Primeiro Inverno",
+          "description": "Sobreviver ao Cerco do Inverno.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "intactWall",
+          "label": "Muralha Intacta",
+          "description": "Conquistar uma Vitória Gloriosa.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "hordeKingslayer",
+          "label": "Regicida da Horda",
+          "description": "Derrotar o Senhor da Guerra.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "feint",
+          "label": "A Finta",
+          "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "saboteur",
+          "label": "Sabotador",
+          "description": "Enviar três sabotagens no mesmo ano.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "rescue",
+          "label": "Resgate",
+          "description": "Recuperar um herói capturado.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "cartographer",
+          "label": "Cartógrafo",
+          "description": "Explore ou reivindique todas as terras até a distância 3 do feudo.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 1,
+            "total": 37
+          }
+        },
+        {
+          "id": "fullGranary",
+          "label": "Celeiro Cheio",
+          "description": "Feche um ano inteiro sem fome nem frio.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "belovedLord",
+          "label": "Senhor Amado",
+          "description": "Mantenha a moral em 80 ou mais por 12 dias de jogo seguidos.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 12
+          }
+        },
+        {
+          "id": "ironKing",
+          "label": "Rei de Ferro",
+          "description": "Vença o Cerco na dificuldade Rei de Ferro.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "wordGiven",
+          "label": "Palavra Dada",
+          "description": "Responda a 3 cartas seguidas sem deixar nenhuma expirar.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        },
+        {
+          "id": "noStepBack",
+          "label": "Nenhum Passo Atrás",
+          "description": "Repila 3 incursões seguidas.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        }
+      ],
+      "highlights": [
+        "cartographer",
+        "belovedLord",
+        "wordGiven"
+      ]
+    },
     "yearProgress": {
       "year": 1,
       "score": 5,
@@ -1605,7 +1714,7 @@
       ],
       "previousScore": null,
       "record": null,
-      "nextFeat": null
+      "nextFeat": "Próximo Feito: Cartógrafo (1 de 37)."
     },
     "vows": {
       "offer": [
@@ -3434,6 +3543,115 @@
       "slots": 0,
       "items": []
     },
+    "feats": {
+      "catalog": [
+        {
+          "id": "firstWinter",
+          "label": "Primeiro Inverno",
+          "description": "Sobreviver ao Cerco do Inverno.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "intactWall",
+          "label": "Muralha Intacta",
+          "description": "Conquistar uma Vitória Gloriosa.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "hordeKingslayer",
+          "label": "Regicida da Horda",
+          "description": "Derrotar o Senhor da Guerra.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "feint",
+          "label": "A Finta",
+          "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "saboteur",
+          "label": "Sabotador",
+          "description": "Enviar três sabotagens no mesmo ano.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "rescue",
+          "label": "Resgate",
+          "description": "Recuperar um herói capturado.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "cartographer",
+          "label": "Cartógrafo",
+          "description": "Explore ou reivindique todas as terras até a distância 3 do feudo.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 1,
+            "total": 37
+          }
+        },
+        {
+          "id": "fullGranary",
+          "label": "Celeiro Cheio",
+          "description": "Feche um ano inteiro sem fome nem frio.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "belovedLord",
+          "label": "Senhor Amado",
+          "description": "Mantenha a moral em 80 ou mais por 12 dias de jogo seguidos.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 12
+          }
+        },
+        {
+          "id": "ironKing",
+          "label": "Rei de Ferro",
+          "description": "Vença o Cerco na dificuldade Rei de Ferro.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "wordGiven",
+          "label": "Palavra Dada",
+          "description": "Responda a 3 cartas seguidas sem deixar nenhuma expirar.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        },
+        {
+          "id": "noStepBack",
+          "label": "Nenhum Passo Atrás",
+          "description": "Repila 3 incursões seguidas.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        }
+      ],
+      "highlights": [
+        "cartographer",
+        "belovedLord",
+        "wordGiven"
+      ]
+    },
     "yearProgress": {
       "year": 1,
       "score": 5,
@@ -3457,7 +3675,7 @@
       ],
       "previousScore": null,
       "record": null,
-      "nextFeat": null
+      "nextFeat": "Próximo Feito: Cartógrafo (1 de 37)."
     },
     "vows": {
       "offer": [
@@ -5323,6 +5541,115 @@
       "slots": 0,
       "items": []
     },
+    "feats": {
+      "catalog": [
+        {
+          "id": "firstWinter",
+          "label": "Primeiro Inverno",
+          "description": "Sobreviver ao Cerco do Inverno.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "intactWall",
+          "label": "Muralha Intacta",
+          "description": "Conquistar uma Vitória Gloriosa.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "hordeKingslayer",
+          "label": "Regicida da Horda",
+          "description": "Derrotar o Senhor da Guerra.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "feint",
+          "label": "A Finta",
+          "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "saboteur",
+          "label": "Sabotador",
+          "description": "Enviar três sabotagens no mesmo ano.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "rescue",
+          "label": "Resgate",
+          "description": "Recuperar um herói capturado.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "cartographer",
+          "label": "Cartógrafo",
+          "description": "Explore ou reivindique todas as terras até a distância 3 do feudo.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 1,
+            "total": 37
+          }
+        },
+        {
+          "id": "fullGranary",
+          "label": "Celeiro Cheio",
+          "description": "Feche um ano inteiro sem fome nem frio.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "belovedLord",
+          "label": "Senhor Amado",
+          "description": "Mantenha a moral em 80 ou mais por 12 dias de jogo seguidos.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 12
+          }
+        },
+        {
+          "id": "ironKing",
+          "label": "Rei de Ferro",
+          "description": "Vença o Cerco na dificuldade Rei de Ferro.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "wordGiven",
+          "label": "Palavra Dada",
+          "description": "Responda a 3 cartas seguidas sem deixar nenhuma expirar.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        },
+        {
+          "id": "noStepBack",
+          "label": "Nenhum Passo Atrás",
+          "description": "Repila 3 incursões seguidas.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        }
+      ],
+      "highlights": [
+        "cartographer",
+        "belovedLord",
+        "wordGiven"
+      ]
+    },
     "yearProgress": {
       "year": 1,
       "score": 8,
@@ -5346,7 +5673,7 @@
       ],
       "previousScore": null,
       "record": null,
-      "nextFeat": null
+      "nextFeat": "Próximo Feito: Cartógrafo (1 de 37)."
     },
     "vows": {
       "offer": [
@@ -7442,6 +7769,115 @@
       "slots": 0,
       "items": []
     },
+    "feats": {
+      "catalog": [
+        {
+          "id": "firstWinter",
+          "label": "Primeiro Inverno",
+          "description": "Sobreviver ao Cerco do Inverno.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "intactWall",
+          "label": "Muralha Intacta",
+          "description": "Conquistar uma Vitória Gloriosa.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "hordeKingslayer",
+          "label": "Regicida da Horda",
+          "description": "Derrotar o Senhor da Guerra.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "feint",
+          "label": "A Finta",
+          "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "saboteur",
+          "label": "Sabotador",
+          "description": "Enviar três sabotagens no mesmo ano.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "rescue",
+          "label": "Resgate",
+          "description": "Recuperar um herói capturado.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "cartographer",
+          "label": "Cartógrafo",
+          "description": "Explore ou reivindique todas as terras até a distância 3 do feudo.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 1,
+            "total": 37
+          }
+        },
+        {
+          "id": "fullGranary",
+          "label": "Celeiro Cheio",
+          "description": "Feche um ano inteiro sem fome nem frio.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "belovedLord",
+          "label": "Senhor Amado",
+          "description": "Mantenha a moral em 80 ou mais por 12 dias de jogo seguidos.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 12
+          }
+        },
+        {
+          "id": "ironKing",
+          "label": "Rei de Ferro",
+          "description": "Vença o Cerco na dificuldade Rei de Ferro.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "wordGiven",
+          "label": "Palavra Dada",
+          "description": "Responda a 3 cartas seguidas sem deixar nenhuma expirar.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        },
+        {
+          "id": "noStepBack",
+          "label": "Nenhum Passo Atrás",
+          "description": "Repila 3 incursões seguidas.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        }
+      ],
+      "highlights": [
+        "cartographer",
+        "belovedLord",
+        "wordGiven"
+      ]
+    },
     "yearProgress": {
       "year": 1,
       "score": 18,
@@ -7465,7 +7901,7 @@
       ],
       "previousScore": null,
       "record": null,
-      "nextFeat": null
+      "nextFeat": "Próximo Feito: Cartógrafo (1 de 37)."
     },
     "vows": {
       "offer": [],
@@ -9535,6 +9971,119 @@
       "slots": 0,
       "items": []
     },
+    "feats": {
+      "catalog": [
+        {
+          "id": "firstWinter",
+          "label": "Primeiro Inverno",
+          "description": "Sobreviver ao Cerco do Inverno.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "intactWall",
+          "label": "Muralha Intacta",
+          "description": "Conquistar uma Vitória Gloriosa.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "hordeKingslayer",
+          "label": "Regicida da Horda",
+          "description": "Derrotar o Senhor da Guerra.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "feint",
+          "label": "A Finta",
+          "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "saboteur",
+          "label": "Sabotador",
+          "description": "Enviar três sabotagens no mesmo ano.",
+          "scope": "year",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        },
+        {
+          "id": "rescue",
+          "label": "Resgate",
+          "description": "Recuperar um herói capturado.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "cartographer",
+          "label": "Cartógrafo",
+          "description": "Explore ou reivindique todas as terras até a distância 3 do feudo.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 1,
+            "total": 37
+          }
+        },
+        {
+          "id": "fullGranary",
+          "label": "Celeiro Cheio",
+          "description": "Feche um ano inteiro sem fome nem frio.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "belovedLord",
+          "label": "Senhor Amado",
+          "description": "Mantenha a moral em 80 ou mais por 12 dias de jogo seguidos.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 12
+          }
+        },
+        {
+          "id": "ironKing",
+          "label": "Rei de Ferro",
+          "description": "Vença o Cerco na dificuldade Rei de Ferro.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "wordGiven",
+          "label": "Palavra Dada",
+          "description": "Responda a 3 cartas seguidas sem deixar nenhuma expirar.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        },
+        {
+          "id": "noStepBack",
+          "label": "Nenhum Passo Atrás",
+          "description": "Repila 3 incursões seguidas.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        }
+      ],
+      "highlights": [
+        "cartographer",
+        "saboteur",
+        "belovedLord"
+      ]
+    },
     "yearProgress": {
       "year": 1,
       "score": 18,
@@ -9558,7 +10107,7 @@
       ],
       "previousScore": null,
       "record": null,
-      "nextFeat": "Faltam 3 sabotagens para o Feito Sabotador."
+      "nextFeat": "Próximo Feito: Cartógrafo (1 de 37)."
     },
     "vows": {
       "offer": [],
@@ -11840,6 +12389,115 @@
       "slots": 0,
       "items": []
     },
+    "feats": {
+      "catalog": [
+        {
+          "id": "firstWinter",
+          "label": "Primeiro Inverno",
+          "description": "Sobreviver ao Cerco do Inverno.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "intactWall",
+          "label": "Muralha Intacta",
+          "description": "Conquistar uma Vitória Gloriosa.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "hordeKingslayer",
+          "label": "Regicida da Horda",
+          "description": "Derrotar o Senhor da Guerra.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "feint",
+          "label": "A Finta",
+          "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "saboteur",
+          "label": "Sabotador",
+          "description": "Enviar três sabotagens no mesmo ano.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "rescue",
+          "label": "Resgate",
+          "description": "Recuperar um herói capturado.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "cartographer",
+          "label": "Cartógrafo",
+          "description": "Explore ou reivindique todas as terras até a distância 3 do feudo.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 1,
+            "total": 37
+          }
+        },
+        {
+          "id": "fullGranary",
+          "label": "Celeiro Cheio",
+          "description": "Feche um ano inteiro sem fome nem frio.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "belovedLord",
+          "label": "Senhor Amado",
+          "description": "Mantenha a moral em 80 ou mais por 12 dias de jogo seguidos.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 12
+          }
+        },
+        {
+          "id": "ironKing",
+          "label": "Rei de Ferro",
+          "description": "Vença o Cerco na dificuldade Rei de Ferro.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "wordGiven",
+          "label": "Palavra Dada",
+          "description": "Responda a 3 cartas seguidas sem deixar nenhuma expirar.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        },
+        {
+          "id": "noStepBack",
+          "label": "Nenhum Passo Atrás",
+          "description": "Repila 3 incursões seguidas.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        }
+      ],
+      "highlights": [
+        "cartographer",
+        "belovedLord",
+        "wordGiven"
+      ]
+    },
     "yearProgress": {
       "year": 1,
       "score": 20,
@@ -11863,7 +12521,7 @@
       ],
       "previousScore": null,
       "record": null,
-      "nextFeat": null
+      "nextFeat": "Próximo Feito: Cartógrafo (1 de 37)."
     },
     "vows": {
       "offer": [],
@@ -13944,6 +14602,115 @@
       "slots": 0,
       "items": []
     },
+    "feats": {
+      "catalog": [
+        {
+          "id": "firstWinter",
+          "label": "Primeiro Inverno",
+          "description": "Sobreviver ao Cerco do Inverno.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "intactWall",
+          "label": "Muralha Intacta",
+          "description": "Conquistar uma Vitória Gloriosa.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "hordeKingslayer",
+          "label": "Regicida da Horda",
+          "description": "Derrotar o Senhor da Guerra.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "feint",
+          "label": "A Finta",
+          "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "saboteur",
+          "label": "Sabotador",
+          "description": "Enviar três sabotagens no mesmo ano.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "rescue",
+          "label": "Resgate",
+          "description": "Recuperar um herói capturado.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "cartographer",
+          "label": "Cartógrafo",
+          "description": "Explore ou reivindique todas as terras até a distância 3 do feudo.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 1,
+            "total": 37
+          }
+        },
+        {
+          "id": "fullGranary",
+          "label": "Celeiro Cheio",
+          "description": "Feche um ano inteiro sem fome nem frio.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "belovedLord",
+          "label": "Senhor Amado",
+          "description": "Mantenha a moral em 80 ou mais por 12 dias de jogo seguidos.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 12
+          }
+        },
+        {
+          "id": "ironKing",
+          "label": "Rei de Ferro",
+          "description": "Vença o Cerco na dificuldade Rei de Ferro.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "wordGiven",
+          "label": "Palavra Dada",
+          "description": "Responda a 3 cartas seguidas sem deixar nenhuma expirar.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        },
+        {
+          "id": "noStepBack",
+          "label": "Nenhum Passo Atrás",
+          "description": "Repila 3 incursões seguidas.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        }
+      ],
+      "highlights": [
+        "cartographer",
+        "belovedLord",
+        "wordGiven"
+      ]
+    },
     "yearProgress": {
       "year": 1,
       "score": 12,
@@ -13967,7 +14734,7 @@
       ],
       "previousScore": null,
       "record": null,
-      "nextFeat": null
+      "nextFeat": "Próximo Feito: Cartógrafo (1 de 37)."
     },
     "vows": {
       "offer": [],
@@ -16044,6 +16811,115 @@
       "slots": 0,
       "items": []
     },
+    "feats": {
+      "catalog": [
+        {
+          "id": "firstWinter",
+          "label": "Primeiro Inverno",
+          "description": "Sobreviver ao Cerco do Inverno.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "intactWall",
+          "label": "Muralha Intacta",
+          "description": "Conquistar uma Vitória Gloriosa.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "hordeKingslayer",
+          "label": "Regicida da Horda",
+          "description": "Derrotar o Senhor da Guerra.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "feint",
+          "label": "A Finta",
+          "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "saboteur",
+          "label": "Sabotador",
+          "description": "Enviar três sabotagens no mesmo ano.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "rescue",
+          "label": "Resgate",
+          "description": "Recuperar um herói capturado.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "cartographer",
+          "label": "Cartógrafo",
+          "description": "Explore ou reivindique todas as terras até a distância 3 do feudo.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 1,
+            "total": 37
+          }
+        },
+        {
+          "id": "fullGranary",
+          "label": "Celeiro Cheio",
+          "description": "Feche um ano inteiro sem fome nem frio.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "belovedLord",
+          "label": "Senhor Amado",
+          "description": "Mantenha a moral em 80 ou mais por 12 dias de jogo seguidos.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 12
+          }
+        },
+        {
+          "id": "ironKing",
+          "label": "Rei de Ferro",
+          "description": "Vença o Cerco na dificuldade Rei de Ferro.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "wordGiven",
+          "label": "Palavra Dada",
+          "description": "Responda a 3 cartas seguidas sem deixar nenhuma expirar.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        },
+        {
+          "id": "noStepBack",
+          "label": "Nenhum Passo Atrás",
+          "description": "Repila 3 incursões seguidas.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        }
+      ],
+      "highlights": [
+        "cartographer",
+        "belovedLord",
+        "wordGiven"
+      ]
+    },
     "yearProgress": {
       "year": 1,
       "score": 3,
@@ -16067,7 +16943,7 @@
       ],
       "previousScore": null,
       "record": null,
-      "nextFeat": null
+      "nextFeat": "Próximo Feito: Cartógrafo (1 de 37)."
     },
     "vows": {
       "offer": [],
@@ -18135,6 +19011,115 @@
       "slots": 0,
       "items": []
     },
+    "feats": {
+      "catalog": [
+        {
+          "id": "firstWinter",
+          "label": "Primeiro Inverno",
+          "description": "Sobreviver ao Cerco do Inverno.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "intactWall",
+          "label": "Muralha Intacta",
+          "description": "Conquistar uma Vitória Gloriosa.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "hordeKingslayer",
+          "label": "Regicida da Horda",
+          "description": "Derrotar o Senhor da Guerra.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "feint",
+          "label": "A Finta",
+          "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "saboteur",
+          "label": "Sabotador",
+          "description": "Enviar três sabotagens no mesmo ano.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "rescue",
+          "label": "Resgate",
+          "description": "Recuperar um herói capturado.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "cartographer",
+          "label": "Cartógrafo",
+          "description": "Explore ou reivindique todas as terras até a distância 3 do feudo.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 1,
+            "total": 37
+          }
+        },
+        {
+          "id": "fullGranary",
+          "label": "Celeiro Cheio",
+          "description": "Feche um ano inteiro sem fome nem frio.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "belovedLord",
+          "label": "Senhor Amado",
+          "description": "Mantenha a moral em 80 ou mais por 12 dias de jogo seguidos.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 3,
+            "total": 12
+          }
+        },
+        {
+          "id": "ironKing",
+          "label": "Rei de Ferro",
+          "description": "Vença o Cerco na dificuldade Rei de Ferro.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "wordGiven",
+          "label": "Palavra Dada",
+          "description": "Responda a 3 cartas seguidas sem deixar nenhuma expirar.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        },
+        {
+          "id": "noStepBack",
+          "label": "Nenhum Passo Atrás",
+          "description": "Repila 3 incursões seguidas.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        }
+      ],
+      "highlights": [
+        "belovedLord",
+        "cartographer",
+        "wordGiven"
+      ]
+    },
     "yearProgress": {
       "year": 1,
       "score": 23,
@@ -18158,7 +19143,7 @@
       ],
       "previousScore": null,
       "record": null,
-      "nextFeat": null
+      "nextFeat": "Próximo Feito: Senhor Amado (3 de 12)."
     },
     "vows": {
       "offer": [],
@@ -20324,6 +21309,115 @@
       "slots": 0,
       "items": []
     },
+    "feats": {
+      "catalog": [
+        {
+          "id": "firstWinter",
+          "label": "Primeiro Inverno",
+          "description": "Sobreviver ao Cerco do Inverno.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "intactWall",
+          "label": "Muralha Intacta",
+          "description": "Conquistar uma Vitória Gloriosa.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "hordeKingslayer",
+          "label": "Regicida da Horda",
+          "description": "Derrotar o Senhor da Guerra.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "feint",
+          "label": "A Finta",
+          "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "saboteur",
+          "label": "Sabotador",
+          "description": "Enviar três sabotagens no mesmo ano.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "rescue",
+          "label": "Resgate",
+          "description": "Recuperar um herói capturado.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "cartographer",
+          "label": "Cartógrafo",
+          "description": "Explore ou reivindique todas as terras até a distância 3 do feudo.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 1,
+            "total": 37
+          }
+        },
+        {
+          "id": "fullGranary",
+          "label": "Celeiro Cheio",
+          "description": "Feche um ano inteiro sem fome nem frio.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "belovedLord",
+          "label": "Senhor Amado",
+          "description": "Mantenha a moral em 80 ou mais por 12 dias de jogo seguidos.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 12
+          }
+        },
+        {
+          "id": "ironKing",
+          "label": "Rei de Ferro",
+          "description": "Vença o Cerco na dificuldade Rei de Ferro.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "wordGiven",
+          "label": "Palavra Dada",
+          "description": "Responda a 3 cartas seguidas sem deixar nenhuma expirar.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 2,
+            "total": 3
+          }
+        },
+        {
+          "id": "noStepBack",
+          "label": "Nenhum Passo Atrás",
+          "description": "Repila 3 incursões seguidas.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        }
+      ],
+      "highlights": [
+        "wordGiven",
+        "cartographer",
+        "belovedLord"
+      ]
+    },
     "yearProgress": {
       "year": 1,
       "score": 7,
@@ -20347,7 +21441,7 @@
       ],
       "previousScore": null,
       "record": null,
-      "nextFeat": null
+      "nextFeat": "Próximo Feito: Palavra Dada (2 de 3)."
     },
     "vows": {
       "offer": [
@@ -22521,6 +23615,115 @@
       "slots": 0,
       "items": []
     },
+    "feats": {
+      "catalog": [
+        {
+          "id": "firstWinter",
+          "label": "Primeiro Inverno",
+          "description": "Sobreviver ao Cerco do Inverno.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "intactWall",
+          "label": "Muralha Intacta",
+          "description": "Conquistar uma Vitória Gloriosa.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "hordeKingslayer",
+          "label": "Regicida da Horda",
+          "description": "Derrotar o Senhor da Guerra.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "feint",
+          "label": "A Finta",
+          "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "saboteur",
+          "label": "Sabotador",
+          "description": "Enviar três sabotagens no mesmo ano.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "rescue",
+          "label": "Resgate",
+          "description": "Recuperar um herói capturado.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "cartographer",
+          "label": "Cartógrafo",
+          "description": "Explore ou reivindique todas as terras até a distância 3 do feudo.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 1,
+            "total": 37
+          }
+        },
+        {
+          "id": "fullGranary",
+          "label": "Celeiro Cheio",
+          "description": "Feche um ano inteiro sem fome nem frio.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "belovedLord",
+          "label": "Senhor Amado",
+          "description": "Mantenha a moral em 80 ou mais por 12 dias de jogo seguidos.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 12
+          }
+        },
+        {
+          "id": "ironKing",
+          "label": "Rei de Ferro",
+          "description": "Vença o Cerco na dificuldade Rei de Ferro.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "wordGiven",
+          "label": "Palavra Dada",
+          "description": "Responda a 3 cartas seguidas sem deixar nenhuma expirar.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 2,
+            "total": 3
+          }
+        },
+        {
+          "id": "noStepBack",
+          "label": "Nenhum Passo Atrás",
+          "description": "Repila 3 incursões seguidas.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        }
+      ],
+      "highlights": [
+        "wordGiven",
+        "cartographer",
+        "belovedLord"
+      ]
+    },
     "yearProgress": {
       "year": 1,
       "score": 7,
@@ -22544,7 +23747,7 @@
       ],
       "previousScore": null,
       "record": null,
-      "nextFeat": null
+      "nextFeat": "Próximo Feito: Palavra Dada (2 de 3)."
     },
     "vows": {
       "offer": [
@@ -24675,6 +25878,119 @@
       "slots": 0,
       "items": []
     },
+    "feats": {
+      "catalog": [
+        {
+          "id": "firstWinter",
+          "label": "Primeiro Inverno",
+          "description": "Sobreviver ao Cerco do Inverno.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "intactWall",
+          "label": "Muralha Intacta",
+          "description": "Conquistar uma Vitória Gloriosa.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "hordeKingslayer",
+          "label": "Regicida da Horda",
+          "description": "Derrotar o Senhor da Guerra.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "feint",
+          "label": "A Finta",
+          "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "saboteur",
+          "label": "Sabotador",
+          "description": "Enviar três sabotagens no mesmo ano.",
+          "scope": "year",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        },
+        {
+          "id": "rescue",
+          "label": "Resgate",
+          "description": "Recuperar um herói capturado.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "cartographer",
+          "label": "Cartógrafo",
+          "description": "Explore ou reivindique todas as terras até a distância 3 do feudo.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 1,
+            "total": 37
+          }
+        },
+        {
+          "id": "fullGranary",
+          "label": "Celeiro Cheio",
+          "description": "Feche um ano inteiro sem fome nem frio.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "belovedLord",
+          "label": "Senhor Amado",
+          "description": "Mantenha a moral em 80 ou mais por 12 dias de jogo seguidos.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 12
+          }
+        },
+        {
+          "id": "ironKing",
+          "label": "Rei de Ferro",
+          "description": "Vença o Cerco na dificuldade Rei de Ferro.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "wordGiven",
+          "label": "Palavra Dada",
+          "description": "Responda a 3 cartas seguidas sem deixar nenhuma expirar.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        },
+        {
+          "id": "noStepBack",
+          "label": "Nenhum Passo Atrás",
+          "description": "Repila 3 incursões seguidas.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        }
+      ],
+      "highlights": [
+        "cartographer",
+        "saboteur",
+        "belovedLord"
+      ]
+    },
     "yearProgress": {
       "year": 1,
       "score": 12,
@@ -24698,7 +26014,7 @@
       ],
       "previousScore": null,
       "record": null,
-      "nextFeat": "Faltam 3 sabotagens para o Feito Sabotador."
+      "nextFeat": "Próximo Feito: Cartógrafo (1 de 37)."
     },
     "vows": {
       "offer": [],
@@ -26859,6 +28175,119 @@
       "slots": 0,
       "items": []
     },
+    "feats": {
+      "catalog": [
+        {
+          "id": "firstWinter",
+          "label": "Primeiro Inverno",
+          "description": "Sobreviver ao Cerco do Inverno.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "intactWall",
+          "label": "Muralha Intacta",
+          "description": "Conquistar uma Vitória Gloriosa.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "hordeKingslayer",
+          "label": "Regicida da Horda",
+          "description": "Derrotar o Senhor da Guerra.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "feint",
+          "label": "A Finta",
+          "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "saboteur",
+          "label": "Sabotador",
+          "description": "Enviar três sabotagens no mesmo ano.",
+          "scope": "year",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        },
+        {
+          "id": "rescue",
+          "label": "Resgate",
+          "description": "Recuperar um herói capturado.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "cartographer",
+          "label": "Cartógrafo",
+          "description": "Explore ou reivindique todas as terras até a distância 3 do feudo.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 1,
+            "total": 37
+          }
+        },
+        {
+          "id": "fullGranary",
+          "label": "Celeiro Cheio",
+          "description": "Feche um ano inteiro sem fome nem frio.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "belovedLord",
+          "label": "Senhor Amado",
+          "description": "Mantenha a moral em 80 ou mais por 12 dias de jogo seguidos.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 12
+          }
+        },
+        {
+          "id": "ironKing",
+          "label": "Rei de Ferro",
+          "description": "Vença o Cerco na dificuldade Rei de Ferro.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "wordGiven",
+          "label": "Palavra Dada",
+          "description": "Responda a 3 cartas seguidas sem deixar nenhuma expirar.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        },
+        {
+          "id": "noStepBack",
+          "label": "Nenhum Passo Atrás",
+          "description": "Repila 3 incursões seguidas.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        }
+      ],
+      "highlights": [
+        "cartographer",
+        "saboteur",
+        "belovedLord"
+      ]
+    },
     "yearProgress": {
       "year": 1,
       "score": 12,
@@ -26882,7 +28311,7 @@
       ],
       "previousScore": null,
       "record": null,
-      "nextFeat": "Faltam 3 sabotagens para o Feito Sabotador."
+      "nextFeat": "Próximo Feito: Cartógrafo (1 de 37)."
     },
     "vows": {
       "offer": [],
@@ -29044,6 +30473,119 @@
       "slots": 0,
       "items": []
     },
+    "feats": {
+      "catalog": [
+        {
+          "id": "firstWinter",
+          "label": "Primeiro Inverno",
+          "description": "Sobreviver ao Cerco do Inverno.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "intactWall",
+          "label": "Muralha Intacta",
+          "description": "Conquistar uma Vitória Gloriosa.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "hordeKingslayer",
+          "label": "Regicida da Horda",
+          "description": "Derrotar o Senhor da Guerra.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "feint",
+          "label": "A Finta",
+          "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "saboteur",
+          "label": "Sabotador",
+          "description": "Enviar três sabotagens no mesmo ano.",
+          "scope": "year",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        },
+        {
+          "id": "rescue",
+          "label": "Resgate",
+          "description": "Recuperar um herói capturado.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "cartographer",
+          "label": "Cartógrafo",
+          "description": "Explore ou reivindique todas as terras até a distância 3 do feudo.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 1,
+            "total": 37
+          }
+        },
+        {
+          "id": "fullGranary",
+          "label": "Celeiro Cheio",
+          "description": "Feche um ano inteiro sem fome nem frio.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "belovedLord",
+          "label": "Senhor Amado",
+          "description": "Mantenha a moral em 80 ou mais por 12 dias de jogo seguidos.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 12
+          }
+        },
+        {
+          "id": "ironKing",
+          "label": "Rei de Ferro",
+          "description": "Vença o Cerco na dificuldade Rei de Ferro.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "wordGiven",
+          "label": "Palavra Dada",
+          "description": "Responda a 3 cartas seguidas sem deixar nenhuma expirar.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        },
+        {
+          "id": "noStepBack",
+          "label": "Nenhum Passo Atrás",
+          "description": "Repila 3 incursões seguidas.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        }
+      ],
+      "highlights": [
+        "cartographer",
+        "saboteur",
+        "belovedLord"
+      ]
+    },
     "yearProgress": {
       "year": 1,
       "score": 12,
@@ -29067,7 +30609,7 @@
       ],
       "previousScore": null,
       "record": null,
-      "nextFeat": "Faltam 3 sabotagens para o Feito Sabotador."
+      "nextFeat": "Próximo Feito: Cartógrafo (1 de 37)."
     },
     "vows": {
       "offer": [],
@@ -31287,6 +32829,119 @@
       "slots": 0,
       "items": []
     },
+    "feats": {
+      "catalog": [
+        {
+          "id": "firstWinter",
+          "label": "Primeiro Inverno",
+          "description": "Sobreviver ao Cerco do Inverno.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "intactWall",
+          "label": "Muralha Intacta",
+          "description": "Conquistar uma Vitória Gloriosa.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "hordeKingslayer",
+          "label": "Regicida da Horda",
+          "description": "Derrotar o Senhor da Guerra.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "feint",
+          "label": "A Finta",
+          "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "saboteur",
+          "label": "Sabotador",
+          "description": "Enviar três sabotagens no mesmo ano.",
+          "scope": "year",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        },
+        {
+          "id": "rescue",
+          "label": "Resgate",
+          "description": "Recuperar um herói capturado.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "cartographer",
+          "label": "Cartógrafo",
+          "description": "Explore ou reivindique todas as terras até a distância 3 do feudo.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 1,
+            "total": 37
+          }
+        },
+        {
+          "id": "fullGranary",
+          "label": "Celeiro Cheio",
+          "description": "Feche um ano inteiro sem fome nem frio.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "belovedLord",
+          "label": "Senhor Amado",
+          "description": "Mantenha a moral em 80 ou mais por 12 dias de jogo seguidos.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 12
+          }
+        },
+        {
+          "id": "ironKing",
+          "label": "Rei de Ferro",
+          "description": "Vença o Cerco na dificuldade Rei de Ferro.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "wordGiven",
+          "label": "Palavra Dada",
+          "description": "Responda a 3 cartas seguidas sem deixar nenhuma expirar.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        },
+        {
+          "id": "noStepBack",
+          "label": "Nenhum Passo Atrás",
+          "description": "Repila 3 incursões seguidas.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        }
+      ],
+      "highlights": [
+        "cartographer",
+        "saboteur",
+        "belovedLord"
+      ]
+    },
     "yearProgress": {
       "year": 1,
       "score": 12,
@@ -31310,7 +32965,7 @@
       ],
       "previousScore": null,
       "record": null,
-      "nextFeat": "Faltam 3 sabotagens para o Feito Sabotador."
+      "nextFeat": "Próximo Feito: Cartógrafo (1 de 37)."
     },
     "vows": {
       "offer": [],
@@ -33469,6 +35124,115 @@
       "slots": 0,
       "items": []
     },
+    "feats": {
+      "catalog": [
+        {
+          "id": "firstWinter",
+          "label": "Primeiro Inverno",
+          "description": "Sobreviver ao Cerco do Inverno.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "intactWall",
+          "label": "Muralha Intacta",
+          "description": "Conquistar uma Vitória Gloriosa.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "hordeKingslayer",
+          "label": "Regicida da Horda",
+          "description": "Derrotar o Senhor da Guerra.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "feint",
+          "label": "A Finta",
+          "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "saboteur",
+          "label": "Sabotador",
+          "description": "Enviar três sabotagens no mesmo ano.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "rescue",
+          "label": "Resgate",
+          "description": "Recuperar um herói capturado.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "cartographer",
+          "label": "Cartógrafo",
+          "description": "Explore ou reivindique todas as terras até a distância 3 do feudo.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 1,
+            "total": 37
+          }
+        },
+        {
+          "id": "fullGranary",
+          "label": "Celeiro Cheio",
+          "description": "Feche um ano inteiro sem fome nem frio.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "belovedLord",
+          "label": "Senhor Amado",
+          "description": "Mantenha a moral em 80 ou mais por 12 dias de jogo seguidos.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 12
+          }
+        },
+        {
+          "id": "ironKing",
+          "label": "Rei de Ferro",
+          "description": "Vença o Cerco na dificuldade Rei de Ferro.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "wordGiven",
+          "label": "Palavra Dada",
+          "description": "Responda a 3 cartas seguidas sem deixar nenhuma expirar.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 1,
+            "total": 3
+          }
+        },
+        {
+          "id": "noStepBack",
+          "label": "Nenhum Passo Atrás",
+          "description": "Repila 3 incursões seguidas.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        }
+      ],
+      "highlights": [
+        "wordGiven",
+        "cartographer",
+        "belovedLord"
+      ]
+    },
     "yearProgress": {
       "year": 1,
       "score": 15,
@@ -33492,7 +35256,7 @@
       ],
       "previousScore": null,
       "record": null,
-      "nextFeat": null
+      "nextFeat": "Próximo Feito: Palavra Dada (1 de 3)."
     },
     "vows": {
       "offer": [],
@@ -35494,6 +37258,115 @@
       "slots": 0,
       "items": []
     },
+    "feats": {
+      "catalog": [
+        {
+          "id": "firstWinter",
+          "label": "Primeiro Inverno",
+          "description": "Sobreviver ao Cerco do Inverno.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "intactWall",
+          "label": "Muralha Intacta",
+          "description": "Conquistar uma Vitória Gloriosa.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "hordeKingslayer",
+          "label": "Regicida da Horda",
+          "description": "Derrotar o Senhor da Guerra.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "feint",
+          "label": "A Finta",
+          "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "saboteur",
+          "label": "Sabotador",
+          "description": "Enviar três sabotagens no mesmo ano.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "rescue",
+          "label": "Resgate",
+          "description": "Recuperar um herói capturado.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "cartographer",
+          "label": "Cartógrafo",
+          "description": "Explore ou reivindique todas as terras até a distância 3 do feudo.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 1,
+            "total": 37
+          }
+        },
+        {
+          "id": "fullGranary",
+          "label": "Celeiro Cheio",
+          "description": "Feche um ano inteiro sem fome nem frio.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "belovedLord",
+          "label": "Senhor Amado",
+          "description": "Mantenha a moral em 80 ou mais por 12 dias de jogo seguidos.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 12
+          }
+        },
+        {
+          "id": "ironKing",
+          "label": "Rei de Ferro",
+          "description": "Vença o Cerco na dificuldade Rei de Ferro.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "wordGiven",
+          "label": "Palavra Dada",
+          "description": "Responda a 3 cartas seguidas sem deixar nenhuma expirar.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        },
+        {
+          "id": "noStepBack",
+          "label": "Nenhum Passo Atrás",
+          "description": "Repila 3 incursões seguidas.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        }
+      ],
+      "highlights": [
+        "cartographer",
+        "belovedLord",
+        "wordGiven"
+      ]
+    },
     "yearProgress": {
       "year": 1,
       "score": 5,
@@ -35517,7 +37390,7 @@
       ],
       "previousScore": null,
       "record": null,
-      "nextFeat": null
+      "nextFeat": "Próximo Feito: Cartógrafo (1 de 37)."
     },
     "vows": {
       "offer": [
@@ -37528,6 +39401,115 @@
       "slots": 0,
       "items": []
     },
+    "feats": {
+      "catalog": [
+        {
+          "id": "firstWinter",
+          "label": "Primeiro Inverno",
+          "description": "Sobreviver ao Cerco do Inverno.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "intactWall",
+          "label": "Muralha Intacta",
+          "description": "Conquistar uma Vitória Gloriosa.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "hordeKingslayer",
+          "label": "Regicida da Horda",
+          "description": "Derrotar o Senhor da Guerra.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "feint",
+          "label": "A Finta",
+          "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "saboteur",
+          "label": "Sabotador",
+          "description": "Enviar três sabotagens no mesmo ano.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "rescue",
+          "label": "Resgate",
+          "description": "Recuperar um herói capturado.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "cartographer",
+          "label": "Cartógrafo",
+          "description": "Explore ou reivindique todas as terras até a distância 3 do feudo.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 1,
+            "total": 37
+          }
+        },
+        {
+          "id": "fullGranary",
+          "label": "Celeiro Cheio",
+          "description": "Feche um ano inteiro sem fome nem frio.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "belovedLord",
+          "label": "Senhor Amado",
+          "description": "Mantenha a moral em 80 ou mais por 12 dias de jogo seguidos.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 12
+          }
+        },
+        {
+          "id": "ironKing",
+          "label": "Rei de Ferro",
+          "description": "Vença o Cerco na dificuldade Rei de Ferro.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "wordGiven",
+          "label": "Palavra Dada",
+          "description": "Responda a 3 cartas seguidas sem deixar nenhuma expirar.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        },
+        {
+          "id": "noStepBack",
+          "label": "Nenhum Passo Atrás",
+          "description": "Repila 3 incursões seguidas.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        }
+      ],
+      "highlights": [
+        "cartographer",
+        "belovedLord",
+        "wordGiven"
+      ]
+    },
     "yearProgress": {
       "year": 1,
       "score": 6,
@@ -37551,7 +39533,7 @@
       ],
       "previousScore": null,
       "record": null,
-      "nextFeat": null
+      "nextFeat": "Próximo Feito: Cartógrafo (1 de 37)."
     },
     "vows": {
       "offer": [],
@@ -39417,6 +41399,115 @@
       "slots": 0,
       "items": []
     },
+    "feats": {
+      "catalog": [
+        {
+          "id": "firstWinter",
+          "label": "Primeiro Inverno",
+          "description": "Sobreviver ao Cerco do Inverno.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "intactWall",
+          "label": "Muralha Intacta",
+          "description": "Conquistar uma Vitória Gloriosa.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "hordeKingslayer",
+          "label": "Regicida da Horda",
+          "description": "Derrotar o Senhor da Guerra.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "feint",
+          "label": "A Finta",
+          "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "saboteur",
+          "label": "Sabotador",
+          "description": "Enviar três sabotagens no mesmo ano.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "rescue",
+          "label": "Resgate",
+          "description": "Recuperar um herói capturado.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "cartographer",
+          "label": "Cartógrafo",
+          "description": "Explore ou reivindique todas as terras até a distância 3 do feudo.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 1,
+            "total": 37
+          }
+        },
+        {
+          "id": "fullGranary",
+          "label": "Celeiro Cheio",
+          "description": "Feche um ano inteiro sem fome nem frio.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "belovedLord",
+          "label": "Senhor Amado",
+          "description": "Mantenha a moral em 80 ou mais por 12 dias de jogo seguidos.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 12
+          }
+        },
+        {
+          "id": "ironKing",
+          "label": "Rei de Ferro",
+          "description": "Vença o Cerco na dificuldade Rei de Ferro.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "wordGiven",
+          "label": "Palavra Dada",
+          "description": "Responda a 3 cartas seguidas sem deixar nenhuma expirar.",
+          "scope": "house",
+          "earned": true,
+          "progress": {
+            "current": 3,
+            "total": 3
+          }
+        },
+        {
+          "id": "noStepBack",
+          "label": "Nenhum Passo Atrás",
+          "description": "Repila 3 incursões seguidas.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        }
+      ],
+      "highlights": [
+        "cartographer",
+        "belovedLord",
+        "noStepBack"
+      ]
+    },
     "yearProgress": {
       "year": 1,
       "score": 8,
@@ -39440,7 +41531,7 @@
       ],
       "previousScore": null,
       "record": null,
-      "nextFeat": null
+      "nextFeat": "Próximo Feito: Cartógrafo (1 de 37)."
     },
     "vows": {
       "offer": [],
@@ -41588,6 +43679,115 @@
       "slots": 0,
       "items": []
     },
+    "feats": {
+      "catalog": [
+        {
+          "id": "firstWinter",
+          "label": "Primeiro Inverno",
+          "description": "Sobreviver ao Cerco do Inverno.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "intactWall",
+          "label": "Muralha Intacta",
+          "description": "Conquistar uma Vitória Gloriosa.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "hordeKingslayer",
+          "label": "Regicida da Horda",
+          "description": "Derrotar o Senhor da Guerra.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "feint",
+          "label": "A Finta",
+          "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "saboteur",
+          "label": "Sabotador",
+          "description": "Enviar três sabotagens no mesmo ano.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "rescue",
+          "label": "Resgate",
+          "description": "Recuperar um herói capturado.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "cartographer",
+          "label": "Cartógrafo",
+          "description": "Explore ou reivindique todas as terras até a distância 3 do feudo.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 1,
+            "total": 37
+          }
+        },
+        {
+          "id": "fullGranary",
+          "label": "Celeiro Cheio",
+          "description": "Feche um ano inteiro sem fome nem frio.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "belovedLord",
+          "label": "Senhor Amado",
+          "description": "Mantenha a moral em 80 ou mais por 12 dias de jogo seguidos.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 12
+          }
+        },
+        {
+          "id": "ironKing",
+          "label": "Rei de Ferro",
+          "description": "Vença o Cerco na dificuldade Rei de Ferro.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "wordGiven",
+          "label": "Palavra Dada",
+          "description": "Responda a 3 cartas seguidas sem deixar nenhuma expirar.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        },
+        {
+          "id": "noStepBack",
+          "label": "Nenhum Passo Atrás",
+          "description": "Repila 3 incursões seguidas.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        }
+      ],
+      "highlights": [
+        "cartographer",
+        "belovedLord",
+        "wordGiven"
+      ]
+    },
     "yearProgress": {
       "year": 1,
       "score": 5,
@@ -41611,7 +43811,7 @@
       ],
       "previousScore": null,
       "record": null,
-      "nextFeat": null
+      "nextFeat": "Próximo Feito: Cartógrafo (1 de 37)."
     },
     "vows": {
       "offer": [
@@ -43849,6 +46049,115 @@
       "slots": 0,
       "items": []
     },
+    "feats": {
+      "catalog": [
+        {
+          "id": "firstWinter",
+          "label": "Primeiro Inverno",
+          "description": "Sobreviver ao Cerco do Inverno.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "intactWall",
+          "label": "Muralha Intacta",
+          "description": "Conquistar uma Vitória Gloriosa.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "hordeKingslayer",
+          "label": "Regicida da Horda",
+          "description": "Derrotar o Senhor da Guerra.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "feint",
+          "label": "A Finta",
+          "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "saboteur",
+          "label": "Sabotador",
+          "description": "Enviar três sabotagens no mesmo ano.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "rescue",
+          "label": "Resgate",
+          "description": "Recuperar um herói capturado.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "cartographer",
+          "label": "Cartógrafo",
+          "description": "Explore ou reivindique todas as terras até a distância 3 do feudo.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 1,
+            "total": 37
+          }
+        },
+        {
+          "id": "fullGranary",
+          "label": "Celeiro Cheio",
+          "description": "Feche um ano inteiro sem fome nem frio.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "belovedLord",
+          "label": "Senhor Amado",
+          "description": "Mantenha a moral em 80 ou mais por 12 dias de jogo seguidos.",
+          "scope": "house",
+          "earned": true,
+          "progress": {
+            "current": 12,
+            "total": 12
+          }
+        },
+        {
+          "id": "ironKing",
+          "label": "Rei de Ferro",
+          "description": "Vença o Cerco na dificuldade Rei de Ferro.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "wordGiven",
+          "label": "Palavra Dada",
+          "description": "Responda a 3 cartas seguidas sem deixar nenhuma expirar.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        },
+        {
+          "id": "noStepBack",
+          "label": "Nenhum Passo Atrás",
+          "description": "Repila 3 incursões seguidas.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        }
+      ],
+      "highlights": [
+        "cartographer",
+        "wordGiven",
+        "noStepBack"
+      ]
+    },
     "yearProgress": {
       "year": 1,
       "score": 7,
@@ -43872,7 +46181,7 @@
       ],
       "previousScore": null,
       "record": null,
-      "nextFeat": null
+      "nextFeat": "Próximo Feito: Cartógrafo (1 de 37)."
     },
     "vows": {
       "offer": [],
@@ -46217,6 +48526,115 @@
       "slots": 0,
       "items": []
     },
+    "feats": {
+      "catalog": [
+        {
+          "id": "firstWinter",
+          "label": "Primeiro Inverno",
+          "description": "Sobreviver ao Cerco do Inverno.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "intactWall",
+          "label": "Muralha Intacta",
+          "description": "Conquistar uma Vitória Gloriosa.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "hordeKingslayer",
+          "label": "Regicida da Horda",
+          "description": "Derrotar o Senhor da Guerra.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "feint",
+          "label": "A Finta",
+          "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "saboteur",
+          "label": "Sabotador",
+          "description": "Enviar três sabotagens no mesmo ano.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "rescue",
+          "label": "Resgate",
+          "description": "Recuperar um herói capturado.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "cartographer",
+          "label": "Cartógrafo",
+          "description": "Explore ou reivindique todas as terras até a distância 3 do feudo.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 1,
+            "total": 37
+          }
+        },
+        {
+          "id": "fullGranary",
+          "label": "Celeiro Cheio",
+          "description": "Feche um ano inteiro sem fome nem frio.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "belovedLord",
+          "label": "Senhor Amado",
+          "description": "Mantenha a moral em 80 ou mais por 12 dias de jogo seguidos.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 12
+          }
+        },
+        {
+          "id": "ironKing",
+          "label": "Rei de Ferro",
+          "description": "Vença o Cerco na dificuldade Rei de Ferro.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "wordGiven",
+          "label": "Palavra Dada",
+          "description": "Responda a 3 cartas seguidas sem deixar nenhuma expirar.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        },
+        {
+          "id": "noStepBack",
+          "label": "Nenhum Passo Atrás",
+          "description": "Repila 3 incursões seguidas.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        }
+      ],
+      "highlights": [
+        "cartographer",
+        "belovedLord",
+        "wordGiven"
+      ]
+    },
     "yearProgress": {
       "year": 1,
       "score": 10,
@@ -46240,7 +48658,7 @@
       ],
       "previousScore": null,
       "record": null,
-      "nextFeat": null
+      "nextFeat": "Próximo Feito: Cartógrafo (1 de 37)."
     },
     "vows": {
       "offer": [
@@ -48695,6 +51113,115 @@
       "slots": 0,
       "items": []
     },
+    "feats": {
+      "catalog": [
+        {
+          "id": "firstWinter",
+          "label": "Primeiro Inverno",
+          "description": "Sobreviver ao Cerco do Inverno.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "intactWall",
+          "label": "Muralha Intacta",
+          "description": "Conquistar uma Vitória Gloriosa.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "hordeKingslayer",
+          "label": "Regicida da Horda",
+          "description": "Derrotar o Senhor da Guerra.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "feint",
+          "label": "A Finta",
+          "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "saboteur",
+          "label": "Sabotador",
+          "description": "Enviar três sabotagens no mesmo ano.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "rescue",
+          "label": "Resgate",
+          "description": "Recuperar um herói capturado.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "cartographer",
+          "label": "Cartógrafo",
+          "description": "Explore ou reivindique todas as terras até a distância 3 do feudo.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 2,
+            "total": 37
+          }
+        },
+        {
+          "id": "fullGranary",
+          "label": "Celeiro Cheio",
+          "description": "Feche um ano inteiro sem fome nem frio.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "belovedLord",
+          "label": "Senhor Amado",
+          "description": "Mantenha a moral em 80 ou mais por 12 dias de jogo seguidos.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 12
+          }
+        },
+        {
+          "id": "ironKing",
+          "label": "Rei de Ferro",
+          "description": "Vença o Cerco na dificuldade Rei de Ferro.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "wordGiven",
+          "label": "Palavra Dada",
+          "description": "Responda a 3 cartas seguidas sem deixar nenhuma expirar.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        },
+        {
+          "id": "noStepBack",
+          "label": "Nenhum Passo Atrás",
+          "description": "Repila 3 incursões seguidas.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        }
+      ],
+      "highlights": [
+        "cartographer",
+        "belovedLord",
+        "wordGiven"
+      ]
+    },
     "yearProgress": {
       "year": 1,
       "score": 15,
@@ -48718,7 +51245,7 @@
       ],
       "previousScore": null,
       "record": null,
-      "nextFeat": null
+      "nextFeat": "Próximo Feito: Cartógrafo (2 de 37)."
     },
     "vows": {
       "offer": [],
@@ -51156,6 +53683,115 @@
       "slots": 0,
       "items": []
     },
+    "feats": {
+      "catalog": [
+        {
+          "id": "firstWinter",
+          "label": "Primeiro Inverno",
+          "description": "Sobreviver ao Cerco do Inverno.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "intactWall",
+          "label": "Muralha Intacta",
+          "description": "Conquistar uma Vitória Gloriosa.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "hordeKingslayer",
+          "label": "Regicida da Horda",
+          "description": "Derrotar o Senhor da Guerra.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "feint",
+          "label": "A Finta",
+          "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "saboteur",
+          "label": "Sabotador",
+          "description": "Enviar três sabotagens no mesmo ano.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "rescue",
+          "label": "Resgate",
+          "description": "Recuperar um herói capturado.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "cartographer",
+          "label": "Cartógrafo",
+          "description": "Explore ou reivindique todas as terras até a distância 3 do feudo.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 1,
+            "total": 37
+          }
+        },
+        {
+          "id": "fullGranary",
+          "label": "Celeiro Cheio",
+          "description": "Feche um ano inteiro sem fome nem frio.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "belovedLord",
+          "label": "Senhor Amado",
+          "description": "Mantenha a moral em 80 ou mais por 12 dias de jogo seguidos.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 12
+          }
+        },
+        {
+          "id": "ironKing",
+          "label": "Rei de Ferro",
+          "description": "Vença o Cerco na dificuldade Rei de Ferro.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "wordGiven",
+          "label": "Palavra Dada",
+          "description": "Responda a 3 cartas seguidas sem deixar nenhuma expirar.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        },
+        {
+          "id": "noStepBack",
+          "label": "Nenhum Passo Atrás",
+          "description": "Repila 3 incursões seguidas.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        }
+      ],
+      "highlights": [
+        "cartographer",
+        "belovedLord",
+        "wordGiven"
+      ]
+    },
     "yearProgress": {
       "year": 1,
       "score": 15,
@@ -51179,7 +53815,7 @@
       ],
       "previousScore": null,
       "record": null,
-      "nextFeat": null
+      "nextFeat": "Próximo Feito: Cartógrafo (1 de 37)."
     },
     "vows": {
       "offer": [],
@@ -53614,6 +56250,115 @@
       "slots": 0,
       "items": []
     },
+    "feats": {
+      "catalog": [
+        {
+          "id": "firstWinter",
+          "label": "Primeiro Inverno",
+          "description": "Sobreviver ao Cerco do Inverno.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "intactWall",
+          "label": "Muralha Intacta",
+          "description": "Conquistar uma Vitória Gloriosa.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "hordeKingslayer",
+          "label": "Regicida da Horda",
+          "description": "Derrotar o Senhor da Guerra.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "feint",
+          "label": "A Finta",
+          "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "saboteur",
+          "label": "Sabotador",
+          "description": "Enviar três sabotagens no mesmo ano.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "rescue",
+          "label": "Resgate",
+          "description": "Recuperar um herói capturado.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "cartographer",
+          "label": "Cartógrafo",
+          "description": "Explore ou reivindique todas as terras até a distância 3 do feudo.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 2,
+            "total": 37
+          }
+        },
+        {
+          "id": "fullGranary",
+          "label": "Celeiro Cheio",
+          "description": "Feche um ano inteiro sem fome nem frio.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "belovedLord",
+          "label": "Senhor Amado",
+          "description": "Mantenha a moral em 80 ou mais por 12 dias de jogo seguidos.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 12
+          }
+        },
+        {
+          "id": "ironKing",
+          "label": "Rei de Ferro",
+          "description": "Vença o Cerco na dificuldade Rei de Ferro.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "wordGiven",
+          "label": "Palavra Dada",
+          "description": "Responda a 3 cartas seguidas sem deixar nenhuma expirar.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        },
+        {
+          "id": "noStepBack",
+          "label": "Nenhum Passo Atrás",
+          "description": "Repila 3 incursões seguidas.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        }
+      ],
+      "highlights": [
+        "cartographer",
+        "belovedLord",
+        "wordGiven"
+      ]
+    },
     "yearProgress": {
       "year": 1,
       "score": 10,
@@ -53637,7 +56382,7 @@
       ],
       "previousScore": null,
       "record": null,
-      "nextFeat": null
+      "nextFeat": "Próximo Feito: Cartógrafo (2 de 37)."
     },
     "vows": {
       "offer": [
@@ -56288,6 +59033,119 @@
       "slots": 0,
       "items": []
     },
+    "feats": {
+      "catalog": [
+        {
+          "id": "firstWinter",
+          "label": "Primeiro Inverno",
+          "description": "Sobreviver ao Cerco do Inverno.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "intactWall",
+          "label": "Muralha Intacta",
+          "description": "Conquistar uma Vitória Gloriosa.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "hordeKingslayer",
+          "label": "Regicida da Horda",
+          "description": "Derrotar o Senhor da Guerra.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "feint",
+          "label": "A Finta",
+          "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "saboteur",
+          "label": "Sabotador",
+          "description": "Enviar três sabotagens no mesmo ano.",
+          "scope": "year",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        },
+        {
+          "id": "rescue",
+          "label": "Resgate",
+          "description": "Recuperar um herói capturado.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "cartographer",
+          "label": "Cartógrafo",
+          "description": "Explore ou reivindique todas as terras até a distância 3 do feudo.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 3,
+            "total": 37
+          }
+        },
+        {
+          "id": "fullGranary",
+          "label": "Celeiro Cheio",
+          "description": "Feche um ano inteiro sem fome nem frio.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "belovedLord",
+          "label": "Senhor Amado",
+          "description": "Mantenha a moral em 80 ou mais por 12 dias de jogo seguidos.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 12
+          }
+        },
+        {
+          "id": "ironKing",
+          "label": "Rei de Ferro",
+          "description": "Vença o Cerco na dificuldade Rei de Ferro.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "wordGiven",
+          "label": "Palavra Dada",
+          "description": "Responda a 3 cartas seguidas sem deixar nenhuma expirar.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        },
+        {
+          "id": "noStepBack",
+          "label": "Nenhum Passo Atrás",
+          "description": "Repila 3 incursões seguidas.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        }
+      ],
+      "highlights": [
+        "cartographer",
+        "saboteur",
+        "belovedLord"
+      ]
+    },
     "yearProgress": {
       "year": 1,
       "score": 10,
@@ -56311,7 +59169,7 @@
       ],
       "previousScore": null,
       "record": null,
-      "nextFeat": "Resgate um herói capturado para conquistar o Feito Resgate."
+      "nextFeat": "Próximo Feito: Cartógrafo (3 de 37)."
     },
     "vows": {
       "offer": [],
@@ -58801,6 +61659,115 @@
       "slots": 0,
       "items": []
     },
+    "feats": {
+      "catalog": [
+        {
+          "id": "firstWinter",
+          "label": "Primeiro Inverno",
+          "description": "Sobreviver ao Cerco do Inverno.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "intactWall",
+          "label": "Muralha Intacta",
+          "description": "Conquistar uma Vitória Gloriosa.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "hordeKingslayer",
+          "label": "Regicida da Horda",
+          "description": "Derrotar o Senhor da Guerra.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "feint",
+          "label": "A Finta",
+          "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "saboteur",
+          "label": "Sabotador",
+          "description": "Enviar três sabotagens no mesmo ano.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "rescue",
+          "label": "Resgate",
+          "description": "Recuperar um herói capturado.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "cartographer",
+          "label": "Cartógrafo",
+          "description": "Explore ou reivindique todas as terras até a distância 3 do feudo.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 2,
+            "total": 37
+          }
+        },
+        {
+          "id": "fullGranary",
+          "label": "Celeiro Cheio",
+          "description": "Feche um ano inteiro sem fome nem frio.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "belovedLord",
+          "label": "Senhor Amado",
+          "description": "Mantenha a moral em 80 ou mais por 12 dias de jogo seguidos.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 12
+          }
+        },
+        {
+          "id": "ironKing",
+          "label": "Rei de Ferro",
+          "description": "Vença o Cerco na dificuldade Rei de Ferro.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "wordGiven",
+          "label": "Palavra Dada",
+          "description": "Responda a 3 cartas seguidas sem deixar nenhuma expirar.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        },
+        {
+          "id": "noStepBack",
+          "label": "Nenhum Passo Atrás",
+          "description": "Repila 3 incursões seguidas.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        }
+      ],
+      "highlights": [
+        "cartographer",
+        "belovedLord",
+        "wordGiven"
+      ]
+    },
     "yearProgress": {
       "year": 1,
       "score": 10,
@@ -58824,7 +61791,7 @@
       ],
       "previousScore": null,
       "record": null,
-      "nextFeat": null
+      "nextFeat": "Próximo Feito: Cartógrafo (2 de 37)."
     },
     "vows": {
       "offer": [],
@@ -60999,6 +63966,115 @@
       "slots": 0,
       "items": []
     },
+    "feats": {
+      "catalog": [
+        {
+          "id": "firstWinter",
+          "label": "Primeiro Inverno",
+          "description": "Sobreviver ao Cerco do Inverno.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "intactWall",
+          "label": "Muralha Intacta",
+          "description": "Conquistar uma Vitória Gloriosa.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "hordeKingslayer",
+          "label": "Regicida da Horda",
+          "description": "Derrotar o Senhor da Guerra.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "feint",
+          "label": "A Finta",
+          "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "saboteur",
+          "label": "Sabotador",
+          "description": "Enviar três sabotagens no mesmo ano.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "rescue",
+          "label": "Resgate",
+          "description": "Recuperar um herói capturado.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "cartographer",
+          "label": "Cartógrafo",
+          "description": "Explore ou reivindique todas as terras até a distância 3 do feudo.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 1,
+            "total": 37
+          }
+        },
+        {
+          "id": "fullGranary",
+          "label": "Celeiro Cheio",
+          "description": "Feche um ano inteiro sem fome nem frio.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "belovedLord",
+          "label": "Senhor Amado",
+          "description": "Mantenha a moral em 80 ou mais por 12 dias de jogo seguidos.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 12
+          }
+        },
+        {
+          "id": "ironKing",
+          "label": "Rei de Ferro",
+          "description": "Vença o Cerco na dificuldade Rei de Ferro.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "wordGiven",
+          "label": "Palavra Dada",
+          "description": "Responda a 3 cartas seguidas sem deixar nenhuma expirar.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        },
+        {
+          "id": "noStepBack",
+          "label": "Nenhum Passo Atrás",
+          "description": "Repila 3 incursões seguidas.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        }
+      ],
+      "highlights": [
+        "cartographer",
+        "belovedLord",
+        "wordGiven"
+      ]
+    },
     "yearProgress": {
       "year": 1,
       "score": 5,
@@ -61022,7 +64098,7 @@
       ],
       "previousScore": null,
       "record": null,
-      "nextFeat": null
+      "nextFeat": "Próximo Feito: Cartógrafo (1 de 37)."
     },
     "vows": {
       "offer": [],
@@ -63174,6 +66250,119 @@
       "slots": 0,
       "items": []
     },
+    "feats": {
+      "catalog": [
+        {
+          "id": "firstWinter",
+          "label": "Primeiro Inverno",
+          "description": "Sobreviver ao Cerco do Inverno.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "intactWall",
+          "label": "Muralha Intacta",
+          "description": "Conquistar uma Vitória Gloriosa.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "hordeKingslayer",
+          "label": "Regicida da Horda",
+          "description": "Derrotar o Senhor da Guerra.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "feint",
+          "label": "A Finta",
+          "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "saboteur",
+          "label": "Sabotador",
+          "description": "Enviar três sabotagens no mesmo ano.",
+          "scope": "year",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        },
+        {
+          "id": "rescue",
+          "label": "Resgate",
+          "description": "Recuperar um herói capturado.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "cartographer",
+          "label": "Cartógrafo",
+          "description": "Explore ou reivindique todas as terras até a distância 3 do feudo.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 1,
+            "total": 37
+          }
+        },
+        {
+          "id": "fullGranary",
+          "label": "Celeiro Cheio",
+          "description": "Feche um ano inteiro sem fome nem frio.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "belovedLord",
+          "label": "Senhor Amado",
+          "description": "Mantenha a moral em 80 ou mais por 12 dias de jogo seguidos.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 12
+          }
+        },
+        {
+          "id": "ironKing",
+          "label": "Rei de Ferro",
+          "description": "Vença o Cerco na dificuldade Rei de Ferro.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "wordGiven",
+          "label": "Palavra Dada",
+          "description": "Responda a 3 cartas seguidas sem deixar nenhuma expirar.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        },
+        {
+          "id": "noStepBack",
+          "label": "Nenhum Passo Atrás",
+          "description": "Repila 3 incursões seguidas.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        }
+      ],
+      "highlights": [
+        "cartographer",
+        "saboteur",
+        "belovedLord"
+      ]
+    },
     "yearProgress": {
       "year": 1,
       "score": 5,
@@ -63197,7 +66386,7 @@
       ],
       "previousScore": null,
       "record": null,
-      "nextFeat": "Faltam 3 sabotagens para o Feito Sabotador."
+      "nextFeat": "Próximo Feito: Cartógrafo (1 de 37)."
     },
     "vows": {
       "offer": [],
@@ -65455,6 +68644,115 @@
       "slots": 0,
       "items": []
     },
+    "feats": {
+      "catalog": [
+        {
+          "id": "firstWinter",
+          "label": "Primeiro Inverno",
+          "description": "Sobreviver ao Cerco do Inverno.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "intactWall",
+          "label": "Muralha Intacta",
+          "description": "Conquistar uma Vitória Gloriosa.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "hordeKingslayer",
+          "label": "Regicida da Horda",
+          "description": "Derrotar o Senhor da Guerra.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "feint",
+          "label": "A Finta",
+          "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "saboteur",
+          "label": "Sabotador",
+          "description": "Enviar três sabotagens no mesmo ano.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "rescue",
+          "label": "Resgate",
+          "description": "Recuperar um herói capturado.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "cartographer",
+          "label": "Cartógrafo",
+          "description": "Explore ou reivindique todas as terras até a distância 3 do feudo.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 1,
+            "total": 37
+          }
+        },
+        {
+          "id": "fullGranary",
+          "label": "Celeiro Cheio",
+          "description": "Feche um ano inteiro sem fome nem frio.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "belovedLord",
+          "label": "Senhor Amado",
+          "description": "Mantenha a moral em 80 ou mais por 12 dias de jogo seguidos.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 12
+          }
+        },
+        {
+          "id": "ironKing",
+          "label": "Rei de Ferro",
+          "description": "Vença o Cerco na dificuldade Rei de Ferro.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "wordGiven",
+          "label": "Palavra Dada",
+          "description": "Responda a 3 cartas seguidas sem deixar nenhuma expirar.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        },
+        {
+          "id": "noStepBack",
+          "label": "Nenhum Passo Atrás",
+          "description": "Repila 3 incursões seguidas.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        }
+      ],
+      "highlights": [
+        "cartographer",
+        "belovedLord",
+        "wordGiven"
+      ]
+    },
     "yearProgress": {
       "year": 1,
       "score": 5,
@@ -65478,7 +68776,7 @@
       ],
       "previousScore": null,
       "record": null,
-      "nextFeat": null
+      "nextFeat": "Próximo Feito: Cartógrafo (1 de 37)."
     },
     "vows": {
       "offer": [],
@@ -67788,6 +71086,115 @@
       "slots": 0,
       "items": []
     },
+    "feats": {
+      "catalog": [
+        {
+          "id": "firstWinter",
+          "label": "Primeiro Inverno",
+          "description": "Sobreviver ao Cerco do Inverno.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "intactWall",
+          "label": "Muralha Intacta",
+          "description": "Conquistar uma Vitória Gloriosa.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "hordeKingslayer",
+          "label": "Regicida da Horda",
+          "description": "Derrotar o Senhor da Guerra.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "feint",
+          "label": "A Finta",
+          "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "saboteur",
+          "label": "Sabotador",
+          "description": "Enviar três sabotagens no mesmo ano.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "rescue",
+          "label": "Resgate",
+          "description": "Recuperar um herói capturado.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "cartographer",
+          "label": "Cartógrafo",
+          "description": "Explore ou reivindique todas as terras até a distância 3 do feudo.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 1,
+            "total": 37
+          }
+        },
+        {
+          "id": "fullGranary",
+          "label": "Celeiro Cheio",
+          "description": "Feche um ano inteiro sem fome nem frio.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "belovedLord",
+          "label": "Senhor Amado",
+          "description": "Mantenha a moral em 80 ou mais por 12 dias de jogo seguidos.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 12
+          }
+        },
+        {
+          "id": "ironKing",
+          "label": "Rei de Ferro",
+          "description": "Vença o Cerco na dificuldade Rei de Ferro.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "wordGiven",
+          "label": "Palavra Dada",
+          "description": "Responda a 3 cartas seguidas sem deixar nenhuma expirar.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        },
+        {
+          "id": "noStepBack",
+          "label": "Nenhum Passo Atrás",
+          "description": "Repila 3 incursões seguidas.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        }
+      ],
+      "highlights": [
+        "cartographer",
+        "belovedLord",
+        "wordGiven"
+      ]
+    },
     "yearProgress": {
       "year": 1,
       "score": 5,
@@ -67811,7 +71218,7 @@
       ],
       "previousScore": null,
       "record": null,
-      "nextFeat": null
+      "nextFeat": "Próximo Feito: Cartógrafo (1 de 37)."
     },
     "vows": {
       "offer": [],
@@ -69840,6 +73247,115 @@
       "slots": 0,
       "items": []
     },
+    "feats": {
+      "catalog": [
+        {
+          "id": "firstWinter",
+          "label": "Primeiro Inverno",
+          "description": "Sobreviver ao Cerco do Inverno.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "intactWall",
+          "label": "Muralha Intacta",
+          "description": "Conquistar uma Vitória Gloriosa.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "hordeKingslayer",
+          "label": "Regicida da Horda",
+          "description": "Derrotar o Senhor da Guerra.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "feint",
+          "label": "A Finta",
+          "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "saboteur",
+          "label": "Sabotador",
+          "description": "Enviar três sabotagens no mesmo ano.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "rescue",
+          "label": "Resgate",
+          "description": "Recuperar um herói capturado.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "cartographer",
+          "label": "Cartógrafo",
+          "description": "Explore ou reivindique todas as terras até a distância 3 do feudo.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 1,
+            "total": 37
+          }
+        },
+        {
+          "id": "fullGranary",
+          "label": "Celeiro Cheio",
+          "description": "Feche um ano inteiro sem fome nem frio.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "belovedLord",
+          "label": "Senhor Amado",
+          "description": "Mantenha a moral em 80 ou mais por 12 dias de jogo seguidos.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 12
+          }
+        },
+        {
+          "id": "ironKing",
+          "label": "Rei de Ferro",
+          "description": "Vença o Cerco na dificuldade Rei de Ferro.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "wordGiven",
+          "label": "Palavra Dada",
+          "description": "Responda a 3 cartas seguidas sem deixar nenhuma expirar.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        },
+        {
+          "id": "noStepBack",
+          "label": "Nenhum Passo Atrás",
+          "description": "Repila 3 incursões seguidas.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        }
+      ],
+      "highlights": [
+        "cartographer",
+        "belovedLord",
+        "wordGiven"
+      ]
+    },
     "yearProgress": {
       "year": 1,
       "score": 12,
@@ -69863,7 +73379,7 @@
       ],
       "previousScore": null,
       "record": null,
-      "nextFeat": null
+      "nextFeat": "Próximo Feito: Cartógrafo (1 de 37)."
     },
     "vows": {
       "offer": [],
@@ -71993,6 +75509,115 @@
       "slots": 0,
       "items": []
     },
+    "feats": {
+      "catalog": [
+        {
+          "id": "firstWinter",
+          "label": "Primeiro Inverno",
+          "description": "Sobreviver ao Cerco do Inverno.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "intactWall",
+          "label": "Muralha Intacta",
+          "description": "Conquistar uma Vitória Gloriosa.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "hordeKingslayer",
+          "label": "Regicida da Horda",
+          "description": "Derrotar o Senhor da Guerra.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "feint",
+          "label": "A Finta",
+          "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "saboteur",
+          "label": "Sabotador",
+          "description": "Enviar três sabotagens no mesmo ano.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "rescue",
+          "label": "Resgate",
+          "description": "Recuperar um herói capturado.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "cartographer",
+          "label": "Cartógrafo",
+          "description": "Explore ou reivindique todas as terras até a distância 3 do feudo.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 1,
+            "total": 37
+          }
+        },
+        {
+          "id": "fullGranary",
+          "label": "Celeiro Cheio",
+          "description": "Feche um ano inteiro sem fome nem frio.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "belovedLord",
+          "label": "Senhor Amado",
+          "description": "Mantenha a moral em 80 ou mais por 12 dias de jogo seguidos.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 12
+          }
+        },
+        {
+          "id": "ironKing",
+          "label": "Rei de Ferro",
+          "description": "Vença o Cerco na dificuldade Rei de Ferro.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "wordGiven",
+          "label": "Palavra Dada",
+          "description": "Responda a 3 cartas seguidas sem deixar nenhuma expirar.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        },
+        {
+          "id": "noStepBack",
+          "label": "Nenhum Passo Atrás",
+          "description": "Repila 3 incursões seguidas.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        }
+      ],
+      "highlights": [
+        "cartographer",
+        "belovedLord",
+        "wordGiven"
+      ]
+    },
     "yearProgress": {
       "year": 1,
       "score": 10,
@@ -72016,7 +75641,7 @@
       ],
       "previousScore": null,
       "record": null,
-      "nextFeat": null
+      "nextFeat": "Próximo Feito: Cartógrafo (1 de 37)."
     },
     "vows": {
       "offer": [],
@@ -74134,6 +77759,115 @@
       "slots": 0,
       "items": []
     },
+    "feats": {
+      "catalog": [
+        {
+          "id": "firstWinter",
+          "label": "Primeiro Inverno",
+          "description": "Sobreviver ao Cerco do Inverno.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "intactWall",
+          "label": "Muralha Intacta",
+          "description": "Conquistar uma Vitória Gloriosa.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "hordeKingslayer",
+          "label": "Regicida da Horda",
+          "description": "Derrotar o Senhor da Guerra.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "feint",
+          "label": "A Finta",
+          "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "saboteur",
+          "label": "Sabotador",
+          "description": "Enviar três sabotagens no mesmo ano.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "rescue",
+          "label": "Resgate",
+          "description": "Recuperar um herói capturado.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "cartographer",
+          "label": "Cartógrafo",
+          "description": "Explore ou reivindique todas as terras até a distância 3 do feudo.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 1,
+            "total": 37
+          }
+        },
+        {
+          "id": "fullGranary",
+          "label": "Celeiro Cheio",
+          "description": "Feche um ano inteiro sem fome nem frio.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "belovedLord",
+          "label": "Senhor Amado",
+          "description": "Mantenha a moral em 80 ou mais por 12 dias de jogo seguidos.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 12
+          }
+        },
+        {
+          "id": "ironKing",
+          "label": "Rei de Ferro",
+          "description": "Vença o Cerco na dificuldade Rei de Ferro.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "wordGiven",
+          "label": "Palavra Dada",
+          "description": "Responda a 3 cartas seguidas sem deixar nenhuma expirar.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        },
+        {
+          "id": "noStepBack",
+          "label": "Nenhum Passo Atrás",
+          "description": "Repila 3 incursões seguidas.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        }
+      ],
+      "highlights": [
+        "cartographer",
+        "belovedLord",
+        "wordGiven"
+      ]
+    },
     "yearProgress": {
       "year": 1,
       "score": 5,
@@ -74157,7 +77891,7 @@
       ],
       "previousScore": null,
       "record": null,
-      "nextFeat": null
+      "nextFeat": "Próximo Feito: Cartógrafo (1 de 37)."
     },
     "vows": {
       "offer": [
@@ -76252,6 +79986,115 @@
       "slots": 0,
       "items": []
     },
+    "feats": {
+      "catalog": [
+        {
+          "id": "firstWinter",
+          "label": "Primeiro Inverno",
+          "description": "Sobreviver ao Cerco do Inverno.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "intactWall",
+          "label": "Muralha Intacta",
+          "description": "Conquistar uma Vitória Gloriosa.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "hordeKingslayer",
+          "label": "Regicida da Horda",
+          "description": "Derrotar o Senhor da Guerra.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "feint",
+          "label": "A Finta",
+          "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "saboteur",
+          "label": "Sabotador",
+          "description": "Enviar três sabotagens no mesmo ano.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "rescue",
+          "label": "Resgate",
+          "description": "Recuperar um herói capturado.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "cartographer",
+          "label": "Cartógrafo",
+          "description": "Explore ou reivindique todas as terras até a distância 3 do feudo.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 1,
+            "total": 37
+          }
+        },
+        {
+          "id": "fullGranary",
+          "label": "Celeiro Cheio",
+          "description": "Feche um ano inteiro sem fome nem frio.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "belovedLord",
+          "label": "Senhor Amado",
+          "description": "Mantenha a moral em 80 ou mais por 12 dias de jogo seguidos.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 12
+          }
+        },
+        {
+          "id": "ironKing",
+          "label": "Rei de Ferro",
+          "description": "Vença o Cerco na dificuldade Rei de Ferro.",
+          "scope": "year",
+          "earned": false
+        },
+        {
+          "id": "wordGiven",
+          "label": "Palavra Dada",
+          "description": "Responda a 3 cartas seguidas sem deixar nenhuma expirar.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        },
+        {
+          "id": "noStepBack",
+          "label": "Nenhum Passo Atrás",
+          "description": "Repila 3 incursões seguidas.",
+          "scope": "house",
+          "earned": false,
+          "progress": {
+            "current": 0,
+            "total": 3
+          }
+        }
+      ],
+      "highlights": [
+        "cartographer",
+        "belovedLord",
+        "wordGiven"
+      ]
+    },
     "yearProgress": {
       "year": 1,
       "score": 5,
@@ -76275,7 +80118,7 @@
       ],
       "previousScore": null,
       "record": null,
-      "nextFeat": null
+      "nextFeat": "Próximo Feito: Cartógrafo (1 de 37)."
     },
     "vows": {
       "offer": [

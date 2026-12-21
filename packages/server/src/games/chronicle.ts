@@ -1,6 +1,6 @@
 import {
   balance,
-  feats,
+  scoringFeats,
   type SeasonId,
   yearChronicleTexts,
   type YearEndedData,
@@ -86,7 +86,11 @@ export function buildYearChronicleMarkdown(
     }
     const atMs = row.payload.atMs ?? 0;
     const data = row.payload.data;
-    if (row.kind === 'yearStarted' && typeof data.year === 'number' && data.year !== year) {
+    if (
+      (row.kind === 'yearStarted' || row.kind === 'featEarned') &&
+      typeof data.year === 'number' &&
+      data.year !== year
+    ) {
       continue;
     }
     if (atMs === yearEndMs && row.kind === 'threatTileRestored') {
@@ -156,7 +160,7 @@ export function buildYearChronicleMarkdown(
     .split(',')
     .map((s: string) => s.trim())
     .filter(Boolean);
-  const earnedFeats = feats.filter((f) => earnedFeatIds.includes(f.id));
+  const earnedFeats = scoringFeats.filter((f) => earnedFeatIds.includes(f.id));
   if (earnedFeats.length === 0) {
     lines.push(yearChronicleTexts.noFeats);
   } else {
@@ -166,6 +170,16 @@ export function buildYearChronicleMarkdown(
   }
   lines.push('');
 
+  const collection = rows.filter(
+    (row) => row.kind === 'featEarned' && row.payload.data.year === year,
+  );
+  if (collection.length > 0) {
+    lines.push(`## ${yearChronicleTexts.collection}`, '');
+    for (const row of collection) {
+      lines.push(`- ${row.payload.text}`);
+    }
+    lines.push('');
+  }
   return lines.join('\n');
 }
 

@@ -1,3 +1,4 @@
+import { settleCartographer } from './feats';
 import { turnVowsYear } from './vows';
 import { activateRelics } from './relics';
 import { expireExpeditionUnlocks } from './expeditionUnlocks';
@@ -346,6 +347,7 @@ export function advanceWith(
   // E para as expedições: a equipe cujo destino, trecho ou encruzilhada o conteúdo deixou de
   // ter (o catálogo mudou entre duas publicações) volta para casa aqui, com o que juntou, antes
   // das planejadas e da conta do ouro, que já contam com o saque (`recallStranded`).
+  settleCartographer(draft, draft.lastProcessedAt, events);
   announceRaids(draft, draft.lastProcessedAt, events);
   settleTavern(draft, draft.lastProcessedAt, events);
   expireExpeditionUnlocks(draft, draft.lastProcessedAt);

@@ -180,7 +180,12 @@ describe.each(DIFFICULTY_IDS)('responder à carta, em %s', (difficulty) => {
 
   it('"Acolher": Edda entra na hora, sem custo, e o soldo conta desde a chegada', () => {
     const { state, events } = accept(table, answer(table, 'shelter'));
-    expect(events.map((event) => event.type).slice(0, 2)).toEqual(['cardAnswered', 'heroJoined']);
+    // É a terceira carta respondida seguida desde a abertura da mesa: Palavra Dada sai junto.
+    expect(events.map((event) => event.type).slice(0, 3)).toEqual([
+      'cardAnswered',
+      'featEarned',
+      'heroJoined',
+    ]);
     expect(events[0]).toMatchObject({
       atMs: DAY_13 + 7 * MINUTE,
       text: 'No 13º dia da Primavera, o senhor de Pedra Alta deu teto à estrangeira ferida. Edda jurou a espada ao feudo que a acolheu.',
@@ -189,7 +194,7 @@ describe.each(DIFFICULTY_IDS)('responder à carta, em %s', (difficulty) => {
     expect(
       Object.keys(events[0]?.data ?? {}).filter((key) => /^(spent|gained|lost)/.test(key)),
     ).toEqual([]);
-    expect(events[1]).toMatchObject({
+    expect(events[2]).toMatchObject({
       atMs: DAY_13 + 7 * MINUTE,
       text: 'No 13º dia da Primavera, Edda, guerreira, passou a servir a Pedra Alta.',
       data: { heroId: 'hero-1', namedHeroId: 'edda', classId: 'warrior' },

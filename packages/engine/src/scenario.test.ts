@@ -39,15 +39,69 @@ describe('cenário golden de 7 dias', () => {
       text,
       data: { source: 'watchtower', level, count },
     }));
+    const earnedFeats = [
+      {
+        afterType: 'cardAnswered',
+        afterCardId: 'thawBridgeCrossing',
+        atMs: 48 * HOUR,
+        data: { id: 'wordGiven', label: 'Palavra Dada', section: 'Outros Feitos', year: 1 },
+        text: 'Os escribas de Pedra Alta registram um novo Feito no ano 1: Palavra Dada.',
+      },
+      {
+        afterType: 'raidRepelled',
+        afterCardId: undefined,
+        atMs: 130 * HOUR,
+        data: { id: 'noStepBack', label: 'Nenhum Passo Atrás', section: 'Outros Feitos', year: 1 },
+        text: 'Os escribas de Pedra Alta do Norte registram um novo Feito no ano 1: Nenhum Passo Atrás.',
+      },
+    ];
     const eventsWithMap = weekV44.events.flatMap((event) => {
       const revealed = revelations.find(({ atMs }) => atMs === event.atMs);
-      return revealed && event.data.building === 'watchtower' ? [event, revealed] : [event];
+      const earned = earnedFeats.find(
+        ({ afterType, afterCardId, atMs }) =>
+          afterType === event.type &&
+          atMs === event.atMs &&
+          (afterCardId === undefined || event.data.cardId === afterCardId),
+      );
+      const extras = [
+        ...(revealed && event.data.building === 'watchtower' ? [revealed] : []),
+        ...(earned
+          ? [{ type: 'featEarned', atMs: earned.atMs, text: earned.text, data: earned.data }]
+          : []),
+      ];
+      return [event, ...extras];
     });
+    const featStatsByDay: Record<number, Record<string, number>> = {
+      1: {},
+      2: { 'streak:wordGiven': 1 },
+      3: { 'house:wordGiven': 1, 'streak:wordGiven': 3 },
+      4: { 'chronicle:scarcity': 1, 'house:wordGiven': 1, 'streak:wordGiven': 3 },
+      5: {
+        'chronicle:scarcity': 1,
+        'house:wordGiven': 1,
+        'streak:noStepBack': 1,
+        'streak:wordGiven': 3,
+      },
+      6: {
+        'chronicle:scarcity': 1,
+        'house:noStepBack': 1,
+        'house:wordGiven': 1,
+        'streak:noStepBack': 3,
+        'streak:wordGiven': 3,
+      },
+      7: {
+        'house:noStepBack': 1,
+        'house:wordGiven': 1,
+        'streak:noStepBack': 3,
+        'streak:wordGiven': 3,
+      },
+    };
     expect({ orders, days, events }).toEqual({
       ...weekV44,
       events: eventsWithMap,
       days: weekV44.days.map((day) => {
         const seen = revelations.filter(({ atMs }) => atMs <= day.state.lastProcessedAt);
+        const featsSoFar = earnedFeats.filter(({ atMs }) => atMs < day.state.lastProcessedAt);
         const sightedRadius = 3 + seen.length;
         const dayHexes = Object.fromEntries(
           Object.entries(hexes).map(([key, hex]) => {
@@ -57,7 +111,7 @@ describe('cenário golden de 7 dias', () => {
         );
         return {
           ...day,
-          eventsSoFar: day.eventsSoFar + seen.length,
+          eventsSoFar: day.eventsSoFar + seen.length + featsSoFar.length,
           state: {
             ...day.state,
             schemaVersion: 47,
@@ -68,6 +122,7 @@ describe('cenário golden de 7 dias', () => {
               ...(day.state.stats.yearScore === undefined
                 ? {}
                 : { renownRecord: day.state.stats.yearScore }),
+              ...featStatsByDay[day.day],
             },
             ids: { ...day.state.ids, outpost: 0 },
             map: { ...day.state.map, outposts: [], radius, scenario, hexes: dayHexes },

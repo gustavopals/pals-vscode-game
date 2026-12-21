@@ -1,6 +1,13 @@
-import { type ChroniclePlaceholder, chronicleTemplates } from '@lotg/content';
+import {
+  collectionFeats,
+  yearChronicleTexts,
+  type ChroniclePlaceholder,
+  type CollectionFeatId,
+  chronicleTemplates,
+} from '@lotg/content';
 
 import { calendarAt, ofSeason, seasonWithArticle } from './clock';
+import { recordScarcityForFeat, resolvedFeatStreak, rumorStarted } from './featStreaks';
 import type { GameEvent, GameEventType, GameState } from './types';
 import { recordYearEvent } from './yearStats';
 
@@ -48,4 +55,41 @@ export function emit(
 ): void {
   recordYearEvent(state, type, data);
   events.push({ type, atMs, text: narrate(type, state, atMs, params, template), data });
+  const completed = resolvedFeatStreak(state, type);
+  if (completed) earnFeat(events, state, atMs, completed);
+  recordScarcityForFeat(state, type, atMs, data);
+  if (type === 'siegeWon' || type === 'siegeGlorious') {
+    const siegeYear = typeof data.year === 'number' ? data.year : state.clock.year;
+    if (state.settings.difficulty === 'ironKing') {
+      earnFeat(events, state, atMs, 'ironKing', siegeYear);
+    }
+    for (const id of ['byAThread', 'fromTheAshes'] as const) {
+      if (rumorStarted(state, id, siegeYear)) earnFeat(events, state, atMs, id, siegeYear);
+    }
+  }
+}
+
+export function featKey(feat: (typeof collectionFeats)[number]): string {
+  return `${feat.scope === 'year' ? 'chronicle:' : 'house:'}${feat.id}`;
+}
+
+export function earnFeat(
+  events: GameEvent[],
+  state: GameState,
+  atMs: number,
+  id: CollectionFeatId,
+  year = state.clock.year,
+): void {
+  const feat = collectionFeats.find((entry) => entry.id === id)!;
+  const key = featKey(feat);
+  if (state.stats[key]) return;
+  state.stats[key] = 1;
+  emit(
+    events,
+    state,
+    atMs,
+    'featEarned',
+    { year, id, label: feat.label, section: yearChronicleTexts.collection },
+    { ano: year, feito: feat.label },
+  );
 }

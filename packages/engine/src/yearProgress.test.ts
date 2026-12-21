@@ -22,7 +22,10 @@ it.each([11, 12, 13])('conta %i envios nas duas regras e preserva o total da CrÃ
     expect(view(s).yearProgress!.score).toBe(score);
     const events: GameEvent[] = [];
     endYear(s, YEAR_MS, events);
-    expect(events[0]?.data).toMatchObject({ score, expeditions: count });
+    expect(events.find((event) => event.type === 'yearEnded')?.data).toMatchObject({
+      score,
+      expeditions: count,
+    });
     expect(s.stats.renownRecord).toBe(score);
     endYear(s, 2 * YEAR_MS, events);
     expect(s.stats.renownRecord).toBe(score);
@@ -77,7 +80,9 @@ it('a partida atrasada conserva os 65 pontos do Ano 1 jÃ¡ fechado na regra antig
   endYear(s, YEAR_MS, events);
   s.stats['chronicle:expeditions'] = 13;
   endYear(s, 2 * YEAR_MS, events);
-  expect(events.map((e) => e.data.score)).toEqual([70, 65]);
+  expect(
+    events.filter((event) => event.type === 'yearEnded').map((event) => event.data.score),
+  ).toEqual([70, 65]);
   expect(s.stats.renownRecord).toBe(70);
 });
 

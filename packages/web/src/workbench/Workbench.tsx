@@ -115,6 +115,7 @@ function TabContent(props: {
     case 'kingdom':
       return (
         <KingdomTab
+          feats={view?.feats}
           yearProgress={view?.yearProgress}
           stats={controller.stats}
           season={{

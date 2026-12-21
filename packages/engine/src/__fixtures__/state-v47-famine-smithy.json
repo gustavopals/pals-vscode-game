@@ -641,6 +641,7 @@
  },
  "stats": {
   "chronicle:populationMax": 25,
+  "chronicle:scarcity": 1,
   "cardsDrawn": 1,
   "cardsDrawn:firstRecruit": 1
  }
