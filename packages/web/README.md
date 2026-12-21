@@ -57,7 +57,7 @@ O `ViewState` de exemplo dos testes é o golden do motor, importado por caminho 
 | `src/tabs/` | Conteúdo das abas: Feudo, Hoje, Conselho, Guilda, Mercado, Exército, Mapa, Crônica, Reino, Preferências (com a dificuldade, o ritmo e a semente da partida pessoal, só para leitura), Novidades, Sobre |
 | `src/components/` | Os painéis do feudo (recursos com os avisos de depósito, trabalhadores com a troca de ofício, a experiência e os feridos, moral termo a termo, construções com as filas e as planejadas, a Ameaça com a incursão à vista, a Paliçada e a Torre de Vigia ao lado, recrutamento, objetivos com o que falta e o botão que leva até lá), a carta do Conselho (`CouncilCard.tsx`), os heróis com o soldo e o equipamento e a Taverna com os candidatos e o festival (`HeroesPanel.tsx`, `TavernPanel.tsx`), as expedições (`ExpeditionsPanel.tsx`: equipes fora do feudo, destinos com o envio, relatórios; `CrossroadsCard.tsx`: a folha da encruzilhada; `ExpeditionReport.tsx`: o relatório nó a nó; `ArsenalPanel.tsx`: os itens sem dono; `RelicsPanel.tsx`: as relíquias na Capela), a escolha dos Votos do ano (`VowsPanel.tsx`) e a Crônica do Ano (`YearChronicle.tsx`), a grade hexagonal em SVG (`HexMap.tsx`), os avisos do painel (`Banners.tsx`: sem ligação, fome com o que ela faz ao povo, frio e a conta da lenha) e as boas-vindas, com os grupos de opções de nova partida (dificuldade, ritmo, cenário e semente opcional) |
 | `src/ui/` | Árvore e barra de status como dados (`treeModel.ts`, `format.ts`); a troca de ofício e a experiência como texto (`workers.ts`); a moral como texto e ícone (`morale.ts`); o Conselho como texto (`council.ts`); a Guilda, a Taverna e as relíquias como texto (`guild.ts`, `relics.ts`); as expedições, a encruzilhada, o relatório e o arsenal como texto e ícone (`expeditions.ts`); os Votos como texto (`vows.ts`); a Ameaça como texto e ícone (`threat.ts`); os objetivos como texto e o comando de cada um (`objectives.ts`); o mapa hexagonal e os postos avançados como geometria, texto e ícone (`hexmap.ts`) |
-| `src/art/` | A arte das abas em SVG (V6A-T6): o molde do arco (`Arch.tsx`), o brasão (`Crest.tsx`, figuras em `crestFigures.ts`), os selos dos Feitos (`Seal.tsx`, relevos em `featShapes.ts`), as peças comuns (`shapes.tsx`), o modo sem arte (`mode.ts`) e as classes de cor (`art.css`); o panorama do feudo (`Panorama.tsx`, desenho em `panorama/`, V6B-T2) |
+| `src/art/` | A arte das abas em SVG (V6A-T6): o molde do arco (`Arch.tsx`), o brasão (`Crest.tsx`, figuras em `crestFigures.ts`), os selos dos Feitos (`Seal.tsx`, relevos em `featShapes.ts`), as peças comuns (`shapes.tsx`), o modo sem arte (`mode.ts`) e as classes de cor (`art.css`); o panorama do feudo (`Panorama.tsx`, desenho em `panorama/`, V6B-T2); a carta ilustrada do mapa (`MapArt.tsx`, desenho em `map/`, V6B-T3); o carregamento sob demanda (`drawing.ts`) |
 | `src/theme/` | `themes.css`: o **único** arquivo com cores. Os três temas são valores para as variáveis `--vscode-*` que o resto do CSS usa |
 
 ## Novidades
@@ -614,7 +614,7 @@ capturas da landing não foram executados nesta revisão; o playtest continua co
 - **Não é refeita no tique do relógio:** `panoramaKey` reúne estação, hora, situação, níveis, obras,
   muralha, postos, guarnição, bandeira e tamanho. Prop nova entra na chave e no teste.
 - **Cor:** o desenho diz o pigmento (`p-*`) e o tom; `panorama.css` mistura as variáveis
-  `--vscode-pan-*` com a luz da hora, a bruma e a estação. É a única folha que usa `color-mix`.
+  `--vscode-pan-*` com a luz da hora, a bruma e a estação. Só ela e a da carta (`map.css`) usam `color-mix`.
 - **Hora do dia:** a do relógio do navegador. É só luz, sem regra de jogo.
 - **Escolhas do jogador** (`lords.preferences`): `panorama` (aberto) e `panoramaMotion` (movimento
   leve). `prefers-reduced-motion` para tudo; o modo discreto tira a cena e não a baixa.
@@ -655,6 +655,26 @@ avulsos. Propostas de apresentação: H-7/H-8 em `docs/pendencias-v0.4.md`.
 com forja e duas ondas resolvidas, fatores vindos da visão, terceira onda pendente,
 sem progresso duplicado, nos três temas e em 720 px. **Cenários escritos, sem
 execução nesta trilha**; inspeção visual real e navegador ficam para o coordenador.
+
+## A carta ilustrada (roadmap da v0.6, §5.4; V6B-T3)
+
+- **Três partes.** `ui/mapArt.ts` traduz a visão em props; `art/MapArt.tsx` e `art/map/` desenham,
+  sem conhecer a visão; `components/HexMap.tsx` põe a carta por baixo dos hexágonos, que continuam
+  donos do nome, do foco, do teclado e do toque. Sem o desenho (modo discreto, sem rede, ainda
+  baixando), vale a grade com ícones.
+- **Névoa:** o desconhecido chega ao desenho só com `q` e `r`; o avistado, só com o terreno. Cada
+  hexágono é função do que ele mesmo mostra e da posição, nunca dos vizinhos nem da ordem.
+  `art/map.test.tsx` prova que o DOM é o mesmo para qualquer terreno encoberto. O acaso sai de
+  `luckOf(q, r)`: não use um gerador comum à carta inteira.
+- **Três situações sem depender da cor:** pintado (explorado), traço a tinta com borda tracejada
+  (avistado) e nuvem com borda em gomos (desconhecido).
+- **Não é refeita no tique do relógio:** `mapArtKey` é o conteúdo das props; nenhum prazo entra nelas.
+- **Equipe na estrada:** a campanha traz o destino; a expedição, só o nome, que `mapJourneys` casa com
+  um lugar explorado. Sem par, nada é desenhado. A visão não diz se a expedição já está voltando. O
+  mesmo aparece em texto ("Na estrada: …"), também no modo discreto.
+- **Cor:** `--vscode-carta-*` (papel, tinta, névoa, terras), mais os pigmentos do panorama.
+
+`tests/e2e/20-mapa.spec.ts` confere a carta; `LOTG_ART_CAPTURE_DIR` grava as capturas.
 
 ## O Mapa e os postos avançados (GDD §8.1 e §8.3; roadmap da v0.5, V5E-T3 e V5F-T3)
 

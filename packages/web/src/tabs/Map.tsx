@@ -1,11 +1,15 @@
 import type { ViewState } from '@lotg/protocol';
+import type { ComponentChildren } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 
+import { lazyDrawing } from '../art/drawing';
+import type { MapTile } from '../art/map/types';
+import { useArt } from '../art/mode';
 import type { Actions } from '../components/actions';
 import { OfflineBanner } from '../components/Banners';
 import { Cost } from '../components/ConstructionsPanel';
 import { Header } from '../components/Header';
-import { HexMap } from '../components/HexMap';
+import { HexMap, type MapPainting } from '../components/HexMap';
 import { Icon } from '../components/shared';
 import { blockedReason, durationLine } from '../ui/expeditions';
 import {
@@ -30,9 +34,32 @@ import {
   TERRAIN_ICONS,
   visibleLegendTerrains,
   type ExploredMapHex,
+  type FogState,
   type MapAction,
   type MapHex,
 } from '../ui/hexmap';
+import { mapArtProps, mapJourneys, mapTile, sampleTile } from '../ui/mapArt';
+
+/** A carta só é baixada com a aba aberta e fora do modo discreto. */
+const useMapDrawing = lazyDrawing(() => import('../art/MapArt'));
+
+/** Um hexágono desenhado, ou o que a tela mostra sem a arte. */
+function Tile(props: {
+  painting: MapPainting | null;
+  tile: MapTile;
+  children?: ComponentChildren;
+}) {
+  const { painting } = props;
+  return painting === null ? (
+    <>{props.children}</>
+  ) : (
+    <painting.drawing.TileArt
+      tile={props.tile}
+      hall={painting.scene.hall}
+      banner={painting.scene.banner}
+    />
+  );
+}
 
 function PostName(props: {
   post: NonNullable<ExploredMapHex['outpost']>;
@@ -224,12 +251,17 @@ export function HexSheet(props: {
   busy: ReadonlySet<string>;
   actions: Actions;
   titleRef: { current: HTMLHeadingElement | null };
+  painting?: MapPainting | null;
 }) {
   const { hex, view } = props;
+  const painting = props.painting ?? null;
   const elapsed = props.elapsed ?? 0;
   const fog = hexFog(hex);
   const altar = view.offering?.hex === hexKey(hex.q, hex.r) ? view.offering : undefined;
-  const icon = hexIcon(hex, props.activeThreats);
+  // A ficha já tem os botões: o desenho dela dispensa o medalhão de ordem.
+  const tile = mapTile(hex, props.activeThreats);
+  const portrait: MapTile = tile.fog === 'painted' ? { ...tile, order: null } : tile;
+  const icon = painting === null ? hexIcon(hex, props.activeThreats) : null;
 
   const outpost = isExploredHex(hex) ? hex.outpost : undefined;
   const repairBlockedReason =
@@ -268,6 +300,7 @@ export function HexSheet(props: {
 
   return (
     <aside class="map-sheet" aria-labelledby="hex-sheet-title" data-testid="hex-sheet">
+      <Tile painting={painting} tile={portrait} />
       <div class="map-sheet-head">
         <h2 id="hex-sheet-title" ref={props.titleRef} tabIndex={-1}>
           {icon === null ? null : (
@@ -292,9 +325,11 @@ export function HexSheet(props: {
       ) : isSightedHex(hex) ? (
         <div class="map-sheet-body">
           <p class="map-terrain-line">
-            <span class={`map-swatch hex-terrain-${hex.terrain}`} aria-hidden="true">
-              <Icon name={TERRAIN_ICONS[hex.terrain]} />
-            </span>
+            {painting === null ? (
+              <span class={`map-swatch hex-terrain-${hex.terrain}`} aria-hidden="true">
+                <Icon name={TERRAIN_ICONS[hex.terrain]} />
+              </span>
+            ) : null}
             <span>Terreno: {hex.terrainLabel}</span>
           </p>
           <p class="muted map-sheet-note">
@@ -306,9 +341,11 @@ export function HexSheet(props: {
       ) : (
         <div class="map-sheet-body">
           <p class="map-terrain-line">
-            <span class={`map-swatch hex-terrain-${hex.terrain}`} aria-hidden="true">
-              <Icon name={TERRAIN_ICONS[hex.terrain]} />
-            </span>
+            {painting === null ? (
+              <span class={`map-swatch hex-terrain-${hex.terrain}`} aria-hidden="true">
+                <Icon name={TERRAIN_ICONS[hex.terrain]} />
+              </span>
+            ) : null}
             <span>Terreno: {hex.terrainLabel}</span>
           </p>
           {hex.detail !== '' && hex.detail !== hex.outpost?.detail ? (
@@ -439,8 +476,17 @@ export function HexSheet(props: {
   );
 }
 
+/** Os quatro estados em miniatura. O terreno da amostra é o da sede, que todo feudo conhece. */
+const FOG_SAMPLES: Readonly<Record<FogState, MapTile>> = {
+  unknown: { q: 0, r: 0, fog: 'unknown' },
+  sighted: { q: 0, r: 0, fog: 'sighted', terrain: 'fields' },
+  explored: sampleTile('fields'),
+  claimed: { ...sampleTile('fields'), post: 'active' },
+};
+
 /** Legenda compacta da névoa, dos postos avançados e dos terrenos visíveis na grade atual. */
-function MapLegend(props: { hexes: readonly MapHex[] }) {
+function MapLegend(props: { hexes: readonly MapHex[]; painting: MapPainting | null }) {
+  const { painting } = props;
   const terrains = visibleLegendTerrains(props.hexes);
   const hasOutposts = outpostsOf({ hexes: [...props.hexes] }).length > 0;
   return (
@@ -450,9 +496,16 @@ function MapLegend(props: { hexes: readonly MapHex[] }) {
         <ul class="map-legend-list">
           {FOG_STATES.map((fog) => (
             <li key={fog} class="map-legend-item">
+              <Tile painting={painting} tile={FOG_SAMPLES[fog]} />
               <span class={`map-fog-badge map-fog-${fog}`}>{FOG_LABELS[fog]}</span>
             </li>
           ))}
+          {painting?.scene.tiles.some((tile) => tile.fog === 'painted' && tile.order !== null) ? (
+            <li class="map-legend-item">
+              <Tile painting={painting} tile={{ ...sampleTile('fields'), order: 'claim' }} />
+              <span>Com ordem a dar</span>
+            </li>
+          ) : null}
         </ul>
       </div>
       {!hasOutposts ? null : (
@@ -475,9 +528,11 @@ function MapLegend(props: { hexes: readonly MapHex[] }) {
           <ul class="map-legend-list">
             {terrains.map((item) => (
               <li key={item.terrain} class="map-legend-item">
-                <span class={`map-swatch hex-terrain-${item.terrain}`} aria-hidden="true">
-                  <Icon name={item.icon} />
-                </span>
+                <Tile painting={painting} tile={sampleTile(item.terrain)}>
+                  <span class={`map-swatch hex-terrain-${item.terrain}`} aria-hidden="true">
+                    <Icon name={item.icon} />
+                  </span>
+                </Tile>
                 <span>{item.label}</span>
               </li>
             ))}
@@ -513,6 +568,11 @@ export function MapTab(props: {
   const selectedHex =
     activeKey === null ? undefined : map.hexes.find((hex) => hexKey(hex.q, hex.r) === activeKey);
   const threats = activeThreatSites(view);
+  const art = useArt();
+  const drawing = useMapDrawing(art);
+  const journeys = mapJourneys(view);
+  // Os contornos e as cores mudam com a visão; a carta decide sozinha se precisa se refazer.
+  const painting = art && drawing !== null ? { drawing, scene: mapArtProps(view, threats) } : null;
   const knownLands = view.feats?.catalog.find((feat) => feat.id === 'cartographer')?.progress;
 
   return (
@@ -547,11 +607,20 @@ export function MapTab(props: {
           <p class="muted">O mapa do feudo ainda não está disponível nesta visão.</p>
         ) : (
           <>
-            <div class="map-layout">
+            {journeys.length === 0 ? null : (
+              <p class="map-journeys" data-testid="map-journeys">
+                <Icon name="milestone" /> Na estrada:{' '}
+                {journeys
+                  .map(({ label, back }) => (back ? `${label} (de volta)` : label))
+                  .join('; ')}
+              </p>
+            )}
+            <div class={painting === null ? 'map-layout' : 'map-layout map-layout-painted'}>
               <HexMap
                 map={map}
                 selectedKey={activeKey}
                 activeThreats={threats}
+                painting={painting}
                 onSelect={setSelectedKey}
                 onActivate={(key) => {
                   setSelectedKey(key);
@@ -568,10 +637,11 @@ export function MapTab(props: {
                   busy={props.busy}
                   actions={actions}
                   titleRef={sheetTitleRef}
+                  painting={painting}
                 />
               )}
             </div>
-            <MapLegend hexes={map.hexes} />
+            <MapLegend hexes={map.hexes} painting={painting} />
           </>
         )}
       </section>

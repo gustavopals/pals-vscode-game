@@ -2791,6 +2791,7 @@ describe('cores', () => {
     expect(names).toContain(THEMES_FILE);
     expect(component.sort()).toEqual([
       '../art/art.css',
+      '../art/map/map.css',
       '../art/panorama/panorama.css',
       '../styles.css',
       '../workbench/workbench.css',
@@ -2800,9 +2801,9 @@ describe('cores', () => {
       expect(styles.length, name).toBeGreaterThan(1000);
       expect(styles, name).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
       expect(styles, name).not.toMatch(/\b(rgb|rgba|hsl|hsla|oklch)\(/);
-      // O panorama mistura variáveis dos temas (pigmento, luz da hora, bruma): com as variáveis
+      // O panorama e a carta do mapa misturam variáveis dos temas (pigmento, luz da hora, bruma): com as variáveis
       // e as misturas trocadas por um sinal, nenhuma cor sobra. As outras folhas nem misturam.
-      const mixing = name === '../art/panorama/panorama.css';
+      const mixing = /\/(panorama|map)\.css$/.test(name);
       let mixed = styles.replace(/var\(--[\w-]+(, 0%)?\)/g, '@');
       const mix = /color-mix\(\s*in srgb,\s*@(?: @| \d+%)?,\s*@(?: @| \d+%)?\s*\)/g;
       for (let depth = 0; mixing && depth < 3; depth += 1) {

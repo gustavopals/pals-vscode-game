@@ -1,6 +1,6 @@
 import type { ViewState } from '@lotg/protocol';
-import { useEffect, useState } from 'preact/hooks';
 
+import { lazyDrawing } from '../art/drawing';
 import { useArt } from '../art/mode';
 import { panoramaDetails, panoramaHeadline, panoramaHour, panoramaProps } from '../ui/panorama';
 import { Icon } from './shared';
@@ -12,33 +12,8 @@ export type PanoramaChoice = {
   onToggle(open: boolean): void;
 };
 
-type PanoramaModule = typeof import('../art/Panorama');
-/** O desenho já baixado: ao voltar para a aba, a cena aparece no primeiro quadro. */
-let loaded: PanoramaModule | null = null;
-
-/** Baixa o desenho só quando ele vai aparecer. Sem rede, fica o texto e o jogo segue. */
-function useDrawing(wanted: boolean): PanoramaModule | null {
-  const [drawing, setDrawing] = useState(loaded);
-  useEffect(() => {
-    if (!wanted || drawing !== null) {
-      return;
-    }
-    let mounted = true;
-    import('../art/Panorama').then(
-      (module) => {
-        loaded = module;
-        if (mounted) {
-          setDrawing(module);
-        }
-      },
-      () => undefined,
-    );
-    return () => {
-      mounted = false;
-    };
-  }, [wanted, drawing]);
-  return drawing;
-}
+/** O desenho só é baixado quando vai aparecer. Sem rede, fica o texto e o jogo segue. */
+const useDrawing = lazyDrawing(() => import('../art/Panorama'));
 
 /**
  * O panorama no alto do Feudo e, baixo, em Hoje. A cena é enfeite: o que ela mostra está sempre em
