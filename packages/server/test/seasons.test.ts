@@ -264,6 +264,8 @@ describe('Temporadas no servidor (V5G-T1)', () => {
     expect(a.body.season.id).toBe(b.body.season.id);
 
     const seed = await rawSeasonSeed(server, a.body.season.id);
+    // S-1: a semente pede ao motor um segredo por assunto.
+    expect(seed).toMatch(/^t2-[0-9a-f]{48}$/);
     const rows = await server.pool.query<{
       id: string;
       seed: string;

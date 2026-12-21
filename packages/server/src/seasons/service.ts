@@ -95,7 +95,8 @@ export async function ensureCurrentSeason(
         startsAt: window.startsAt,
         joinEndsAt: window.joinEndsAt,
         endsAt: window.endsAt,
-        seed: randomBytes(12).toString('hex'),
+        // O prefixo pede ao motor segredos separados por assunto (`engine/secretSeed.ts`).
+        seed: `t2-${randomBytes(24).toString('hex')}`,
         difficulty: SEASON_DIFFICULTY,
         timeScale: String(SEASON_TIME_SCALE),
         status: alreadyEnded ? 'closed' : 'open',
