@@ -1,5 +1,6 @@
 import type { BattleFactorId, BattleReport } from './battleReport';
 import type {
+  ArtThemeId,
   VowId,
   TerrainId,
   MapSiteId,
@@ -39,6 +40,7 @@ import type {
 } from '@lotg/content';
 
 export type {
+  ArtThemeId,
   UnitId,
   WingId,
   LineId,
@@ -1717,6 +1719,12 @@ export type CouncilCardView = {
   /** A opção que o conselho aplica se o prazo acabar, na dificuldade desta partida. */
   defaultOptionId: string;
   defaultOptionLabel: string;
+  /**
+   * O tema da cena da carta, um dos oito públicos (`ART_THEME_IDS`), escolhido só pelo que o
+   * texto dela já conta: nunca denuncia continuação, efeito escondido nem carta futura. Ausente
+   * em carta que o conteúdo ainda não tema; a tela cai na moldura simples.
+   */
+  theme?: ArtThemeId | undefined;
   /** "Sem resposta até o fim do prazo, o conselho decide sozinho: conservar as reservas." */
   expiryNote: string;
   /**
@@ -1757,8 +1765,20 @@ export type CouncilView = {
  */
 export type PendingDecisionView =
   | SiegeWaveDecisionView
-  | { kind: 'card'; id: string; title: string; expiresInSeconds: number }
-  | { kind: 'crossroads'; id: string; title: string; expiresInSeconds: number };
+  | {
+      kind: 'card';
+      id: string;
+      title: string;
+      expiresInSeconds: number;
+      theme?: ArtThemeId | undefined;
+    }
+  | {
+      kind: 'crossroads';
+      id: string;
+      title: string;
+      expiresInSeconds: number;
+      theme?: ArtThemeId | undefined;
+    };
 
 /**
  * A Torre de Vigia, como o painel da Ameaça a mostra: o que ela faz hoje e o que o próximo nível
@@ -1977,6 +1997,38 @@ export type ItemView = {
   conditionText: string;
 };
 
+/**
+ * O rosto de um herói em peças, com o texto da mesma informação e um `hash` próprio: os mesmos
+ * oito dígitos em qualquer navegador, para cache e para provar que dois retratos são o mesmo.
+ * Os valores são identificadores de `heroLookParts`, e o app desenha o que não conhece com a peça
+ * de reserva. Nenhuma peça é gênero.
+ */
+export type HeroLookView = {
+  skin: string;
+  face: string;
+  hair: string;
+  hairColor: string;
+  brow: string;
+  beard: string;
+  /** "pele morena, rosto quadrado, cabelo castanho trançado, sobrancelha grossa, barba rala." */
+  description: string;
+  /** Oito dígitos hexadecimais, da conta das peças. */
+  hash: string;
+};
+
+/** O nível de um edifício, de qualquer um, esteja construído, no teto ou em obra. */
+export type BuildingLevelView = {
+  id: BuildingId;
+  label: string;
+  /** O nível de pé agora: 0 enquanto não foi construído; na obra, o nível que ela melhora. */
+  level: number;
+  maxLevel: number;
+  /** Há obra em curso neste edifício. */
+  underConstruction: boolean;
+  /** O nível que a obra em curso entrega; `null` sem obra. */
+  targetLevel: number | null;
+};
+
 /** Um herói na visão (GDD §9.1): a ficha, com o poder explicado e o soldo no relógio de quem joga. */
 export type HeroView = {
   /** O identificador que `dismissHero` recebe. */
@@ -1984,6 +2036,15 @@ export type HeroView = {
   name: string;
   /** "Guerreiro". */
   classLabel: string;
+  /** A classe pelo identificador, para a arte escolher as peças sem ler o texto. */
+  classId?: HeroClassId | undefined;
+  /** Os traços pelo identificador, na mesma ordem de `traits`. */
+  traitIds?: HeroTraitId[] | undefined;
+  /**
+   * A aparência fixa do herói, em peças (`look`): calculada na visão a partir do instante da
+   * fundação do feudo e do identificador do herói, sem sorteio nem estado. Não é regra.
+   */
+  look?: HeroLookView | undefined;
   level: number;
   /** Experiência acumulada no nível de agora. */
   xp: number;
@@ -2074,6 +2135,8 @@ export type ArrivingHeroView = {
   name: string;
   /** "Arqueiro". */
   classLabel: string;
+  classId?: HeroClassId | undefined;
+  traitIds?: HeroTraitId[] | undefined;
   traits: Array<{ label: string; text: string }>;
   /** Segundos reais até ele chegar; zero quando o prazo já venceu e ele espera lugar. */
   arrivesInSeconds: number;
@@ -2197,6 +2260,8 @@ export type ExpeditionLogView = {
 /** A encruzilhada em que uma expedição espera: as opções, o prazo real e o que a Postura fará. */
 export type CrossroadsView = {
   title: string;
+  /** O tema da cena: o do destino da expedição, que o jogador já conhece pelo nome. */
+  theme?: ArtThemeId | undefined;
   text: string;
   /** Segundos reais até a Postura decidir. */
   decidesInSeconds: number;
@@ -2344,6 +2409,8 @@ export type TavernOfferView = {
   name: string;
   /** "Arqueira". */
   classLabel: string;
+  classId?: HeroClassId | undefined;
+  traitIds?: HeroTraitId[] | undefined;
   level: number;
   traits: Array<{ label: string; text: string }>;
   /** O ouro que a contratação cobra agora, já com o desconto de um Carismático no feudo. */
@@ -3188,6 +3255,11 @@ export type ViewState = {
     /** As planejadas, na ordem da lista: é a ordem em que as automáticas são tentadas. */
     planned: PlannedUpgradeView[];
     available: UpgradeView[];
+    /**
+     * O nível de **todo** edifício, na ordem do conteúdo, inclusive o que está no teto ou em
+     * obra (que não aparecem em `available`). É de onde a arte do feudo lê o que está de pé.
+     */
+    buildings?: BuildingLevelView[] | undefined;
   };
   recruitment: {
     cost: ResourceCostView[];

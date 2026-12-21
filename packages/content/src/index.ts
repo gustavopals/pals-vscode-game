@@ -43,6 +43,14 @@ export { objectives, OBJECTIVE_CONDITION_TYPES } from './objectives';
 export type { ObjectiveCondition, ObjectiveDef, ObjectiveMoraleReward } from './objectives';
 export { caravanTexts, marketTexts } from './caravans';
 export { masters, masterTexts } from './masters';
+export {
+  ART_THEME_IDS,
+  artThemes,
+  councilCardThemes,
+  expeditionModelThemes,
+  heroLookParts,
+} from './art';
+export type { ArtThemeId, HeroLookPartId } from './art';
 export { crestFields, crestFigures, crestMetals, crestPartitions } from './crest';
 export type { CrestFieldId, CrestFigureId, CrestMetalId, CrestPartitionId } from './crest';
 export {

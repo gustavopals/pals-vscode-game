@@ -516,6 +516,17 @@ export function deriveViewState(
         (id) =>
           constructionOf(state, id) === null && settlement.buildings[id] < buildings[id].maxLevel,
       ).map((id) => upgradeView(state, id, timeScale)),
+      buildings: BUILDING_IDS.map((id) => {
+        const works = constructionOf(state, id);
+        return {
+          id,
+          label: buildings[id].label,
+          level: settlement.buildings[id],
+          maxLevel: buildings[id].maxLevel,
+          underConstruction: works !== null,
+          targetLevel: works === null ? null : works.targetLevel,
+        };
+      }),
     },
     recruitment: {
       cost: costView(state, recruitCost),

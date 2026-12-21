@@ -1,6 +1,7 @@
 import { relicIsActive } from './relics';
 import { relics } from '@lotg/content';
 import {
+  expeditionModelThemes,
   balance,
   type ExpeditionModelDef,
   expeditionModels,
@@ -579,6 +580,10 @@ function crossroadsView(
   const postureLabel = expeditionPostures[expedition.posture].label;
   return {
     title: node.title,
+    // O destino que o conteúdo já não tem fica sem tema: a tela cai na moldura simples.
+    ...(Object.hasOwn(expeditionModelThemes, expedition.modelId)
+      ? { theme: expeditionModelThemes[expedition.modelId as keyof typeof expeditionModelThemes] }
+      : {}),
     text: node.text,
     decidesInSeconds: realSecondsCeil(
       expedition.crossroads.decidesAtMs - state.lastProcessedAt,
@@ -747,6 +752,9 @@ export function expeditionsView(state: GameState, timeScale: number): Expedition
               id: expedition.id,
               title: `${expedition.label}: ${expedition.crossroads.title}`,
               expiresInSeconds: expedition.crossroads.decidesInSeconds,
+              ...(expedition.crossroads.theme === undefined
+                ? {}
+                : { theme: expedition.crossroads.theme }),
             },
           ],
     ),

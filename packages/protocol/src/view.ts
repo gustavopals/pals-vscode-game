@@ -1,4 +1,5 @@
 import {
+  ART_THEME_IDS,
   BLESSING_IDS,
   VOW_IDS,
   TERRAIN_IDS,
@@ -19,9 +20,24 @@ import {
   UNIT_IDS,
   WING_IDS,
 } from '@lotg/content';
+import type { HeroClassId, HeroTraitId } from '@lotg/content';
 import { z } from 'zod';
 
 const resourceId = z.enum(RESOURCE_IDS);
+
+/**
+ * Os campos de arte (V6B-T1) entram **por adição** no protocolo 4: todos opcionais, porque o recibo
+ * gravado antes deles não os tem. As peças do rosto, a classe e os traços são texto livre na
+ * leitura (a lista de identificadores do conteúdo não vai ao navegador: `bundle.test.ts`), para
+ * uma peça nova não derrubar o app antigo, que desenha o que não conhece com a de reserva.
+ */
+const artTheme = z.enum(ART_THEME_IDS).optional();
+const ClassAndTraitIds = {
+  /** A classe pelo identificador (`HERO_CLASS_IDS`). */
+  classId: z.string().min(1).pipe(z.custom<HeroClassId>()).optional(),
+  /** Os traços pelo identificador, na ordem de `traits`. */
+  traitIds: z.array(z.string().min(1).pipe(z.custom<HeroTraitId>())).optional(),
+};
 const buildingId = z.enum(BUILDING_IDS);
 
 /** Códigos de recusa do motor. Um teste de tipo garante que a lista é a mesma de `@lotg/engine`. */
@@ -406,6 +422,8 @@ const CouncilCardSchema = z.strictObject({
   /** A opção que o conselho aplica se o prazo acabar, na dificuldade desta partida. */
   defaultOptionId: z.string(),
   defaultOptionLabel: z.string(),
+  /** O tema da cena, um dos oito públicos; ausente, a tela usa a moldura simples. */
+  theme: artTheme,
   /** "Sem resposta até o fim do prazo, o conselho decide sozinho: conservar as reservas." */
   expiryNote: z.string(),
   /**
@@ -449,12 +467,14 @@ const PendingDecisionSchema = z.discriminatedUnion('kind', [
     id: z.string(),
     title: z.string(),
     expiresInSeconds: z.number(),
+    theme: artTheme,
   }),
   z.strictObject({
     kind: z.literal('crossroads'),
     id: z.string(),
     title: z.string(),
     expiresInSeconds: z.number(),
+    theme: artTheme,
   }),
   z.strictObject({
     kind: z.literal('siegeWave'),
@@ -537,12 +557,27 @@ const ItemSchema = z.strictObject({
   conditionText: z.string(),
 });
 
+/** O rosto de um herói em peças, com o texto da mesma informação e o `hash` das peças. */
+const HeroLookSchema = z.strictObject({
+  skin: z.string(),
+  face: z.string(),
+  hair: z.string(),
+  hairColor: z.string(),
+  brow: z.string(),
+  beard: z.string(),
+  description: z.string(),
+  hash: z.string(),
+});
+
 /** Um herói, como a ficha o mostra: o poder explicado e o soldo em ouro por hora real. */
 const HeroSchema = z.strictObject({
   /** O identificador que `dismissHero` recebe. */
   id: z.string(),
   name: z.string(),
   classLabel: z.string(),
+  ...ClassAndTraitIds,
+  /** A aparência fixa, em peças: calculada no servidor, igual em qualquer navegador. */
+  look: HeroLookSchema.optional(),
   level: z.number(),
   xp: z.number(),
   /** Quanto falta juntar, no total, para o nível seguinte; `null` no nível máximo. */
@@ -708,6 +743,7 @@ const GuildSchema = z.strictObject({
       crossroads: z
         .strictObject({
           title: z.string(),
+          theme: artTheme,
           text: z.string(),
           decidesInSeconds: z.number(),
           postureLabel: z.string(),
@@ -760,6 +796,7 @@ const GuildSchema = z.strictObject({
     z.strictObject({
       name: z.string(),
       classLabel: z.string(),
+      ...ClassAndTraitIds,
       traits: z.array(z.strictObject({ label: z.string(), text: z.string() })),
       arrivesInSeconds: z.number(),
       blockedReason: z.string().nullable(),
@@ -820,6 +857,7 @@ const TavernSchema = z.strictObject({
       offerId: z.string(),
       name: z.string(),
       classLabel: z.string(),
+      ...ClassAndTraitIds,
       level: z.number(),
       traits: z.array(z.strictObject({ label: z.string(), text: z.string() })),
       price: z.number(),
@@ -1778,6 +1816,19 @@ export const ViewStateSchema = z.strictObject({
     /** As planejadas, na ordem da lista: é a ordem em que as automáticas são tentadas. */
     planned: z.array(PlannedUpgradeSchema),
     available: z.array(UpgradeSchema),
+    /** O nível de todo edifício, inclusive o no teto ou em obra; ausente em recibo antigo. */
+    buildings: z
+      .array(
+        z.strictObject({
+          id: buildingId,
+          label: z.string(),
+          level: z.number().int().nonnegative(),
+          maxLevel: z.number().int().positive(),
+          underConstruction: z.boolean(),
+          targetLevel: z.number().int().positive().nullable(),
+        }),
+      )
+      .optional(),
   }),
   recruitment: z.strictObject({
     cost: z.array(ResourceCostSchema),

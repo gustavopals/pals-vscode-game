@@ -96,6 +96,9 @@ describe('a guilda na visão', () => {
         id: 'hero-1',
         name: 'Edda',
         classLabel: 'Guerreiro',
+        classId: 'warrior',
+        traitIds: ['loyal'],
+        look: expect.objectContaining({ hash: expect.stringMatching(/^[0-9a-f]{8}$/) }),
         level: 1,
         xp: 0,
         xpToNext: 100,
@@ -126,6 +129,9 @@ describe('a guilda na visão', () => {
         id: 'hero-2',
         name: 'Isolda',
         classLabel: 'Mago',
+        classId: 'mage',
+        traitIds: ['veteran', 'greedy'],
+        look: expect.objectContaining({ hash: expect.stringMatching(/^[0-9a-f]{8}$/) }),
         level: 2,
         xp: 0,
         xpToNext: 282,
@@ -161,6 +167,9 @@ describe('a guilda na visão', () => {
         id: 'hero-3',
         name: 'Tibério',
         classLabel: 'Clérigo',
+        classId: 'cleric',
+        traitIds: [],
+        look: expect.objectContaining({ hash: expect.stringMatching(/^[0-9a-f]{8}$/) }),
         level: 10,
         xp: 0,
         // No nível máximo não há para onde subir.
@@ -507,8 +516,10 @@ describe('o soldo em atraso na visão', () => {
       'lingering',
     ]);
     const text = JSON.stringify(view);
+    // `classId` e `traitIds` saem de propósito desde a V6B-T1 (a arte escolhe peças por eles); a
+    // forma de tratamento (`gender`) continua fora, e nenhuma peça do rosto a carrega.
     expect(text).not.toMatch(
-      /"(ids|rng|joinedAtMs|classId|gender|namedHeroId|carriedMs|departed|defId|captivity|untilMs)"/,
+      /"(ids|rng|joinedAtMs|gender|namedHeroId|carriedMs|departed|defId|captivity|untilMs)"/,
     );
   });
 });

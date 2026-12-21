@@ -40,7 +40,7 @@ const DIVISIONS: readonly Division[] = PARTITIONS.flatMap((partition) =>
 export const CREST_COUNT = DIVISIONS.length * METALS.length * FIGURES.length;
 
 /** O embaralhamento final do MurmurHash3: cada bit da entrada mexe em todos os da saída. */
-function scramble(value: number): number {
+export function scramble(value: number): number {
   let mixed = value;
   mixed = Math.imul(mixed ^ (mixed >>> 16), 0x85ebca6b);
   mixed = Math.imul(mixed ^ (mixed >>> 13), 0xc2b2ae35);

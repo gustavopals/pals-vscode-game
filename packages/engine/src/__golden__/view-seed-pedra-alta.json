@@ -1236,6 +1236,136 @@
           "planned": false,
           "effect": "Moral +5; heróis com ferimentos novos têm prazo de cura 25% menor."
         }
+      ],
+      "buildings": [
+        {
+          "id": "townHall",
+          "label": "Salão do Senhor",
+          "level": 1,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "farm",
+          "label": "Fazenda",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "lumberMill",
+          "label": "Serraria",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "quarry",
+          "label": "Pedreira",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "goldMine",
+          "label": "Mina de Ouro",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "housing",
+          "label": "Habitações",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "granary",
+          "label": "Celeiro",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "warehouse",
+          "label": "Armazém",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "watchtower",
+          "label": "Torre de Vigia",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "palisade",
+          "label": "Paliçada",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "tavern",
+          "label": "Taverna",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "guild",
+          "label": "Guilda dos Aventureiros",
+          "level": 0,
+          "maxLevel": 4,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "market",
+          "label": "Mercado",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "smithy",
+          "label": "Ferreiro",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "barracks",
+          "label": "Quartel",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "chapel",
+          "label": "Capela",
+          "level": 0,
+          "maxLevel": 3,
+          "underConstruction": false,
+          "targetLevel": null
+        }
       ]
     },
     "recruitment": {
@@ -3202,6 +3332,136 @@
           "blockedReason": "Melhore antes o Salão do Senhor para o nível 5.",
           "planned": false,
           "effect": "Moral +5; heróis com ferimentos novos têm prazo de cura 25% menor."
+        }
+      ],
+      "buildings": [
+        {
+          "id": "townHall",
+          "label": "Salão do Senhor",
+          "level": 1,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "farm",
+          "label": "Fazenda",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "lumberMill",
+          "label": "Serraria",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "quarry",
+          "label": "Pedreira",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "goldMine",
+          "label": "Mina de Ouro",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "housing",
+          "label": "Habitações",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "granary",
+          "label": "Celeiro",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "warehouse",
+          "label": "Armazém",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "watchtower",
+          "label": "Torre de Vigia",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "palisade",
+          "label": "Paliçada",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "tavern",
+          "label": "Taverna",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "guild",
+          "label": "Guilda dos Aventureiros",
+          "level": 0,
+          "maxLevel": 4,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "market",
+          "label": "Mercado",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "smithy",
+          "label": "Ferreiro",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "barracks",
+          "label": "Quartel",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "chapel",
+          "label": "Capela",
+          "level": 0,
+          "maxLevel": 3,
+          "underConstruction": false,
+          "targetLevel": null
         }
       ]
     },
@@ -5180,6 +5440,136 @@
           "blockedReason": "Melhore antes o Salão do Senhor para o nível 5.",
           "planned": false,
           "effect": "Moral +5; heróis com ferimentos novos têm prazo de cura 25% menor."
+        }
+      ],
+      "buildings": [
+        {
+          "id": "townHall",
+          "label": "Salão do Senhor",
+          "level": 2,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "farm",
+          "label": "Fazenda",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "lumberMill",
+          "label": "Serraria",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "quarry",
+          "label": "Pedreira",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "goldMine",
+          "label": "Mina de Ouro",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "housing",
+          "label": "Habitações",
+          "level": 2,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "granary",
+          "label": "Celeiro",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "warehouse",
+          "label": "Armazém",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "watchtower",
+          "label": "Torre de Vigia",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "palisade",
+          "label": "Paliçada",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "tavern",
+          "label": "Taverna",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "guild",
+          "label": "Guilda dos Aventureiros",
+          "level": 0,
+          "maxLevel": 4,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "market",
+          "label": "Mercado",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "smithy",
+          "label": "Ferreiro",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "barracks",
+          "label": "Quartel",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "chapel",
+          "label": "Capela",
+          "level": 0,
+          "maxLevel": 3,
+          "underConstruction": false,
+          "targetLevel": null
         }
       ]
     },
@@ -7211,6 +7601,136 @@
           "blockedReason": "Melhore antes o Salão do Senhor para o nível 5.",
           "planned": false,
           "effect": "Moral +5; heróis com ferimentos novos têm prazo de cura 25% menor."
+        }
+      ],
+      "buildings": [
+        {
+          "id": "townHall",
+          "label": "Salão do Senhor",
+          "level": 3,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "farm",
+          "label": "Fazenda",
+          "level": 2,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "lumberMill",
+          "label": "Serraria",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "quarry",
+          "label": "Pedreira",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "goldMine",
+          "label": "Mina de Ouro",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "housing",
+          "label": "Habitações",
+          "level": 3,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "granary",
+          "label": "Celeiro",
+          "level": 3,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "warehouse",
+          "label": "Armazém",
+          "level": 1,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "watchtower",
+          "label": "Torre de Vigia",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "palisade",
+          "label": "Paliçada",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "tavern",
+          "label": "Taverna",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "guild",
+          "label": "Guilda dos Aventureiros",
+          "level": 0,
+          "maxLevel": 4,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "market",
+          "label": "Mercado",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "smithy",
+          "label": "Ferreiro",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "barracks",
+          "label": "Quartel",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "chapel",
+          "label": "Capela",
+          "level": 0,
+          "maxLevel": 3,
+          "underConstruction": false,
+          "targetLevel": null
         }
       ]
     },
@@ -9413,6 +9933,136 @@
           "blockedReason": "Melhore antes o Salão do Senhor para o nível 5.",
           "planned": false,
           "effect": "Moral +5; heróis com ferimentos novos têm prazo de cura 25% menor."
+        }
+      ],
+      "buildings": [
+        {
+          "id": "townHall",
+          "label": "Salão do Senhor",
+          "level": 3,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "farm",
+          "label": "Fazenda",
+          "level": 2,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "lumberMill",
+          "label": "Serraria",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "quarry",
+          "label": "Pedreira",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "goldMine",
+          "label": "Mina de Ouro",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "housing",
+          "label": "Habitações",
+          "level": 3,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "granary",
+          "label": "Celeiro",
+          "level": 3,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "warehouse",
+          "label": "Armazém",
+          "level": 1,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "watchtower",
+          "label": "Torre de Vigia",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "palisade",
+          "label": "Paliçada",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "tavern",
+          "label": "Taverna",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "guild",
+          "label": "Guilda dos Aventureiros",
+          "level": 0,
+          "maxLevel": 4,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "market",
+          "label": "Mercado",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "smithy",
+          "label": "Ferreiro",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "barracks",
+          "label": "Quartel",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "chapel",
+          "label": "Capela",
+          "level": 0,
+          "maxLevel": 3,
+          "underConstruction": false,
+          "targetLevel": null
         }
       ]
     },
@@ -11872,6 +12522,136 @@
           "planned": false,
           "effect": "Moral +5; heróis com ferimentos novos têm prazo de cura 25% menor."
         }
+      ],
+      "buildings": [
+        {
+          "id": "townHall",
+          "label": "Salão do Senhor",
+          "level": 4,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "farm",
+          "label": "Fazenda",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "lumberMill",
+          "label": "Serraria",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": true,
+          "targetLevel": 2
+        },
+        {
+          "id": "quarry",
+          "label": "Pedreira",
+          "level": 5,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "goldMine",
+          "label": "Mina de Ouro",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": true,
+          "targetLevel": 2
+        },
+        {
+          "id": "housing",
+          "label": "Habitações",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "granary",
+          "label": "Celeiro",
+          "level": 1,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "warehouse",
+          "label": "Armazém",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "watchtower",
+          "label": "Torre de Vigia",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "palisade",
+          "label": "Paliçada",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "tavern",
+          "label": "Taverna",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "guild",
+          "label": "Guilda dos Aventureiros",
+          "level": 0,
+          "maxLevel": 4,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "market",
+          "label": "Mercado",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "smithy",
+          "label": "Ferreiro",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "barracks",
+          "label": "Quartel",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "chapel",
+          "label": "Capela",
+          "level": 0,
+          "maxLevel": 3,
+          "underConstruction": false,
+          "targetLevel": null
+        }
       ]
     },
     "recruitment": {
@@ -14107,6 +14887,136 @@
           "planned": false,
           "effect": "Moral +5; heróis com ferimentos novos têm prazo de cura 25% menor."
         }
+      ],
+      "buildings": [
+        {
+          "id": "townHall",
+          "label": "Salão do Senhor",
+          "level": 3,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "farm",
+          "label": "Fazenda",
+          "level": 3,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "lumberMill",
+          "label": "Serraria",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "quarry",
+          "label": "Pedreira",
+          "level": 3,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "goldMine",
+          "label": "Mina de Ouro",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "housing",
+          "label": "Habitações",
+          "level": 2,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "granary",
+          "label": "Celeiro",
+          "level": 2,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "warehouse",
+          "label": "Armazém",
+          "level": 2,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "watchtower",
+          "label": "Torre de Vigia",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "palisade",
+          "label": "Paliçada",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "tavern",
+          "label": "Taverna",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "guild",
+          "label": "Guilda dos Aventureiros",
+          "level": 0,
+          "maxLevel": 4,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "market",
+          "label": "Mercado",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "smithy",
+          "label": "Ferreiro",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "barracks",
+          "label": "Quartel",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "chapel",
+          "label": "Capela",
+          "level": 0,
+          "maxLevel": 3,
+          "underConstruction": false,
+          "targetLevel": null
+        }
       ]
     },
     "recruitment": {
@@ -16303,6 +17213,136 @@
           "blockedReason": "Melhore antes o Salão do Senhor para o nível 5.",
           "planned": false,
           "effect": "Moral +5; heróis com ferimentos novos têm prazo de cura 25% menor."
+        }
+      ],
+      "buildings": [
+        {
+          "id": "townHall",
+          "label": "Salão do Senhor",
+          "level": 1,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "farm",
+          "label": "Fazenda",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "lumberMill",
+          "label": "Serraria",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "quarry",
+          "label": "Pedreira",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "goldMine",
+          "label": "Mina de Ouro",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "housing",
+          "label": "Habitações",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "granary",
+          "label": "Celeiro",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "warehouse",
+          "label": "Armazém",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "watchtower",
+          "label": "Torre de Vigia",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "palisade",
+          "label": "Paliçada",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "tavern",
+          "label": "Taverna",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "guild",
+          "label": "Guilda dos Aventureiros",
+          "level": 0,
+          "maxLevel": 4,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "market",
+          "label": "Mercado",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "smithy",
+          "label": "Ferreiro",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "barracks",
+          "label": "Quartel",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "chapel",
+          "label": "Capela",
+          "level": 0,
+          "maxLevel": 3,
+          "underConstruction": false,
+          "targetLevel": null
         }
       ]
     },
@@ -18552,6 +19592,136 @@
           "planned": false,
           "effect": "Moral +5; heróis com ferimentos novos têm prazo de cura 25% menor."
         }
+      ],
+      "buildings": [
+        {
+          "id": "townHall",
+          "label": "Salão do Senhor",
+          "level": 2,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "farm",
+          "label": "Fazenda",
+          "level": 2,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "lumberMill",
+          "label": "Serraria",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "quarry",
+          "label": "Pedreira",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "goldMine",
+          "label": "Mina de Ouro",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "housing",
+          "label": "Habitações",
+          "level": 3,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "granary",
+          "label": "Celeiro",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "warehouse",
+          "label": "Armazém",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "watchtower",
+          "label": "Torre de Vigia",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "palisade",
+          "label": "Paliçada",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "tavern",
+          "label": "Taverna",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "guild",
+          "label": "Guilda dos Aventureiros",
+          "level": 0,
+          "maxLevel": 4,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "market",
+          "label": "Mercado",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "smithy",
+          "label": "Ferreiro",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "barracks",
+          "label": "Quartel",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "chapel",
+          "label": "Capela",
+          "level": 0,
+          "maxLevel": 3,
+          "underConstruction": false,
+          "targetLevel": null
+        }
       ]
     },
     "recruitment": {
@@ -20774,6 +21944,136 @@
           "planned": false,
           "effect": "Moral +5; heróis com ferimentos novos têm prazo de cura 25% menor."
         }
+      ],
+      "buildings": [
+        {
+          "id": "townHall",
+          "label": "Salão do Senhor",
+          "level": 2,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "farm",
+          "label": "Fazenda",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "lumberMill",
+          "label": "Serraria",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "quarry",
+          "label": "Pedreira",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "goldMine",
+          "label": "Mina de Ouro",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "housing",
+          "label": "Habitações",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "granary",
+          "label": "Celeiro",
+          "level": 1,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "warehouse",
+          "label": "Armazém",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "watchtower",
+          "label": "Torre de Vigia",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "palisade",
+          "label": "Paliçada",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "tavern",
+          "label": "Taverna",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "guild",
+          "label": "Guilda dos Aventureiros",
+          "level": 0,
+          "maxLevel": 4,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "market",
+          "label": "Mercado",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "smithy",
+          "label": "Ferreiro",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "barracks",
+          "label": "Quartel",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "chapel",
+          "label": "Capela",
+          "level": 0,
+          "maxLevel": 3,
+          "underConstruction": false,
+          "targetLevel": null
+        }
       ]
     },
     "recruitment": {
@@ -21173,6 +22473,7 @@
           "expiresInSeconds": 81340,
           "defaultOptionId": "reserve",
           "defaultOptionLabel": "Guardar para o inverno",
+          "theme": "harvest",
           "expiryNote": "Sem resposta até o fim do prazo, o conselho decide sozinho: guardar para o inverno.",
           "followsFrom": {
             "title": "Tábuas para as reservas",
@@ -21216,6 +22517,7 @@
           "expiresInSeconds": 86000,
           "defaultOptionId": "bread",
           "defaultOptionLabel": "Repartir o pão do dia",
+          "theme": "works",
           "expiryNote": "Sem resposta até o fim do prazo, o conselho decide sozinho: repartir o pão do dia.",
           "followsFrom": null,
           "options": [
@@ -21270,13 +22572,15 @@
         "kind": "card",
         "id": "commonGranaryShare-3",
         "title": "A vez de repartir",
-        "expiresInSeconds": 81340
+        "expiresInSeconds": 81340,
+        "theme": "harvest"
       },
       {
         "kind": "card",
         "id": "masonsMeal-4",
         "title": "A refeição dos pedreiros",
-        "expiresInSeconds": 86000
+        "expiresInSeconds": 86000,
+        "theme": "works"
       }
     ],
     "threat": {
@@ -23119,6 +24423,136 @@
           "planned": false,
           "effect": "Moral +5; heróis com ferimentos novos têm prazo de cura 25% menor."
         }
+      ],
+      "buildings": [
+        {
+          "id": "townHall",
+          "label": "Salão do Senhor",
+          "level": 2,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "farm",
+          "label": "Fazenda",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "lumberMill",
+          "label": "Serraria",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "quarry",
+          "label": "Pedreira",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "goldMine",
+          "label": "Mina de Ouro",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "housing",
+          "label": "Habitações",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "granary",
+          "label": "Celeiro",
+          "level": 1,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "warehouse",
+          "label": "Armazém",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "watchtower",
+          "label": "Torre de Vigia",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "palisade",
+          "label": "Paliçada",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "tavern",
+          "label": "Taverna",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "guild",
+          "label": "Guilda dos Aventureiros",
+          "level": 0,
+          "maxLevel": 4,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "market",
+          "label": "Mercado",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "smithy",
+          "label": "Ferreiro",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "barracks",
+          "label": "Quartel",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "chapel",
+          "label": "Capela",
+          "level": 0,
+          "maxLevel": 3,
+          "underConstruction": false,
+          "targetLevel": null
+        }
       ]
     },
     "recruitment": {
@@ -23518,6 +24952,7 @@
           "expiresInSeconds": 81340,
           "defaultOptionId": "reserve",
           "defaultOptionLabel": "Guardar para o inverno",
+          "theme": "harvest",
           "expiryNote": "Sem resposta até o fim do prazo, o conselho decide sozinho: guardar para o inverno.",
           "followsFrom": {
             "title": "Tábuas para as reservas",
@@ -23561,6 +24996,7 @@
           "expiresInSeconds": 86000,
           "defaultOptionId": "shelter",
           "defaultOptionLabel": "Acolher a estrangeira",
+          "theme": "road",
           "expiryNote": "Sem resposta até o fim do prazo, o conselho decide sozinho: acolher a estrangeira.",
           "followsFrom": null,
           "options": [
@@ -23598,13 +25034,15 @@
         "kind": "card",
         "id": "commonGranaryShare-3",
         "title": "A vez de repartir",
-        "expiresInSeconds": 81340
+        "expiresInSeconds": 81340,
+        "theme": "harvest"
       },
       {
         "kind": "card",
         "id": "woundedStranger-4",
         "title": "Estrangeira ferida",
-        "expiresInSeconds": 86000
+        "expiresInSeconds": 86000,
+        "theme": "road"
       }
     ],
     "threat": {
@@ -25457,6 +26895,136 @@
           "blockedReason": "Melhore antes o Salão do Senhor para o nível 5.",
           "planned": false,
           "effect": "Moral +5; heróis com ferimentos novos têm prazo de cura 25% menor."
+        }
+      ],
+      "buildings": [
+        {
+          "id": "townHall",
+          "label": "Salão do Senhor",
+          "level": 2,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "farm",
+          "label": "Fazenda",
+          "level": 2,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "lumberMill",
+          "label": "Serraria",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "quarry",
+          "label": "Pedreira",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "goldMine",
+          "label": "Mina de Ouro",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "housing",
+          "label": "Habitações",
+          "level": 2,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "granary",
+          "label": "Celeiro",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "warehouse",
+          "label": "Armazém",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "watchtower",
+          "label": "Torre de Vigia",
+          "level": 1,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "palisade",
+          "label": "Paliçada",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "tavern",
+          "label": "Taverna",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "guild",
+          "label": "Guilda dos Aventureiros",
+          "level": 0,
+          "maxLevel": 4,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "market",
+          "label": "Mercado",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "smithy",
+          "label": "Ferreiro",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "barracks",
+          "label": "Quartel",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "chapel",
+          "label": "Capela",
+          "level": 0,
+          "maxLevel": 3,
+          "underConstruction": false,
+          "targetLevel": null
         }
       ]
     },
@@ -27766,6 +29334,136 @@
           "blockedReason": "Melhore antes o Salão do Senhor para o nível 5.",
           "planned": false,
           "effect": "Moral +5; heróis com ferimentos novos têm prazo de cura 25% menor."
+        }
+      ],
+      "buildings": [
+        {
+          "id": "townHall",
+          "label": "Salão do Senhor",
+          "level": 2,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "farm",
+          "label": "Fazenda",
+          "level": 2,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "lumberMill",
+          "label": "Serraria",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "quarry",
+          "label": "Pedreira",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "goldMine",
+          "label": "Mina de Ouro",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "housing",
+          "label": "Habitações",
+          "level": 2,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "granary",
+          "label": "Celeiro",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "warehouse",
+          "label": "Armazém",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "watchtower",
+          "label": "Torre de Vigia",
+          "level": 2,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "palisade",
+          "label": "Paliçada",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "tavern",
+          "label": "Taverna",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "guild",
+          "label": "Guilda dos Aventureiros",
+          "level": 0,
+          "maxLevel": 4,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "market",
+          "label": "Mercado",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "smithy",
+          "label": "Ferreiro",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "barracks",
+          "label": "Quartel",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "chapel",
+          "label": "Capela",
+          "level": 0,
+          "maxLevel": 3,
+          "underConstruction": false,
+          "targetLevel": null
         }
       ]
     },
@@ -30085,6 +31783,136 @@
           "blockedReason": "Melhore antes o Salão do Senhor para o nível 5.",
           "planned": false,
           "effect": "Moral +5; heróis com ferimentos novos têm prazo de cura 25% menor."
+        }
+      ],
+      "buildings": [
+        {
+          "id": "townHall",
+          "label": "Salão do Senhor",
+          "level": 2,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "farm",
+          "label": "Fazenda",
+          "level": 2,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "lumberMill",
+          "label": "Serraria",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "quarry",
+          "label": "Pedreira",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "goldMine",
+          "label": "Mina de Ouro",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "housing",
+          "label": "Habitações",
+          "level": 2,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "granary",
+          "label": "Celeiro",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "warehouse",
+          "label": "Armazém",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "watchtower",
+          "label": "Torre de Vigia",
+          "level": 1,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "palisade",
+          "label": "Paliçada",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "tavern",
+          "label": "Taverna",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "guild",
+          "label": "Guilda dos Aventureiros",
+          "level": 0,
+          "maxLevel": 4,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "market",
+          "label": "Mercado",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "smithy",
+          "label": "Ferreiro",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "barracks",
+          "label": "Quartel",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "chapel",
+          "label": "Capela",
+          "level": 0,
+          "maxLevel": 3,
+          "underConstruction": false,
+          "targetLevel": null
         }
       ]
     },
@@ -32465,6 +34293,136 @@
           "planned": false,
           "effect": "Moral +5; heróis com ferimentos novos têm prazo de cura 25% menor."
         }
+      ],
+      "buildings": [
+        {
+          "id": "townHall",
+          "label": "Salão do Senhor",
+          "level": 3,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "farm",
+          "label": "Fazenda",
+          "level": 2,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "lumberMill",
+          "label": "Serraria",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "quarry",
+          "label": "Pedreira",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "goldMine",
+          "label": "Mina de Ouro",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "housing",
+          "label": "Habitações",
+          "level": 2,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "granary",
+          "label": "Celeiro",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "warehouse",
+          "label": "Armazém",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "watchtower",
+          "label": "Torre de Vigia",
+          "level": 2,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "palisade",
+          "label": "Paliçada",
+          "level": 1,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "tavern",
+          "label": "Taverna",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "guild",
+          "label": "Guilda dos Aventureiros",
+          "level": 0,
+          "maxLevel": 4,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "market",
+          "label": "Mercado",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "smithy",
+          "label": "Ferreiro",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "barracks",
+          "label": "Quartel",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "chapel",
+          "label": "Capela",
+          "level": 0,
+          "maxLevel": 3,
+          "underConstruction": false,
+          "targetLevel": null
+        }
       ]
     },
     "recruitment": {
@@ -34773,6 +36731,136 @@
           "planned": false,
           "effect": "Moral +5; heróis com ferimentos novos têm prazo de cura 25% menor."
         }
+      ],
+      "buildings": [
+        {
+          "id": "townHall",
+          "label": "Salão do Senhor",
+          "level": 3,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "farm",
+          "label": "Fazenda",
+          "level": 2,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "lumberMill",
+          "label": "Serraria",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "quarry",
+          "label": "Pedreira",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "goldMine",
+          "label": "Mina de Ouro",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "housing",
+          "label": "Habitações",
+          "level": 2,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "granary",
+          "label": "Celeiro",
+          "level": 1,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "warehouse",
+          "label": "Armazém",
+          "level": 1,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "watchtower",
+          "label": "Torre de Vigia",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "palisade",
+          "label": "Paliçada",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "tavern",
+          "label": "Taverna",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "guild",
+          "label": "Guilda dos Aventureiros",
+          "level": 0,
+          "maxLevel": 4,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "market",
+          "label": "Mercado",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "smithy",
+          "label": "Ferreiro",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "barracks",
+          "label": "Quartel",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "chapel",
+          "label": "Capela",
+          "level": 0,
+          "maxLevel": 3,
+          "underConstruction": false,
+          "targetLevel": null
+        }
       ]
     },
     "recruitment": {
@@ -35172,6 +37260,7 @@
           "expiresInSeconds": 86220,
           "defaultOptionId": "delay",
           "defaultOptionLabel": "Pedir mais alguns dias",
+          "theme": "hearth",
           "expiryNote": "Sem resposta até o fim do prazo, o conselho decide sozinho: pedir mais alguns dias.",
           "followsFrom": {
             "title": "Os aldeões perguntam pela cerca",
@@ -35223,7 +37312,8 @@
         "kind": "card",
         "id": "palisadePromiseDeadline-2",
         "title": "O prazo da paliçada",
-        "expiresInSeconds": 86220
+        "expiresInSeconds": 86220,
+        "theme": "hearth"
       }
     ],
     "threat": {
@@ -37041,6 +39131,136 @@
           "planned": false,
           "effect": "Moral +5; heróis com ferimentos novos têm prazo de cura 25% menor."
         }
+      ],
+      "buildings": [
+        {
+          "id": "townHall",
+          "label": "Salão do Senhor",
+          "level": 1,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "farm",
+          "label": "Fazenda",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "lumberMill",
+          "label": "Serraria",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "quarry",
+          "label": "Pedreira",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "goldMine",
+          "label": "Mina de Ouro",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "housing",
+          "label": "Habitações",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "granary",
+          "label": "Celeiro",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "warehouse",
+          "label": "Armazém",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "watchtower",
+          "label": "Torre de Vigia",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "palisade",
+          "label": "Paliçada",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "tavern",
+          "label": "Taverna",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "guild",
+          "label": "Guilda dos Aventureiros",
+          "level": 0,
+          "maxLevel": 4,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "market",
+          "label": "Mercado",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "smithy",
+          "label": "Ferreiro",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "barracks",
+          "label": "Quartel",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "chapel",
+          "label": "Capela",
+          "level": 0,
+          "maxLevel": 3,
+          "underConstruction": false,
+          "targetLevel": null
+        }
       ]
     },
     "recruitment": {
@@ -37179,6 +39399,7 @@
           "expiresInSeconds": 83860,
           "defaultOptionId": "vigil",
           "defaultOptionLabel": "Revezar a vigília no escuro",
+          "theme": "hearth",
           "expiryNote": "Sem resposta até o fim do prazo, o conselho decide sozinho: revezar a vigília no escuro.",
           "followsFrom": null,
           "options": [
@@ -37233,7 +39454,8 @@
         "kind": "card",
         "id": "neighborsWatch-1",
         "title": "Vigília entre vizinhos",
-        "expiresInSeconds": 83860
+        "expiresInSeconds": 83860,
+        "theme": "hearth"
       }
     ],
     "threat": {
@@ -37308,6 +39530,20 @@
           "id": "hero-1",
           "name": "Edda",
           "classLabel": "Guerreira",
+          "classId": "warrior",
+          "traitIds": [
+            "loyal"
+          ],
+          "look": {
+            "skin": "brown",
+            "face": "oval",
+            "hair": "long",
+            "hairColor": "grey",
+            "brow": "thin",
+            "beard": "stubble",
+            "description": "pele parda, rosto oval, cabelo comprido grisalho, sobrancelha fina, barba rala.",
+            "hash": "081e02ea"
+          },
           "level": 1,
           "xp": 0,
           "xpToNext": 100,
@@ -37355,6 +39591,20 @@
           "id": "hero-2",
           "name": "Rolf",
           "classLabel": "Arqueiro",
+          "classId": "archer",
+          "traitIds": [
+            "prudent"
+          ],
+          "look": {
+            "skin": "pale",
+            "face": "square",
+            "hair": "cropped",
+            "hairColor": "blond",
+            "brow": "thick",
+            "beard": "full",
+            "description": "pele muito clara, rosto quadrado, cabelo rente louro, sobrancelha grossa, barba cheia.",
+            "hash": "0f0fb99b"
+          },
           "level": 1,
           "xp": 0,
           "xpToNext": 100,
@@ -37402,6 +39652,21 @@
           "id": "hero-3",
           "name": "Isolda",
           "classLabel": "Maga",
+          "classId": "mage",
+          "traitIds": [
+            "veteran",
+            "greedy"
+          ],
+          "look": {
+            "skin": "dark",
+            "face": "oval",
+            "hair": "cropped",
+            "hairColor": "grey",
+            "brow": "straight",
+            "beard": "short",
+            "description": "pele escura, rosto oval, cabelo rente grisalho, sobrancelha reta, barba curta.",
+            "hash": "7f719111"
+          },
           "level": 2,
           "xp": 0,
           "xpToNext": 282,
@@ -39241,6 +41506,136 @@
           "planned": false,
           "effect": "Moral +5; heróis com ferimentos novos têm prazo de cura 25% menor."
         }
+      ],
+      "buildings": [
+        {
+          "id": "townHall",
+          "label": "Salão do Senhor",
+          "level": 1,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "farm",
+          "label": "Fazenda",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "lumberMill",
+          "label": "Serraria",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "quarry",
+          "label": "Pedreira",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "goldMine",
+          "label": "Mina de Ouro",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "housing",
+          "label": "Habitações",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "granary",
+          "label": "Celeiro",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "warehouse",
+          "label": "Armazém",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "watchtower",
+          "label": "Torre de Vigia",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "palisade",
+          "label": "Paliçada",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "tavern",
+          "label": "Taverna",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "guild",
+          "label": "Guilda dos Aventureiros",
+          "level": 0,
+          "maxLevel": 4,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "market",
+          "label": "Mercado",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "smithy",
+          "label": "Ferreiro",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "barracks",
+          "label": "Quartel",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "chapel",
+          "label": "Capela",
+          "level": 0,
+          "maxLevel": 3,
+          "underConstruction": false,
+          "targetLevel": null
+        }
       ]
     },
     "recruitment": {
@@ -39390,6 +41785,7 @@
           "expiresInSeconds": 24418,
           "defaultOptionId": "bread",
           "defaultOptionLabel": "Repartir o pão do dia",
+          "theme": "works",
           "expiryNote": "Sem resposta até o fim do prazo, o conselho decide sozinho: repartir o pão do dia.",
           "followsFrom": null,
           "options": [
@@ -39444,7 +41840,8 @@
         "kind": "card",
         "id": "masonsMeal-2",
         "title": "A refeição dos pedreiros",
-        "expiresInSeconds": 24418
+        "expiresInSeconds": 24418,
+        "theme": "works"
       }
     ],
     "threat": {
@@ -39519,6 +41916,20 @@
           "id": "hero-1",
           "name": "Edda",
           "classLabel": "Guerreira",
+          "classId": "warrior",
+          "traitIds": [
+            "loyal"
+          ],
+          "look": {
+            "skin": "brown",
+            "face": "oval",
+            "hair": "long",
+            "hairColor": "grey",
+            "brow": "thin",
+            "beard": "stubble",
+            "description": "pele parda, rosto oval, cabelo comprido grisalho, sobrancelha fina, barba rala.",
+            "hash": "081e02ea"
+          },
           "level": 1,
           "xp": 0,
           "xpToNext": 100,
@@ -39566,6 +41977,20 @@
           "id": "hero-2",
           "name": "Rolf",
           "classLabel": "Arqueiro",
+          "classId": "archer",
+          "traitIds": [
+            "prudent"
+          ],
+          "look": {
+            "skin": "pale",
+            "face": "square",
+            "hair": "cropped",
+            "hairColor": "blond",
+            "brow": "thick",
+            "beard": "full",
+            "description": "pele muito clara, rosto quadrado, cabelo rente louro, sobrancelha grossa, barba cheia.",
+            "hash": "0f0fb99b"
+          },
           "level": 1,
           "xp": 0,
           "xpToNext": 100,
@@ -41413,6 +43838,136 @@
           "planned": false,
           "effect": "Moral +5; heróis com ferimentos novos têm prazo de cura 25% menor."
         }
+      ],
+      "buildings": [
+        {
+          "id": "townHall",
+          "label": "Salão do Senhor",
+          "level": 1,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "farm",
+          "label": "Fazenda",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "lumberMill",
+          "label": "Serraria",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "quarry",
+          "label": "Pedreira",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "goldMine",
+          "label": "Mina de Ouro",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "housing",
+          "label": "Habitações",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "granary",
+          "label": "Celeiro",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "warehouse",
+          "label": "Armazém",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "watchtower",
+          "label": "Torre de Vigia",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "palisade",
+          "label": "Paliçada",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "tavern",
+          "label": "Taverna",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "guild",
+          "label": "Guilda dos Aventureiros",
+          "level": 0,
+          "maxLevel": 4,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "market",
+          "label": "Mercado",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "smithy",
+          "label": "Ferreiro",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "barracks",
+          "label": "Quartel",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "chapel",
+          "label": "Capela",
+          "level": 0,
+          "maxLevel": 3,
+          "underConstruction": false,
+          "targetLevel": null
+        }
       ]
     },
     "recruitment": {
@@ -41623,6 +44178,10 @@
         {
           "name": "Rolf",
           "classLabel": "Arqueiro",
+          "classId": "archer",
+          "traitIds": [
+            "prudent"
+          ],
           "traits": [
             {
               "label": "Prudente",
@@ -43382,6 +45941,136 @@
           "planned": false,
           "effect": "Moral +5; heróis com ferimentos novos têm prazo de cura 25% menor."
         }
+      ],
+      "buildings": [
+        {
+          "id": "townHall",
+          "label": "Salão do Senhor",
+          "level": 3,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "farm",
+          "label": "Fazenda",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "lumberMill",
+          "label": "Serraria",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "quarry",
+          "label": "Pedreira",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "goldMine",
+          "label": "Mina de Ouro",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "housing",
+          "label": "Habitações",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "granary",
+          "label": "Celeiro",
+          "level": 2,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "warehouse",
+          "label": "Armazém",
+          "level": 4,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "watchtower",
+          "label": "Torre de Vigia",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "palisade",
+          "label": "Paliçada",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "tavern",
+          "label": "Taverna",
+          "level": 1,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "guild",
+          "label": "Guilda dos Aventureiros",
+          "level": 0,
+          "maxLevel": 4,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "market",
+          "label": "Mercado",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "smithy",
+          "label": "Ferreiro",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "barracks",
+          "label": "Quartel",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "chapel",
+          "label": "Capela",
+          "level": 0,
+          "maxLevel": 3,
+          "underConstruction": false,
+          "targetLevel": null
+        }
       ]
     },
     "recruitment": {
@@ -43858,6 +46547,20 @@
           "id": "hero-1",
           "name": "Edda",
           "classLabel": "Guerreira",
+          "classId": "warrior",
+          "traitIds": [
+            "loyal"
+          ],
+          "look": {
+            "skin": "brown",
+            "face": "oval",
+            "hair": "long",
+            "hairColor": "grey",
+            "brow": "thin",
+            "beard": "stubble",
+            "description": "pele parda, rosto oval, cabelo comprido grisalho, sobrancelha fina, barba rala.",
+            "hash": "081e02ea"
+          },
           "level": 1,
           "xp": 0,
           "xpToNext": 100,
@@ -43938,6 +46641,10 @@
           "offerId": "offer-1",
           "name": "Mécia",
           "classLabel": "Arqueira",
+          "classId": "archer",
+          "traitIds": [
+            "greedy"
+          ],
           "level": 1,
           "traits": [
             {
@@ -43955,6 +46662,10 @@
           "offerId": "offer-2",
           "name": "Gonçalo",
           "classLabel": "Clérigo",
+          "classId": "cleric",
+          "traitIds": [
+            "devout"
+          ],
           "level": 1,
           "traits": [
             {
@@ -45716,6 +48427,136 @@
           "planned": false,
           "effect": "Moral +5; heróis com ferimentos novos têm prazo de cura 25% menor."
         }
+      ],
+      "buildings": [
+        {
+          "id": "townHall",
+          "label": "Salão do Senhor",
+          "level": 3,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "farm",
+          "label": "Fazenda",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "lumberMill",
+          "label": "Serraria",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "quarry",
+          "label": "Pedreira",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "goldMine",
+          "label": "Mina de Ouro",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "housing",
+          "label": "Habitações",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "granary",
+          "label": "Celeiro",
+          "level": 2,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "warehouse",
+          "label": "Armazém",
+          "level": 4,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "watchtower",
+          "label": "Torre de Vigia",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "palisade",
+          "label": "Paliçada",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "tavern",
+          "label": "Taverna",
+          "level": 1,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "guild",
+          "label": "Guilda dos Aventureiros",
+          "level": 0,
+          "maxLevel": 4,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "market",
+          "label": "Mercado",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "smithy",
+          "label": "Ferreiro",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "barracks",
+          "label": "Quartel",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "chapel",
+          "label": "Capela",
+          "level": 0,
+          "maxLevel": 3,
+          "underConstruction": false,
+          "targetLevel": null
+        }
       ]
     },
     "recruitment": {
@@ -46203,6 +49044,20 @@
           "id": "hero-1",
           "name": "Mécia",
           "classLabel": "Clériga",
+          "classId": "cleric",
+          "traitIds": [
+            "charismatic"
+          ],
+          "look": {
+            "skin": "brown",
+            "face": "oval",
+            "hair": "long",
+            "hairColor": "grey",
+            "brow": "thin",
+            "beard": "stubble",
+            "description": "pele parda, rosto oval, cabelo comprido grisalho, sobrancelha fina, barba rala.",
+            "hash": "081e02ea"
+          },
           "level": 1,
           "xp": 0,
           "xpToNext": 100,
@@ -46250,6 +49105,20 @@
           "id": "hero-2",
           "name": "Nuno",
           "classLabel": "Clérigo",
+          "classId": "cleric",
+          "traitIds": [
+            "devout"
+          ],
+          "look": {
+            "skin": "pale",
+            "face": "square",
+            "hair": "cropped",
+            "hairColor": "blond",
+            "brow": "thick",
+            "beard": "full",
+            "description": "pele muito clara, rosto quadrado, cabelo rente louro, sobrancelha grossa, barba cheia.",
+            "hash": "0f0fb99b"
+          },
           "level": 1,
           "xp": 0,
           "xpToNext": 100,
@@ -46330,6 +49199,10 @@
           "offerId": "offer-3",
           "name": "Diogo",
           "classLabel": "Arqueiro",
+          "classId": "archer",
+          "traitIds": [
+            "tracker"
+          ],
           "level": 1,
           "traits": [
             {
@@ -46347,6 +49220,10 @@
           "offerId": "offer-4",
           "name": "Guiomar",
           "classLabel": "Guerreira",
+          "classId": "warrior",
+          "traitIds": [
+            "prudent"
+          ],
           "level": 1,
           "traits": [
             {
@@ -48089,6 +50966,136 @@
           "planned": false,
           "effect": "Moral +5; heróis com ferimentos novos têm prazo de cura 25% menor."
         }
+      ],
+      "buildings": [
+        {
+          "id": "townHall",
+          "label": "Salão do Senhor",
+          "level": 3,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "farm",
+          "label": "Fazenda",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "lumberMill",
+          "label": "Serraria",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "quarry",
+          "label": "Pedreira",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "goldMine",
+          "label": "Mina de Ouro",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "housing",
+          "label": "Habitações",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "granary",
+          "label": "Celeiro",
+          "level": 2,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "warehouse",
+          "label": "Armazém",
+          "level": 4,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "watchtower",
+          "label": "Torre de Vigia",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "palisade",
+          "label": "Paliçada",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "tavern",
+          "label": "Taverna",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "guild",
+          "label": "Guilda dos Aventureiros",
+          "level": 1,
+          "maxLevel": 4,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "market",
+          "label": "Mercado",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "smithy",
+          "label": "Ferreiro",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "barracks",
+          "label": "Quartel",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "chapel",
+          "label": "Capela",
+          "level": 0,
+          "maxLevel": 3,
+          "underConstruction": false,
+          "targetLevel": null
+        }
       ]
     },
     "recruitment": {
@@ -48737,6 +51744,20 @@
           "id": "hero-1",
           "name": "Edda",
           "classLabel": "Guerreira",
+          "classId": "warrior",
+          "traitIds": [
+            "loyal"
+          ],
+          "look": {
+            "skin": "brown",
+            "face": "oval",
+            "hair": "long",
+            "hairColor": "grey",
+            "brow": "thin",
+            "beard": "stubble",
+            "description": "pele parda, rosto oval, cabelo comprido grisalho, sobrancelha fina, barba rala.",
+            "hash": "081e02ea"
+          },
           "level": 1,
           "xp": 0,
           "xpToNext": 100,
@@ -48784,6 +51805,20 @@
           "id": "hero-2",
           "name": "Rolf",
           "classLabel": "Arqueiro",
+          "classId": "archer",
+          "traitIds": [
+            "prudent"
+          ],
+          "look": {
+            "skin": "pale",
+            "face": "square",
+            "hair": "cropped",
+            "hairColor": "blond",
+            "brow": "thick",
+            "beard": "full",
+            "description": "pele muito clara, rosto quadrado, cabelo rente louro, sobrancelha grossa, barba cheia.",
+            "hash": "0f0fb99b"
+          },
           "level": 1,
           "xp": 0,
           "xpToNext": 100,
@@ -50617,6 +53652,136 @@
           "planned": false,
           "effect": "Moral +5; heróis com ferimentos novos têm prazo de cura 25% menor."
         }
+      ],
+      "buildings": [
+        {
+          "id": "townHall",
+          "label": "Salão do Senhor",
+          "level": 3,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "farm",
+          "label": "Fazenda",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "lumberMill",
+          "label": "Serraria",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "quarry",
+          "label": "Pedreira",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "goldMine",
+          "label": "Mina de Ouro",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "housing",
+          "label": "Habitações",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "granary",
+          "label": "Celeiro",
+          "level": 2,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "warehouse",
+          "label": "Armazém",
+          "level": 4,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "watchtower",
+          "label": "Torre de Vigia",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "palisade",
+          "label": "Paliçada",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "tavern",
+          "label": "Taverna",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "guild",
+          "label": "Guilda dos Aventureiros",
+          "level": 1,
+          "maxLevel": 4,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "market",
+          "label": "Mercado",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "smithy",
+          "label": "Ferreiro",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "barracks",
+          "label": "Quartel",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "chapel",
+          "label": "Capela",
+          "level": 0,
+          "maxLevel": 3,
+          "underConstruction": false,
+          "targetLevel": null
+        }
       ]
     },
     "recruitment": {
@@ -51020,7 +54185,8 @@
         "kind": "crossroads",
         "id": "expedition-2",
         "title": "Floresta Antiga: A trilha se divide",
-        "expiresInSeconds": 40798
+        "expiresInSeconds": 40798,
+        "theme": "wilds"
       }
     ],
     "threat": {
@@ -51270,6 +54436,7 @@
           ],
           "crossroads": {
             "title": "A trilha se divide",
+            "theme": "wilds",
             "text": "A trilha se parte em duas diante de um carvalho tombado. À esquerda, a mata fecha; à direita, ouve-se água.",
             "decidesInSeconds": 40798,
             "postureLabel": "Equilibrada",
@@ -51346,6 +54513,20 @@
           "id": "hero-1",
           "name": "Edda",
           "classLabel": "Guerreira",
+          "classId": "warrior",
+          "traitIds": [
+            "loyal"
+          ],
+          "look": {
+            "skin": "brown",
+            "face": "oval",
+            "hair": "long",
+            "hairColor": "grey",
+            "brow": "thin",
+            "beard": "stubble",
+            "description": "pele parda, rosto oval, cabelo comprido grisalho, sobrancelha fina, barba rala.",
+            "hash": "081e02ea"
+          },
           "level": 1,
           "xp": 0,
           "xpToNext": 100,
@@ -51393,6 +54574,20 @@
           "id": "hero-2",
           "name": "Rolf",
           "classLabel": "Arqueiro",
+          "classId": "archer",
+          "traitIds": [
+            "prudent"
+          ],
+          "look": {
+            "skin": "pale",
+            "face": "square",
+            "hair": "cropped",
+            "hairColor": "blond",
+            "brow": "thick",
+            "beard": "full",
+            "description": "pele muito clara, rosto quadrado, cabelo rente louro, sobrancelha grossa, barba cheia.",
+            "hash": "0f0fb99b"
+          },
           "level": 1,
           "xp": 2,
           "xpToNext": 100,
@@ -53197,6 +56392,136 @@
           "planned": false,
           "effect": "Moral +5; heróis com ferimentos novos têm prazo de cura 25% menor."
         }
+      ],
+      "buildings": [
+        {
+          "id": "townHall",
+          "label": "Salão do Senhor",
+          "level": 3,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "farm",
+          "label": "Fazenda",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "lumberMill",
+          "label": "Serraria",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "quarry",
+          "label": "Pedreira",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "goldMine",
+          "label": "Mina de Ouro",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "housing",
+          "label": "Habitações",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "granary",
+          "label": "Celeiro",
+          "level": 2,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "warehouse",
+          "label": "Armazém",
+          "level": 4,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "watchtower",
+          "label": "Torre de Vigia",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "palisade",
+          "label": "Paliçada",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "tavern",
+          "label": "Taverna",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "guild",
+          "label": "Guilda dos Aventureiros",
+          "level": 2,
+          "maxLevel": 4,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "market",
+          "label": "Mercado",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "smithy",
+          "label": "Ferreiro",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "barracks",
+          "label": "Quartel",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "chapel",
+          "label": "Capela",
+          "level": 0,
+          "maxLevel": 3,
+          "underConstruction": false,
+          "targetLevel": null
+        }
       ]
     },
     "recruitment": {
@@ -53888,6 +57213,20 @@
           "id": "hero-1",
           "name": "Edda",
           "classLabel": "Guerreira",
+          "classId": "warrior",
+          "traitIds": [
+            "loyal"
+          ],
+          "look": {
+            "skin": "brown",
+            "face": "oval",
+            "hair": "long",
+            "hairColor": "grey",
+            "brow": "thin",
+            "beard": "stubble",
+            "description": "pele parda, rosto oval, cabelo comprido grisalho, sobrancelha fina, barba rala.",
+            "hash": "081e02ea"
+          },
           "level": 1,
           "xp": 11,
           "xpToNext": 100,
@@ -53938,6 +57277,20 @@
           "id": "hero-2",
           "name": "Rolf",
           "classLabel": "Arqueiro",
+          "classId": "archer",
+          "traitIds": [
+            "prudent"
+          ],
+          "look": {
+            "skin": "pale",
+            "face": "square",
+            "hair": "cropped",
+            "hairColor": "blond",
+            "brow": "thick",
+            "beard": "full",
+            "description": "pele muito clara, rosto quadrado, cabelo rente louro, sobrancelha grossa, barba cheia.",
+            "hash": "0f0fb99b"
+          },
           "level": 1,
           "xp": 0,
           "xpToNext": 100,
@@ -53985,6 +57338,20 @@
           "id": "hero-3",
           "name": "Brann",
           "classLabel": "Guerreiro",
+          "classId": "warrior",
+          "traitIds": [
+            "brave"
+          ],
+          "look": {
+            "skin": "dark",
+            "face": "oval",
+            "hair": "cropped",
+            "hairColor": "grey",
+            "brow": "straight",
+            "beard": "short",
+            "description": "pele escura, rosto oval, cabelo rente grisalho, sobrancelha reta, barba curta.",
+            "hash": "7f719111"
+          },
           "level": 1,
           "xp": 0,
           "xpToNext": 100,
@@ -55804,6 +59171,136 @@
           "planned": false,
           "effect": "Moral +5; heróis com ferimentos novos têm prazo de cura 25% menor."
         }
+      ],
+      "buildings": [
+        {
+          "id": "townHall",
+          "label": "Salão do Senhor",
+          "level": 3,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "farm",
+          "label": "Fazenda",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "lumberMill",
+          "label": "Serraria",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "quarry",
+          "label": "Pedreira",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "goldMine",
+          "label": "Mina de Ouro",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "housing",
+          "label": "Habitações",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "granary",
+          "label": "Celeiro",
+          "level": 2,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "warehouse",
+          "label": "Armazém",
+          "level": 4,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "watchtower",
+          "label": "Torre de Vigia",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "palisade",
+          "label": "Paliçada",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "tavern",
+          "label": "Taverna",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "guild",
+          "label": "Guilda dos Aventureiros",
+          "level": 1,
+          "maxLevel": 4,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "market",
+          "label": "Mercado",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "smithy",
+          "label": "Ferreiro",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "barracks",
+          "label": "Quartel",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "chapel",
+          "label": "Capela",
+          "level": 0,
+          "maxLevel": 3,
+          "underConstruction": false,
+          "targetLevel": null
+        }
       ]
     },
     "recruitment": {
@@ -56496,6 +59993,20 @@
           "id": "hero-1",
           "name": "Edda",
           "classLabel": "Guerreira",
+          "classId": "warrior",
+          "traitIds": [
+            "loyal"
+          ],
+          "look": {
+            "skin": "brown",
+            "face": "oval",
+            "hair": "long",
+            "hairColor": "grey",
+            "brow": "thin",
+            "beard": "stubble",
+            "description": "pele parda, rosto oval, cabelo comprido grisalho, sobrancelha fina, barba rala.",
+            "hash": "081e02ea"
+          },
           "level": 2,
           "xp": 11,
           "xpToNext": 282,
@@ -56546,6 +60057,20 @@
           "id": "hero-2",
           "name": "Rolf",
           "classLabel": "Arqueiro",
+          "classId": "archer",
+          "traitIds": [
+            "prudent"
+          ],
+          "look": {
+            "skin": "pale",
+            "face": "square",
+            "hair": "cropped",
+            "hairColor": "blond",
+            "brow": "thick",
+            "beard": "full",
+            "description": "pele muito clara, rosto quadrado, cabelo rente louro, sobrancelha grossa, barba cheia.",
+            "hash": "0f0fb99b"
+          },
           "level": 1,
           "xp": 0,
           "xpToNext": 100,
@@ -58422,6 +61947,136 @@
           "planned": false,
           "effect": "Moral +5; heróis com ferimentos novos têm prazo de cura 25% menor."
         }
+      ],
+      "buildings": [
+        {
+          "id": "townHall",
+          "label": "Salão do Senhor",
+          "level": 3,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "farm",
+          "label": "Fazenda",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "lumberMill",
+          "label": "Serraria",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "quarry",
+          "label": "Pedreira",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "goldMine",
+          "label": "Mina de Ouro",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "housing",
+          "label": "Habitações",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "granary",
+          "label": "Celeiro",
+          "level": 2,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "warehouse",
+          "label": "Armazém",
+          "level": 4,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "watchtower",
+          "label": "Torre de Vigia",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "palisade",
+          "label": "Paliçada",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "tavern",
+          "label": "Taverna",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "guild",
+          "label": "Guilda dos Aventureiros",
+          "level": 1,
+          "maxLevel": 4,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "market",
+          "label": "Mercado",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "smithy",
+          "label": "Ferreiro",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "barracks",
+          "label": "Quartel",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "chapel",
+          "label": "Capela",
+          "level": 0,
+          "maxLevel": 3,
+          "underConstruction": false,
+          "targetLevel": null
+        }
       ]
     },
     "recruitment": {
@@ -59244,6 +62899,18 @@
           "id": "hero-1",
           "name": "Edda",
           "classLabel": "Clériga",
+          "classId": "cleric",
+          "traitIds": [],
+          "look": {
+            "skin": "brown",
+            "face": "oval",
+            "hair": "long",
+            "hairColor": "grey",
+            "brow": "thin",
+            "beard": "stubble",
+            "description": "pele parda, rosto oval, cabelo comprido grisalho, sobrancelha fina, barba rala.",
+            "hash": "081e02ea"
+          },
           "level": 1,
           "xp": 0,
           "xpToNext": 100,
@@ -59299,6 +62966,20 @@
           "id": "hero-2",
           "name": "Rolf",
           "classLabel": "Clérigo",
+          "classId": "cleric",
+          "traitIds": [
+            "tracker"
+          ],
+          "look": {
+            "skin": "pale",
+            "face": "square",
+            "hair": "cropped",
+            "hairColor": "blond",
+            "brow": "thick",
+            "beard": "full",
+            "description": "pele muito clara, rosto quadrado, cabelo rente louro, sobrancelha grossa, barba cheia.",
+            "hash": "0f0fb99b"
+          },
           "level": 1,
           "xp": 15,
           "xpToNext": 100,
@@ -59359,6 +63040,20 @@
           "id": "hero-3",
           "name": "Brann",
           "classLabel": "Guerreiro",
+          "classId": "warrior",
+          "traitIds": [
+            "loyal"
+          ],
+          "look": {
+            "skin": "dark",
+            "face": "oval",
+            "hair": "cropped",
+            "hairColor": "grey",
+            "brow": "straight",
+            "beard": "short",
+            "description": "pele escura, rosto oval, cabelo rente grisalho, sobrancelha reta, barba curta.",
+            "hash": "7f719111"
+          },
           "level": 1,
           "xp": 0,
           "xpToNext": 100,
@@ -61233,6 +64928,136 @@
           "planned": false,
           "effect": "Moral +5; heróis com ferimentos novos têm prazo de cura 25% menor."
         }
+      ],
+      "buildings": [
+        {
+          "id": "townHall",
+          "label": "Salão do Senhor",
+          "level": 3,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "farm",
+          "label": "Fazenda",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "lumberMill",
+          "label": "Serraria",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "quarry",
+          "label": "Pedreira",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "goldMine",
+          "label": "Mina de Ouro",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "housing",
+          "label": "Habitações",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "granary",
+          "label": "Celeiro",
+          "level": 2,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "warehouse",
+          "label": "Armazém",
+          "level": 4,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "watchtower",
+          "label": "Torre de Vigia",
+          "level": 1,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "palisade",
+          "label": "Paliçada",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "tavern",
+          "label": "Taverna",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "guild",
+          "label": "Guilda dos Aventureiros",
+          "level": 1,
+          "maxLevel": 4,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "market",
+          "label": "Mercado",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "smithy",
+          "label": "Ferreiro",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "barracks",
+          "label": "Quartel",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "chapel",
+          "label": "Capela",
+          "level": 0,
+          "maxLevel": 3,
+          "underConstruction": false,
+          "targetLevel": null
+        }
       ]
     },
     "recruitment": {
@@ -61976,6 +65801,20 @@
           "id": "hero-1",
           "name": "Edda",
           "classLabel": "Guerreira",
+          "classId": "warrior",
+          "traitIds": [
+            "loyal"
+          ],
+          "look": {
+            "skin": "brown",
+            "face": "oval",
+            "hair": "long",
+            "hairColor": "grey",
+            "brow": "thin",
+            "beard": "stubble",
+            "description": "pele parda, rosto oval, cabelo comprido grisalho, sobrancelha fina, barba rala.",
+            "hash": "081e02ea"
+          },
           "level": 10,
           "xp": 0,
           "xpToNext": null,
@@ -62023,6 +65862,20 @@
           "id": "hero-2",
           "name": "Rolf",
           "classLabel": "Arqueiro",
+          "classId": "archer",
+          "traitIds": [
+            "greedy"
+          ],
+          "look": {
+            "skin": "pale",
+            "face": "square",
+            "hair": "cropped",
+            "hairColor": "blond",
+            "brow": "thick",
+            "beard": "full",
+            "description": "pele muito clara, rosto quadrado, cabelo rente louro, sobrancelha grossa, barba cheia.",
+            "hash": "0f0fb99b"
+          },
           "level": 10,
           "xp": 0,
           "xpToNext": null,
@@ -63847,6 +67700,136 @@
           "blockedReason": "Os pedreiros já estão ocupados com outra obra. A segunda fila abre com o Salão do Senhor Nv4.",
           "planned": false,
           "effect": "Moral +5; heróis com ferimentos novos têm prazo de cura 25% menor."
+        }
+      ],
+      "buildings": [
+        {
+          "id": "townHall",
+          "label": "Salão do Senhor",
+          "level": 3,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "farm",
+          "label": "Fazenda",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "lumberMill",
+          "label": "Serraria",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "quarry",
+          "label": "Pedreira",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "goldMine",
+          "label": "Mina de Ouro",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "housing",
+          "label": "Habitações",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "granary",
+          "label": "Celeiro",
+          "level": 2,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "warehouse",
+          "label": "Armazém",
+          "level": 4,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "watchtower",
+          "label": "Torre de Vigia",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "palisade",
+          "label": "Paliçada",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "tavern",
+          "label": "Taverna",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "guild",
+          "label": "Guilda dos Aventureiros",
+          "level": 0,
+          "maxLevel": 4,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "market",
+          "label": "Mercado",
+          "level": 1,
+          "maxLevel": 5,
+          "underConstruction": true,
+          "targetLevel": 2
+        },
+        {
+          "id": "smithy",
+          "label": "Ferreiro",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "barracks",
+          "label": "Quartel",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "chapel",
+          "label": "Capela",
+          "level": 0,
+          "maxLevel": 3,
+          "underConstruction": false,
+          "targetLevel": null
         }
       ]
     },
@@ -66153,6 +70136,136 @@
           "blockedReason": "Melhore antes o Salão do Senhor para o nível 5.",
           "planned": false,
           "effect": "Moral +5; heróis com ferimentos novos têm prazo de cura 25% menor."
+        }
+      ],
+      "buildings": [
+        {
+          "id": "townHall",
+          "label": "Salão do Senhor",
+          "level": 3,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "farm",
+          "label": "Fazenda",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "lumberMill",
+          "label": "Serraria",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "quarry",
+          "label": "Pedreira",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "goldMine",
+          "label": "Mina de Ouro",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "housing",
+          "label": "Habitações",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "granary",
+          "label": "Celeiro",
+          "level": 2,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "warehouse",
+          "label": "Armazém",
+          "level": 4,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "watchtower",
+          "label": "Torre de Vigia",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "palisade",
+          "label": "Paliçada",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "tavern",
+          "label": "Taverna",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "guild",
+          "label": "Guilda dos Aventureiros",
+          "level": 0,
+          "maxLevel": 4,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "market",
+          "label": "Mercado",
+          "level": 1,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "smithy",
+          "label": "Ferreiro",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "barracks",
+          "label": "Quartel",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "chapel",
+          "label": "Capela",
+          "level": 0,
+          "maxLevel": 3,
+          "underConstruction": false,
+          "targetLevel": null
         }
       ]
     },
@@ -68488,6 +72601,136 @@
           "blockedReason": "Melhore antes o Salão do Senhor para o nível 5.",
           "planned": false,
           "effect": "Moral +5; heróis com ferimentos novos têm prazo de cura 25% menor."
+        }
+      ],
+      "buildings": [
+        {
+          "id": "townHall",
+          "label": "Salão do Senhor",
+          "level": 3,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "farm",
+          "label": "Fazenda",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "lumberMill",
+          "label": "Serraria",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "quarry",
+          "label": "Pedreira",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "goldMine",
+          "label": "Mina de Ouro",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "housing",
+          "label": "Habitações",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "granary",
+          "label": "Celeiro",
+          "level": 2,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "warehouse",
+          "label": "Armazém",
+          "level": 4,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "watchtower",
+          "label": "Torre de Vigia",
+          "level": 1,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "palisade",
+          "label": "Paliçada",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "tavern",
+          "label": "Taverna",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "guild",
+          "label": "Guilda dos Aventureiros",
+          "level": 0,
+          "maxLevel": 4,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "market",
+          "label": "Mercado",
+          "level": 2,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "smithy",
+          "label": "Ferreiro",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "barracks",
+          "label": "Quartel",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "chapel",
+          "label": "Capela",
+          "level": 0,
+          "maxLevel": 3,
+          "underConstruction": false,
+          "targetLevel": null
         }
       ]
     },
@@ -70872,6 +75115,136 @@
           "planned": false,
           "effect": "Moral +5; heróis com ferimentos novos têm prazo de cura 25% menor."
         }
+      ],
+      "buildings": [
+        {
+          "id": "townHall",
+          "label": "Salão do Senhor",
+          "level": 3,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "farm",
+          "label": "Fazenda",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "lumberMill",
+          "label": "Serraria",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "quarry",
+          "label": "Pedreira",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "goldMine",
+          "label": "Mina de Ouro",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "housing",
+          "label": "Habitações",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "granary",
+          "label": "Celeiro",
+          "level": 2,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "warehouse",
+          "label": "Armazém",
+          "level": 4,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "watchtower",
+          "label": "Torre de Vigia",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "palisade",
+          "label": "Paliçada",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "tavern",
+          "label": "Taverna",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "guild",
+          "label": "Guilda dos Aventureiros",
+          "level": 0,
+          "maxLevel": 4,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "market",
+          "label": "Mercado",
+          "level": 4,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "smithy",
+          "label": "Ferreiro",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "barracks",
+          "label": "Quartel",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "chapel",
+          "label": "Capela",
+          "level": 0,
+          "maxLevel": 3,
+          "underConstruction": false,
+          "targetLevel": null
+        }
       ]
     },
     "recruitment": {
@@ -71343,6 +75716,20 @@
           "id": "hero-1",
           "name": "Edda",
           "classLabel": "Guerreira",
+          "classId": "warrior",
+          "traitIds": [
+            "loyal"
+          ],
+          "look": {
+            "skin": "brown",
+            "face": "oval",
+            "hair": "long",
+            "hairColor": "grey",
+            "brow": "thin",
+            "beard": "stubble",
+            "description": "pele parda, rosto oval, cabelo comprido grisalho, sobrancelha fina, barba rala.",
+            "hash": "081e02ea"
+          },
           "level": 1,
           "xp": 0,
           "xpToNext": 100,
@@ -71390,6 +75777,20 @@
           "id": "hero-2",
           "name": "Rolf",
           "classLabel": "Arqueiro",
+          "classId": "archer",
+          "traitIds": [
+            "prudent"
+          ],
+          "look": {
+            "skin": "pale",
+            "face": "square",
+            "hair": "cropped",
+            "hairColor": "blond",
+            "brow": "thick",
+            "beard": "full",
+            "description": "pele muito clara, rosto quadrado, cabelo rente louro, sobrancelha grossa, barba cheia.",
+            "hash": "0f0fb99b"
+          },
           "level": 1,
           "xp": 0,
           "xpToNext": 100,
@@ -73293,6 +77694,136 @@
           "blockedReason": "Melhore antes o Salão do Senhor para o nível 5.",
           "planned": false,
           "effect": "Moral +5; heróis com ferimentos novos têm prazo de cura 25% menor."
+        }
+      ],
+      "buildings": [
+        {
+          "id": "townHall",
+          "label": "Salão do Senhor",
+          "level": 1,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "farm",
+          "label": "Fazenda",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "lumberMill",
+          "label": "Serraria",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "quarry",
+          "label": "Pedreira",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "goldMine",
+          "label": "Mina de Ouro",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "housing",
+          "label": "Habitações",
+          "level": 2,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "granary",
+          "label": "Celeiro",
+          "level": 8,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "warehouse",
+          "label": "Armazém",
+          "level": 8,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "watchtower",
+          "label": "Torre de Vigia",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "palisade",
+          "label": "Paliçada",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "tavern",
+          "label": "Taverna",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "guild",
+          "label": "Guilda dos Aventureiros",
+          "level": 0,
+          "maxLevel": 4,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "market",
+          "label": "Mercado",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "smithy",
+          "label": "Ferreiro",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "barracks",
+          "label": "Quartel",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "chapel",
+          "label": "Capela",
+          "level": 0,
+          "maxLevel": 3,
+          "underConstruction": false,
+          "targetLevel": null
         }
       ]
     },
@@ -75578,6 +80109,136 @@
           "planned": false,
           "effect": "Moral +5; heróis com ferimentos novos têm prazo de cura 25% menor."
         }
+      ],
+      "buildings": [
+        {
+          "id": "townHall",
+          "label": "Salão do Senhor",
+          "level": 1,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "farm",
+          "label": "Fazenda",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "lumberMill",
+          "label": "Serraria",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "quarry",
+          "label": "Pedreira",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "goldMine",
+          "label": "Mina de Ouro",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "housing",
+          "label": "Habitações",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": true,
+          "targetLevel": 2
+        },
+        {
+          "id": "granary",
+          "label": "Celeiro",
+          "level": 8,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "warehouse",
+          "label": "Armazém",
+          "level": 8,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "watchtower",
+          "label": "Torre de Vigia",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "palisade",
+          "label": "Paliçada",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "tavern",
+          "label": "Taverna",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "guild",
+          "label": "Guilda dos Aventureiros",
+          "level": 0,
+          "maxLevel": 4,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "market",
+          "label": "Mercado",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "smithy",
+          "label": "Ferreiro",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "barracks",
+          "label": "Quartel",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "chapel",
+          "label": "Capela",
+          "level": 0,
+          "maxLevel": 3,
+          "underConstruction": false,
+          "targetLevel": null
+        }
       ]
     },
     "recruitment": {
@@ -77850,6 +82511,136 @@
           "planned": false,
           "effect": "Moral +5; heróis com ferimentos novos têm prazo de cura 25% menor."
         }
+      ],
+      "buildings": [
+        {
+          "id": "townHall",
+          "label": "Salão do Senhor",
+          "level": 4,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "farm",
+          "label": "Fazenda",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "lumberMill",
+          "label": "Serraria",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "quarry",
+          "label": "Pedreira",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "goldMine",
+          "label": "Mina de Ouro",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "housing",
+          "label": "Habitações",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "granary",
+          "label": "Celeiro",
+          "level": 2,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "warehouse",
+          "label": "Armazém",
+          "level": 4,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "watchtower",
+          "label": "Torre de Vigia",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "palisade",
+          "label": "Paliçada",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "tavern",
+          "label": "Taverna",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "guild",
+          "label": "Guilda dos Aventureiros",
+          "level": 0,
+          "maxLevel": 4,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "market",
+          "label": "Mercado",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "smithy",
+          "label": "Ferreiro",
+          "level": 1,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "barracks",
+          "label": "Quartel",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "chapel",
+          "label": "Capela",
+          "level": 0,
+          "maxLevel": 3,
+          "underConstruction": false,
+          "targetLevel": null
+        }
       ]
     },
     "recruitment": {
@@ -80089,6 +84880,136 @@
           "blockedReason": "Melhore antes o Salão do Senhor para o nível 5.",
           "planned": false,
           "effect": "Moral +5; heróis com ferimentos novos têm prazo de cura 25% menor."
+        }
+      ],
+      "buildings": [
+        {
+          "id": "townHall",
+          "label": "Salão do Senhor",
+          "level": 4,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "farm",
+          "label": "Fazenda",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "lumberMill",
+          "label": "Serraria",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "quarry",
+          "label": "Pedreira",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "goldMine",
+          "label": "Mina de Ouro",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "housing",
+          "label": "Habitações",
+          "level": 1,
+          "maxLevel": 10,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "granary",
+          "label": "Celeiro",
+          "level": 2,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "warehouse",
+          "label": "Armazém",
+          "level": 4,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "watchtower",
+          "label": "Torre de Vigia",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "palisade",
+          "label": "Paliçada",
+          "level": 0,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "tavern",
+          "label": "Taverna",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "guild",
+          "label": "Guilda dos Aventureiros",
+          "level": 0,
+          "maxLevel": 4,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "market",
+          "label": "Mercado",
+          "level": 0,
+          "maxLevel": 5,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "smithy",
+          "label": "Ferreiro",
+          "level": 1,
+          "maxLevel": 6,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "barracks",
+          "label": "Quartel",
+          "level": 0,
+          "maxLevel": 8,
+          "underConstruction": false,
+          "targetLevel": null
+        },
+        {
+          "id": "chapel",
+          "label": "Capela",
+          "level": 0,
+          "maxLevel": 3,
+          "underConstruction": false,
+          "targetLevel": null
         }
       ]
     },

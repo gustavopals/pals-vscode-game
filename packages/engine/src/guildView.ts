@@ -1,3 +1,4 @@
+import { heroLookView } from './heroLook';
 import { YEAR_MS } from './clock';
 import { blessedWage } from './offerings';
 import {
@@ -194,6 +195,9 @@ function heroView(state: GameState, hero: Hero, timeScale: number, target: Hero 
     id: hero.id,
     name: hero.name,
     classLabel: classLabel(hero),
+    classId: hero.classId,
+    traitIds: [...hero.traits],
+    look: heroLookView(state, hero.id),
     level: hero.level,
     xp: hero.xp,
     xpToNext: rules.xpToNext[hero.level - 1] ?? null,
@@ -429,6 +433,8 @@ function arrivingView(state: GameState, timeScale: number): ArrivingHeroView[] {
     views.push({
       name: named.name,
       classLabel: classLabel(named),
+      classId: named.classId,
+      traitIds: [...named.traits],
       traits: named.traits.map((trait) => ({
         label: traitLabel(trait, named.gender),
         text: heroTraits[trait].text,

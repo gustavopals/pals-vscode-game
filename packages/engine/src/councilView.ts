@@ -4,6 +4,8 @@ import { relics } from '@lotg/content';
 import { healingDurationMs } from './chapel';
 import {
   balance,
+  councilCardThemes,
+  type ArtThemeId,
   type CouncilOption,
   type CouncilEffect,
   expeditionModels,
@@ -60,6 +62,9 @@ import { MILLI, positiveEntries, realSecondsCeil, SECOND_MS } from './units';
  */
 
 const { council: rules } = balance;
+
+/** O tema da cena, quando o conteúdo tem um: sem ele a chave nem aparece na visão. */
+const themeOf = (theme: ArtThemeId | undefined) => (theme === undefined ? {} : { theme });
 
 const resourceName = (resource: ResourceId) => balance.resources[resource].label.toLowerCase();
 const signed = (amount: number) =>
@@ -317,6 +322,7 @@ export function councilView(
       expiresInSeconds: until(entry.expiresAtMs),
       defaultOptionId: fallback.id,
       defaultOptionLabel: fallback.label,
+      ...themeOf(councilCardThemes[card.id]),
       expiryNote: `Sem resposta até o fim do prazo, o conselho decide sozinho: ${lowerFirst(fallback.label)}.`,
       followsFrom: followsFrom(entry, catalog),
       options: card.options
@@ -358,6 +364,7 @@ export function councilView(
         id: card.instanceId,
         title: card.title,
         expiresInSeconds: card.expiresInSeconds,
+        ...(card.theme === undefined ? {} : { theme: card.theme }),
       }))
       .sort((a, b) => a.expiresInSeconds - b.expiresInSeconds),
   };

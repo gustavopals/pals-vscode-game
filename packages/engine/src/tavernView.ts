@@ -51,6 +51,8 @@ function offerView(state: GameState, offer: TavernOffer, timeScale: number): Tav
       offerId: offer.offerId,
       name: offer.name,
       classLabel: classLabel({ classId: template.classId, gender: offer.gender }),
+      classId: template.classId,
+      traitIds: [...template.traits],
       level: template.level,
       traits: template.traits.map((trait) => ({
         label: traitLabel(trait, offer.gender),

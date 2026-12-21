@@ -161,7 +161,13 @@ describe('a carta chega na cadência, em tempo real', () => {
       const fallback = card?.options.find((option) => option.id === card.defaultOptionId);
       expect(fallback).toMatchObject({ label: card?.defaultOptionLabel, cost: [], locked: false });
       expect(view.pendingDecisions).toEqual([
-        { kind: 'card', id: card?.instanceId, title: card?.title, expiresInSeconds: 24 * 3600 },
+        {
+          kind: 'card',
+          id: card?.instanceId,
+          title: card?.title,
+          expiresInSeconds: 24 * 3600,
+          theme: card?.theme,
+        },
       ]);
       expect(view.council.nextAudienceInSeconds).toBe(audienceSeconds);
 
