@@ -13,6 +13,7 @@ import {
   RESOURCE_IDS,
 } from '@lotg/content';
 
+import { markOf, type Memory, MEMORY } from './choiceMarks';
 import { councilHeroWords } from './councilHeroes';
 import { councilOptionCost } from './councilWar';
 import { DAY_MS, isYearBoundary } from './clock';
@@ -241,13 +242,15 @@ function effectsText(
   return parts.length === 0 ? 'Sem custo e sem efeito imediato.' : parts.join('; ');
 }
 
-function optionView(
+export function optionView(
   state: GameState,
   option: CouncilOption,
   timeScale: number,
   heroes?: readonly CouncilHero[],
   cardId?: string,
+  memory: Memory = MEMORY,
 ): CouncilOptionView {
+  const mark = cardId === undefined ? null : markOf(cardId, option.id, memory);
   const cost = costView(state, councilOptionCost(state, option));
   const lock = optionLock(state, option);
   return {
@@ -259,6 +262,9 @@ function optionView(
     lockedReason: lock === null ? null : `${sentenceCase(lock)}.`,
     effectsText: effectsText(state, option, timeScale, heroes, cardId),
     hint: option.hint,
+    ...(mark === null || state.council.marks.some((entry) => entry.id === mark)
+      ? {}
+      : { remembered: true as const }),
   };
 }
 

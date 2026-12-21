@@ -36,6 +36,9 @@ import { turnMorale } from './moraleTurn';
 import { hasUnsettledObjectives } from './objectives';
 import { recoverHeroes, restoreTiles } from './outcomes';
 import { hasStartablePlan, settlePlanned } from './planned';
+import { settlePromise } from './promises';
+import { turnStories } from './stories';
+import { turnWarlordYear } from './warlord';
 import { finishRecruitments, releaseExcessWorkers } from './population';
 import { announceRaids, recoverInjured, settleRaids } from './raids';
 import { settleSiege } from './siegeTurn';
@@ -89,6 +92,8 @@ function processCalendar(
     // O Conselho esquece as cartas vistas no ano que acabou; o resto da história continua.
     turnCouncilYear(draft, atMs);
     resetHordeYear(draft);
+    // Quem caiu no Cerco do ano que acabou ganha sucessor. Só história.
+    turnWarlordYear(draft, atMs, events);
     // Os lobos voltam ao Covil que uma expedição limpou (ADR 0018, decisão 14): antes de a
     // Ameaça subir nesta virada, que já conta o tile.
     restoreTiles(draft, atMs, events);
@@ -131,6 +136,8 @@ function processCalendar(
   turnMarket(draft, atMs, events);
   // E, com a moral do dia já calculada (ela é um dos requisitos das cartas), o sorteio do Conselho.
   drawCard(draft, atMs, events, catalog);
+  // E, no máximo, uma história: não disputa lugar com a carta sorteada nem muda o sorteio.
+  turnStories(draft, atMs, events);
   // Por último a Ameaça: sobe com os tiles ativos e com a estação do dia que acabou e, já
   // somada, pode marcar uma incursão. Os uivos do roteiro soam aqui, no dia deles.
   turnHorde(draft, atMs, events);
@@ -252,6 +259,8 @@ export function processEventsAt(
   // obra que esperava recurso e o soldo, e o atraso que abriria neste instante nem abre.
   settleCaravans(draft, atMs, events);
   settlePlanned(draft, atMs, events);
+  // A Promessa do Ano só lê as contas do ano: depois de tudo o que elas somam neste instante.
+  settlePromise(draft, atMs, events);
   settleScarcity(draft, atMs, events);
 }
 

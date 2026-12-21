@@ -176,6 +176,21 @@ a pontuação gravada, e o Legado já teria sido creditado. Por isso:
 - Arte é decorativa para leitor de tela (`aria-hidden`), com a mesma informação em texto.
 - A maquete é referência de estilo, não código de produção: usa estilo embutido e cor calculada.
 
+### 5.5 Contrato da Fase C (estado 48)
+
+- **Memória.** `content/stories.ts`: `choiceMarks` diz quais opções são lembradas (fora do catálogo de
+  cartas, cuja ordem faz parte do sorteio) e `stories` traz os Ecos, com uma leitura por marca.
+  O motor grava a marca com o ano (`council.marks`) desde a atualização; as histórias só chegam a
+  partir de `rules.memory`, uma por vez, na virada do dia, com `maxOpen` e `intervalDays`.
+- **Sem sorteio.** A história é a da escolha mais antiga, na ordem do conteúdo. Não toca o fluxo do
+  Conselho nem as duas vagas, não expira e acontece uma vez por partida.
+- **Nunca castiga.** O tipo só permite ganho; o preço está à vista e há sempre uma opção sem custo.
+- **Rival.** Nome, brasão e fala saem da fundação e da geração. Nada dele entra na Horda, e a Horda
+  nada lê dele. O nome aparece esteja ou não o Senhor da Guerra nas ondas: não é presságio.
+- **Promessa.** Lê contas do ano que já existem; não dá ponto, recurso nem Legado.
+- **Visão, por adição:** `council.stories`, `remembered` na opção, `warlord` e `promise`. Ordens novas:
+  `answerStory` e `makePromise`.
+
 ## 6. Tarefas
 
 Tamanhos: P até meio dia de agente, M um dia, G mais de um. Toda mecânica traz dado em `content`,

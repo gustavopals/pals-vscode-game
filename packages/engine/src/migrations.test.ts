@@ -5345,11 +5345,15 @@ describe('versão 11 → 12', () => {
 
 /**
  * A única diferença permitida entre a partida migrada e a nova (roadmap da v0.6, §5.3): a regra do
- * Renome vale já no Ano 1 da nova e só no ano seguinte da migrada.
+ * Renome e a da Memória valem já no Ano 1 da nova e só no ano seguinte da migrada.
  */
 const asMigrated = (state: GameState): GameState => ({
   ...state,
-  rules: { renown: state.clock.year + 1 },
+  rules: { renown: state.clock.year + 1, memory: state.clock.year + 1 },
+  horde: {
+    ...state.horde,
+    warlord: { ...state.horde.warlord, sinceYear: state.clock.year + 1 },
+  },
 });
 
 describe('versão 12 → 13', () => {

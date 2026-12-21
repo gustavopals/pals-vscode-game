@@ -38,8 +38,9 @@ export function createInitialState(seed: string, settings: GameCreationSettings)
   ) as Record<BuildingId, number>;
 
   return {
-    schemaVersion: 47,
-    rules: { renown: 1 },
+    schemaVersion: 48,
+    rules: { renown: 1, memory: 1 },
+    promise: null,
     offering: null,
     vows: {
       year: 1,
@@ -101,6 +102,8 @@ export function createInitialState(seed: string, settings: GameCreationSettings)
       bonuses: { smithySpeed: null, smithyBatch: null, repairDiscount: null, revealedRaidId: null },
       pending: [],
       flags: {},
+      marks: [],
+      stories: { open: [], told: [], nextAtMs: 0 },
       seenThisYear: [],
       // A primeira audiência do Conselho é um intervalo depois da fundação (GDD §7.1).
       nextDrawAtMs: balance.council.drawIntervalDays * balance.calendar.dayMs,
@@ -132,6 +135,7 @@ export function createInitialState(seed: string, settings: GameCreationSettings)
       wavePlan: null,
       omens: [],
       sabotages: { attempts: 0, successes: 0, alerted: false },
+      warlord: { generation: 1, sinceYear: 1, encounters: 0, last: null, slainYear: null },
     },
     // Nenhum herói no começo: o primeiro chega por uma carta do Conselho (GDD §9.1).
     // A Taverna ainda não existe: nenhum candidato, nenhuma rotação marcada, nenhum festival.

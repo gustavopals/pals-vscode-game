@@ -84,6 +84,12 @@ export const EVENT_TYPES = [
   'destinationRevealed',
   'outpostNamed',
   'offeringMade',
+  'storyArrived',
+  'storyAnswered',
+  'warlordSpoke',
+  'warlordRose',
+  'promiseMade',
+  'promiseKept',
   'blessingEnded',
   'outpostStarted',
   'outpostClaimed',
@@ -188,6 +194,12 @@ export const CHRONICLE_PLACEHOLDERS = [
   'perda',
   'artifices',
   'feito',
+  // O Senhor da Guerra, pelo nome, e o que ele manda dizer.
+  'rival',
+  'fala',
+  // A Promessa do Ano e o título de quem a cumpre.
+  'promessa',
+  'titulo',
   'moral',
   'aldeao',
   'carta',
@@ -232,6 +244,15 @@ export type ChroniclePlaceholder = (typeof CHRONICLE_PLACEHOLDERS)[number];
 export const chronicleTemplates: Record<GameEventType, string> = {
   outpostNamed: 'No {dia}º dia {daEstacao}, mudou o nome do posto em {lugar}.',
   offeringMade: 'No {dia}º dia {daEstacao}, o altar recebeu uma oferenda pela {recompensa}.',
+  storyArrived: 'No {dia}º dia {daEstacao}, uma lembrança bateu à porta de {feudo}: "{carta}".',
+  storyAnswered: 'No {dia}º dia {daEstacao}, em "{carta}", {feudo} decidiu {opcao}.',
+  warlordSpoke:
+    'No {dia}º dia {daEstacao}, um mensageiro da Horda trouxe a {feudo} as palavras de {rival}: {fala}',
+  warlordRose:
+    'Com o Ano {ano} veio a notícia do norte: {rival} tomou o estandarte de quem caiu em {feudo}.',
+  promiseMade:
+    'No {dia}º dia {daEstacao}, diante do povo, {feudo} fez a Promessa do Ano: "{promessa}".',
+  promiseKept: 'No {dia}º dia {daEstacao}, {feudo} cumpriu a Promessa do Ano. O povo diz {titulo}.',
   blessingEnded: 'Ao fim do ano, cessou a {recompensa}.',
   outpostStarted: 'No {dia}º dia {daEstacao}, os pedreiros começaram um posto avançado em {lugar}.',
   outpostClaimed:

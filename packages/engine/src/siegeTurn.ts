@@ -6,6 +6,7 @@ import { applyBattleOutcome } from './battleOutcome';
 import { buildBattleReport } from './battleReport';
 import { fightBattle } from './battleTurn';
 import { emit } from './chronicle';
+import { warlordSpeaks } from './warlord';
 import { seasonAt, yearOf, YEAR_MS } from './clock';
 import { nominationReason } from './formations';
 import { observeFormation } from './hordePlan';
@@ -66,6 +67,7 @@ export function scheduleSiege(draft: GameState, atMs: number, events: GameEvent[
     {},
     watchtowerLevel(draft) === 0 ? siegeTexts.scheduledWithoutTower : undefined,
   );
+  warlordSpeaks(draft, year, atMs, events);
 }
 
 /** Uma onda por instante; o intervalo real nasce no fim da anterior. */

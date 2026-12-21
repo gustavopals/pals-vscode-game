@@ -1,4 +1,6 @@
 import { makeOffering } from './offeringOrders';
+import { makePromise, settlePromise } from './promises';
+import { answerStory } from './stories';
 import { claimOutpost, nameOutpost, repairOutpost } from './outpostOrders';
 import { takeVows } from './vowOrders';
 import { placeRelic, removeRelic } from './relicOrders';
@@ -74,6 +76,10 @@ function dispatch(
       return nameOutpost(draft, payload.outpostId, payload.name, nowMs, events);
     case 'makeOffering':
       return makeOffering(draft, payload.year, payload.blessingId, nowMs, events);
+    case 'answerStory':
+      return answerStory(draft, payload.instanceId, payload.optionId, nowMs, events);
+    case 'makePromise':
+      return makePromise(draft, payload.year, payload.promiseId, nowMs, events);
     case 'claimOutpost':
       return claimOutpost(draft, payload.hex, nowMs, events);
     case 'repairOutpost':
@@ -249,6 +255,7 @@ export function applyCommand(
   // Toda ordem pode liberar uma planejada automática (um cancelamento devolve recurso e fila,
   // uma recompensa paga um custo): a lista é conferida aqui, junto com os objetivos.
   settlePlanned(draft, nowMs, events);
+  settlePromise(draft, nowMs, events);
   settleScarcity(draft, nowMs, events);
   // Uma recompensa ou uma devolução pode encher um depósito: a linha sai uma vez por episódio.
   announceFilled(draft, nowMs, events, wasFull);

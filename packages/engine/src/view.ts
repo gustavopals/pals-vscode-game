@@ -1,5 +1,8 @@
 import { offeringView } from './offeringOrders';
 import { blessed } from './offerings';
+import { promiseView } from './promises';
+import { storiesView } from './storiesView';
+import { warlordView } from './warlord';
 import { offerings } from '@lotg/content';
 import { yearProgress } from './yearScore';
 import { vowsView } from './vowsView';
@@ -386,6 +389,7 @@ export function deriveViewState(
   // conta da moral e a da lenha saem daqui.
   const atTurn = stateAtNextMoraleTurn(state);
   const council = councilView(state, timeScale);
+  const stories = storiesView(state, timeScale);
   const guild = guildView(state, timeScale, outlook);
   const army = armyView(state, timeScale);
   const siege = siegeView(state, timeScale);
@@ -410,10 +414,14 @@ export function deriveViewState(
   );
 
   const offering = offeringView(state);
+  const warlord = warlordView(state);
+  const promise = promiseView(state);
 
   return {
     seed: state.seed,
     ...(offering === undefined ? {} : { offering }),
+    ...(warlord === undefined ? {} : { warlord }),
+    ...(promise === undefined ? {} : { promise }),
     map: mapView(state, guild.guild, army, timeScale),
     settlement: {
       name: settlement.name,
@@ -541,7 +549,7 @@ export function deriveViewState(
     morale: moraleView(state, atTurn, timeScale, outlook),
     winter: winterView(state, firewood),
     objectives: objectivesView(state, timeScale),
-    council: council.council,
+    council: stories.length === 0 ? council.council : { ...council.council, stories },
     // Cartas, encruzilhadas e ondas, do prazo mais curto ao mais longo; no empate, carta antes.
     pendingDecisions: [
       ...council.pendingDecisions,

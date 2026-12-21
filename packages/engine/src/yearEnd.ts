@@ -2,6 +2,7 @@ import { legacyPoints, vowsForYear } from './vows';
 
 import { earnFeat, emit } from './chronicle';
 import { calendarAt } from './clock';
+import { closePromiseYear } from './promises';
 import type { GameEvent, GameState } from './types';
 import { resetYearStats } from './yearStats';
 import { calculateYearScore } from './yearScore';
@@ -22,6 +23,11 @@ export function endYear(draft: GameState, atMs: number, events: GameEvent[]): vo
   ) {
     earnFeat(events, draft, atMs, 'fullGranary', year);
   }
+  const scarce =
+    draft.stats['chronicle:scarcity'] !== undefined ||
+    draft.settlement.famine !== null ||
+    draft.settlement.cold !== null;
+  closePromiseYear(draft, year, scarce, atMs, events);
   const taken = vowsForYear(draft, year);
   draft.stats.yearScore = score;
   draft.stats.renownRecord = Math.max(draft.stats.renownRecord ?? 0, score);

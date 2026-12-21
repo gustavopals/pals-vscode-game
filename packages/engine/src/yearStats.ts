@@ -46,6 +46,14 @@ export function recordYearEvent(
     case 'cardAnswered':
     case 'cardExpired':
       increment(state, 'cards');
+      // As duas contas da Promessa do Ano nascem com a regra dela.
+      if (type === 'cardAnswered' && state.clock.year >= state.rules.memory)
+        increment(state, 'cardsAnswered');
+      break;
+    case 'soldiersTrained':
+      if (state.clock.year >= state.rules.memory)
+        state.stats[`${YEAR_STAT_PREFIX}trained`] =
+          yearStat(state, 'trained') + Number(data.amount);
       break;
     case 'warlordSlain':
       increment(state, 'warlordsSlain');

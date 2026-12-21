@@ -267,6 +267,7 @@ describe('catálogo de recusas', () => {
     s.settlement.resources.gold = 100_000;
   });
   const gift = command('makeOffering', { year: 1, blessingId: 'seed' });
+  const promise = command('makePromise', { year: 1, promiseId: 'warmHearths' });
   const bought = accept(altar, gift).state;
   const late = advanceTo(altar, YEAR - DAY).state;
   const ended = readySiege();
@@ -279,7 +280,7 @@ describe('catálogo de recusas', () => {
     ],
     OUTPOST_MISSING: [altar, command('nameOutpost', { outpostId: 'outpost-1', name: null })],
     SANCTUARY_HIDDEN: [newGame(), gift],
-    ALTAR_CLOSED: [{ ...altar, rules: { renown: 2 } }, gift],
+    ALTAR_CLOSED: [{ ...altar, rules: { renown: 2, memory: 1 } }, gift],
     OFFERING_YEAR: [late, command('makeOffering', { year: 2, blessingId: 'seed' })],
     ALREADY_OFFERED: [bought, gift],
     OFFERING_LATE: [late, gift],
@@ -289,6 +290,14 @@ describe('catálogo de recusas', () => {
     ],
     VIGIL_ENDED: [ended, command('makeOffering', { year: 1, blessingId: 'vigil' })],
     INVALID_BLESSING: [altar, command('makeOffering', { year: 1, blessingId: 'bad' as 'seed' })],
+    STORY_NOT_OPEN: [
+      newGame(),
+      command('answerStory', { instanceId: 'story-1', optionId: 'give' }),
+    ],
+    PROMISE_YEAR: [newGame(), command('makePromise', { year: 2, promiseId: 'warmHearths' })],
+    PROMISE_CLOSED: [late, promise],
+    ALREADY_PROMISED: [accept(newGame(), promise).state, promise],
+    INVALID_PROMISE: [newGame(), command('makePromise', { year: 1, promiseId: 'nada' })],
     HEX_NOT_EXPLORED: [newGame(), command('claimOutpost', { hex: '0,1' })],
     NOT_CLAIMABLE: [outpostYard(), command('claimOutpost', { hex: '3,-2' })],
     OUTPOST_LIMIT: [

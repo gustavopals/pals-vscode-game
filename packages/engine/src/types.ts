@@ -578,6 +578,18 @@ export type Outpost = {
   readyAtMs: number | null;
 };
 
+/** Uma escolha que o Conselho lembra e o ano em que ela aconteceu. */
+export type CouncilMark = { id: string; year: number };
+
+/** Uma carta de história à espera de resposta, com a escolha que ela cita. */
+export type OpenStory = {
+  instanceId: string;
+  storyId: string;
+  markId: string;
+  markYear: number;
+  arrivedAtMs: number;
+};
+
 /**
  * Estado do jogo: subconjunto do GDD §14.11. Tudo é JSON puro e inteiro (menos o ritmo, em
  * `settings`). Recursos ficam em milésimos; `accumulators` guarda o resto da produção contínua
@@ -587,8 +599,11 @@ export type Outpost = {
  * estados gravados em produção, e eles só chegam aqui por `migrateState`.
  */
 export type GameState = {
-  schemaVersion: 47;
-  rules: { renown: number };
+  schemaVersion: 48;
+  /** O primeiro ano em que cada regra nova vale: 1 na partida nova, o ano seguinte na migrada. */
+  rules: { renown: number; memory: number };
+  /** A Promessa do Ano: intenção do senhor, sem ponto nem castigo. */
+  promise: { year: number; promiseId: string; fulfilledAtMs: number | null } | null;
   offering: {
     year: number;
     blessingId: BlessingId;
@@ -761,6 +776,18 @@ export type GameState = {
     pending: PendingCard[];
     /** Marcadores narrativos gravados pelas cartas. Atravessam os anos e nunca saem na visão. */
     flags: Record<string, true>;
+    /**
+     * As escolhas que o Conselho lembra, com o ano, na ordem em que aconteceram e sem repetição:
+     * a mesma escolha, refeita, fica com o primeiro ano. São segredo: a visão só diz que uma opção
+     * será lembrada.
+     */
+    marks: CouncilMark[];
+    /**
+     * As cartas de história (os Ecos): fora das duas vagas da mesa e sem prazo. `told` guarda
+     * toda história que já chegou, e por isso nenhuma volta; `nextAtMs` é o instante mais cedo da
+     * próxima.
+     */
+    stories: { open: OpenStory[]; told: string[]; nextAtMs: number };
     /** As cartas que já chegaram neste ano de jogo: só as recorrentes saem de novo. Zera na virada do ano. */
     seenThisYear: string[];
     /**
@@ -835,6 +862,17 @@ export type GameState = {
       attempts: number;
       successes: number;
       alerted: boolean;
+    };
+    /**
+     * O Senhor da Guerra, só de história. O nome e o brasão saem da fundação e da geração, na
+     * visão. `slainYear` é o ano em que ele caiu; o sucessor assume na virada seguinte.
+     */
+    warlord: {
+      generation: number;
+      sinceYear: number;
+      encounters: number;
+      last: { year: number; result: 'fall' | 'victory' | 'glorious' } | null;
+      slainYear: number | null;
     };
   };
   /**
@@ -1130,6 +1168,8 @@ export type VowsView = { offer: VowView[]; taken: VowView[]; closesInSeconds: nu
 export type Command =
   | { commandId: string; type: 'nameOutpost'; payload: { outpostId: string; name: string | null } }
   | { commandId: string; type: 'makeOffering'; payload: { year: number; blessingId: BlessingId } }
+  | { commandId: string; type: 'answerStory'; payload: { instanceId: string; optionId: string } }
+  | { commandId: string; type: 'makePromise'; payload: { year: number; promiseId: string } }
   | { commandId: string; type: 'claimOutpost'; payload: { hex: string } }
   | { commandId: string; type: 'repairOutpost'; payload: { outpostId: string } }
   | { commandId: string; type: 'takeVows'; payload: { vows: string[] } }
@@ -1312,6 +1352,11 @@ export const REJECTION_CODES = [
   'BLESSING_REPEATED',
   'VIGIL_ENDED',
   'INVALID_BLESSING',
+  'STORY_NOT_OPEN',
+  'PROMISE_YEAR',
+  'PROMISE_CLOSED',
+  'ALREADY_PROMISED',
+  'INVALID_PROMISE',
   'OUTPOST_LIMIT',
   'OUTPOST_NOT_DAMAGED',
   'VOWS_CLOSED',
@@ -1705,6 +1750,45 @@ export type CouncilOptionView = {
   effectsText: string;
   /** A pista do que pode vir depois. */
   hint: string;
+  /** O Conselho vai lembrar desta escolha; a visão não diz como nem quando. */
+  remembered?: true | undefined;
+};
+
+/** Uma história à espera de resposta (os Ecos): sem prazo, fora das vagas do Conselho. */
+export type StoryView = {
+  /** O que `answerStory` recebe. */
+  instanceId: string;
+  title: string;
+  theme: ArtThemeId;
+  /** "Uma lembrança do Ano 1." */
+  origin: string;
+  text: string;
+  options: CouncilOptionView[];
+};
+
+/** Quem conduz a Horda, pela história dos dois; nunca diz o que vem nas ondas. */
+export type WarlordView = {
+  name: string;
+  slain: boolean;
+  crest: CrestView;
+  text: string;
+};
+
+/** A Promessa do Ano: as opções na primavera, ou a que foi feita e como ela vai. */
+export type PromiseView = {
+  year: number;
+  text: string;
+  options: { id: string; label: string; goal: string; title: string }[];
+  made: {
+    id: string;
+    label: string;
+    goal: string;
+    title: string;
+    fulfilled: boolean;
+    progress?: { current: number; total: number } | undefined;
+  } | null;
+  /** Uma linha para a tela Hoje; `null` quando não há nada a pedir. */
+  reminder: string | null;
 };
 
 /** Uma carta do Conselho à espera de resposta. */
@@ -1738,6 +1822,8 @@ export type CouncilCardView = {
 
 /** O Conselho do Feudo na visão (GDD §7). Flags e efeitos escondidos nunca saem daqui. */
 export type CouncilView = {
+  /** As histórias à espera; ausente sem nenhuma. */
+  stories?: StoryView[] | undefined;
   /** As cartas à espera, na ordem em que chegaram. */
   pending: CouncilCardView[];
   /**
@@ -3027,6 +3113,8 @@ export type OfferingView = {
 export type ViewState = {
   feats?: { catalog: FeatView[]; highlights: string[] } | undefined;
   offering?: OfferingView | undefined;
+  warlord?: WarlordView | undefined;
+  promise?: PromiseView | undefined;
   yearProgress?: YearProgress | undefined;
   map: {
     radius: number;

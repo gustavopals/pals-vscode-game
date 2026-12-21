@@ -54,6 +54,11 @@ export const REJECTION_CODES = [
   'BLESSING_REPEATED',
   'VIGIL_ENDED',
   'INVALID_BLESSING',
+  'STORY_NOT_OPEN',
+  'PROMISE_YEAR',
+  'PROMISE_CLOSED',
+  'ALREADY_PROMISED',
+  'INVALID_PROMISE',
   'OUTPOST_LIMIT',
   'OUTPOST_NOT_DAMAGED',
   'VOWS_CLOSED',
@@ -408,6 +413,26 @@ const CouncilOptionSchema = z.strictObject({
   effectsText: z.string(),
   /** A pista do que pode vir depois. */
   hint: z.string(),
+  /** O Conselho vai lembrar desta escolha; não diz como nem quando. */
+  remembered: z.literal(true).optional(),
+});
+
+/** As peças de um brasão. Os identificadores são texto livre: peça nova não derruba app antigo. */
+const CrestSchema = z.strictObject({
+  partition: z.string(),
+  figure: z.string(),
+  colors: z.strictObject({ field: z.string(), second: z.string(), figure: z.string() }),
+  description: z.string(),
+});
+
+/** Uma história à espera (os Ecos): sem prazo e fora de `pendingDecisions`. */
+const StorySchema = z.strictObject({
+  instanceId: z.string(),
+  title: z.string(),
+  theme: z.enum(ART_THEME_IDS),
+  origin: z.string(),
+  text: z.string(),
+  options: z.array(CouncilOptionSchema),
 });
 
 /** Uma carta do Conselho à espera de resposta. */
@@ -440,6 +465,8 @@ const CouncilCardSchema = z.strictObject({
 const CouncilSchema = z.strictObject({
   /** As cartas à espera, na ordem em que chegaram. */
   pending: z.array(CouncilCardSchema),
+  /** As histórias à espera; ausente sem nenhuma. */
+  stories: z.array(StorySchema).optional(),
   /**
    * Segundos reais até a próxima audiência, se ela puder trazer carta; `null` quando não pode
    * (a mesa cheia, ou nenhum assunto para o feudo como ele está: `note` diz qual).
@@ -1585,6 +1612,43 @@ export const ViewStateSchema = z.strictObject({
       ),
     })
     .optional(),
+  /** Quem conduz a Horda; só história, nunca um presságio. */
+  warlord: z
+    .strictObject({
+      name: z.string(),
+      slain: z.boolean(),
+      crest: CrestSchema,
+      text: z.string(),
+    })
+    .optional(),
+  /** A Promessa do Ano. */
+  promise: z
+    .strictObject({
+      year: z.int(),
+      text: z.string(),
+      options: z.array(
+        z.strictObject({
+          id: z.string(),
+          label: z.string(),
+          goal: z.string(),
+          title: z.string(),
+        }),
+      ),
+      made: z
+        .strictObject({
+          id: z.string(),
+          label: z.string(),
+          goal: z.string(),
+          title: z.string(),
+          fulfilled: z.boolean(),
+          progress: z
+            .strictObject({ current: z.int().nonnegative(), total: z.int().positive() })
+            .optional(),
+        })
+        .nullable(),
+      reminder: z.string().nullable(),
+    })
+    .optional(),
   yearProgress: z
     .strictObject({
       year: z.int().positive(),
@@ -1617,14 +1681,7 @@ export const ViewStateSchema = z.strictObject({
      * O brasão do feudo, em peças; opcional por adição no protocolo 4. Os identificadores são
      * texto livre: uma peça nova não derruba o app antigo, que a desenha com a de reserva.
      */
-    crest: z
-      .strictObject({
-        partition: z.string(),
-        figure: z.string(),
-        colors: z.strictObject({ field: z.string(), second: z.string(), figure: z.string() }),
-        description: z.string(),
-      })
-      .optional(),
+    crest: CrestSchema.optional(),
     vigil: z.strictObject({
       hourLocal: z.number().int(),
       timezone: z.string(),

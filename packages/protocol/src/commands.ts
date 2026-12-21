@@ -378,6 +378,8 @@ export const RepairOutpostCommandSchema = command(
   }),
 );
 
+const shortText = z.string().min(1).max(64).refine(isStorableText, UNSTORABLE);
+
 export const NameOutpostCommandSchema = command(
   'nameOutpost',
   z.strictObject({
@@ -394,7 +396,19 @@ export const MakeOfferingCommandSchema = command(
   }),
 );
 
+export const AnswerStoryCommandSchema = command(
+  'answerStory',
+  z.strictObject({ instanceId: shortText, optionId: shortText }),
+);
+
+export const MakePromiseCommandSchema = command(
+  'makePromise',
+  z.strictObject({ year: z.number().int(), promiseId: shortText }),
+);
+
 export const CommandSchema = z.discriminatedUnion('type', [
+  AnswerStoryCommandSchema,
+  MakePromiseCommandSchema,
   NameOutpostCommandSchema,
   MakeOfferingCommandSchema,
   ClaimOutpostCommandSchema,
