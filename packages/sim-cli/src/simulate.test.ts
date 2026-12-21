@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto';
 
 import {
+  offerings,
+  postNames,
   caravanTemplates,
   masters,
   masterTemplates,
@@ -663,6 +665,8 @@ describe('resumo de uma partida', () => {
         .update(
           canonicalJson({
             balance,
+            offerings,
+            postNames,
             hordeUnits,
             vows,
             mapRules,
