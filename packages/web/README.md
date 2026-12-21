@@ -623,6 +623,23 @@ capturas da landing não foram executados nesta revisão; o playtest continua co
 
 `tests/e2e/26-panorama.spec.ts` confere a cena nas duas abas; `LOTG_ART_CAPTURE_DIR` grava as capturas.
 
+## As cartas com cena (roadmap da v0.6, §5.4; V6B-T5)
+
+- **Uma cena por tema, não por carta.** `art/scenes/<tema>.ts` desenha com o material do panorama
+  (`SceneKit`: tintas, casas, árvores, fogo), e `CardScene` baixa só o tema da carta à vista. A cena
+  vale para todas as cartas do tema: leia os textos delas antes de mudar o desenho, para ele não
+  contradizer nem antecipar nenhuma.
+- **Estação:** a cena acompanha a do feudo (neve só no inverno); a hora é fixa, porque dá o clima.
+- **Moldura:** pergaminho, cantos e lacre em `art/cards.css`, ligados pela presença do lacre. Tema
+  ausente ou desconhecido fica só com a moldura; no modo discreto a folha é a de `styles.css`.
+- **As opções ficam fora da cena,** na largura toda da folha. Em folha estreita o texto contorna a
+  cena pequena, que é também a da encruzilhada.
+- **Miniaturas das obras:** `scenes/miniature.ts` recorta um edifício do panorama. O desenho é fixo
+  por edifício (o nível está escrito) e some em coluna com menos de 420 px, onde apertaria os custos.
+- **Sem movimento,** e cada desenho é feito uma vez por visita (`lazyScene.ts`).
+
+`tests/e2e/28-cartas.spec.ts` confere as cartas, a encruzilhada e as obras nos dois modos.
+
 ## Retorno com a guerra (V4H-T4)
 
 O Retorno continua montado apenas com a visão e os eventos, sem importar motor ou

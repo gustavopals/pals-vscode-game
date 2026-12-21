@@ -94,7 +94,7 @@ export function clouds(kit: Kit): string {
 const STEPS = 7;
 
 /** Uma montanha de duas faces; `cap` é quanto dela a neve cobre. */
-function mountain(
+export function mountain(
   kit: Kit,
   [x, peak, width]: readonly [number, number, number],
   base: number,

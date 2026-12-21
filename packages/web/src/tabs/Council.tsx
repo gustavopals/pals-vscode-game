@@ -84,6 +84,7 @@ export function CouncilTab(props: {
                   readOnly={!props.online}
                   answering={props.answering.has(card.instanceId)}
                   actions={actions}
+                  season={view.calendar.season}
                 />
               ))}
             </>

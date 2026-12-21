@@ -339,6 +339,10 @@ describe('themes.css', () => {
     ['mapa: posto em obra', 'map-hex-foreground', 'map-outpost-building'],
     ['mapa: posto ativo', 'map-hex-foreground', 'map-outpost-active'],
     ['mapa: posto danificado', 'map-hex-foreground', 'map-outpost-damaged'],
+    // A carta em pergaminho (V6B-T5): tudo o que se lê nela, sobre a folha.
+    ['carta: texto', 'card-ink', 'card-paper'],
+    ['carta: texto de apoio', 'card-ink-soft', 'card-paper'],
+    ['carta: aviso', 'editorWarning-foreground', 'card-paper'],
   ];
 
   const cases = THEMES.flatMap((theme) =>

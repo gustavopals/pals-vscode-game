@@ -347,6 +347,17 @@
   --vscode-pan-night-haze: #27406b;
   --vscode-pan-night-orb: #eef2ff;
   --vscode-pan-night-tint: #081c56;
+
+  /* A carta em pergaminho (V6B-T5): a folha, a tinta, os filetes, o lacre e a folhagem. */
+  --vscode-card-paper: #2b2a29;
+  --vscode-card-ink: #e6e1d6;
+  --vscode-card-ink-soft: #b9b2a4;
+  --vscode-card-rule: #6d5b34;
+  --vscode-card-rule-soft: #8f7843;
+  --vscode-card-wax-1: #c04436;
+  --vscode-card-wax-2: #8b211c;
+  --vscode-card-wax-3: #de6450;
+  --vscode-card-leaf: #5d8150;
 }
 
 :root[data-theme='light'] {
@@ -614,6 +625,17 @@
   --vscode-pan-night-haze: #27406b;
   --vscode-pan-night-orb: #eef2ff;
   --vscode-pan-night-tint: #081c56;
+
+  /* A carta em pergaminho (V6B-T5): a folha, a tinta, os filetes, o lacre e a folhagem. */
+  --vscode-card-paper: #faf6ea;
+  --vscode-card-ink: #2b2822;
+  --vscode-card-ink-soft: #5f594d;
+  --vscode-card-rule: #b59a5c;
+  --vscode-card-rule-soft: #d3bd86;
+  --vscode-card-wax-1: #b8352a;
+  --vscode-card-wax-2: #7c1c1a;
+  --vscode-card-wax-3: #d85a48;
+  --vscode-card-leaf: #5d8150;
 }
 
 :root[data-theme='high-contrast'] {
@@ -881,6 +903,17 @@
   --vscode-pan-night-haze: #27406b;
   --vscode-pan-night-orb: #eef2ff;
   --vscode-pan-night-tint: #081c56;
+
+  /* A carta em pergaminho (V6B-T5): a folha, a tinta, os filetes, o lacre e a folhagem. */
+  --vscode-card-paper: #000000;
+  --vscode-card-ink: #ffffff;
+  --vscode-card-ink-soft: #ffffff;
+  --vscode-card-rule: #ffd166;
+  --vscode-card-rule-soft: #ffd166;
+  --vscode-card-wax-1: #d64030;
+  --vscode-card-wax-2: #8b211c;
+  --vscode-card-wax-3: #ffffff;
+  --vscode-card-leaf: #7fb56a;
 }
 
 /* Os retratos no alto contraste (V6B-T4): só o fundo escurece. */
