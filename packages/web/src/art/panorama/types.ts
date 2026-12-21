@@ -1,0 +1,39 @@
+/**
+ * O que a cena precisa saber, e nada mais. Quem traduz a visão do servidor para isto é
+ * `ui/panorama.ts`; a cena não conhece o protocolo nem regra nenhuma.
+ */
+
+export type PanoramaSeason = 'spring' | 'summer' | 'autumn' | 'winter';
+export type PanoramaHour = 'dawn' | 'day' | 'dusk' | 'night';
+export type PanoramaMood = 'peace' | 'famine' | 'siege';
+export type WingState = 'whole' | 'cracked' | 'breached';
+export type OutpostState = 'building' | 'active' | 'damaged';
+
+export type PanoramaProps = {
+  season: PanoramaSeason;
+  hour: PanoramaHour;
+  mood: PanoramaMood;
+  /** O nível de cada edifício, pelo id dele. Um id ausente ou em zero não aparece. */
+  levels: Readonly<Record<string, number>>;
+  /** Os edifícios com andaime à vista: em obra ou, na muralha, em reparo. */
+  works: readonly string[];
+  /** O estado de cada ala da muralha; sem muralha, não importa. */
+  wall: Readonly<Record<'left' | 'center' | 'right', WingState>>;
+  /** Os postos avançados, na ordem em que a visão os traz. */
+  outposts: readonly OutpostState[];
+  /** Há soldados no feudo: aparecem de guarda. */
+  garrison: boolean;
+  /** As cores das bandeiras, pelo nome: o campo e o metal do brasão. */
+  banner: { field: string; metal: string };
+  size: 'full' | 'low';
+};
+
+/** Os desenhos de uma cena, do fundo para a frente, cada um em sua camada. */
+export type Scene = {
+  sky: string;
+  clouds: string;
+  land: string;
+  live: string;
+  /** Neve ou pétalas; vazio quando nada cai. */
+  fall: string;
+};

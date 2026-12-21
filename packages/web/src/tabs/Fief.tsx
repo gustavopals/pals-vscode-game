@@ -3,6 +3,7 @@ import type { GameEvent, ViewState } from '@lotg/protocol';
 import type { Actions } from '../components/actions';
 import { ColdBanner, FamineBanner, FirewoodNote, OfflineBanner } from '../components/Banners';
 import { ConstructionsPanel } from '../components/ConstructionsPanel';
+import { FiefPanorama, type PanoramaChoice } from '../components/FiefPanorama';
 import { Header } from '../components/Header';
 import { ObjectivesPanel } from '../components/ObjectivesPanel';
 import { ChroniclePanel, MoralePanel, RecruitPanel } from '../components/Panels';
@@ -25,12 +26,14 @@ export function FiefTab(props: {
   chronicle: GameEvent[];
   /** As ordens a caminho do servidor (`controller.guildOrders`). */
   busy?: ReadonlySet<string>;
+  panorama?: PanoramaChoice | undefined;
   actions: Actions;
 }) {
   const { view, elapsed, actions } = props;
   const disabled = !props.online;
   return (
     <div class="panel">
+      <FiefPanorama view={view} size="full" choice={props.panorama} />
       <Header view={view} elapsed={elapsed} />
       <OfflineBanner
         online={props.online}

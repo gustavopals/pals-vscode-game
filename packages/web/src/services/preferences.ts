@@ -10,6 +10,10 @@ export type Preferences = {
   notifications: NotificationLevel;
   /** Barra de status e título da aba mostram só um contador; nenhum aviso nem arte aparece. */
   discreetMode: boolean;
+  /** O panorama do feudo aberto; recolhido, nem é carregado. */
+  panorama: boolean;
+  /** O movimento leve do panorama (E-4). O sistema que pede menos movimento sempre vence. */
+  panoramaMotion: boolean;
   /** Hora local (0 a 23) da Vigília, enviada ao fundar um feudo e ao mudar a preferência. */
   vigilHour: number;
   /** Fuso escolhido; sem escolha, usa o detectado pelo navegador. */
@@ -25,6 +29,8 @@ export type Preferences = {
 export const DEFAULT_PREFERENCES: Preferences = {
   notifications: 'essential',
   discreetMode: false,
+  panorama: true,
+  panoramaMotion: true,
   vigilHour: 20,
   theme: null,
   browserNotifications: false,
@@ -43,6 +49,8 @@ export function loadPreferences(store: KeyValueStore): Preferences {
       ? (saved.notifications as NotificationLevel)
       : DEFAULT_PREFERENCES.notifications,
     discreetMode: saved.discreetMode === true,
+    panorama: saved.panorama !== false,
+    panoramaMotion: saved.panoramaMotion !== false,
     vigilHour:
       typeof hour === 'number' && Number.isInteger(hour) && hour >= 0 && hour <= 23
         ? hour

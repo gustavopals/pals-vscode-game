@@ -2,6 +2,7 @@ import type { ReturnReport, ViewState } from '@lotg/protocol';
 
 import type { Actions } from '../components/actions';
 import { ColdBanner, FamineBanner, OfflineBanner } from '../components/Banners';
+import { FiefPanorama, type PanoramaChoice } from '../components/FiefPanorama';
 import { Header } from '../components/Header';
 import { Today } from '../components/Today';
 
@@ -17,10 +18,12 @@ export function TodayTab(props: {
   retryInSeconds: number | null;
   report: ReturnReport | null;
   busy?: ReadonlySet<string> | undefined;
+  panorama?: PanoramaChoice | undefined;
   actions: Actions;
 }) {
   return (
     <div class="panel">
+      <FiefPanorama view={props.view} size="low" choice={props.panorama} />
       <Header view={props.view} elapsed={props.elapsed} />
       <OfflineBanner
         online={props.online}

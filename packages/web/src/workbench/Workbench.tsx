@@ -55,6 +55,11 @@ function TabContent(props: {
   const retryInSeconds =
     connection.kind === 'offline' ? Math.ceil(connection.retryInMs / 1000) : null;
   const account = controller.account.state;
+  const panorama = {
+    open: controller.preferences.panorama,
+    motion: controller.preferences.panoramaMotion,
+    onToggle: (open: boolean) => void controller.setPreferences({ panorama: open }),
+  };
 
   const [reminded, setReminded] = useState<string | null>(null);
   const year =
@@ -262,6 +267,7 @@ function TabContent(props: {
           retryInSeconds={retryInSeconds}
           report={controller.report}
           busy={controller.guildOrders}
+          panorama={panorama}
           actions={actions}
         />
       ) : (
@@ -272,6 +278,7 @@ function TabContent(props: {
           retryInSeconds={retryInSeconds}
           chronicle={controller.chronicle}
           busy={controller.guildOrders}
+          panorama={panorama}
           actions={actions}
         />
       );

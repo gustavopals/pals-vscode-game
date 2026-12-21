@@ -125,6 +125,35 @@ export function SettingsTab(props: {
         </label>
       </fieldset>
 
+      <fieldset>
+        <legend>Panorama do feudo</legend>
+        <label>
+          <input
+            type="checkbox"
+            name="panorama"
+            checked={preferences.panorama}
+            onChange={(event) =>
+              props.onChange({ panorama: (event.target as HTMLInputElement).checked })
+            }
+          />
+          Mostrar o panorama nas abas Hoje e Feudo
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            name="panoramaMotion"
+            checked={preferences.panoramaMotion}
+            onChange={(event) =>
+              props.onChange({ panoramaMotion: (event.target as HTMLInputElement).checked })
+            }
+          />
+          Movimento leve: bandeiras, fumaça, água e neve
+        </label>
+        <p class="muted hint">
+          A luz segue o relógio deste aparelho, só como enfeite. O modo discreto esconde o panorama.
+        </p>
+      </fieldset>
+
       {props.ranking === null || props.ranking === undefined ? null : (
         <fieldset class="settings-ranking">
           <legend>Ranking do reino</legend>
