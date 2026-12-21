@@ -155,6 +155,7 @@ describe('a visão da carta: quem cada opção traz, quando e o que passa a cust
       id: card?.instanceId,
       title: 'Estrangeira ferida',
       expiresInSeconds: DAY_REAL / 1000,
+      theme: 'road',
     });
   });
 
@@ -270,7 +271,9 @@ describe.each(DIFFICULTY_IDS)('responder à carta, em %s', (difficulty) => {
     expect(deriveViewState(state, now).guild.arriving).toEqual([
       {
         name: 'Rolf',
+        classId: 'archer',
         classLabel: 'Arqueiro',
+        traitIds: ['prudent'],
         traits: [{ label: 'Prudente', text: expect.stringContaining('cautela') as string }],
         arrivesInSeconds: DAY / 1000,
         blockedReason: null,
@@ -569,7 +572,9 @@ describe('o teto da lista de heróis não tira a recompensa de ninguém (ADR 001
     expect(deriveViewState(answered.state, now).guild.arriving).toEqual([
       {
         name: 'Edda',
+        classId: 'warrior',
         classLabel: 'Guerreira',
+        traitIds: ['loyal'],
         traits: [{ label: 'Leal', text: expect.any(String) as string }],
         arrivesInSeconds: 0,
         blockedReason:
