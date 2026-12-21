@@ -1,44 +1,103 @@
 name: Saúde da produção
 
 # Monitor externo (MVP-ROADMAP.md F4-T4): consulta /v1/health, a página do app e a página de
-# apresentação de fora do servidor. Quando falha, o GitHub avisa por e-mail quem tem as notificações de Actions ligadas
-# para o repositório. O agendamento do GitHub não é pontual: o intervalo real fica entre 5 e 15
-# minutos, e ele é suspenso depois de 60 dias sem commits no repositório.
+# apresentação de fora do servidor. Quando este workflow falha, o GitHub avisa por e-mail.
+#
+# Uma máquina só não basta para dizer que o jogo caiu: parte dos IPs do GitHub não consegue
+# abrir conexão com a VPS (em 2026-12-21, 3 de 20 máquinas simultâneas; as outras 17
+# responderam 5 de 5), e isso gerava dezenas de avisos falsos por dia. Por isso:
+#   1. uma máquina sonda; se responder, acabou;
+#   2. se não responder, outras seis conferem, cada uma com o seu IP;
+#   3. só falha, e avisa, se nenhuma das sete conseguir, no máximo uma vez a cada 3 horas.
+# O agendamento do GitHub não é pontual e é suspenso depois de 60 dias sem commits.
 
 on:
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: '*/15 * * * *'
   workflow_dispatch:
 
 permissions: {}
 
 concurrency:
   group: health
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 env:
   PUBLIC_URL: https://lords.palsincomehub.com
   LANDING_URL: https://lordsoftheguild.palsincomehub.com
+  # A página de apresentação é independente do jogo (ADR 0012): os três são sempre conferidos.
+  # O corpo vai para uma variável: `curl | grep --quiet` fecha o cano cedo e faz o curl repetir.
+  SONDA: |
+    baixar() { curl --silent --show-error --fail --connect-timeout 5 --max-time 10 "$1"; }
+    api() { baixar "$PUBLIC_URL/v1/health" | jq --exit-status '.status == "ok" and .db == "ok"' > /dev/null; }
+    app() { corpo=$(baixar "$PUBLIC_URL/") && grep --quiet '<title>Lords of the Guild</title>' <<< "$corpo"; }
+    pagina() { corpo=$(baixar "$LANDING_URL/") && grep --quiet '<title>Lords of the Guild: um ano inteiro para preparar um inverno</title>' <<< "$corpo"; }
+    for tentativa in 1 2 3; do
+      falhas=""
+      for alvo in api app pagina; do "$alvo" || falhas="$falhas $alvo"; done
+      if [ -z "$falhas" ]; then echo "tudo respondeu"; exit 0; fi
+      echo "tentativa $tentativa: sem resposta certa de$falhas"
+      [ "$tentativa" = 3 ] || sleep 15
+    done
+    exit 1
 
 jobs:
-  health:
-    name: /v1/health, app e página de apresentação
+  sonda:
+    name: sonda
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 4
+    outputs:
+      ok: ${{ steps.sonda.outputs.ok }}
     steps:
-      - name: API responde e fala com o banco
-        run: |
-          body=$(curl --silent --show-error --fail --max-time 10 --retry 2 --retry-delay 10 --retry-all-errors "$PUBLIC_URL/v1/health")
-          echo "$body"
-          test "$(echo "$body" | jq -r '.status + "/" + .db')" = "ok/ok"
-      - name: App web é entregue
-        run: |
-          curl --silent --show-error --fail --max-time 10 --retry 2 --retry-delay 10 --retry-all-errors "$PUBLIC_URL/" \
-            | grep --quiet '<title>Lords of the Guild</title>'
-      # A página de apresentação é independente do jogo (ADR 0012): é conferida mesmo que os
-      # passos do jogo falhem. O título dela é outro, para os dois sites não se confundirem.
-      - name: Página de apresentação é entregue
-        if: ${{ !cancelled() }}
-        run: |
-          curl --silent --show-error --fail --max-time 10 --retry 2 --retry-delay 10 --retry-all-errors "$LANDING_URL/" \
-            | grep --quiet '<title>Lords of the Guild: um ano inteiro para preparar um inverno</title>'
+      - id: sonda
+        run: if bash -c "$SONDA"; then echo "ok=sim" >> "$GITHUB_OUTPUT"; fi
+
+  confirma:
+    name: confirma de outra máquina
+    needs: sonda
+    if: needs.sonda.outputs.ok != 'sim'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [1, 2, 3, 4, 5, 6]
+    outputs:
+      ok1: ${{ steps.sonda.outputs.ok1 }}
+      ok2: ${{ steps.sonda.outputs.ok2 }}
+      ok3: ${{ steps.sonda.outputs.ok3 }}
+      ok4: ${{ steps.sonda.outputs.ok4 }}
+      ok5: ${{ steps.sonda.outputs.ok5 }}
+      ok6: ${{ steps.sonda.outputs.ok6 }}
+    steps:
+      - id: sonda
+        run: if bash -c "$SONDA"; then echo "ok${{ matrix.n }}=sim" >> "$GITHUB_OUTPUT"; fi
+
+  avisa:
+    name: avisa se ninguém conseguiu
+    needs: [sonda, confirma]
+    if: ${{ !cancelled() && needs.sonda.outputs.ok != 'sim' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RESPOSTAS: ${{ join(needs.confirma.outputs.*, '') }}
+    steps:
+      - run: |
+          if [ -n "$RESPOSTAS" ]; then
+            echo "::notice::A primeira máquina não chegou ao servidor, mas outras chegaram: o jogo está no ar."
+            exit 0
+          fi
+          runs="repos/$GITHUB_REPOSITORY/actions"
+          desde=$(date --utc --date='3 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          # Se a consulta falhar, avisa assim mesmo.
+          avisos=$(gh api "$runs/runs/$GITHUB_RUN_ID" --jq .workflow_id \
+            | xargs -I{} gh api -X GET "$runs/workflows/{}/runs" -f status=failure -f "created=>=$desde" --jq .total_count) || avisos=0
+          if [ "${avisos:-0}" -gt 0 ]; then
+            echo "::warning::Continua fora do ar; já houve aviso nas últimas 3 horas."
+            exit 0
+          fi
+          echo "::error::Nenhuma das sete máquinas conseguiu falar com a produção."
+          exit 1
