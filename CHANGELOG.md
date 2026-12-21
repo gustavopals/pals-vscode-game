@@ -10,6 +10,12 @@ Todas as mudanças relevantes de Lords of the Guild ficam registradas aqui. O fo
 - **Copiar o resultado do ano**, com um link que abre a mesma prova.
 - **Postos avançados com nome** e **Oferenda no Santuário**, uma por ano, com três bênçãos.
 
+**v0.6 "Histórias que voltam", Fase B (Rosto do feudo), sem mudança de estado:**
+- **Panorama do feudo** em Hoje e no Feudo: quatro estações, quatro horas, paz, fome e Cerco, com o porte de cada edifício. Recolhível, com movimento opcional.
+- **Mapa ilustrado:** explorado pintado, avistado a tinta, desconhecido em névoa.
+- **Retratos dos heróis** e **cartas do Conselho com cena**, também nas encruzilhadas.
+- O modo discreto esconde os desenhos. Um custo comprido não passa mais por baixo do botão nas obras.
+
 **Corrigido**
 - O monitor de saúde deixou de avisar queda quando só uma máquina do GitHub não alcança o servidor (`7c1d3e08`), e o deploy da CI passa para outra máquina no mesmo caso.
 
