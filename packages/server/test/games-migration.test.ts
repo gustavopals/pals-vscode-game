@@ -2228,6 +2228,7 @@ describe('recibos da versão anterior', () => {
     expect(replay.headers[REPLAYED]).toBe('true');
     expect(replay.body).toEqual(v1Receipt.responseBody);
     expect(replay.body).not.toHaveProperty('view.yearProgress');
+    expect(replay.body).not.toHaveProperty('view.feats');
 
     const conflict = await send<ApiError>(
       server,

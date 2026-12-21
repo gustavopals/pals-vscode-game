@@ -563,6 +563,7 @@ describe('"A Ponte do Degelo", de ponta a ponta', () => {
       'No 5º dia da Primavera, a ponte de Pedra Alta ficou pronta sobre os pilares de pedra que o senhor mandou assentar: A passagem volta a servir.',
       'No 7º dia da Primavera, o grão do campo de lá começou a chegar a Pedra Alta pela ponte de pedra, carroça após carroça.',
       'No 7º dia da Primavera, o senhor de Pedra Alta inaugurou a travessia do riacho com pão e música. Dançou-se nas duas margens.',
+      'Os escribas de Pedra Alta registram um novo Feito no ano 1: Palavra Dada.',
     ]);
     // Nenhuma linha diz qual travessia foi a primeira: a outra ordem a desmentiria.
     for (const line of lines) {

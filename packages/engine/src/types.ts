@@ -2913,8 +2913,20 @@ export type CrestView = {
   description: string;
 };
 
+/** Um Feito que o jogador já pode conhecer. `scoring`: vale pontos no Renome do ano. */
+export type FeatView = {
+  id: string;
+  label: string;
+  description: string;
+  scoring: boolean;
+  scope: 'year' | 'house';
+  earned: boolean;
+  progress?: { current: number; total: number } | undefined;
+};
+
 /** Tudo que a interface exibe, já calculado. A UI só formata números (GDD §14.5). */
 export type ViewState = {
+  feats?: { catalog: FeatView[]; highlights: string[] } | undefined;
   yearProgress?: YearProgress | undefined;
   map: {
     radius: number;
@@ -2938,7 +2950,6 @@ export type ViewState = {
     vigil: { hourLocal: number; timezone: string; text: string; warning: string | null };
   };
   /** Os Feitos do ano, com nome e regra, iguais para todos; ausente em visões anteriores. */
-  feats?: { id: string; label: string; description: string }[] | undefined;
   calendar: {
     year: number;
     /** Anos já encerrados; ausente em visões anteriores à oferta anual. */

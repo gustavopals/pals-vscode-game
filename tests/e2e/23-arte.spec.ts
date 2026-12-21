@@ -123,7 +123,8 @@ test.describe('Arte das abas', () => {
     }
     await palette(page, 'Silenciar notificações');
     const description = view.settlement.crest!.description;
-    const total = view.feats!.length;
+    const scoring = view.feats!.catalog.filter((feat) => feat.scoring);
+    const total = scoring.length;
 
     for (const discreet of [false, true]) {
       await setDiscreet(page, discreet);
@@ -138,7 +139,7 @@ test.describe('Arte das abas', () => {
             const drawings = page.locator('.editor-content .art');
             await (discreet
               ? expect(drawings).toHaveCount(0)
-              : expect(drawings.first()).toBeVisible());
+              : expect(drawings.filter({ visible: true }).first()).toBeVisible());
             expect(await lowContrast(page), `contraste: ${screen}, ${where}`).toEqual([]);
             expect(await overflow(page), `transbordo: ${screen}, ${where}`).toEqual({
               page: 0,
@@ -159,13 +160,22 @@ test.describe('Arte das abas', () => {
           await expect(mine.locator('.crest-niche')).toHaveCount(discreet ? 0 : 1);
           await mine.scrollIntoViewIfNeeded();
           await check('reino');
+          const panel = page.locator('.feats-panel');
+          if (!(await panel.evaluate((box) => (box as HTMLDetailsElement).open))) {
+            await panel.locator('summary').click();
+          }
+          await expect(
+            panel.getByTestId('kingdom-highlights').getByRole('listitem'),
+          ).not.toHaveCount(0);
+          await panel.evaluate((box) => box.scrollIntoView());
+          await check('reino-feitos');
 
           await go(page, 'cronica', 'Crônica');
           const feats = page.getByTestId('year-feats');
           await expect(feats.getByRole('listitem')).toHaveCount(total);
           await expect(feats.locator('[data-feat="firstWinter"]')).toContainText('Conquistado');
           await expect(feats.locator('[data-feat="rescue"]')).toContainText('Por conquistar');
-          for (const feat of view.feats!) {
+          for (const feat of scoring) {
             await expect(feats).toContainText(feat.label);
             await expect(feats).toContainText(feat.description);
           }

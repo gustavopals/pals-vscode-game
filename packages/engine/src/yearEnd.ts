@@ -1,6 +1,6 @@
 import { legacyPoints, vowsForYear } from './vows';
 
-import { emit } from './chronicle';
+import { earnFeat, emit } from './chronicle';
 import { calendarAt } from './clock';
 import type { GameEvent, GameState } from './types';
 import { resetYearStats } from './yearStats';
@@ -13,6 +13,15 @@ export function endYear(draft: GameState, atMs: number, events: GameEvent[]): vo
   const { year } = date;
   const { score, earned, populationMax, battles, battlesWon, expeditions, cards, result } =
     calculateYearScore(draft, date);
+  // Só um ano inteiro observado comprova que não houve escassez.
+  if (
+    year >= draft.rules.renown &&
+    !draft.stats['chronicle:scarcity'] &&
+    !draft.settlement.famine &&
+    !draft.settlement.cold
+  ) {
+    earnFeat(events, draft, atMs, 'fullGranary', year);
+  }
   const taken = vowsForYear(draft, year);
   draft.stats.yearScore = score;
   draft.stats.renownRecord = Math.max(draft.stats.renownRecord ?? 0, score);

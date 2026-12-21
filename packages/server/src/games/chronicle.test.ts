@@ -203,6 +203,58 @@ describe('Crônica do Ano em Markdown (V4G-T3.2 e T3.4)', () => {
     // Cerco glorioso e Feitos
     expect(markdownYear2).toContain('Vitória Gloriosa — nenhuma ala foi rompida.');
     expect(markdownYear2).toContain('Muralha Intacta');
+    expect(markdownYear2).not.toContain(`## ${yearChronicleTexts.collection}`);
+  });
+
+  it('cita os Feitos novos do ano em seção própria no Markdown sem misturar anos nem alterar Crônica antiga', () => {
+    const rows: YearChronicleRow[] = [
+      row('yearStarted', 'Começa o ano 1 da Casa de Pedra Alta.', { year: 1 }, 0),
+      row(
+        'featEarned',
+        'Os escribas de Pedra Alta registram um novo Feito no ano 1: Cartógrafo.',
+        {
+          year: 1,
+          id: 'cartographer',
+          label: 'Cartógrafo',
+          section: yearChronicleTexts.collection,
+        },
+        10 * DAY_MS,
+      ),
+      row(
+        'featEarned',
+        'Os escribas de Pedra Alta registram um novo Feito no ano 1: Celeiro Cheio.',
+        {
+          year: 1,
+          id: 'fullGranary',
+          label: 'Celeiro Cheio',
+          section: yearChronicleTexts.collection,
+        },
+        YEAR_MS,
+      ),
+      row(
+        'featEarned',
+        'Os escribas de Pedra Alta registram um novo Feito no ano 2: Palavra Dada.',
+        { year: 2, id: 'wordGiven', label: 'Palavra Dada', section: yearChronicleTexts.collection },
+        YEAR_MS,
+      ),
+    ];
+    const yearEnded: YearEndedData = {
+      year: 1,
+      populationMax: 20,
+      battles: 0,
+      battlesWon: 0,
+      expeditions: 12,
+      cards: 3,
+      siegeResult: 'none',
+      score: 83,
+      feats: '',
+    };
+
+    const markdown = buildYearChronicleMarkdown('Pedra Alta', 1, rows, yearEnded);
+    expect(markdown).toContain(`## ${yearChronicleTexts.collection}\n\n`);
+    expect(markdown).toContain('Cartógrafo.');
+    expect(markdown).toContain('Celeiro Cheio.');
+    expect(markdown).not.toContain('Palavra Dada');
   });
 
   it('continuação de cartas e links de expedição', () => {

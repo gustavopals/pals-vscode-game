@@ -139,6 +139,7 @@ export function settleSiege(draft: GameState, atMs: number, events: GameEvent[])
   const frontBreached = report.casualties.some(
     (c) => c.owner === 'player' && c.line === 'front' && c.lost >= c.start,
   );
+  if (wingFellInBattle) draft.stats['chronicle:wingLost'] = 1;
   siege.breached ||= frontMissing || frontBreached || wingFellInBattle;
   applyBattleOutcome(draft, report, atMs, events);
   draft.army.reports = [...draft.army.reports, report].slice(-balance.army.reportsKept);

@@ -302,13 +302,68 @@ it('Hoje mostra uma linha e Reino traz as parcelas recolhidas, mesmo enquanto ca
   ).not.toContain('Renome do Ano');
   const kingdom = html(
     <KingdomTab
+      feats={initialView.feats}
       yearProgress={yearProgress}
       signedIn
       stats={{ status: 'loading' }}
       actions={actions}
     />,
   );
+  expect(kingdom).not.toMatch(/\sstyle=/i);
+  expect(kingdom).toContain('Cartógrafo');
+  expect(kingdom).toContain('Por conquistar');
+  expect(kingdom).not.toContain('Por Um Fio');
   expect(kingdom).toMatch(
     /<details(?![^>]*open)[^>]*>.*Registro do escriba.*87.*Recorde da partida: 310.*<\/details>/s,
   );
+
+  // Recibo antigo sem `feats` omite o painel sem quebrar; Feito conquistado entra na seção própria.
+  const withoutFeats = html(
+    <KingdomTab
+      yearProgress={yearProgress}
+      signedIn
+      stats={{ status: 'loading' }}
+      actions={actions}
+    />,
+  );
+  expect(withoutFeats).not.toContain('class="feats-panel"');
+  const withEarned = html(
+    <KingdomTab
+      feats={{
+        catalog: [
+          {
+            id: 'cartographer',
+            label: 'Cartógrafo',
+            description: 'Explore todas as terras do raio 3.',
+            scoring: false,
+            scope: 'house',
+            earned: true,
+            progress: { current: 37, total: 37 },
+          },
+          {
+            id: 'wordGiven',
+            label: 'Palavra Dada',
+            description: 'Responda a 3 cartas seguidas.',
+            scoring: false,
+            scope: 'house',
+            earned: false,
+            progress: { current: 2, total: 3 },
+          },
+        ],
+        highlights: ['wordGiven'],
+      }}
+      yearProgress={yearProgress}
+      signedIn
+      stats={{ status: 'loading' }}
+      actions={actions}
+    />,
+  );
+  expect(withEarned).toContain('Feitos: 1 de 2');
+  expect(withEarned).toMatch(
+    /Mais perto de conquistar.*Palavra Dada.*Todos os que se conhecem.*Cartógrafo/s,
+  );
+  expect(withEarned).toContain('Conquistado');
+  expect(withEarned).toContain('Por conquistar');
+  expect(withEarned).toContain('37 de 37');
+  expect(withEarned).toContain('2 de 3');
 });

@@ -43,6 +43,7 @@ describe('GET /games/:id/years/:year/chronicle.md', () => {
     ).toBe(200);
     await rewriteState(server, who.game.id, (state) => {
       state.map.tiles.wolfDen!.threatActive = false;
+      for (const hex of Object.values(state.map.hexes)) hex.fog = 'explored';
     });
     server.clock.advance(1);
     await renew(server, who);
@@ -64,6 +65,8 @@ describe('GET /games/:id/years/:year/chronicle.md', () => {
     });
     expect([first.status, second.status]).toEqual([200, 200]);
     const opening = 'Começa o ano 2 da Casa de Pedra Alta.';
+    expect(first.body).toMatch(/## Outros Feitos[\s\S]*Cartógrafo/);
+    expect(second.body).not.toContain('Cartógrafo');
     expect(first.body).not.toContain(opening);
     expect(first.body).not.toContain(restored.rows[0]!.text);
     expect(second.body).toContain(opening);

@@ -390,7 +390,9 @@ describe('index.html', () => {
         yearChronicleTexts.siegeResults.victory,
         yearChronicleTexts.siegeResults.fall,
       ]);
-      expect(itemsOf(html, 'feats')).toEqual(feats.map((feat) => feat.label));
+      // Os rumores são surpresa: a página não os conta.
+      const known = feats.filter((feat) => !('visibility' in feat && feat.visibility === 'rumor'));
+      expect(itemsOf(html, 'feats')).toEqual(known.map((feat) => feat.label));
     });
 
     it('a captura do Cerco é uma captura real da aba Exército, e diz o que mostra', () => {

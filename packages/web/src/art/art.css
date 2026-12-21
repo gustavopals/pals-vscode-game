@@ -423,6 +423,11 @@
   margin: 0 auto 8px;
 }
 
+/* Sem nenhum selo ganho no grupo, ninguém tem fita: o vazio dela sai. */
+.feat-seals:not(:has(.seal:not(.seal-dry))) .seal {
+  margin-bottom: -20px;
+}
+
 .document .feat-list li {
   display: flex;
   gap: 8px;

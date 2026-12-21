@@ -2,7 +2,7 @@ import type { GameEvent, ViewState } from '@lotg/protocol';
 
 import { CrestNiche, type CrestPieces } from '../art/Crest';
 import { useArt } from '../art/mode';
-import { lastEndedYear, yearFeats } from '../ui/feats';
+import { collectionFeats, lastEndedYear, yearFeats } from '../ui/feats';
 import { VOW_ICON, yearEndedVowsSummary } from '../ui/vows';
 import type { Actions } from './actions';
 import { FeatSeals } from './FeatSeals';
@@ -40,6 +40,8 @@ export function YearChronicle(props: {
   const { crest } = props;
   const art = useArt() && crest !== undefined;
   const featsYear = props.selected ?? lastEndedYear(props.events);
+  const scoring = yearFeats(featsYear, props.events, props.feats);
+  const collection = collectionFeats(featsYear, props.events, props.feats);
   return (
     <section class="year-chronicle" aria-labelledby="year-chronicle-title">
       <div class={art ? 'year-chronicle-head' : undefined}>
@@ -70,9 +72,16 @@ export function YearChronicle(props: {
           ))}
         </div>
       )}
-      {featsYear === null ? null : (
-        <FeatSeals year={featsYear} feats={yearFeats(featsYear, props.events, props.feats)} />
-      )}
+      <FeatSeals
+        name="year-feats"
+        title={`Feitos do Ano ${featsYear}: ${scoring.filter((feat) => feat.earned).length} de ${scoring.length}`}
+        feats={scoring}
+      />
+      <FeatSeals
+        name="year-collection"
+        title={`${collection.title} · Ano ${featsYear}`}
+        feats={collection.feats}
+      />
       <div class="year-chronicle-controls">
         <label for="chronicle-year">Ano</label>
         <select

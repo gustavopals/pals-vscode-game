@@ -23,6 +23,7 @@ export const EVENT_TYPES = [
   'dayStarted',
   'seasonChanged',
   'yearStarted',
+  'featEarned',
   'yearEnded',
   'constructionStarted',
   'constructionAutoStarted',
@@ -276,6 +277,7 @@ export const chronicleTemplates: Record<GameEventType, string> = {
   seasonChanged: 'Chega {aEstacao} a {feudo}.',
   vowsTaken: '{feudo} firmou para o Ano {ano}: {votos}.',
   yearStarted: 'Começa o ano {ano} da Casa de {feudo}.',
+  featEarned: 'Os escribas de {feudo} registram um novo Feito no ano {ano}: {feito}.',
   yearEnded:
     'Encerra-se o ano {ano} da Casa de {feudo}. Os escribas registram {pontos} pontos e os Feitos do ano.',
   constructionStarted:

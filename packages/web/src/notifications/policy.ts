@@ -280,12 +280,14 @@ const INFORMATIVE: ReadonlyArray<GameEvent['type']> = [
   'outpostClaimed',
   'outpostRepaired',
   // O fechamento anual é registro, sem decisão imediata: informa só em Todas.
+  'featEarned',
   'yearEnded',
 ];
 /** O ícone dos dois avisos de estação: o de uma hora antes e o da virada. */
 export const SEASON_ICON = 'calendar';
 /** O ícone próprio de um aviso; sem entrada aqui, vale o do tom (aviso ou informação). */
 const ICONS: Partial<Record<GameEvent['type'], string>> = {
+  featEarned: 'star-full',
   yearEnded: 'book',
   outpostClaimed: 'flag',
   outpostDamaged: 'warning',

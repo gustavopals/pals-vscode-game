@@ -24,7 +24,7 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [preact(), devContentSecurityPolicy()],
     server: { port: 5173, strictPort: true, proxy },
-    preview: { port: 4173, strictPort: true, proxy },
+    preview: { port: Number(process.env.E2E_WEB_PORT ?? 4173), strictPort: true, proxy },
     build: { outDir: 'dist', emptyOutDir: true, sourcemap: false },
   };
 });

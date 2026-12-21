@@ -727,8 +727,10 @@
  "stats": {
   "chronicle:populationMax": 7,
   "constructionsStarted:tavern": 1,
+  "streak:belovedLord": 12,
   "campAppearedAtDay": 32,
   "threatCrossed:40": 1,
-  "wasted_food": 87123
+  "wasted_food": 87123,
+  "house:belovedLord": 1
  }
 }

@@ -35,8 +35,22 @@ describe('aba Mapa (V5E-T3)', () => {
     );
     // CSP: nenhum style embutido em lugar nenhum do SVG ou da aba.
     expect(markup).not.toMatch(/\sstyle=/i);
+    expect(markup).toMatch(/Terras conhecidas: \d+ de 37/);
     expect(markup).toContain('<svg ');
     expect(markup).toContain('aria-label="Mapa hexagonal do reino"');
+
+    // Recibo antigo sem `feats` omite o contador de terras conhecidas sem erro.
+    const withoutFeats = html(
+      <MapTab
+        view={{ ...goldenView, feats: undefined }}
+        elapsed={0}
+        online={true}
+        retryInSeconds={null}
+        busy={new Set()}
+        actions={actions}
+      />,
+    );
+    expect(withoutFeats).not.toContain('Terras conhecidas:');
 
     const cells = tags(markup, /<g[^>]*data-hex="[^"]*"[^>]*>/g);
     expect(cells).toHaveLength(91);

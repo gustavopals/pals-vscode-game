@@ -1,6 +1,8 @@
 import type { StatsResponse, ViewState } from '@lotg/protocol';
 
 import type { Loadable } from '../app/controller';
+import { FeatSeals } from '../components/FeatSeals';
+import { kingdomFeats } from '../ui/feats';
 import { CrestNiche, type CrestPieces } from '../art/Crest';
 import { useArt } from '../art/mode';
 import type { Actions } from '../components/actions';
@@ -155,6 +157,7 @@ function Mine(props: { stats: StatsResponse; crest: CrestPieces | undefined; act
  * estatísticas do próprio jogador, com a posição dele. O Renome vem da visão do feudo ativo.
  */
 export function KingdomTab(props: {
+  feats?: ViewState['feats'];
   yearProgress?: ViewState['yearProgress'];
   stats: Loadable<StatsResponse>;
   signedIn: boolean;
@@ -170,6 +173,28 @@ export function KingdomTab(props: {
         <Icon name="graph" /> Reino
       </h1>
       <p class="lead">Os feudos de todo o reino, lado a lado.</p>
+      {props.signedIn && props.feats && (
+        <details class="feats-panel">
+          <summary>
+            Feitos: {props.feats.catalog.filter((feat) => feat.earned).length} de{' '}
+            {props.feats.catalog.length}
+          </summary>
+          <FeatSeals
+            name="kingdom-highlights"
+            title="Mais perto de conquistar"
+            feats={kingdomFeats(props.feats).filter((feat) =>
+              props.feats!.highlights.includes(feat.id),
+            )}
+          />
+          <FeatSeals
+            name="kingdom-feats"
+            title="Todos os que se conhecem"
+            feats={kingdomFeats(props.feats).filter(
+              (feat) => !props.feats!.highlights.includes(feat.id),
+            )}
+          />
+        </details>
+      )}
       {props.signedIn && yearProgress && (
         <details class="renown">
           <summary>

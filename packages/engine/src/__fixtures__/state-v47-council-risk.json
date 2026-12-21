@@ -650,6 +650,7 @@
   "cardsDrawn:fieldBlight": 1,
   "chronicle:populationMax": 5,
   "cardsAnswered": 1,
-  "chronicle:cards": 1
+  "chronicle:cards": 1,
+  "streak:wordGiven": 1
  }
 }

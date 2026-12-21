@@ -82,10 +82,13 @@ describe('Crônica do Ano no motor (V4G-T3.1)', () => {
     emit([], state, 1, 'heroRescued');
     const events: GameEvent[] = [];
     endYear(state, YEAR_MS, events);
-    expect(events[0]?.data).toMatchObject({ siegeResult: 'fall', feats: 'rescue' });
+    expect(events.find((event) => event.type === 'yearEnded')?.data).toMatchObject({
+      siegeResult: 'fall',
+      feats: 'rescue',
+    });
     emit([], state, YEAR_MS + 1, 'battleFought', { outcome: 'defeat' });
     endYear(state, 2 * YEAR_MS, events);
-    expect(events[1]?.data).toMatchObject({
+    expect(events.filter((event) => event.type === 'yearEnded')[1]?.data).toMatchObject({
       year: 2,
       battles: 1,
       battlesWon: 0,

@@ -140,10 +140,28 @@ conhecido, o recorde fica ausente no estado e nulo na visão.
 Na v47, a partir de `rules.renown`, só os primeiros `balance.score.expeditionLimit`
 envios (12) pontuam. O evento conserva a quantidade real, inclusive para Sabotador.
 Os seis `scoringFeats` são os mesmos no cálculo e na contagem do ranking.
-`yearProgress` é opcional no protocolo 4 para preservar recibos anteriores.
-A conta só revela o Cerco, A Finta e Regicida após a resolução. A sugestão
-prioriza Resgate se houver cativo. Do outono em diante, com a Fortaleza ativa,
-também pode sugerir Sabotador.
+`yearProgress` e `feats` são opcionais no protocolo 4 para preservar recibos anteriores.
+A conta só revela o Cerco, A Finta e Regicida após a resolução.
+
+**Feitos à vista (V6A-T3, `feats.ts`, `featStreaks.ts`, `featView.ts`).** Os oito Feitos
+de `collectionFeats` não pontuam nem entram em `yearEnded.feats`, Legado ou ranking; cada
+conquista emite `featEarned` na hora. Chaves em `stats`: `house:<id>` e `streak:<id>`
+atravessam a virada (Feitos da casa saem uma vez por partida); `chronicle:<id>`,
+`chronicle:scarcity` e `chronicle:wingLost` são apagados por `resetYearStats`.
+- `cartographer`: `settleCartographer` confere os 37 hexágonos de raio ≤ 3 (`explored` ou
+  `claimed`) em `revealExpedition` (quando um hexágono do raio 3 é revelado) e no início de
+  `advanceWith` (para partida migrada já completa, preservando a divisão exata de intervalos).
+- `fullGranary`: avaliado em `endYear` quando `year >= rules.renown` e não houve escassez
+  no ano; abrir um ano com fome vinda da virada marca `chronicle:scarcity`, enquanto o frio
+  do inverno anterior que apenas degela na primavera (`reason: 'thaw'` em `yearStartMs`) não.
+- `belovedLord` (`recordMoraleDay` em `turnMorale`), `wordGiven` (`cardAnswered`/`cardExpired`)
+  e `noStepBack` (`raidRepelled`/`raidSuffered`, incluindo incursões seguradas pela Paliçada
+  em R1) avançam sequências e contam a partir da migração.
+- `ironKing` e os rumores `byAThread` (`chronicle:wingLost` em `settleSiege`) e `fromTheAshes`
+  (`siegeResult:<ano-1> === 0`) saem em `siegeWon`/`siegeGlorious`.
+- `featView.ts` expõe `feats: { catalog, highlights }` (até três destaques pela maior fração
+  concluída, sem rumores antes da condição e sem segredos dos seis antigos) e alimenta
+  `yearProgress.nextFeat` a partir de `highlights[0]`.
 
 Partidas que já passaram da virada não recebem fecho retroativo. Critérios e
 pesos aprovados em bloco pelo autor: propostas G-19/G-20 nas pendências.

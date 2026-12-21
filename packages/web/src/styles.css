@@ -946,6 +946,22 @@ progress::-webkit-progress-value {
   color: var(--vscode-textLink-foreground);
 }
 
+.feats-panel {
+  margin-block: 12px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.feats-panel summary {
+  cursor: pointer;
+  color: var(--vscode-textLink-foreground);
+}
+
+.feats-panel summary:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 2px;
+}
+
 .today .primary {
   margin-top: 20px;
 }
@@ -2476,6 +2492,11 @@ table.ranking tr.ranking-mine td:first-child {
 
 .map-hint {
   font-size: 0.92em;
+}
+
+.map-known-lands {
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
 }
 
 .map-layout {

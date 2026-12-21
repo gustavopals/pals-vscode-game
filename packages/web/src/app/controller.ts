@@ -104,7 +104,7 @@ const CHRONICLE_LOOKBACK = 200;
 
 /** Os eventos anuais preservados fora da janela de 20 linhas da Crônica recente (V5C-T4). */
 const isYearRecordEvent = (event: GameEvent): boolean =>
-  event.type === 'yearEnded' || event.type === 'vowsTaken';
+  event.type === 'featEarned' || event.type === 'yearEnded' || event.type === 'vowsTaken';
 
 /** Junta duas listas de eventos sem repetir nenhum, na ordem da Crônica. */
 function mergeBySeq(...lists: GameEvent[][]): GameEvent[] {
@@ -1244,17 +1244,19 @@ export class Controller {
         : {
             label: 'Ver',
             route:
-              event.type === 'yearEnded'
-                ? 'chronicle'
-                : isGuildEvent(event)
-                  ? 'guild'
-                  : isMarketEvent(event)
-                    ? 'market'
-                    : isArmyEvent(event)
-                      ? 'army'
-                      : isMapEvent(event)
-                        ? 'map'
-                        : 'fief',
+              event.type === 'featEarned'
+                ? 'kingdom'
+                : event.type === 'yearEnded'
+                  ? 'chronicle'
+                  : isGuildEvent(event)
+                    ? 'guild'
+                    : isMarketEvent(event)
+                      ? 'market'
+                      : isArmyEvent(event)
+                        ? 'army'
+                        : isMapEvent(event)
+                          ? 'map'
+                          : 'fief',
             ...(isWatchReport(event) || isRaidOutcome(event) || isWallEvent(event)
               ? { section: THREAT_SECTION }
               : {}),
@@ -1428,7 +1430,16 @@ export class Controller {
      */
     action: {
       label: string;
-      route: 'today' | 'fief' | 'council' | 'guild' | 'market' | 'army' | 'map' | 'chronicle';
+      route:
+        | 'today'
+        | 'fief'
+        | 'council'
+        | 'guild'
+        | 'market'
+        | 'army'
+        | 'map'
+        | 'kingdom'
+        | 'chronicle';
       section?: string;
       /**
        * Em vez de só navegar, o botão executa este comando do app (que leva à aba e abre o que

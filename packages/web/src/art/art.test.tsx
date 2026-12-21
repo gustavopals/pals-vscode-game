@@ -151,7 +151,7 @@ describe('modo discreto: nenhuma arte, a mesma informação', () => {
 
   it('os Feitos viram lista com os mesmos nomes, regras e situação', () => {
     const text = (html: string) => html.replace(/<[^>]+>/g, '');
-    const list = <FeatSeals year={1} feats={feats} />;
+    const list = <FeatSeals name="teste" title="Feitos do Ano 1: 2 de 6" feats={feats} />;
     expect(discreet(list)).not.toContain('<svg');
     expect(text(discreet(list))).toBe(text(renderToString(list)));
     expect(text(discreet(list))).toContain('Feitos do Ano 1: 2 de 6');
@@ -181,7 +181,7 @@ describe('modo discreto: nenhuma arte, a mesma informação', () => {
 describe('yearFeats', () => {
   it('marca só o que o evento diz, na ordem da visão', () => {
     const feats = yearFeats(1, [ended(1, 'rescue')], goldenView.feats);
-    expect(feats.map((feat) => feat.id)).toEqual(goldenView.feats?.map((feat) => feat.id));
+    expect(feats.map((feat) => feat.id)).toEqual(content.scoringFeats.map((feat) => feat.id));
     expect(feats.filter((feat) => feat.earned).map((feat) => feat.id)).toEqual(['rescue']);
   });
 

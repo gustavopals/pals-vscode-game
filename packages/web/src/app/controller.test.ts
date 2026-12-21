@@ -3500,4 +3500,55 @@ describe('cursor, cache e prazos (achados da revisão do ritmo)', () => {
     expect(store.get(key)).toEqual({ since: now, shown: false });
     controller.dispose();
   });
+
+  it('featEarned avisa com ícone próprio, leva à aba Reino e silencia no modo discreto', async () => {
+    const { controller, api } = makeController({ signedIn: true });
+    await controller.setPreferences({ notifications: 'all' });
+    await controller.start();
+    await settle(controller);
+
+    api.state.events = [
+      {
+        ...gameEvent(
+          1,
+          'featEarned',
+          'Os escribas de Pedra Alta registram um novo Feito no ano 1: Cartógrafo.',
+        ),
+        data: {
+          year: 1,
+          id: 'cartographer',
+          label: 'Cartógrafo',
+          section: 'Outros Feitos',
+        },
+      },
+    ];
+    await controller.session.syncNow();
+    await settle(controller);
+    expect(controller.toasts).toHaveLength(1);
+    expect(controller.toasts[0]?.icon).toBe('star-full');
+    await controller.toasts[0]?.actions[0]?.run();
+    expect(controller.route).toBe('kingdom');
+
+    await controller.setPreferences({ discreetMode: true });
+    api.state.events = [
+      ...api.state.events,
+      {
+        ...gameEvent(
+          2,
+          'featEarned',
+          'Os escribas de Pedra Alta registram um novo Feito no ano 1: Palavra Dada.',
+        ),
+        data: {
+          year: 1,
+          id: 'wordGiven',
+          label: 'Palavra Dada',
+          section: 'Outros Feitos',
+        },
+      },
+    ];
+    await controller.session.syncNow();
+    await settle(controller);
+    expect(controller.toasts).toEqual([]);
+    controller.dispose();
+  });
 });
