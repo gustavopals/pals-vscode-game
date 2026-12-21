@@ -5343,6 +5343,15 @@ describe('versão 11 → 12', () => {
   });
 });
 
+/**
+ * A única diferença permitida entre a partida migrada e a nova (roadmap da v0.6, §5.3): a regra do
+ * Renome vale já no Ano 1 da nova e só no ano seguinte da migrada.
+ */
+const asMigrated = (state: GameState): GameState => ({
+  ...state,
+  rules: { renown: state.clock.year + 1 },
+});
+
 describe('versão 12 → 13', () => {
   const version12 = fixtures.filter((fixture) => fixture.version === 12);
 
@@ -5350,7 +5359,7 @@ describe('versão 12 → 13', () => {
     const fresh = migrated(named('state-v12-fresh.json'));
     expect(fresh.ids).toEqual({ outpost: 0 });
     expect(newGame().ids).toEqual({ outpost: 0 });
-    expect({ ...fresh, migratedAtMs: null }).toEqual(newGame('fixture-fresh'));
+    expect({ ...fresh, migratedAtMs: null }).toEqual(asMigrated(newGame('fixture-fresh')));
   });
 
   it.each(version12)('$name: só acrescenta os contadores de identidade, vazios', (fixture) => {
@@ -5447,7 +5456,7 @@ describe('versão 13 → 14', () => {
     const fresh = migrated(named('state-v13-fresh.json'));
     expect(withoutTavern(fresh).guild).toEqual(EMPTY_GUILD);
     expect(withoutTavern(newGame()).guild).toEqual(EMPTY_GUILD);
-    expect({ ...fresh, migratedAtMs: null }).toEqual(newGame('fixture-fresh'));
+    expect({ ...fresh, migratedAtMs: null }).toEqual(asMigrated(newGame('fixture-fresh')));
   });
 
   it.each(version13)('$name: só acrescenta a guilda, vazia', (fixture) => {
@@ -5546,7 +5555,7 @@ describe('versão 14 → 15', () => {
       wageArrears: null,
       lastWageArrears: null,
     });
-    expect({ ...fresh, migratedAtMs: null }).toEqual(newGame('fixture-fresh'));
+    expect({ ...fresh, migratedAtMs: null }).toEqual(asMigrated(newGame('fixture-fresh')));
   });
 
   it('há retratos da versão 14 com heróis, com o soldo em dia e em atraso', () => {
@@ -5642,7 +5651,7 @@ describe('versão 15 → 16', () => {
     expect(fresh.guild.tavernOffers).toEqual([]);
     expect(tavernBeforeExtraOffer(fresh)).toEqual(NO_TAVERN);
     expect(tavernBeforeExtraOffer(newGame())).toEqual(NO_TAVERN);
-    expect({ ...fresh, migratedAtMs: null }).toEqual(newGame('fixture-fresh'));
+    expect({ ...fresh, migratedAtMs: null }).toEqual(asMigrated(newGame('fixture-fresh')));
   });
 
   it.each(version15)(
@@ -5785,7 +5794,7 @@ describe('versão 16 → 17', () => {
     expect(fresh.guild.reports).toEqual([]);
     expect(newGame().guild.expeditions).toEqual([]);
     expect(newGame().guild.reports).toEqual([]);
-    expect({ ...fresh, migratedAtMs: null }).toEqual(newGame('fixture-fresh'));
+    expect({ ...fresh, migratedAtMs: null }).toEqual(asMigrated(newGame('fixture-fresh')));
   });
 
   it.each(version16)(
@@ -6263,7 +6272,7 @@ describe('versão 17 → 18', () => {
     expect(fresh.map.discovered).toEqual([]);
     expect(newGame().guild.inventory).toEqual([]);
     expect(newGame().map.discovered).toEqual([]);
-    expect({ ...fresh, migratedAtMs: null }).toEqual(newGame('fixture-fresh'));
+    expect({ ...fresh, migratedAtMs: null }).toEqual(asMigrated(newGame('fixture-fresh')));
   });
 
   it.each(version17)(
@@ -6372,7 +6381,7 @@ describe('versão 17 → 18', () => {
     expect(slow.guild.heroes).toMatchObject([
       { name: 'Brann', status: 'idle', injury: null, captivity: null },
     ]);
-    expect(slow).toEqual({ ...start, migratedAtMs: 20 * HOUR });
+    expect(slow).toEqual({ ...asMigrated(start), migratedAtMs: 20 * HOUR });
   });
 
   it('um estado da versão 17 que já traz os campos da 18 é recusado: não é da versão que diz', () => {
@@ -6427,7 +6436,7 @@ describe('versão 18 → 19', () => {
 
   it('o que o passo escreve é o que uma partida nova tem', () => {
     const fresh = migrated(named('state-v18-fresh.json'));
-    expect({ ...fresh, migratedAtMs: null }).toEqual(newGame('fixture-fresh'));
+    expect({ ...fresh, migratedAtMs: null }).toEqual(asMigrated(newGame('fixture-fresh')));
   });
 
   it.each(version18)(
@@ -6508,7 +6517,7 @@ describe('versão 18 → 19', () => {
     expect(old).toEqual(copy);
     expect(slow).toEqual(fast);
     expect(slow.migratedAtMs).toBe(20 * HOUR);
-    expect(slow).toEqual({ ...start, migratedAtMs: 20 * HOUR });
+    expect(slow).toEqual({ ...asMigrated(start), migratedAtMs: 20 * HOUR });
   });
 
   it('um estado da versão 18 que já traz os campos da 19 é recusado, e a 19 recusa o destaque fora de uma prova e a lição fora de um desfecho ruim', () => {
@@ -6567,7 +6576,7 @@ describe('versão 19 → 20', () => {
 
   it('o que o passo escreve é o que uma partida nova tem', () => {
     const fresh = migrated(named('state-v19-fresh.json'));
-    expect({ ...fresh, migratedAtMs: null }).toEqual(newGame('fixture-fresh'));
+    expect({ ...fresh, migratedAtMs: null }).toEqual(asMigrated(newGame('fixture-fresh')));
   });
 
   it.each(version19)('$name: só acrescenta a cada herói a volta do cativeiro, vazia', (fixture) => {
@@ -6611,7 +6620,7 @@ describe('versão 19 → 20', () => {
     expect(old).toEqual(copy);
     expect(slow).toEqual(fast);
     expect(slow.migratedAtMs).toBe(20 * HOUR);
-    expect(slow).toEqual({ ...start, migratedAtMs: 20 * HOUR });
+    expect(slow).toEqual({ ...asMigrated(start), migratedAtMs: 20 * HOUR });
   });
 
   it('os tipos de lição da forma são os do motor, e só a versão 20 aceita a lição da equipe completa', () => {
@@ -6695,7 +6704,7 @@ describe('versão 20 → 21', () => {
 
   it('o que o passo escreve é o que uma partida nova tem', () => {
     const fresh = migrated(named('state-v20-fresh.json'));
-    expect({ ...fresh, migratedAtMs: null }).toEqual(newGame('fixture-fresh'));
+    expect({ ...fresh, migratedAtMs: null }).toEqual(asMigrated(newGame('fixture-fresh')));
   });
 
   it.each(version20)(
@@ -6798,7 +6807,7 @@ describe('versão 20 → 21', () => {
     expect(old).toEqual(copy);
     expect(slow).toEqual(fast);
     expect(slow.migratedAtMs).toBe(20 * HOUR);
-    expect(slow).toEqual({ ...start, migratedAtMs: 20 * HOUR });
+    expect(slow).toEqual({ ...asMigrated(start), migratedAtMs: 20 * HOUR });
   });
 
   it('um estado da versão 20 que já traz o Mercado é recusado, e a 21 recusa o Mercado fora da forma', () => {
@@ -6894,7 +6903,7 @@ describe('versão 21 → 22', () => {
   it('o que o passo escreve é o que uma partida nova tem', () => {
     const fresh = migrated(named('state-v21-fresh.json'));
     expect(fresh.market.caravans).toEqual([]);
-    expect({ ...fresh, migratedAtMs: null }).toEqual(newGame('fixture-fresh'));
+    expect({ ...fresh, migratedAtMs: null }).toEqual(asMigrated(newGame('fixture-fresh')));
   });
 
   it.each(version21)(
@@ -6975,7 +6984,7 @@ describe('versão 21 → 22', () => {
     const fast = migrateState(old, { timeScale: 3 });
     expect(old).toEqual(copy);
     expect(slow).toEqual(fast);
-    expect(slow).toEqual({ ...start, migratedAtMs: 20 * HOUR });
+    expect(slow).toEqual({ ...asMigrated(start), migratedAtMs: 20 * HOUR });
   });
 
   it('um estado da versão 21 que já traz caravanas ou um herói em escolta é recusado', () => {
@@ -7100,7 +7109,7 @@ describe('versão 22 → 23', () => {
     const fresh = migrated(named('state-v22-fresh.json'));
     expect(fresh.settlement.masters).toEqual([]);
     expect(fresh.settlement.mastersWaiting).toEqual([]);
-    expect({ ...fresh, migratedAtMs: null }).toEqual(newGame('fixture-fresh'));
+    expect({ ...fresh, migratedAtMs: null }).toEqual(asMigrated(newGame('fixture-fresh')));
   });
 
   it.each(version22)(
@@ -7158,7 +7167,7 @@ describe('versão 22 → 23', () => {
     const fast = migrateState(old, { timeScale: 3 });
     expect(old).toEqual(copy);
     expect(slow).toEqual(fast);
-    expect(slow).toEqual({ ...start, migratedAtMs: 20 * HOUR });
+    expect(slow).toEqual({ ...asMigrated(start), migratedAtMs: 20 * HOUR });
   });
 
   it('um estado da versão 22 que já traz Mestres, ou um registro com Mestre, é recusado', () => {
@@ -7350,7 +7359,7 @@ describe('versão 23 → 24', () => {
   it('o que o passo escreve é o que uma partida nova tem', () => {
     const fresh = migrated(named('state-v23-fresh.json'));
     expect(fresh.settlement.masters).toEqual([]);
-    expect({ ...fresh, migratedAtMs: null }).toEqual(newGame('fixture-fresh'));
+    expect({ ...fresh, migratedAtMs: null }).toEqual(asMigrated(newGame('fixture-fresh')));
   });
 
   it.each(version23)(
@@ -7422,7 +7431,7 @@ describe('versão 23 → 24', () => {
     const expected = JSON.parse(JSON.stringify(start)) as GameState;
     delete expected.map.tiles.raiderCamp;
     delete expected.map.tiles.hordeFortress;
-    expect(slow).toEqual({ ...expected, migratedAtMs: start.lastProcessedAt });
+    expect(slow).toEqual({ ...asMigrated(expected), migratedAtMs: start.lastProcessedAt });
   });
 
   it('um estado da versão 23 que já traz `worked` é recusado, e a 24 recusa o Mestre sem ele, com ele fora da forma e com edifício sem nunca ter trabalhado', () => {
@@ -7568,7 +7577,7 @@ describe('versão 24 → 25 (V4B-T1: o ferro)', () => {
     const fresh = migrated(named('state-v24-fresh.json'));
     expect(fresh.settlement.resources.iron).toBe(0);
     expect(fresh.market.prices.iron).toBe(8000);
-    expect({ ...fresh, migratedAtMs: null }).toEqual(newGame('fixture-fresh'));
+    expect({ ...fresh, migratedAtMs: null }).toEqual(asMigrated(newGame('fixture-fresh')));
   });
 
   it.each(version24)(
@@ -7672,7 +7681,7 @@ describe('versão 25 → 26 (V4B-T2: o Ferreiro e as armas)', () => {
     expect(fresh.settlement.buildings.smithy).toBe(0);
     expect(fresh.settlement.weapons).toBe(0);
     expect(fresh.settlement.forge).toBeNull();
-    expect({ ...fresh, migratedAtMs: null }).toEqual(newGame('fixture-fresh'));
+    expect({ ...fresh, migratedAtMs: null }).toEqual(asMigrated(newGame('fixture-fresh')));
   });
 
   it.each(version25)(
@@ -7983,7 +7992,7 @@ describe('versão 27 → 28 (V4C-T1: o Quartel e os soldados)', () => {
       preview: null,
       campaign: null,
     });
-    expect({ ...fresh, migratedAtMs: null }).toEqual(newGame('fixture-fresh'));
+    expect({ ...fresh, migratedAtMs: null }).toEqual(asMigrated(newGame('fixture-fresh')));
   });
 
   it.each(version27)(
@@ -8129,7 +8138,7 @@ describe('versão 28 → 29 (V4C-T2: as formações salvas e a Defesa ativa)', (
     const fresh = migrated(named('state-v28-fresh.json'));
     expect(fresh.army.formations).toEqual([]);
     expect(fresh.army.activeFormationId).toBeNull();
-    expect({ ...fresh, migratedAtMs: null }).toEqual(newGame('fixture-fresh'));
+    expect({ ...fresh, migratedAtMs: null }).toEqual(asMigrated(newGame('fixture-fresh')));
   });
 
   it.each(version28)(
@@ -8295,7 +8304,7 @@ describe('versão 29 → 30 (V4D-T1.6: os relatórios de batalha)', () => {
   it('o que o passo escreve é o que uma partida nova tem', () => {
     const fresh = migrated(named('state-v29-fresh.json'));
     expect(fresh.army.reports).toEqual([]);
-    expect({ ...fresh, migratedAtMs: null }).toEqual(newGame('fixture-fresh'));
+    expect({ ...fresh, migratedAtMs: null }).toEqual(asMigrated(newGame('fixture-fresh')));
   });
 
   it.each(version29)(
@@ -8387,7 +8396,7 @@ describe('versão 30 → 31 (V4D-T2.2: a prévia do Conselho de Guerra)', () => 
   it('o que o passo escreve é o que uma partida nova tem', () => {
     const fresh = migrated(named('state-v30-fresh.json'));
     expect(fresh.army.preview).toBeNull();
-    expect({ ...fresh, migratedAtMs: null }).toEqual(newGame('fixture-fresh'));
+    expect({ ...fresh, migratedAtMs: null }).toEqual(asMigrated(newGame('fixture-fresh')));
   });
 
   it.each(version30)(
@@ -8473,7 +8482,7 @@ describe('versão 31 → 32 (V4E-T1.2: a muralha)', () => {
     const fresh = migrated(named('state-v31-fresh.json'));
     expect(fresh.settlement.wall.hp).toEqual({ left: 0, center: 0, right: 0 });
     expect(fresh.settlement.wallRepair).toBeNull();
-    expect({ ...fresh, migratedAtMs: null }).toEqual(newGame('fixture-fresh'));
+    expect({ ...fresh, migratedAtMs: null }).toEqual(asMigrated(newGame('fixture-fresh')));
   });
 
   it.each(version31)(
