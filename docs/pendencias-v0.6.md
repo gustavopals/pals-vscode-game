@@ -1,0 +1,6 @@
+# Pendências e dúvidas da v0.6
+
+| Item | O que é | Vale enquanto não houver resposta |
+| --- | --- | --- |
+| **S-1** (V6A-T6, 2026-12-21) | **O terreno do mapa permite recuperar o gerador da Temporada.** Os sorteios partem de um hash de 32 bits da semente. Num ensaio simplificado, 18 hexágonos visíveis reduziram 4,3 bilhões de candidatos a 1,7 milhão em 40 s. Como o código é público, alguém dedicado poderia prever cartas e resultados antes do fecho, contra a intenção da D-27. Existe desde a Fase E da v0.5; não foi visto em uso. | Tarefa própria antes da Fase C: na partida de Temporada, derivar mapa e sorteios de segredos separados e largos, sem mudar partida em curso. |
+| **V-1** (V6A-T6) | Em janela de 900 ou 600 px de largura por 650 de altura, no pior caso do inverno, o cabeçalho preso ocupa 32% da aba (antes, 28%; limite 25%). | Rever com o panorama, na Fase B. |

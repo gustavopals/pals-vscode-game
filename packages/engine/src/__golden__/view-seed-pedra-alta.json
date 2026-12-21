@@ -493,6 +493,16 @@
       "difficulty": "lord",
       "difficultyLabel": "Senhor",
       "paceLabel": "Normal: um ano em 7 dias",
+      "crest": {
+        "partition": "perBend",
+        "figure": "sheaf",
+        "colors": {
+          "field": "gules",
+          "second": "vert",
+          "figure": "gold"
+        },
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
+      },
       "vigil": {
         "hourLocal": 20,
         "timezone": "America/Sao_Paulo",
@@ -500,6 +510,38 @@
         "warning": "Não foi possível resolver este fuso. A Vigília usa UTC (deslocamento zero); escolha um fuso válido nas Preferências."
       }
     },
+    "feats": [
+      {
+        "id": "firstWinter",
+        "label": "Primeiro Inverno",
+        "description": "Sobreviver ao Cerco do Inverno."
+      },
+      {
+        "id": "intactWall",
+        "label": "Muralha Intacta",
+        "description": "Conquistar uma Vitória Gloriosa."
+      },
+      {
+        "id": "hordeKingslayer",
+        "label": "Regicida da Horda",
+        "description": "Derrotar o Senhor da Guerra."
+      },
+      {
+        "id": "feint",
+        "label": "A Finta",
+        "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6."
+      },
+      {
+        "id": "saboteur",
+        "label": "Sabotador",
+        "description": "Enviar três sabotagens no mesmo ano."
+      },
+      {
+        "id": "rescue",
+        "label": "Resgate",
+        "description": "Recuperar um herói capturado."
+      }
+    ],
     "calendar": {
       "year": 1,
       "completedYears": [],
@@ -2319,6 +2361,16 @@
       "difficulty": "lord",
       "difficultyLabel": "Senhor",
       "paceLabel": "Normal: um ano em 7 dias",
+      "crest": {
+        "partition": "perBend",
+        "figure": "sheaf",
+        "colors": {
+          "field": "gules",
+          "second": "vert",
+          "figure": "gold"
+        },
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
+      },
       "vigil": {
         "hourLocal": 20,
         "timezone": "America/Sao_Paulo",
@@ -2326,6 +2378,38 @@
         "warning": "Não foi possível resolver este fuso. A Vigília usa UTC (deslocamento zero); escolha um fuso válido nas Preferências."
       }
     },
+    "feats": [
+      {
+        "id": "firstWinter",
+        "label": "Primeiro Inverno",
+        "description": "Sobreviver ao Cerco do Inverno."
+      },
+      {
+        "id": "intactWall",
+        "label": "Muralha Intacta",
+        "description": "Conquistar uma Vitória Gloriosa."
+      },
+      {
+        "id": "hordeKingslayer",
+        "label": "Regicida da Horda",
+        "description": "Derrotar o Senhor da Guerra."
+      },
+      {
+        "id": "feint",
+        "label": "A Finta",
+        "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6."
+      },
+      {
+        "id": "saboteur",
+        "label": "Sabotador",
+        "description": "Enviar três sabotagens no mesmo ano."
+      },
+      {
+        "id": "rescue",
+        "label": "Resgate",
+        "description": "Recuperar um herói capturado."
+      }
+    ],
     "calendar": {
       "year": 1,
       "completedYears": [],
@@ -4171,6 +4255,16 @@
       "difficulty": "lord",
       "difficultyLabel": "Senhor",
       "paceLabel": "Normal: um ano em 7 dias",
+      "crest": {
+        "partition": "perBend",
+        "figure": "sheaf",
+        "colors": {
+          "field": "gules",
+          "second": "vert",
+          "figure": "gold"
+        },
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
+      },
       "vigil": {
         "hourLocal": 20,
         "timezone": "America/Sao_Paulo",
@@ -4178,6 +4272,38 @@
         "warning": "Não foi possível resolver este fuso. A Vigília usa UTC (deslocamento zero); escolha um fuso válido nas Preferências."
       }
     },
+    "feats": [
+      {
+        "id": "firstWinter",
+        "label": "Primeiro Inverno",
+        "description": "Sobreviver ao Cerco do Inverno."
+      },
+      {
+        "id": "intactWall",
+        "label": "Muralha Intacta",
+        "description": "Conquistar uma Vitória Gloriosa."
+      },
+      {
+        "id": "hordeKingslayer",
+        "label": "Regicida da Horda",
+        "description": "Derrotar o Senhor da Guerra."
+      },
+      {
+        "id": "feint",
+        "label": "A Finta",
+        "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6."
+      },
+      {
+        "id": "saboteur",
+        "label": "Sabotador",
+        "description": "Enviar três sabotagens no mesmo ano."
+      },
+      {
+        "id": "rescue",
+        "label": "Resgate",
+        "description": "Recuperar um herói capturado."
+      }
+    ],
     "calendar": {
       "year": 1,
       "completedYears": [],
@@ -6060,6 +6186,16 @@
       "difficulty": "lord",
       "difficultyLabel": "Senhor",
       "paceLabel": "Normal: um ano em 7 dias",
+      "crest": {
+        "partition": "perBend",
+        "figure": "sheaf",
+        "colors": {
+          "field": "gules",
+          "second": "vert",
+          "figure": "gold"
+        },
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
+      },
       "vigil": {
         "hourLocal": 20,
         "timezone": "America/Sao_Paulo",
@@ -6067,6 +6203,38 @@
         "warning": "Não foi possível resolver este fuso. A Vigília usa UTC (deslocamento zero); escolha um fuso válido nas Preferências."
       }
     },
+    "feats": [
+      {
+        "id": "firstWinter",
+        "label": "Primeiro Inverno",
+        "description": "Sobreviver ao Cerco do Inverno."
+      },
+      {
+        "id": "intactWall",
+        "label": "Muralha Intacta",
+        "description": "Conquistar uma Vitória Gloriosa."
+      },
+      {
+        "id": "hordeKingslayer",
+        "label": "Regicida da Horda",
+        "description": "Derrotar o Senhor da Guerra."
+      },
+      {
+        "id": "feint",
+        "label": "A Finta",
+        "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6."
+      },
+      {
+        "id": "saboteur",
+        "label": "Sabotador",
+        "description": "Enviar três sabotagens no mesmo ano."
+      },
+      {
+        "id": "rescue",
+        "label": "Resgate",
+        "description": "Recuperar um herói capturado."
+      }
+    ],
     "calendar": {
       "year": 1,
       "completedYears": [],
@@ -8154,6 +8322,16 @@
       "difficulty": "lord",
       "difficultyLabel": "Senhor",
       "paceLabel": "Normal: um ano em 7 dias",
+      "crest": {
+        "partition": "perBend",
+        "figure": "sheaf",
+        "colors": {
+          "field": "gules",
+          "second": "vert",
+          "figure": "gold"
+        },
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
+      },
       "vigil": {
         "hourLocal": 20,
         "timezone": "America/Sao_Paulo",
@@ -8161,6 +8339,38 @@
         "warning": "Não foi possível resolver este fuso. A Vigília usa UTC (deslocamento zero); escolha um fuso válido nas Preferências."
       }
     },
+    "feats": [
+      {
+        "id": "firstWinter",
+        "label": "Primeiro Inverno",
+        "description": "Sobreviver ao Cerco do Inverno."
+      },
+      {
+        "id": "intactWall",
+        "label": "Muralha Intacta",
+        "description": "Conquistar uma Vitória Gloriosa."
+      },
+      {
+        "id": "hordeKingslayer",
+        "label": "Regicida da Horda",
+        "description": "Derrotar o Senhor da Guerra."
+      },
+      {
+        "id": "feint",
+        "label": "A Finta",
+        "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6."
+      },
+      {
+        "id": "saboteur",
+        "label": "Sabotador",
+        "description": "Enviar três sabotagens no mesmo ano."
+      },
+      {
+        "id": "rescue",
+        "label": "Resgate",
+        "description": "Recuperar um herói capturado."
+      }
+    ],
     "calendar": {
       "year": 1,
       "completedYears": [],
@@ -10287,6 +10497,16 @@
       "difficulty": "lord",
       "difficultyLabel": "Senhor",
       "paceLabel": "Normal: um ano em 7 dias",
+      "crest": {
+        "partition": "perBend",
+        "figure": "sheaf",
+        "colors": {
+          "field": "gules",
+          "second": "vert",
+          "figure": "gold"
+        },
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
+      },
       "vigil": {
         "hourLocal": 20,
         "timezone": "America/Sao_Paulo",
@@ -10294,6 +10514,38 @@
         "warning": "Não foi possível resolver este fuso. A Vigília usa UTC (deslocamento zero); escolha um fuso válido nas Preferências."
       }
     },
+    "feats": [
+      {
+        "id": "firstWinter",
+        "label": "Primeiro Inverno",
+        "description": "Sobreviver ao Cerco do Inverno."
+      },
+      {
+        "id": "intactWall",
+        "label": "Muralha Intacta",
+        "description": "Conquistar uma Vitória Gloriosa."
+      },
+      {
+        "id": "hordeKingslayer",
+        "label": "Regicida da Horda",
+        "description": "Derrotar o Senhor da Guerra."
+      },
+      {
+        "id": "feint",
+        "label": "A Finta",
+        "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6."
+      },
+      {
+        "id": "saboteur",
+        "label": "Sabotador",
+        "description": "Enviar três sabotagens no mesmo ano."
+      },
+      {
+        "id": "rescue",
+        "label": "Resgate",
+        "description": "Recuperar um herói capturado."
+      }
+    ],
     "calendar": {
       "year": 1,
       "completedYears": [],
@@ -12552,6 +12804,16 @@
       "difficulty": "lord",
       "difficultyLabel": "Senhor",
       "paceLabel": "Normal: um ano em 7 dias",
+      "crest": {
+        "partition": "perBend",
+        "figure": "sheaf",
+        "colors": {
+          "field": "gules",
+          "second": "vert",
+          "figure": "gold"
+        },
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
+      },
       "vigil": {
         "hourLocal": 20,
         "timezone": "America/Sao_Paulo",
@@ -12559,6 +12821,38 @@
         "warning": "Não foi possível resolver este fuso. A Vigília usa UTC (deslocamento zero); escolha um fuso válido nas Preferências."
       }
     },
+    "feats": [
+      {
+        "id": "firstWinter",
+        "label": "Primeiro Inverno",
+        "description": "Sobreviver ao Cerco do Inverno."
+      },
+      {
+        "id": "intactWall",
+        "label": "Muralha Intacta",
+        "description": "Conquistar uma Vitória Gloriosa."
+      },
+      {
+        "id": "hordeKingslayer",
+        "label": "Regicida da Horda",
+        "description": "Derrotar o Senhor da Guerra."
+      },
+      {
+        "id": "feint",
+        "label": "A Finta",
+        "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6."
+      },
+      {
+        "id": "saboteur",
+        "label": "Sabotador",
+        "description": "Enviar três sabotagens no mesmo ano."
+      },
+      {
+        "id": "rescue",
+        "label": "Resgate",
+        "description": "Recuperar um herói capturado."
+      }
+    ],
     "calendar": {
       "year": 1,
       "completedYears": [],
@@ -14656,6 +14950,16 @@
       "difficulty": "lord",
       "difficultyLabel": "Senhor",
       "paceLabel": "Normal: um ano em 7 dias",
+      "crest": {
+        "partition": "perBend",
+        "figure": "sheaf",
+        "colors": {
+          "field": "gules",
+          "second": "vert",
+          "figure": "gold"
+        },
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
+      },
       "vigil": {
         "hourLocal": 20,
         "timezone": "America/Sao_Paulo",
@@ -14663,6 +14967,38 @@
         "warning": "Não foi possível resolver este fuso. A Vigília usa UTC (deslocamento zero); escolha um fuso válido nas Preferências."
       }
     },
+    "feats": [
+      {
+        "id": "firstWinter",
+        "label": "Primeiro Inverno",
+        "description": "Sobreviver ao Cerco do Inverno."
+      },
+      {
+        "id": "intactWall",
+        "label": "Muralha Intacta",
+        "description": "Conquistar uma Vitória Gloriosa."
+      },
+      {
+        "id": "hordeKingslayer",
+        "label": "Regicida da Horda",
+        "description": "Derrotar o Senhor da Guerra."
+      },
+      {
+        "id": "feint",
+        "label": "A Finta",
+        "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6."
+      },
+      {
+        "id": "saboteur",
+        "label": "Sabotador",
+        "description": "Enviar três sabotagens no mesmo ano."
+      },
+      {
+        "id": "rescue",
+        "label": "Resgate",
+        "description": "Recuperar um herói capturado."
+      }
+    ],
     "calendar": {
       "year": 1,
       "completedYears": [],
@@ -16756,6 +17092,16 @@
       "difficulty": "lord",
       "difficultyLabel": "Senhor",
       "paceLabel": "Normal: um ano em 7 dias",
+      "crest": {
+        "partition": "perBend",
+        "figure": "sheaf",
+        "colors": {
+          "field": "gules",
+          "second": "vert",
+          "figure": "gold"
+        },
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
+      },
       "vigil": {
         "hourLocal": 20,
         "timezone": "America/Sao_Paulo",
@@ -16763,6 +17109,38 @@
         "warning": "Não foi possível resolver este fuso. A Vigília usa UTC (deslocamento zero); escolha um fuso válido nas Preferências."
       }
     },
+    "feats": [
+      {
+        "id": "firstWinter",
+        "label": "Primeiro Inverno",
+        "description": "Sobreviver ao Cerco do Inverno."
+      },
+      {
+        "id": "intactWall",
+        "label": "Muralha Intacta",
+        "description": "Conquistar uma Vitória Gloriosa."
+      },
+      {
+        "id": "hordeKingslayer",
+        "label": "Regicida da Horda",
+        "description": "Derrotar o Senhor da Guerra."
+      },
+      {
+        "id": "feint",
+        "label": "A Finta",
+        "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6."
+      },
+      {
+        "id": "saboteur",
+        "label": "Sabotador",
+        "description": "Enviar três sabotagens no mesmo ano."
+      },
+      {
+        "id": "rescue",
+        "label": "Resgate",
+        "description": "Recuperar um herói capturado."
+      }
+    ],
     "calendar": {
       "year": 1,
       "completedYears": [],
@@ -18847,6 +19225,16 @@
       "difficulty": "lord",
       "difficultyLabel": "Senhor",
       "paceLabel": "Rápido: um ano em 56 horas",
+      "crest": {
+        "partition": "perBend",
+        "figure": "sheaf",
+        "colors": {
+          "field": "gules",
+          "second": "vert",
+          "figure": "gold"
+        },
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
+      },
       "vigil": {
         "hourLocal": 20,
         "timezone": "America/Sao_Paulo",
@@ -18854,6 +19242,38 @@
         "warning": "Não foi possível resolver este fuso. A Vigília usa UTC (deslocamento zero); escolha um fuso válido nas Preferências."
       }
     },
+    "feats": [
+      {
+        "id": "firstWinter",
+        "label": "Primeiro Inverno",
+        "description": "Sobreviver ao Cerco do Inverno."
+      },
+      {
+        "id": "intactWall",
+        "label": "Muralha Intacta",
+        "description": "Conquistar uma Vitória Gloriosa."
+      },
+      {
+        "id": "hordeKingslayer",
+        "label": "Regicida da Horda",
+        "description": "Derrotar o Senhor da Guerra."
+      },
+      {
+        "id": "feint",
+        "label": "A Finta",
+        "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6."
+      },
+      {
+        "id": "saboteur",
+        "label": "Sabotador",
+        "description": "Enviar três sabotagens no mesmo ano."
+      },
+      {
+        "id": "rescue",
+        "label": "Resgate",
+        "description": "Recuperar um herói capturado."
+      }
+    ],
     "calendar": {
       "year": 1,
       "completedYears": [],
@@ -21061,6 +21481,16 @@
       "difficulty": "lord",
       "difficultyLabel": "Senhor",
       "paceLabel": "Rápido: um ano em 56 horas",
+      "crest": {
+        "partition": "perBend",
+        "figure": "sheaf",
+        "colors": {
+          "field": "gules",
+          "second": "vert",
+          "figure": "gold"
+        },
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
+      },
       "vigil": {
         "hourLocal": 20,
         "timezone": "America/Sao_Paulo",
@@ -21068,6 +21498,38 @@
         "warning": "Não foi possível resolver este fuso. A Vigília usa UTC (deslocamento zero); escolha um fuso válido nas Preferências."
       }
     },
+    "feats": [
+      {
+        "id": "firstWinter",
+        "label": "Primeiro Inverno",
+        "description": "Sobreviver ao Cerco do Inverno."
+      },
+      {
+        "id": "intactWall",
+        "label": "Muralha Intacta",
+        "description": "Conquistar uma Vitória Gloriosa."
+      },
+      {
+        "id": "hordeKingslayer",
+        "label": "Regicida da Horda",
+        "description": "Derrotar o Senhor da Guerra."
+      },
+      {
+        "id": "feint",
+        "label": "A Finta",
+        "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6."
+      },
+      {
+        "id": "saboteur",
+        "label": "Sabotador",
+        "description": "Enviar três sabotagens no mesmo ano."
+      },
+      {
+        "id": "rescue",
+        "label": "Resgate",
+        "description": "Recuperar um herói capturado."
+      }
+    ],
     "calendar": {
       "year": 1,
       "completedYears": [],
@@ -23258,6 +23720,16 @@
       "difficulty": "lord",
       "difficultyLabel": "Senhor",
       "paceLabel": "Rápido: um ano em 56 horas",
+      "crest": {
+        "partition": "perBend",
+        "figure": "sheaf",
+        "colors": {
+          "field": "gules",
+          "second": "vert",
+          "figure": "gold"
+        },
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
+      },
       "vigil": {
         "hourLocal": 20,
         "timezone": "America/Sao_Paulo",
@@ -23265,6 +23737,38 @@
         "warning": "Não foi possível resolver este fuso. A Vigília usa UTC (deslocamento zero); escolha um fuso válido nas Preferências."
       }
     },
+    "feats": [
+      {
+        "id": "firstWinter",
+        "label": "Primeiro Inverno",
+        "description": "Sobreviver ao Cerco do Inverno."
+      },
+      {
+        "id": "intactWall",
+        "label": "Muralha Intacta",
+        "description": "Conquistar uma Vitória Gloriosa."
+      },
+      {
+        "id": "hordeKingslayer",
+        "label": "Regicida da Horda",
+        "description": "Derrotar o Senhor da Guerra."
+      },
+      {
+        "id": "feint",
+        "label": "A Finta",
+        "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6."
+      },
+      {
+        "id": "saboteur",
+        "label": "Sabotador",
+        "description": "Enviar três sabotagens no mesmo ano."
+      },
+      {
+        "id": "rescue",
+        "label": "Resgate",
+        "description": "Recuperar um herói capturado."
+      }
+    ],
     "calendar": {
       "year": 1,
       "completedYears": [],
@@ -25432,6 +25936,16 @@
       "difficulty": "lord",
       "difficultyLabel": "Senhor",
       "paceLabel": "Rápido: um ano em 56 horas",
+      "crest": {
+        "partition": "perBend",
+        "figure": "sheaf",
+        "colors": {
+          "field": "gules",
+          "second": "vert",
+          "figure": "gold"
+        },
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
+      },
       "vigil": {
         "hourLocal": 20,
         "timezone": "America/Sao_Paulo",
@@ -25439,6 +25953,38 @@
         "warning": "Não foi possível resolver este fuso. A Vigília usa UTC (deslocamento zero); escolha um fuso válido nas Preferências."
       }
     },
+    "feats": [
+      {
+        "id": "firstWinter",
+        "label": "Primeiro Inverno",
+        "description": "Sobreviver ao Cerco do Inverno."
+      },
+      {
+        "id": "intactWall",
+        "label": "Muralha Intacta",
+        "description": "Conquistar uma Vitória Gloriosa."
+      },
+      {
+        "id": "hordeKingslayer",
+        "label": "Regicida da Horda",
+        "description": "Derrotar o Senhor da Guerra."
+      },
+      {
+        "id": "feint",
+        "label": "A Finta",
+        "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6."
+      },
+      {
+        "id": "saboteur",
+        "label": "Sabotador",
+        "description": "Enviar três sabotagens no mesmo ano."
+      },
+      {
+        "id": "rescue",
+        "label": "Resgate",
+        "description": "Recuperar um herói capturado."
+      }
+    ],
     "calendar": {
       "year": 1,
       "completedYears": [],
@@ -27616,6 +28162,16 @@
       "difficulty": "lord",
       "difficultyLabel": "Senhor",
       "paceLabel": "Rápido: um ano em 56 horas",
+      "crest": {
+        "partition": "perBend",
+        "figure": "sheaf",
+        "colors": {
+          "field": "gules",
+          "second": "vert",
+          "figure": "gold"
+        },
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
+      },
       "vigil": {
         "hourLocal": 20,
         "timezone": "America/Sao_Paulo",
@@ -27623,6 +28179,38 @@
         "warning": "Não foi possível resolver este fuso. A Vigília usa UTC (deslocamento zero); escolha um fuso válido nas Preferências."
       }
     },
+    "feats": [
+      {
+        "id": "firstWinter",
+        "label": "Primeiro Inverno",
+        "description": "Sobreviver ao Cerco do Inverno."
+      },
+      {
+        "id": "intactWall",
+        "label": "Muralha Intacta",
+        "description": "Conquistar uma Vitória Gloriosa."
+      },
+      {
+        "id": "hordeKingslayer",
+        "label": "Regicida da Horda",
+        "description": "Derrotar o Senhor da Guerra."
+      },
+      {
+        "id": "feint",
+        "label": "A Finta",
+        "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6."
+      },
+      {
+        "id": "saboteur",
+        "label": "Sabotador",
+        "description": "Enviar três sabotagens no mesmo ano."
+      },
+      {
+        "id": "rescue",
+        "label": "Resgate",
+        "description": "Recuperar um herói capturado."
+      }
+    ],
     "calendar": {
       "year": 1,
       "completedYears": [],
@@ -29860,6 +30448,16 @@
       "difficulty": "lord",
       "difficultyLabel": "Senhor",
       "paceLabel": "Rápido: um ano em 56 horas",
+      "crest": {
+        "partition": "perBend",
+        "figure": "sheaf",
+        "colors": {
+          "field": "gules",
+          "second": "vert",
+          "figure": "gold"
+        },
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
+      },
       "vigil": {
         "hourLocal": 20,
         "timezone": "America/Sao_Paulo",
@@ -29867,6 +30465,38 @@
         "warning": "Não foi possível resolver este fuso. A Vigília usa UTC (deslocamento zero); escolha um fuso válido nas Preferências."
       }
     },
+    "feats": [
+      {
+        "id": "firstWinter",
+        "label": "Primeiro Inverno",
+        "description": "Sobreviver ao Cerco do Inverno."
+      },
+      {
+        "id": "intactWall",
+        "label": "Muralha Intacta",
+        "description": "Conquistar uma Vitória Gloriosa."
+      },
+      {
+        "id": "hordeKingslayer",
+        "label": "Regicida da Horda",
+        "description": "Derrotar o Senhor da Guerra."
+      },
+      {
+        "id": "feint",
+        "label": "A Finta",
+        "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6."
+      },
+      {
+        "id": "saboteur",
+        "label": "Sabotador",
+        "description": "Enviar três sabotagens no mesmo ano."
+      },
+      {
+        "id": "rescue",
+        "label": "Resgate",
+        "description": "Recuperar um herói capturado."
+      }
+    ],
     "calendar": {
       "year": 1,
       "completedYears": [],
@@ -32044,6 +32674,16 @@
       "difficulty": "lord",
       "difficultyLabel": "Senhor",
       "paceLabel": "Rápido: um ano em 56 horas",
+      "crest": {
+        "partition": "perBend",
+        "figure": "sheaf",
+        "colors": {
+          "field": "gules",
+          "second": "vert",
+          "figure": "gold"
+        },
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
+      },
       "vigil": {
         "hourLocal": 20,
         "timezone": "America/Sao_Paulo",
@@ -32051,6 +32691,38 @@
         "warning": "Não foi possível resolver este fuso. A Vigília usa UTC (deslocamento zero); escolha um fuso válido nas Preferências."
       }
     },
+    "feats": [
+      {
+        "id": "firstWinter",
+        "label": "Primeiro Inverno",
+        "description": "Sobreviver ao Cerco do Inverno."
+      },
+      {
+        "id": "intactWall",
+        "label": "Muralha Intacta",
+        "description": "Conquistar uma Vitória Gloriosa."
+      },
+      {
+        "id": "hordeKingslayer",
+        "label": "Regicida da Horda",
+        "description": "Derrotar o Senhor da Guerra."
+      },
+      {
+        "id": "feint",
+        "label": "A Finta",
+        "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6."
+      },
+      {
+        "id": "saboteur",
+        "label": "Sabotador",
+        "description": "Enviar três sabotagens no mesmo ano."
+      },
+      {
+        "id": "rescue",
+        "label": "Resgate",
+        "description": "Recuperar um herói capturado."
+      }
+    ],
     "calendar": {
       "year": 1,
       "completedYears": [],
@@ -34181,6 +34853,16 @@
       "difficulty": "lord",
       "difficultyLabel": "Senhor",
       "paceLabel": "Rápido: um ano em 56 horas",
+      "crest": {
+        "partition": "perBend",
+        "figure": "sheaf",
+        "colors": {
+          "field": "gules",
+          "second": "vert",
+          "figure": "gold"
+        },
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
+      },
       "vigil": {
         "hourLocal": 20,
         "timezone": "America/Sao_Paulo",
@@ -34188,6 +34870,38 @@
         "warning": "Não foi possível resolver este fuso. A Vigília usa UTC (deslocamento zero); escolha um fuso válido nas Preferências."
       }
     },
+    "feats": [
+      {
+        "id": "firstWinter",
+        "label": "Primeiro Inverno",
+        "description": "Sobreviver ao Cerco do Inverno."
+      },
+      {
+        "id": "intactWall",
+        "label": "Muralha Intacta",
+        "description": "Conquistar uma Vitória Gloriosa."
+      },
+      {
+        "id": "hordeKingslayer",
+        "label": "Regicida da Horda",
+        "description": "Derrotar o Senhor da Guerra."
+      },
+      {
+        "id": "feint",
+        "label": "A Finta",
+        "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6."
+      },
+      {
+        "id": "saboteur",
+        "label": "Sabotador",
+        "description": "Enviar três sabotagens no mesmo ano."
+      },
+      {
+        "id": "rescue",
+        "label": "Resgate",
+        "description": "Recuperar um herói capturado."
+      }
+    ],
     "calendar": {
       "year": 1,
       "completedYears": [],
@@ -36250,6 +36964,16 @@
       "difficulty": "lord",
       "difficultyLabel": "Senhor",
       "paceLabel": "Normal: um ano em 7 dias",
+      "crest": {
+        "partition": "perBend",
+        "figure": "sheaf",
+        "colors": {
+          "field": "gules",
+          "second": "vert",
+          "figure": "gold"
+        },
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
+      },
       "vigil": {
         "hourLocal": 20,
         "timezone": "America/Sao_Paulo",
@@ -36257,6 +36981,38 @@
         "warning": "Não foi possível resolver este fuso. A Vigília usa UTC (deslocamento zero); escolha um fuso válido nas Preferências."
       }
     },
+    "feats": [
+      {
+        "id": "firstWinter",
+        "label": "Primeiro Inverno",
+        "description": "Sobreviver ao Cerco do Inverno."
+      },
+      {
+        "id": "intactWall",
+        "label": "Muralha Intacta",
+        "description": "Conquistar uma Vitória Gloriosa."
+      },
+      {
+        "id": "hordeKingslayer",
+        "label": "Regicida da Horda",
+        "description": "Derrotar o Senhor da Guerra."
+      },
+      {
+        "id": "feint",
+        "label": "A Finta",
+        "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6."
+      },
+      {
+        "id": "saboteur",
+        "label": "Sabotador",
+        "description": "Enviar três sabotagens no mesmo ano."
+      },
+      {
+        "id": "rescue",
+        "label": "Resgate",
+        "description": "Recuperar um herói capturado."
+      }
+    ],
     "calendar": {
       "year": 1,
       "completedYears": [],
@@ -38296,6 +39052,16 @@
       "difficulty": "ironKing",
       "difficultyLabel": "Rei de Ferro",
       "paceLabel": "Normal: um ano em 7 dias",
+      "crest": {
+        "partition": "perBend",
+        "figure": "sheaf",
+        "colors": {
+          "field": "gules",
+          "second": "vert",
+          "figure": "gold"
+        },
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
+      },
       "vigil": {
         "hourLocal": 20,
         "timezone": "America/Sao_Paulo",
@@ -38303,6 +39069,38 @@
         "warning": "Não foi possível resolver este fuso. A Vigília usa UTC (deslocamento zero); escolha um fuso válido nas Preferências."
       }
     },
+    "feats": [
+      {
+        "id": "firstWinter",
+        "label": "Primeiro Inverno",
+        "description": "Sobreviver ao Cerco do Inverno."
+      },
+      {
+        "id": "intactWall",
+        "label": "Muralha Intacta",
+        "description": "Conquistar uma Vitória Gloriosa."
+      },
+      {
+        "id": "hordeKingslayer",
+        "label": "Regicida da Horda",
+        "description": "Derrotar o Senhor da Guerra."
+      },
+      {
+        "id": "feint",
+        "label": "A Finta",
+        "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6."
+      },
+      {
+        "id": "saboteur",
+        "label": "Sabotador",
+        "description": "Enviar três sabotagens no mesmo ano."
+      },
+      {
+        "id": "rescue",
+        "label": "Resgate",
+        "description": "Recuperar um herói capturado."
+      }
+    ],
     "calendar": {
       "year": 1,
       "completedYears": [],
@@ -40129,6 +40927,16 @@
       "difficulty": "lord",
       "difficultyLabel": "Senhor",
       "paceLabel": "Rápido: um ano em 56 horas",
+      "crest": {
+        "partition": "perBend",
+        "figure": "sheaf",
+        "colors": {
+          "field": "gules",
+          "second": "vert",
+          "figure": "gold"
+        },
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
+      },
       "vigil": {
         "hourLocal": 20,
         "timezone": "America/Sao_Paulo",
@@ -40136,6 +40944,38 @@
         "warning": "Não foi possível resolver este fuso. A Vigília usa UTC (deslocamento zero); escolha um fuso válido nas Preferências."
       }
     },
+    "feats": [
+      {
+        "id": "firstWinter",
+        "label": "Primeiro Inverno",
+        "description": "Sobreviver ao Cerco do Inverno."
+      },
+      {
+        "id": "intactWall",
+        "label": "Muralha Intacta",
+        "description": "Conquistar uma Vitória Gloriosa."
+      },
+      {
+        "id": "hordeKingslayer",
+        "label": "Regicida da Horda",
+        "description": "Derrotar o Senhor da Guerra."
+      },
+      {
+        "id": "feint",
+        "label": "A Finta",
+        "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6."
+      },
+      {
+        "id": "saboteur",
+        "label": "Sabotador",
+        "description": "Enviar três sabotagens no mesmo ano."
+      },
+      {
+        "id": "rescue",
+        "label": "Resgate",
+        "description": "Recuperar um herói capturado."
+      }
+    ],
     "calendar": {
       "year": 1,
       "completedYears": [],
@@ -42332,6 +43172,16 @@
       "difficulty": "lord",
       "difficultyLabel": "Senhor",
       "paceLabel": "Normal: um ano em 7 dias",
+      "crest": {
+        "partition": "perBend",
+        "figure": "sheaf",
+        "colors": {
+          "field": "gules",
+          "second": "vert",
+          "figure": "gold"
+        },
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
+      },
       "vigil": {
         "hourLocal": 20,
         "timezone": "America/Sao_Paulo",
@@ -42339,6 +43189,38 @@
         "warning": "Não foi possível resolver este fuso. A Vigília usa UTC (deslocamento zero); escolha um fuso válido nas Preferências."
       }
     },
+    "feats": [
+      {
+        "id": "firstWinter",
+        "label": "Primeiro Inverno",
+        "description": "Sobreviver ao Cerco do Inverno."
+      },
+      {
+        "id": "intactWall",
+        "label": "Muralha Intacta",
+        "description": "Conquistar uma Vitória Gloriosa."
+      },
+      {
+        "id": "hordeKingslayer",
+        "label": "Regicida da Horda",
+        "description": "Derrotar o Senhor da Guerra."
+      },
+      {
+        "id": "feint",
+        "label": "A Finta",
+        "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6."
+      },
+      {
+        "id": "saboteur",
+        "label": "Sabotador",
+        "description": "Enviar três sabotagens no mesmo ano."
+      },
+      {
+        "id": "rescue",
+        "label": "Resgate",
+        "description": "Recuperar um herói capturado."
+      }
+    ],
     "calendar": {
       "year": 1,
       "completedYears": [],
@@ -44574,6 +45456,16 @@
       "difficulty": "lord",
       "difficultyLabel": "Senhor",
       "paceLabel": "Rápido: um ano em 56 horas",
+      "crest": {
+        "partition": "perBend",
+        "figure": "sheaf",
+        "colors": {
+          "field": "gules",
+          "second": "vert",
+          "figure": "gold"
+        },
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
+      },
       "vigil": {
         "hourLocal": 20,
         "timezone": "America/Sao_Paulo",
@@ -44581,6 +45473,38 @@
         "warning": "Não foi possível resolver este fuso. A Vigília usa UTC (deslocamento zero); escolha um fuso válido nas Preferências."
       }
     },
+    "feats": [
+      {
+        "id": "firstWinter",
+        "label": "Primeiro Inverno",
+        "description": "Sobreviver ao Cerco do Inverno."
+      },
+      {
+        "id": "intactWall",
+        "label": "Muralha Intacta",
+        "description": "Conquistar uma Vitória Gloriosa."
+      },
+      {
+        "id": "hordeKingslayer",
+        "label": "Regicida da Horda",
+        "description": "Derrotar o Senhor da Guerra."
+      },
+      {
+        "id": "feint",
+        "label": "A Finta",
+        "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6."
+      },
+      {
+        "id": "saboteur",
+        "label": "Sabotador",
+        "description": "Enviar três sabotagens no mesmo ano."
+      },
+      {
+        "id": "rescue",
+        "label": "Resgate",
+        "description": "Recuperar um herói capturado."
+      }
+    ],
     "calendar": {
       "year": 1,
       "completedYears": [],
@@ -46971,6 +47895,16 @@
       "difficulty": "lord",
       "difficultyLabel": "Senhor",
       "paceLabel": "Normal: um ano em 7 dias",
+      "crest": {
+        "partition": "perBend",
+        "figure": "sheaf",
+        "colors": {
+          "field": "gules",
+          "second": "vert",
+          "figure": "gold"
+        },
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
+      },
       "vigil": {
         "hourLocal": 20,
         "timezone": "America/Sao_Paulo",
@@ -46978,6 +47912,38 @@
         "warning": "Não foi possível resolver este fuso. A Vigília usa UTC (deslocamento zero); escolha um fuso válido nas Preferências."
       }
     },
+    "feats": [
+      {
+        "id": "firstWinter",
+        "label": "Primeiro Inverno",
+        "description": "Sobreviver ao Cerco do Inverno."
+      },
+      {
+        "id": "intactWall",
+        "label": "Muralha Intacta",
+        "description": "Conquistar uma Vitória Gloriosa."
+      },
+      {
+        "id": "hordeKingslayer",
+        "label": "Regicida da Horda",
+        "description": "Derrotar o Senhor da Guerra."
+      },
+      {
+        "id": "feint",
+        "label": "A Finta",
+        "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6."
+      },
+      {
+        "id": "saboteur",
+        "label": "Sabotador",
+        "description": "Enviar três sabotagens no mesmo ano."
+      },
+      {
+        "id": "rescue",
+        "label": "Resgate",
+        "description": "Recuperar um herói capturado."
+      }
+    ],
     "calendar": {
       "year": 1,
       "completedYears": [],
@@ -49420,6 +50386,16 @@
       "difficulty": "ironKing",
       "difficultyLabel": "Rei de Ferro",
       "paceLabel": "Tranquilo: um ano em 14 dias",
+      "crest": {
+        "partition": "perBend",
+        "figure": "sheaf",
+        "colors": {
+          "field": "gules",
+          "second": "vert",
+          "figure": "gold"
+        },
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
+      },
       "vigil": {
         "hourLocal": 20,
         "timezone": "America/Sao_Paulo",
@@ -49427,6 +50403,38 @@
         "warning": "Não foi possível resolver este fuso. A Vigília usa UTC (deslocamento zero); escolha um fuso válido nas Preferências."
       }
     },
+    "feats": [
+      {
+        "id": "firstWinter",
+        "label": "Primeiro Inverno",
+        "description": "Sobreviver ao Cerco do Inverno."
+      },
+      {
+        "id": "intactWall",
+        "label": "Muralha Intacta",
+        "description": "Conquistar uma Vitória Gloriosa."
+      },
+      {
+        "id": "hordeKingslayer",
+        "label": "Regicida da Horda",
+        "description": "Derrotar o Senhor da Guerra."
+      },
+      {
+        "id": "feint",
+        "label": "A Finta",
+        "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6."
+      },
+      {
+        "id": "saboteur",
+        "label": "Sabotador",
+        "description": "Enviar três sabotagens no mesmo ano."
+      },
+      {
+        "id": "rescue",
+        "label": "Resgate",
+        "description": "Recuperar um herói capturado."
+      }
+    ],
     "calendar": {
       "year": 1,
       "completedYears": [],
@@ -51896,6 +52904,16 @@
       "difficulty": "lord",
       "difficultyLabel": "Senhor",
       "paceLabel": "Rápido: um ano em 56 horas",
+      "crest": {
+        "partition": "perBend",
+        "figure": "sheaf",
+        "colors": {
+          "field": "gules",
+          "second": "vert",
+          "figure": "gold"
+        },
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
+      },
       "vigil": {
         "hourLocal": 20,
         "timezone": "America/Sao_Paulo",
@@ -51903,6 +52921,38 @@
         "warning": "Não foi possível resolver este fuso. A Vigília usa UTC (deslocamento zero); escolha um fuso válido nas Preferências."
       }
     },
+    "feats": [
+      {
+        "id": "firstWinter",
+        "label": "Primeiro Inverno",
+        "description": "Sobreviver ao Cerco do Inverno."
+      },
+      {
+        "id": "intactWall",
+        "label": "Muralha Intacta",
+        "description": "Conquistar uma Vitória Gloriosa."
+      },
+      {
+        "id": "hordeKingslayer",
+        "label": "Regicida da Horda",
+        "description": "Derrotar o Senhor da Guerra."
+      },
+      {
+        "id": "feint",
+        "label": "A Finta",
+        "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6."
+      },
+      {
+        "id": "saboteur",
+        "label": "Sabotador",
+        "description": "Enviar três sabotagens no mesmo ano."
+      },
+      {
+        "id": "rescue",
+        "label": "Resgate",
+        "description": "Recuperar um herói capturado."
+      }
+    ],
     "calendar": {
       "year": 1,
       "completedYears": [],
@@ -54372,6 +55422,16 @@
       "difficulty": "lord",
       "difficultyLabel": "Senhor",
       "paceLabel": "Normal: um ano em 7 dias",
+      "crest": {
+        "partition": "perBend",
+        "figure": "sheaf",
+        "colors": {
+          "field": "gules",
+          "second": "vert",
+          "figure": "gold"
+        },
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
+      },
       "vigil": {
         "hourLocal": 20,
         "timezone": "America/Sao_Paulo",
@@ -54379,6 +55439,38 @@
         "warning": "Não foi possível resolver este fuso. A Vigília usa UTC (deslocamento zero); escolha um fuso válido nas Preferências."
       }
     },
+    "feats": [
+      {
+        "id": "firstWinter",
+        "label": "Primeiro Inverno",
+        "description": "Sobreviver ao Cerco do Inverno."
+      },
+      {
+        "id": "intactWall",
+        "label": "Muralha Intacta",
+        "description": "Conquistar uma Vitória Gloriosa."
+      },
+      {
+        "id": "hordeKingslayer",
+        "label": "Regicida da Horda",
+        "description": "Derrotar o Senhor da Guerra."
+      },
+      {
+        "id": "feint",
+        "label": "A Finta",
+        "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6."
+      },
+      {
+        "id": "saboteur",
+        "label": "Sabotador",
+        "description": "Enviar três sabotagens no mesmo ano."
+      },
+      {
+        "id": "rescue",
+        "label": "Resgate",
+        "description": "Recuperar um herói capturado."
+      }
+    ],
     "calendar": {
       "year": 1,
       "completedYears": [],
@@ -57063,6 +58155,16 @@
       "difficulty": "lord",
       "difficultyLabel": "Senhor",
       "paceLabel": "Tranquilo: um ano em 14 dias",
+      "crest": {
+        "partition": "perBend",
+        "figure": "sheaf",
+        "colors": {
+          "field": "gules",
+          "second": "vert",
+          "figure": "gold"
+        },
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
+      },
       "vigil": {
         "hourLocal": 20,
         "timezone": "America/Sao_Paulo",
@@ -57070,6 +58172,38 @@
         "warning": "Não foi possível resolver este fuso. A Vigília usa UTC (deslocamento zero); escolha um fuso válido nas Preferências."
       }
     },
+    "feats": [
+      {
+        "id": "firstWinter",
+        "label": "Primeiro Inverno",
+        "description": "Sobreviver ao Cerco do Inverno."
+      },
+      {
+        "id": "intactWall",
+        "label": "Muralha Intacta",
+        "description": "Conquistar uma Vitória Gloriosa."
+      },
+      {
+        "id": "hordeKingslayer",
+        "label": "Regicida da Horda",
+        "description": "Derrotar o Senhor da Guerra."
+      },
+      {
+        "id": "feint",
+        "label": "A Finta",
+        "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6."
+      },
+      {
+        "id": "saboteur",
+        "label": "Sabotador",
+        "description": "Enviar três sabotagens no mesmo ano."
+      },
+      {
+        "id": "rescue",
+        "label": "Resgate",
+        "description": "Recuperar um herói capturado."
+      }
+    ],
     "calendar": {
       "year": 1,
       "completedYears": [],
@@ -59526,6 +60660,16 @@
       "difficulty": "lord",
       "difficultyLabel": "Senhor",
       "paceLabel": "Normal: um ano em 7 dias",
+      "crest": {
+        "partition": "perBend",
+        "figure": "sheaf",
+        "colors": {
+          "field": "gules",
+          "second": "vert",
+          "figure": "gold"
+        },
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
+      },
       "vigil": {
         "hourLocal": 20,
         "timezone": "America/Sao_Paulo",
@@ -59533,6 +60677,38 @@
         "warning": "Não foi possível resolver este fuso. A Vigília usa UTC (deslocamento zero); escolha um fuso válido nas Preferências."
       }
     },
+    "feats": [
+      {
+        "id": "firstWinter",
+        "label": "Primeiro Inverno",
+        "description": "Sobreviver ao Cerco do Inverno."
+      },
+      {
+        "id": "intactWall",
+        "label": "Muralha Intacta",
+        "description": "Conquistar uma Vitória Gloriosa."
+      },
+      {
+        "id": "hordeKingslayer",
+        "label": "Regicida da Horda",
+        "description": "Derrotar o Senhor da Guerra."
+      },
+      {
+        "id": "feint",
+        "label": "A Finta",
+        "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6."
+      },
+      {
+        "id": "saboteur",
+        "label": "Sabotador",
+        "description": "Enviar três sabotagens no mesmo ano."
+      },
+      {
+        "id": "rescue",
+        "label": "Resgate",
+        "description": "Recuperar um herói capturado."
+      }
+    ],
     "calendar": {
       "year": 1,
       "completedYears": [],
@@ -61711,6 +62887,16 @@
       "difficulty": "lord",
       "difficultyLabel": "Senhor",
       "paceLabel": "Rápido: um ano em 56 horas",
+      "crest": {
+        "partition": "perBend",
+        "figure": "sheaf",
+        "colors": {
+          "field": "gules",
+          "second": "vert",
+          "figure": "gold"
+        },
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
+      },
       "vigil": {
         "hourLocal": 20,
         "timezone": "America/Sao_Paulo",
@@ -61718,6 +62904,38 @@
         "warning": "Não foi possível resolver este fuso. A Vigília usa UTC (deslocamento zero); escolha um fuso válido nas Preferências."
       }
     },
+    "feats": [
+      {
+        "id": "firstWinter",
+        "label": "Primeiro Inverno",
+        "description": "Sobreviver ao Cerco do Inverno."
+      },
+      {
+        "id": "intactWall",
+        "label": "Muralha Intacta",
+        "description": "Conquistar uma Vitória Gloriosa."
+      },
+      {
+        "id": "hordeKingslayer",
+        "label": "Regicida da Horda",
+        "description": "Derrotar o Senhor da Guerra."
+      },
+      {
+        "id": "feint",
+        "label": "A Finta",
+        "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6."
+      },
+      {
+        "id": "saboteur",
+        "label": "Sabotador",
+        "description": "Enviar três sabotagens no mesmo ano."
+      },
+      {
+        "id": "rescue",
+        "label": "Resgate",
+        "description": "Recuperar um herói capturado."
+      }
+    ],
     "calendar": {
       "year": 1,
       "completedYears": [],
@@ -63926,6 +65144,16 @@
       "difficulty": "lord",
       "difficultyLabel": "Senhor",
       "paceLabel": "Normal: um ano em 7 dias",
+      "crest": {
+        "partition": "perBend",
+        "figure": "sheaf",
+        "colors": {
+          "field": "gules",
+          "second": "vert",
+          "figure": "gold"
+        },
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
+      },
       "vigil": {
         "hourLocal": 20,
         "timezone": "America/Sao_Paulo",
@@ -63933,6 +65161,38 @@
         "warning": "Não foi possível resolver este fuso. A Vigília usa UTC (deslocamento zero); escolha um fuso válido nas Preferências."
       }
     },
+    "feats": [
+      {
+        "id": "firstWinter",
+        "label": "Primeiro Inverno",
+        "description": "Sobreviver ao Cerco do Inverno."
+      },
+      {
+        "id": "intactWall",
+        "label": "Muralha Intacta",
+        "description": "Conquistar uma Vitória Gloriosa."
+      },
+      {
+        "id": "hordeKingslayer",
+        "label": "Regicida da Horda",
+        "description": "Derrotar o Senhor da Guerra."
+      },
+      {
+        "id": "feint",
+        "label": "A Finta",
+        "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6."
+      },
+      {
+        "id": "saboteur",
+        "label": "Sabotador",
+        "description": "Enviar três sabotagens no mesmo ano."
+      },
+      {
+        "id": "rescue",
+        "label": "Resgate",
+        "description": "Recuperar um herói capturado."
+      }
+    ],
     "calendar": {
       "year": 1,
       "completedYears": [],
@@ -66167,6 +67427,16 @@
       "difficulty": "lord",
       "difficultyLabel": "Senhor",
       "paceLabel": "Rápido: um ano em 56 horas",
+      "crest": {
+        "partition": "perBend",
+        "figure": "sheaf",
+        "colors": {
+          "field": "gules",
+          "second": "vert",
+          "figure": "gold"
+        },
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
+      },
       "vigil": {
         "hourLocal": 20,
         "timezone": "America/Sao_Paulo",
@@ -66174,6 +67444,38 @@
         "warning": "Não foi possível resolver este fuso. A Vigília usa UTC (deslocamento zero); escolha um fuso válido nas Preferências."
       }
     },
+    "feats": [
+      {
+        "id": "firstWinter",
+        "label": "Primeiro Inverno",
+        "description": "Sobreviver ao Cerco do Inverno."
+      },
+      {
+        "id": "intactWall",
+        "label": "Muralha Intacta",
+        "description": "Conquistar uma Vitória Gloriosa."
+      },
+      {
+        "id": "hordeKingslayer",
+        "label": "Regicida da Horda",
+        "description": "Derrotar o Senhor da Guerra."
+      },
+      {
+        "id": "feint",
+        "label": "A Finta",
+        "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6."
+      },
+      {
+        "id": "saboteur",
+        "label": "Sabotador",
+        "description": "Enviar três sabotagens no mesmo ano."
+      },
+      {
+        "id": "rescue",
+        "label": "Resgate",
+        "description": "Recuperar um herói capturado."
+      }
+    ],
     "calendar": {
       "year": 1,
       "completedYears": [],
@@ -68513,6 +69815,16 @@
       "difficulty": "lord",
       "difficultyLabel": "Senhor",
       "paceLabel": "Normal: um ano em 7 dias",
+      "crest": {
+        "partition": "perBend",
+        "figure": "sheaf",
+        "colors": {
+          "field": "gules",
+          "second": "vert",
+          "figure": "gold"
+        },
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
+      },
       "vigil": {
         "hourLocal": 20,
         "timezone": "America/Sao_Paulo",
@@ -68520,6 +69832,38 @@
         "warning": "Não foi possível resolver este fuso. A Vigília usa UTC (deslocamento zero); escolha um fuso válido nas Preferências."
       }
     },
+    "feats": [
+      {
+        "id": "firstWinter",
+        "label": "Primeiro Inverno",
+        "description": "Sobreviver ao Cerco do Inverno."
+      },
+      {
+        "id": "intactWall",
+        "label": "Muralha Intacta",
+        "description": "Conquistar uma Vitória Gloriosa."
+      },
+      {
+        "id": "hordeKingslayer",
+        "label": "Regicida da Horda",
+        "description": "Derrotar o Senhor da Guerra."
+      },
+      {
+        "id": "feint",
+        "label": "A Finta",
+        "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6."
+      },
+      {
+        "id": "saboteur",
+        "label": "Sabotador",
+        "description": "Enviar três sabotagens no mesmo ano."
+      },
+      {
+        "id": "rescue",
+        "label": "Resgate",
+        "description": "Recuperar um herói capturado."
+      }
+    ],
     "calendar": {
       "year": 1,
       "completedYears": [],
@@ -70661,6 +72005,16 @@
       "difficulty": "lord",
       "difficultyLabel": "Senhor",
       "paceLabel": "Rápido: um ano em 56 horas",
+      "crest": {
+        "partition": "perBend",
+        "figure": "sheaf",
+        "colors": {
+          "field": "gules",
+          "second": "vert",
+          "figure": "gold"
+        },
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
+      },
       "vigil": {
         "hourLocal": 20,
         "timezone": "America/Sao_Paulo",
@@ -70668,6 +72022,38 @@
         "warning": "Não foi possível resolver este fuso. A Vigília usa UTC (deslocamento zero); escolha um fuso válido nas Preferências."
       }
     },
+    "feats": [
+      {
+        "id": "firstWinter",
+        "label": "Primeiro Inverno",
+        "description": "Sobreviver ao Cerco do Inverno."
+      },
+      {
+        "id": "intactWall",
+        "label": "Muralha Intacta",
+        "description": "Conquistar uma Vitória Gloriosa."
+      },
+      {
+        "id": "hordeKingslayer",
+        "label": "Regicida da Horda",
+        "description": "Derrotar o Senhor da Guerra."
+      },
+      {
+        "id": "feint",
+        "label": "A Finta",
+        "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6."
+      },
+      {
+        "id": "saboteur",
+        "label": "Sabotador",
+        "description": "Enviar três sabotagens no mesmo ano."
+      },
+      {
+        "id": "rescue",
+        "label": "Resgate",
+        "description": "Recuperar um herói capturado."
+      }
+    ],
     "calendar": {
       "year": 1,
       "completedYears": [],
@@ -72762,6 +74148,16 @@
       "difficulty": "lord",
       "difficultyLabel": "Senhor",
       "paceLabel": "Normal: um ano em 7 dias",
+      "crest": {
+        "partition": "perBend",
+        "figure": "sheaf",
+        "colors": {
+          "field": "gules",
+          "second": "vert",
+          "figure": "gold"
+        },
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
+      },
       "vigil": {
         "hourLocal": 20,
         "timezone": "America/Sao_Paulo",
@@ -72769,6 +74165,38 @@
         "warning": "Não foi possível resolver este fuso. A Vigília usa UTC (deslocamento zero); escolha um fuso válido nas Preferências."
       }
     },
+    "feats": [
+      {
+        "id": "firstWinter",
+        "label": "Primeiro Inverno",
+        "description": "Sobreviver ao Cerco do Inverno."
+      },
+      {
+        "id": "intactWall",
+        "label": "Muralha Intacta",
+        "description": "Conquistar uma Vitória Gloriosa."
+      },
+      {
+        "id": "hordeKingslayer",
+        "label": "Regicida da Horda",
+        "description": "Derrotar o Senhor da Guerra."
+      },
+      {
+        "id": "feint",
+        "label": "A Finta",
+        "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6."
+      },
+      {
+        "id": "saboteur",
+        "label": "Sabotador",
+        "description": "Enviar três sabotagens no mesmo ano."
+      },
+      {
+        "id": "rescue",
+        "label": "Resgate",
+        "description": "Recuperar um herói capturado."
+      }
+    ],
     "calendar": {
       "year": 1,
       "completedYears": [],
@@ -74871,6 +76299,16 @@
       "difficulty": "lord",
       "difficultyLabel": "Senhor",
       "paceLabel": "Normal: um ano em 7 dias",
+      "crest": {
+        "partition": "perBend",
+        "figure": "sheaf",
+        "colors": {
+          "field": "gules",
+          "second": "vert",
+          "figure": "gold"
+        },
+        "description": "campo fendido em vermelho e verde, com feixe de trigo de ouro."
+      },
       "vigil": {
         "hourLocal": 20,
         "timezone": "America/Sao_Paulo",
@@ -74878,6 +76316,38 @@
         "warning": "Não foi possível resolver este fuso. A Vigília usa UTC (deslocamento zero); escolha um fuso válido nas Preferências."
       }
     },
+    "feats": [
+      {
+        "id": "firstWinter",
+        "label": "Primeiro Inverno",
+        "description": "Sobreviver ao Cerco do Inverno."
+      },
+      {
+        "id": "intactWall",
+        "label": "Muralha Intacta",
+        "description": "Conquistar uma Vitória Gloriosa."
+      },
+      {
+        "id": "hordeKingslayer",
+        "label": "Regicida da Horda",
+        "description": "Derrotar o Senhor da Guerra."
+      },
+      {
+        "id": "feint",
+        "label": "A Finta",
+        "description": "Vencer o cerco após mudar mais de 60% da formação do ensaio do dia 6."
+      },
+      {
+        "id": "saboteur",
+        "label": "Sabotador",
+        "description": "Enviar três sabotagens no mesmo ano."
+      },
+      {
+        "id": "rescue",
+        "label": "Resgate",
+        "description": "Recuperar um herói capturado."
+      }
+    ],
     "calendar": {
       "year": 1,
       "completedYears": [],

@@ -115,6 +115,39 @@
   --vscode-map-outpost-building: #26466d;
   --vscode-map-outpost-active: #5c4518;
   --vscode-map-outpost-damaged: #6b2424;
+
+  /* A arte das abas (V6A-T6): metais, esmaltes do brasão, fitas, nicho em arco e o traço a seco. */
+  --vscode-art-gold-1: #f6dc8c;
+  --vscode-art-gold-2: #d5a53e;
+  --vscode-art-gold-3: #8f6420;
+  --vscode-art-gold-4: #5f3f14;
+  --vscode-art-silver-1: #eef2f6;
+  --vscode-art-silver-2: #b3bcc8;
+  --vscode-art-silver-3: #6f7a8a;
+  --vscode-art-silver-4: #454e5d;
+  --vscode-art-bronze-1: #f0bd8c;
+  --vscode-art-bronze-2: #bf7a44;
+  --vscode-art-bronze-3: #7d4726;
+  --vscode-art-bronze-4: #4f2b18;
+  --vscode-art-ice-1: #e6f5fb;
+  --vscode-art-ice-2: #8ec0d8;
+  --vscode-art-ice-3: #477c9b;
+  --vscode-art-ice-4: #28506b;
+  --vscode-art-azure: #355c93;
+  --vscode-art-gules: #a5382c;
+  --vscode-art-vert: #3f6b43;
+  --vscode-art-sable: #33303c;
+  --vscode-art-purpure: #6b3f7d;
+  --vscode-art-ribbon-1: #e4d6b4;
+  --vscode-art-ribbon-2: #cbb98f;
+  --vscode-art-ribbon-3: #8a744c;
+  --vscode-art-niche-1: #2f3b52;
+  --vscode-art-niche-2: #3a4863;
+  --vscode-art-frame-1: #8c7441;
+  --vscode-art-frame-2: #b8994f;
+  --vscode-art-shadow: #120e1c;
+  --vscode-art-shine: #ffffff;
+  --vscode-art-dry: #7d8592;
 }
 
 :root[data-theme='light'] {
@@ -220,6 +253,39 @@
   --vscode-map-outpost-building: #cfe2f7;
   --vscode-map-outpost-active: #f2e2b8;
   --vscode-map-outpost-damaged: #f7d4d0;
+
+  /* A arte das abas (V6A-T6): metais, esmaltes do brasão, fitas, nicho em arco e o traço a seco. */
+  --vscode-art-gold-1: #f6dc8c;
+  --vscode-art-gold-2: #d5a53e;
+  --vscode-art-gold-3: #8f6420;
+  --vscode-art-gold-4: #5f3f14;
+  --vscode-art-silver-1: #eef2f6;
+  --vscode-art-silver-2: #b3bcc8;
+  --vscode-art-silver-3: #6f7a8a;
+  --vscode-art-silver-4: #454e5d;
+  --vscode-art-bronze-1: #f0bd8c;
+  --vscode-art-bronze-2: #bf7a44;
+  --vscode-art-bronze-3: #7d4726;
+  --vscode-art-bronze-4: #4f2b18;
+  --vscode-art-ice-1: #e6f5fb;
+  --vscode-art-ice-2: #8ec0d8;
+  --vscode-art-ice-3: #477c9b;
+  --vscode-art-ice-4: #28506b;
+  --vscode-art-azure: #355c93;
+  --vscode-art-gules: #a5382c;
+  --vscode-art-vert: #3f6b43;
+  --vscode-art-sable: #33303c;
+  --vscode-art-purpure: #6b3f7d;
+  --vscode-art-ribbon-1: #e4d6b4;
+  --vscode-art-ribbon-2: #cbb98f;
+  --vscode-art-ribbon-3: #8a744c;
+  --vscode-art-niche-1: #e9e0cb;
+  --vscode-art-niche-2: #ddd1b4;
+  --vscode-art-frame-1: #a8894a;
+  --vscode-art-frame-2: #c9ae72;
+  --vscode-art-shadow: #2a2348;
+  --vscode-art-shine: #ffffff;
+  --vscode-art-dry: #858c96;
 }
 
 :root[data-theme='high-contrast'] {
@@ -325,4 +391,37 @@
   --vscode-map-outpost-building: #0a2a4a;
   --vscode-map-outpost-active: #2e1f00;
   --vscode-map-outpost-damaged: #4a0e0e;
+
+  /* A arte das abas (V6A-T6): metais, esmaltes do brasão, fitas, nicho em arco e o traço a seco. */
+  --vscode-art-gold-1: #ffe89a;
+  --vscode-art-gold-2: #e3b03c;
+  --vscode-art-gold-3: #8f6420;
+  --vscode-art-gold-4: #3f2808;
+  --vscode-art-silver-1: #ffffff;
+  --vscode-art-silver-2: #c3ccd8;
+  --vscode-art-silver-3: #6f7a8a;
+  --vscode-art-silver-4: #2b3340;
+  --vscode-art-bronze-1: #ffcf9f;
+  --vscode-art-bronze-2: #d18a50;
+  --vscode-art-bronze-3: #7d4726;
+  --vscode-art-bronze-4: #371b0d;
+  --vscode-art-ice-1: #f2fbff;
+  --vscode-art-ice-2: #9fd2ea;
+  --vscode-art-ice-3: #477c9b;
+  --vscode-art-ice-4: #153a52;
+  --vscode-art-azure: #2f66b5;
+  --vscode-art-gules: #c03626;
+  --vscode-art-vert: #2f7a3a;
+  --vscode-art-sable: #2a2833;
+  --vscode-art-purpure: #8145a0;
+  --vscode-art-ribbon-1: #ffffff;
+  --vscode-art-ribbon-2: #d9d9d9;
+  --vscode-art-ribbon-3: #4a4a4a;
+  --vscode-art-niche-1: #000000;
+  --vscode-art-niche-2: #1f2633;
+  --vscode-art-frame-1: #ffd166;
+  --vscode-art-frame-2: #ffffff;
+  --vscode-art-shadow: #000000;
+  --vscode-art-shine: #ffffff;
+  --vscode-art-dry: #c8ced8;
 }

@@ -271,7 +271,8 @@ describe('aba Mapa (V5E-T3)', () => {
       />,
     );
     expect(markup).toContain('O mapa do feudo ainda não está disponível nesta visão.');
-    expect(markup).not.toContain('<svg');
+    // O brasão do cabeçalho também é um SVG: o que não pode aparecer é a grade.
+    expect(markup).not.toContain('hex-map-svg');
   });
 
   it('HexMap seleciona o hexágono pedido e desenha o anel de seleção por cima', () => {

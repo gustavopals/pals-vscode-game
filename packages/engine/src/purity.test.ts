@@ -72,7 +72,7 @@ describe('pureza do motor', () => {
     // sorteio mora em `caravanTurn.ts` (a emboscada, na chegada); `caravans.ts` (as contas),
     // `caravanOrders.ts` (enviar) e `caravansView.ts` não sorteiam.
     const neverDraw =
-      /^\.\/(view|seasonView|moraleView|morale|council|councilView|craftProjection|commands|rejections|timeline|state|migrations|units|clock|chronicle|threat|threatView|raids|heroes|wages|arrivals|tavern|tavernOrders|tavernView|expeditions|expeditionOrders|expeditionsView|equipment|outcomes|guildView|hexmap|mapTurn|mapView|outposts|outpostOrders|hash|market|marketOrders|marketView|caravans|caravanOrders|caravansView|masters|masterOrders|masterTurn|mastersView)(\.ts|\/)/;
+      /^\.\/(view|seasonView|moraleView|morale|council|councilView|craftProjection|commands|rejections|timeline|state|migrations|units|clock|chronicle|threat|threatView|raids|heroes|wages|arrivals|tavern|tavernOrders|tavernView|expeditions|expeditionOrders|expeditionsView|equipment|outcomes|guildView|hexmap|mapTurn|mapView|outposts|outpostOrders|hash|crest|market|marketOrders|marketView|caravans|caravanOrders|caravansView|masters|masterOrders|masterTurn|mastersView)(\.ts|\/)/;
     const guarded = sources.filter(([path]) => neverDraw.test(path));
     expect(guarded.map(([path]) => path)).toEqual(
       expect.arrayContaining([

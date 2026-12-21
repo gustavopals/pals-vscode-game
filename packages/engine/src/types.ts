@@ -2905,6 +2905,14 @@ export type YearProgress = {
   nextFeat: string | null;
 };
 
+/** As peças do brasão do feudo, por identificador, e a descrição por extenso (`crest.ts`). */
+export type CrestView = {
+  partition: string;
+  figure: string;
+  colors: { field: string; second: string; figure: string };
+  description: string;
+};
+
 /** Tudo que a interface exibe, já calculado. A UI só formata números (GDD §14.5). */
 export type ViewState = {
   yearProgress?: YearProgress | undefined;
@@ -2925,8 +2933,12 @@ export type ViewState = {
     difficultyLabel: string;
     /** O ritmo da partida, pronto para exibir: "Rápido: um ano em 56 horas" (GDD §4.2). */
     paceLabel: string;
+    /** O brasão, em peças (`crest.ts`); ausente em visões anteriores a ele. */
+    crest?: CrestView | undefined;
     vigil: { hourLocal: number; timezone: string; text: string; warning: string | null };
   };
+  /** Os Feitos do ano, com nome e regra, iguais para todos; ausente em visões anteriores. */
+  feats?: { id: string; label: string; description: string }[] | undefined;
   calendar: {
     year: number;
     /** Anos já encerrados; ausente em visões anteriores à oferta anual. */

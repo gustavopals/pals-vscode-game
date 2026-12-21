@@ -1,6 +1,8 @@
 import type { StatsResponse, ViewState } from '@lotg/protocol';
 
 import type { Loadable } from '../app/controller';
+import { CrestNiche, type CrestPieces } from '../art/Crest';
+import { useArt } from '../art/mode';
 import type { Actions } from '../components/actions';
 import { Icon } from '../components/shared';
 import { SeasonCard, type SeasonCardProps } from '../components/SeasonCard';
@@ -85,7 +87,20 @@ function Totals(props: { stats: StatsResponse }) {
   );
 }
 
-function Mine(props: { stats: StatsResponse; actions: Actions }) {
+/** O feudo do jogador pelo nome e pelo brasão, que a visão traz em peças. */
+function FiefCrest(props: { name: string; crest: CrestPieces }) {
+  return (
+    <div class="kingdom-crest" data-testid="kingdom-crest">
+      {useArt() ? <CrestNiche crest={props.crest} /> : null}
+      <div>
+        <p class="kingdom-fief-name">{props.name}</p>
+        <p class="muted">Brasão: {props.crest.description}</p>
+      </div>
+    </div>
+  );
+}
+
+function Mine(props: { stats: StatsResponse; crest: CrestPieces | undefined; actions: Actions }) {
   const { stats, actions } = props;
   const fief = stats.me.fief;
   return (
@@ -104,7 +119,11 @@ function Mine(props: { stats: StatsResponse; actions: Actions }) {
       </p>
       {fief === null ? null : (
         <>
-          <p class="kingdom-fief-name">{fief.settlementName}</p>
+          {props.crest === undefined ? (
+            <p class="kingdom-fief-name">{fief.settlementName}</p>
+          ) : (
+            <FiefCrest name={fief.settlementName} crest={props.crest} />
+          )}
           <dl class="kingdom-facts">
             {fiefFacts(fief).map((fact) => (
               <div key={fact.id} class="kingdom-fact">
@@ -140,6 +159,8 @@ export function KingdomTab(props: {
   stats: Loadable<StatsResponse>;
   signedIn: boolean;
   season?: Omit<SeasonCardProps, 'actions'>;
+  /** O brasão do feudo pessoal; ausente com a Temporada aberta, que é outro feudo. */
+  crest?: CrestPieces | undefined;
   actions: Actions;
 }) {
   const { stats, actions, yearProgress } = props;
@@ -183,7 +204,7 @@ export function KingdomTab(props: {
             </h2>
             <Ranking stats={stats.value} />
           </section>
-          <Mine stats={stats.value} actions={actions} />
+          <Mine stats={stats.value} crest={props.crest} actions={actions} />
           <p class="muted hint kingdom-note">
             <Icon name="info" /> O ouro de cada feudo é o da última vez que ele foi atualizado, até
             1 hora atrás. {updatedText(stats.value.generatedAt)}{' '}

@@ -1,6 +1,7 @@
 import type { GameEvent, ViewState } from '@lotg/protocol';
 
 import type { Loadable } from '../app/controller';
+import type { CrestPieces } from '../art/Crest';
 import type { Actions } from '../components/actions';
 import { Icon } from '../components/shared';
 import { YearChronicle } from '../components/YearChronicle';
@@ -99,6 +100,8 @@ export function ChronicleTab(props: {
   events?: readonly GameEvent[] | undefined;
   vows?: ViewState['vows'] | undefined;
   vowLabels?: ReadonlyMap<string, string> | undefined;
+  crest?: CrestPieces | undefined;
+  feats?: ViewState['feats'];
   actions: Actions;
 }) {
   const { actions } = props;
@@ -115,6 +118,8 @@ export function ChronicleTab(props: {
           events={props.events}
           vows={props.vows}
           vowLabels={props.vowLabels}
+          crest={props.crest}
+          feats={props.feats}
           actions={actions}
         />
       )}

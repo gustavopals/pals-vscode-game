@@ -120,7 +120,8 @@ export function SettingsTab(props: {
               props.onChange({ discreetMode: (event.target as HTMLInputElement).checked })
             }
           />
-          Mostrar só um contador na barra de status e no título da aba, sem avisos
+          Mostrar só um contador na barra de status e no título da aba, sem avisos e sem desenhos
+          nas abas
         </label>
       </fieldset>
 

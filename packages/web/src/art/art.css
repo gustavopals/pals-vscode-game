@@ -1,0 +1,445 @@
+/*
+ * A arte das abas (roadmap da v0.6, §5.4). As cores vêm de theme/themes.css: as variáveis --art-*
+ * daqui só escolhem qual delas cada peça usa, por classe, porque a política de conteúdo do app não
+ * aceita `style` embutido no SVG.
+ */
+
+.art {
+  display: block;
+  flex: none;
+  overflow: visible;
+}
+
+/* Metais: 1 claro, 2 médio, 3 escuro (o detalhe), 4 contorno e sombra. */
+.art-gold {
+  --art-1: var(--vscode-art-gold-1);
+  --art-2: var(--vscode-art-gold-2);
+  --art-3: var(--vscode-art-gold-3);
+  --art-4: var(--vscode-art-gold-4);
+}
+
+.art-silver {
+  --art-1: var(--vscode-art-silver-1);
+  --art-2: var(--vscode-art-silver-2);
+  --art-3: var(--vscode-art-silver-3);
+  --art-4: var(--vscode-art-silver-4);
+}
+
+.art-bronze {
+  --art-1: var(--vscode-art-bronze-1);
+  --art-2: var(--vscode-art-bronze-2);
+  --art-3: var(--vscode-art-bronze-3);
+  --art-4: var(--vscode-art-bronze-4);
+}
+
+.art-ice {
+  --art-1: var(--vscode-art-ice-1);
+  --art-2: var(--vscode-art-ice-2);
+  --art-3: var(--vscode-art-ice-3);
+  --art-4: var(--vscode-art-ice-4);
+}
+
+.art-fill-1 {
+  fill: var(--art-1, var(--vscode-art-silver-1));
+}
+
+.art-fill-2 {
+  fill: var(--art-2, var(--vscode-art-silver-2));
+}
+
+.art-fill-3 {
+  fill: var(--art-4, var(--vscode-art-silver-4));
+}
+
+.art-line {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.art-line-1 {
+  stroke: var(--art-1, var(--vscode-art-silver-1));
+}
+
+.art-line-2 {
+  stroke: var(--art-2, var(--vscode-art-silver-2));
+}
+
+.art-line-3 {
+  stroke: var(--art-4, var(--vscode-art-silver-4));
+}
+
+/* A sombra de uma figura é a própria figura, escura e deslocada. */
+.art-cast {
+  opacity: 0.5;
+}
+
+.art-cast .art-fill-1,
+.art-cast .art-fill-2,
+.art-cast .art-fill-3 {
+  fill: var(--vscode-art-shadow);
+}
+
+.art-cast .art-line {
+  stroke: var(--vscode-art-shadow);
+}
+
+.art-stop-1 {
+  stop-color: var(--art-1);
+}
+
+.art-stop-2 {
+  stop-color: var(--art-2);
+}
+
+.art-stop-3 {
+  stop-color: var(--art-3);
+}
+
+/* --- Arco ------------------------------------------------------------------ */
+
+.arch-back {
+  fill: var(--vscode-art-niche-1);
+}
+
+.arch-cloth {
+  fill: var(--vscode-art-niche-2);
+}
+
+.arch-dark {
+  fill: var(--vscode-art-shadow);
+  opacity: 0.16;
+}
+
+.arch-frame,
+.arch-frame-inner {
+  fill: none;
+  stroke: var(--vscode-art-frame-1);
+  stroke-width: 2.4;
+}
+
+.arch-frame-inner {
+  stroke: var(--vscode-art-frame-2);
+  stroke-width: 1;
+}
+
+/* --- Brasão ---------------------------------------------------------------- */
+
+.crest-field-azure {
+  --art-field: var(--vscode-art-azure);
+}
+
+.crest-field-gules {
+  --art-field: var(--vscode-art-gules);
+}
+
+.crest-field-vert {
+  --art-field: var(--vscode-art-vert);
+}
+
+.crest-field-sable {
+  --art-field: var(--vscode-art-sable);
+}
+
+.crest-field-purpure {
+  --art-field: var(--vscode-art-purpure);
+}
+
+.crest-second-azure {
+  --art-second: var(--vscode-art-azure);
+}
+
+.crest-second-gules {
+  --art-second: var(--vscode-art-gules);
+}
+
+.crest-second-vert {
+  --art-second: var(--vscode-art-vert);
+}
+
+.crest-second-sable {
+  --art-second: var(--vscode-art-sable);
+}
+
+.crest-second-purpure {
+  --art-second: var(--vscode-art-purpure);
+}
+
+.crest-second-gold {
+  --art-second: var(--vscode-art-gold-2);
+}
+
+.crest-second-silver {
+  --art-second: var(--vscode-art-silver-2);
+}
+
+.crest-field {
+  fill: var(--art-field, var(--vscode-art-sable));
+}
+
+.crest-second {
+  fill: var(--art-second, var(--vscode-art-sable));
+}
+
+.crest-rim {
+  fill: var(--vscode-art-gold-2);
+  stroke: var(--vscode-art-gold-4);
+  stroke-width: 1.6;
+}
+
+.crest-rim-light {
+  fill: none;
+  stroke: var(--vscode-art-gold-1);
+  stroke-width: 1.8;
+}
+
+.crest-shade {
+  fill: var(--vscode-art-shadow);
+  opacity: 0.24;
+}
+
+.crest-shine {
+  fill: none;
+  stroke: var(--vscode-art-shine);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  opacity: 0.45;
+}
+
+.crest-edge {
+  fill: none;
+  stroke: var(--vscode-art-gold-4);
+  stroke-width: 1.2;
+}
+
+.crest-floor {
+  fill: var(--vscode-art-shadow);
+  opacity: 0.3;
+}
+
+/* --- Selos dos Feitos ------------------------------------------------------ */
+
+.seal-rim {
+  stroke: var(--art-4);
+  stroke-width: 1.4;
+}
+
+.seal-ring {
+  fill: none;
+  stroke: var(--art-4);
+  opacity: 0.6;
+}
+
+.seal-beads {
+  fill: none;
+  stroke: var(--art-1);
+  stroke-width: 2.7;
+  stroke-linecap: round;
+  /* 44 contas: a volta inteira (2π × 45,4) dividida por 44. */
+  stroke-dasharray: 0 6.4832;
+}
+
+.seal-beads-dark {
+  stroke: var(--art-4);
+  stroke-width: 3;
+  opacity: 0.55;
+}
+
+.seal-ribbon {
+  fill: var(--vscode-art-ribbon-1);
+}
+
+.seal-ribbon-dark {
+  fill: var(--vscode-art-ribbon-2);
+}
+
+.seal-stitch {
+  fill: none;
+  stroke: var(--vscode-art-ribbon-3);
+}
+
+.seal-shine {
+  fill: none;
+  stroke: var(--vscode-art-shine);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  opacity: 0.6;
+}
+
+/* A seco: o mesmo desenho só em contorno, como relevo no papel sem tinta. */
+.seal-dry-ring {
+  fill: none;
+  stroke: var(--vscode-art-dry);
+}
+
+.seal-dry-dots {
+  stroke-width: 1.4;
+  stroke-dasharray: 2 4;
+}
+
+.seal-dry [class^='art-fill'] {
+  fill: none;
+  stroke: var(--vscode-art-dry);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+/* A metade em sombra não tem contorno próprio: seria um risco no meio do desenho. */
+.seal-dry .art-line {
+  stroke: var(--vscode-art-dry);
+  stroke-width: 1.6;
+}
+
+/* --- Onde a arte entra nas abas --------------------------------------------- */
+
+/*
+ * O brasão no cabeçalho do feudo. Grande, à esquerda de todas as linhas, onde sobra janela. Nas
+ * medidas em que o cabeçalho fica preso e já é justo (ver styles.css), pequeno, na linha do nome:
+ * assim ele não quebra nenhuma linha nem toma altura da aba. No celular o cabeçalho rola com o
+ * conteúdo, e o brasão flutua ao lado do nome e do calendário.
+ */
+.header-crest {
+  min-height: 100px;
+  padding-left: 82px;
+}
+
+/* `:where` não pesa: onde o cabeçalho fica preso, `position: sticky` de styles.css vence. */
+:where(.header-crest) {
+  position: relative;
+}
+
+.header-crest > .crest {
+  position: absolute;
+  top: 14px;
+  left: 0;
+  width: 66px;
+}
+
+@media (max-width: 1279px), (max-height: 699px) {
+  .header-crest {
+    min-height: 0;
+    padding-left: 0;
+  }
+
+  .header-crest > .crest {
+    position: static;
+    float: left;
+    width: 27px;
+    margin: -4px 10px 0 0;
+  }
+
+  .header-crest > .season {
+    clear: left;
+  }
+}
+
+@media (max-width: 599px) {
+  .header-crest > .crest {
+    width: 52px;
+    margin: 0 12px 0 0;
+  }
+
+  .header-crest > .season {
+    clear: none;
+  }
+}
+
+.kingdom-crest {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 12px 0;
+}
+
+.kingdom-crest .arch {
+  width: 104px;
+}
+
+.kingdom-crest .kingdom-fief-name {
+  font-size: 1.25em;
+}
+
+.year-chronicle-head {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.year-chronicle-head .arch {
+  width: 96px;
+}
+
+.year-chronicle-head p + p {
+  margin-top: 6px;
+}
+
+.feats {
+  margin-top: 18px;
+}
+
+.feats h3 {
+  margin: 0;
+  font-size: 1em;
+  color: var(--vscode-foreground);
+}
+
+.document .feats ul {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.document .feats li {
+  border: 0;
+}
+
+.feats strong,
+.feats li span {
+  display: block;
+}
+
+.feats .codicon {
+  flex: none;
+  margin-top: 2px;
+}
+
+.document .feat-seals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px 18px;
+}
+
+.document .feat-seals li {
+  padding: 0;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* O selo a seco não tem fita: a caixa tem a altura do que tem, e os nomes ficam alinhados. */
+.feat-seals .seal {
+  width: 124px;
+  height: 143px;
+  max-width: 100%;
+  margin: 0 auto 8px;
+}
+
+.document .feat-list li {
+  display: flex;
+  gap: 8px;
+  padding: 4px 0;
+}
+
+@media (max-width: 720px) {
+  .document .feat-seals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 12px;
+  }
+
+  .year-chronicle-head {
+    gap: 14px;
+  }
+
+  .year-chronicle-head .arch {
+    width: 76px;
+  }
+}
