@@ -74,7 +74,8 @@ describe('medida de desempenho das ausências longas (roadmap da v0.2, V2C-T7.4)
       // Medido 75.664 bytes; mesma margem e arredondamento, só nesta janela curta.
       // Fase C: máximo 79.045 bytes, incluindo oferta dos Votos e relatórios novos.
       // A projeção dos 91 hexágonos acrescenta 3.719 bytes ao JSON da visão.
-      expect(measure.viewBytes).toBeLessThan(83_000 + 3_719);
+      // v0.6 Fase A: catálogo de Feitos, conta do ano, brasão e Oferenda; medido 88.123, com 5%.
+      expect(measure.viewBytes).toBeLessThan(89_000 + 3_719);
     }
   });
 
