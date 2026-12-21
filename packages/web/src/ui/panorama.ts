@@ -28,14 +28,15 @@ const ONLY_IN_WORKS = ['housing', 'granary', 'warehouse', 'chapel'] as const;
 const LARGEST = 99;
 
 /**
- * PONTO DE LIGAÇÃO DA V6B-T1. Quando a visão trouxer o nível de todo edifício em um campo só, é
- * esta função que passa a lê-lo, e mais nenhuma: o resto do arquivo e a cena não mudam.
- *
- * Até lá o nível é juntado de onde já aparece: as obras disponíveis, as em curso (o edifício ainda
- * está no nível anterior) e os painéis de cada ofício. Um edifício que não está em lugar nenhum
- * chegou ao teto, porque só então ele sai da lista de obras.
+ * Os edifícios de pé, com o nível: a visão os traz num campo só (V6B-T1). O recibo gravado antes
+ * dele não o tem, e aí o nível é juntado de onde aparece: as obras disponíveis, as em curso (o
+ * edifício ainda está no nível anterior) e os painéis de cada ofício. Um edifício que não está em
+ * lugar nenhum chegou ao teto, porque só então ele sai da lista de obras.
  */
 export function standingBuildings(view: ViewState): StandingBuilding[] {
+  if (view.constructions.buildings !== undefined) {
+    return view.constructions.buildings.filter(({ level }) => level > 0);
+  }
   const found = new Map<string, StandingBuilding>();
   const add = (id: string, level: number, label: string | null = null) =>
     found.set(id, { id, level, label: label ?? found.get(id)?.label ?? null });

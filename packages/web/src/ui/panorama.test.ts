@@ -57,11 +57,27 @@ describe('da visão para o panorama', () => {
     expect(panoramaDetails(view)).toContain(`Em obras: ${work.label}.`);
   });
 
-  it('um edifício fora de toda lista chegou ao teto: aparece no maior porte, sem nível inventado no texto', () => {
+  it('os níveis vêm do campo próprio da visão, até do edifício no teto', () => {
+    const { buildings } = initialView.constructions;
     const view: ViewState = {
       ...initialView,
       constructions: {
         ...initialView.constructions,
+        available: [],
+        buildings: buildings!.map((row) => (row.id === 'granary' ? { ...row, level: 5 } : row)),
+      },
+    };
+    expect(props(view).levels).toMatchObject({ granary: 5, housing: 1 });
+    expect(props(view).levels).not.toHaveProperty('chapel');
+    expect(panoramaDetails(view)).toContain('Nv5');
+  });
+
+  it('recibo antigo, sem o campo: um edifício fora de toda lista chegou ao teto: aparece no maior porte, sem nível inventado no texto', () => {
+    const view: ViewState = {
+      ...initialView,
+      constructions: {
+        ...initialView.constructions,
+        buildings: undefined,
         available: initialView.constructions.available.filter((row) => row.building !== 'granary'),
       },
     };
