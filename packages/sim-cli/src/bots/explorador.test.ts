@@ -51,6 +51,8 @@ describe('bot explorador', () => {
       'recrutar',
       'responder a carta',
       'erguer a Guilda',
+      'responder a história',
+      'fazer a promessa',
       'contratar',
       'dar festival',
       'escolher o caminho',

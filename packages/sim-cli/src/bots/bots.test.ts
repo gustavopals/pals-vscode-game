@@ -59,7 +59,9 @@ import {
   planejarAutomaticas,
   recrutar,
   responderCartas,
+  fazerPromessa,
   responderCartasSemGastar,
+  responderHistorias,
   responderCerco,
   seguirObjetivos,
 } from './policies';
@@ -209,6 +211,9 @@ describe('um bot é uma lista de políticas', () => {
       planejarAutomaticas,
       recrutar,
       responderCartas,
+      // A Memória (V6C): as histórias sem prazo e a Promessa, que não custam nada.
+      responderHistorias,
+      fazerPromessa,
       // O Mercado (V3E-T1): vende o que enche depois de as obras, os recrutas e as cartas
       // levarem o que queriam e de a alocação dizer quanto cada ofício vai render na ausência;
       // ergue o Mercado ou o melhora; e compra lenha antes de mandar braços à Serraria.

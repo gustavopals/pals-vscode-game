@@ -519,6 +519,36 @@ export const responderCartasSemGastar: Policy = {
   run: (view, act) => answerPending(view, act, (_current, card) => firstFree(card)),
 };
 
+/** Responde às histórias que voltaram: a opção paga se houver folga; senão, a primeira grátis. */
+export const responderHistorias: Policy = {
+  name: 'responder a história',
+  async run(view, act) {
+    let current = view;
+    for (const { instanceId } of view.council.stories ?? []) {
+      const story = current.council.stories?.find((entry) => entry.instanceId === instanceId);
+      const options = story?.options.filter((option) => !option.locked && option.affordable) ?? [];
+      const chosen =
+        options.find((option) => option.cost.length > 0 && affordsWithSlack(current, option)) ??
+        options.find((option) => option.cost.length === 0);
+      if (chosen !== undefined) {
+        current = await act('answerStory', { instanceId, optionId: chosen.id });
+      }
+    }
+    return current;
+  },
+};
+
+/** Faz a Promessa do Ano na primavera: a primeira das três, que muda a cada ano. */
+export const fazerPromessa: Policy = {
+  name: 'fazer a promessa',
+  run: async (view, act) => {
+    const promiseId = view.promise?.options[0]?.id;
+    return promiseId === undefined
+      ? view
+      : act('makePromise', { year: view.calendar.year, promiseId });
+  },
+};
+
 /**
  * Por quantas horas reais de soldo o cofre tem de responder, além do preço, para o bot contratar
  * um candidato: o soldo de um dia inteiro da equipe com o novo herói. É a folga de quem não

@@ -24,7 +24,11 @@ export type YearPromise = {
   readonly chronicle: string;
 };
 
-/** Três por ano, em rodízio pela ordem daqui. */
+/**
+ * Três por ano, em rodízio pela ordem daqui: as três primeiras nos anos ímpares, as outras nos
+ * pares. No Ano 1 só entram metas que um feudo novo alcança (medido com os bots no 3× e no 1×, em
+ * 2026-12-21: 18 a 23 cartas, 18 a 37 soldados, mas só 4 a 7 expedições).
+ */
 export const promises: readonly YearPromise[] = [
   {
     id: 'warmHearths',
@@ -36,40 +40,13 @@ export const promises: readonly YearPromise[] = [
       'Ao fim do Ano {ano}, {feudo} cumpriu a promessa da primavera: nenhuma panela vazia, nenhuma lareira apagada. O povo chamou o seu senhor de {titulo}.',
   },
   {
-    id: 'openRoads',
-    label: 'Abrir as estradas',
-    goal: 'Enviar 8 expedições neste ano.',
-    measure: { kind: 'expeditions', target: 8 },
-    title: 'Senhor das Estradas',
-    chronicle:
-      'No {dia}º dia {daEstacao}, a oitava equipe do ano deixou {feudo}, e a promessa da primavera estava cumprida. Nas estalagens já falavam do {titulo}.',
-  },
-  {
     id: 'openDoors',
     label: 'Ouvir quem bate à porta',
-    goal: 'Responder a 5 cartas do Conselho neste ano.',
-    measure: { kind: 'cardsAnswered', target: 5 },
+    goal: 'Responder a 8 cartas do Conselho neste ano.',
+    measure: { kind: 'cardsAnswered', target: 8 },
     title: 'Senhor da Porta Aberta',
     chronicle:
-      'No {dia}º dia {daEstacao}, {feudo} deu a quinta resposta do ano a quem veio pedir. A promessa estava cumprida, e o povo passou a dizer {titulo}.',
-  },
-  {
-    id: 'fullHouses',
-    label: 'Encher as casas de gente',
-    goal: 'Ter 30 habitantes ao mesmo tempo neste ano.',
-    measure: { kind: 'population', target: 30 },
-    title: 'Senhor das Casas Cheias',
-    chronicle:
-      'No {dia}º dia {daEstacao}, {feudo} contou trinta pessoas sob os seus telhados. A promessa da primavera estava cumprida: era a terra do {titulo}.',
-  },
-  {
-    id: 'safeWalls',
-    label: 'Defender a nossa gente',
-    goal: 'Vencer 3 batalhas neste ano.',
-    measure: { kind: 'battlesWon', target: 3 },
-    title: 'Escudo de Pedra',
-    chronicle:
-      'No {dia}º dia {daEstacao}, {feudo} venceu a terceira batalha do ano e cumpriu o que prometera na primavera. Nos muros, chamaram o senhor de {titulo}.',
+      'No {dia}º dia {daEstacao}, {feudo} deu a oitava resposta do ano a quem veio pedir. A promessa estava cumprida, e o povo passou a dizer {titulo}.',
   },
   {
     id: 'readyArms',
@@ -79,6 +56,33 @@ export const promises: readonly YearPromise[] = [
     title: 'Mestre de Armas',
     chronicle:
       'No {dia}º dia {daEstacao}, o vigésimo soldado do ano vestiu as cores de {feudo}. A promessa estava cumprida, e o pátio saudou o {titulo}.',
+  },
+  {
+    id: 'openRoads',
+    label: 'Abrir as estradas',
+    goal: 'Enviar 8 expedições neste ano.',
+    measure: { kind: 'expeditions', target: 8 },
+    title: 'Senhor das Estradas',
+    chronicle:
+      'No {dia}º dia {daEstacao}, a oitava equipe do ano deixou {feudo}, e a promessa da primavera estava cumprida. Nas estalagens já falavam do {titulo}.',
+  },
+  {
+    id: 'fullHouses',
+    label: 'Encher as casas de gente',
+    goal: 'Ter 50 habitantes ao mesmo tempo neste ano.',
+    measure: { kind: 'population', target: 50 },
+    title: 'Senhor das Casas Cheias',
+    chronicle:
+      'No {dia}º dia {daEstacao}, {feudo} contou cinquenta pessoas sob os seus telhados. A promessa da primavera estava cumprida: era a terra do {titulo}.',
+  },
+  {
+    id: 'safeWalls',
+    label: 'Defender a nossa gente',
+    goal: 'Vencer 3 batalhas neste ano.',
+    measure: { kind: 'battlesWon', target: 3 },
+    title: 'Escudo de Pedra',
+    chronicle:
+      'No {dia}º dia {daEstacao}, {feudo} venceu a terceira batalha do ano e cumpriu o que prometera na primavera. Nos muros, chamaram o senhor de {titulo}.',
   },
 ];
 
