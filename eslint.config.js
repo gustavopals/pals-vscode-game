@@ -80,6 +80,8 @@ export default tseslint.config(
       '**/test-results/**',
       // Árvores de trabalho de agentes de código: cópias do repositório, com a própria configuração.
       '.claude/**',
+      // Maquete visual da v0.6: referência de estilo, fora do app.
+      'docs/planejamento-v0.6/maquete/**',
     ],
   },
   js.configs.recommended,
