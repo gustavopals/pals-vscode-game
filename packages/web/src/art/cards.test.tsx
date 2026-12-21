@@ -84,6 +84,24 @@ describe('as cenas das cartas', () => {
     }
   });
 
+  it('o mesmo tema ou edifício duas vezes na página não repete id', async () => {
+    await prepareScene(miniature('farm'));
+    const html = renderToString(
+      <div>
+        <CardScene theme="court" season="summer" />
+        <CardScene theme="court" season="summer" />
+        <BuildingMiniature building="farm" />
+        <BuildingMiniature building="farm" />
+      </div>,
+    );
+    const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((match) => match[1]);
+    expect(ids.length).toBeGreaterThan(30);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const [, id] of html.matchAll(/url\(#([^)]+)\)/g)) {
+      expect(ids).toContain(id);
+    }
+  });
+
   it('a neve só aparece no inverno', () => {
     for (const theme of ['works', 'wilds', 'road']) {
       expect(scene(theme, 'summer')).not.toMatch(/p-snow[" ]/);

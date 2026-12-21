@@ -739,6 +739,8 @@ const GuildSchema = z.strictObject({
       statusText: z.string(),
       nodeTitle: z.string(),
       nodeEndsInSeconds: z.number().nullable(),
+      /** Só existe na volta para casa. */
+      returning: z.literal(true).optional(),
       log: z.array(ExpeditionLogSchema),
       crossroads: z
         .strictObject({

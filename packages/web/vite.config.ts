@@ -34,7 +34,11 @@ export default defineConfig(({ mode }) => {
           codeSplitting: {
             // O panorama e as cenas das cartas dividem as mesmas tintas e casas: em um pedaço só, elas
             // comprimem juntas e a aba do Conselho reaproveita o que o Feudo já baixou.
-            groups: [{ name: 'panorama', test: /\/art\/(panorama\/|scenes\/(kit|draw)\.)/ }],
+            // A pena também serve o mapa, que não precisa baixar o panorama por causa dela.
+            groups: [
+              { name: 'pen', test: /\/art\/panorama\/pen\./, priority: 1 },
+              { name: 'panorama', test: /\/art\/(panorama\/|scenes\/(kit|draw)\.)/ },
+            ],
           },
         },
       },

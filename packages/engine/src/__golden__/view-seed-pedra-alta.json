@@ -57158,6 +57158,7 @@
           "statusText": "De volta para casa.",
           "nodeTitle": "A volta pela trilha",
           "nodeEndsInSeconds": 1680,
+          "returning": true,
           "log": [
             {
               "title": "A trilha sob os carvalhos",

@@ -1,6 +1,6 @@
 import './cards.css';
 
-import { type SceneSource, useScene } from './lazyScene';
+import { type SceneSource, useScene, useSceneBody } from './lazyScene';
 import { ArtMode } from './mode';
 import type { PanoramaSeason } from './panorama/types';
 import type { Scene } from './scenes/draw';
@@ -34,6 +34,7 @@ export const cardScene = (theme: string, season: PanoramaSeason): SceneSource<Sc
 
 function SceneBox(props: { theme: string; season: PanoramaSeason; small: boolean }) {
   const scene = useScene(cardScene(props.theme, props.season));
+  const body = useSceneBody(scene);
   return (
     <div
       class={props.small ? 'art card-scene card-scene-small' : 'art card-scene'}
@@ -46,7 +47,7 @@ function SceneBox(props: { theme: string; season: PanoramaSeason; small: boolean
             class="pan-sheet"
             viewBox="0 0 240 300"
             focusable="false"
-            dangerouslySetInnerHTML={{ __html: scene.body }}
+            dangerouslySetInnerHTML={{ __html: body }}
           />
         </div>
       )}

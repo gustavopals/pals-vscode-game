@@ -976,6 +976,11 @@ describe('a encruzilhada (ADR 0018, decisão 11)', () => {
     });
     // A Cautelosa voltou para casa.
     expect(only(late.state)).toMatchObject({ status: 'returning', nodeId: 'home' });
+    // A visão diz a volta; na ida, o campo nem existe.
+    expect(deriveViewState(late.state, decidesAt).guild.expeditions[0]?.returning).toBe(true);
+    expect(deriveViewState(state, state.lastProcessedAt).guild.expeditions[0]).not.toHaveProperty(
+      'returning',
+    );
     // E continua recusada depois de a equipe voltar: o relatório guarda a decisão.
     const home = advanceTo(late.state, decidesAt + HOUR).state;
     expect(home.guild.expeditions).toEqual([]);

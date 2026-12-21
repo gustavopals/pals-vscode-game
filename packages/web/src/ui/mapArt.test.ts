@@ -54,6 +54,15 @@ describe('da visão para a carta', () => {
     expect(mapJourneys(withHexes(expeditionTravelingView, patrol))).toEqual([
       { q: 1, r: 0, kind: 'heroes', back: false, label: 'Patrulha dos Arredores' },
     ]);
+    // Na volta, a seta aponta para casa.
+    const [team] = expeditionTravelingView.guild.expeditions;
+    const guild = {
+      ...expeditionTravelingView.guild,
+      expeditions: [{ ...team!, returning: true as const }],
+    };
+    expect(mapJourneys(withHexes({ ...expeditionTravelingView, guild }, patrol))).toMatchObject([
+      { kind: 'heroes', back: true },
+    ]);
     // Batizado, o hexágono perde o nome do destino; o lugar continua a dizer qual é.
     const named = { ...patrol, label: 'Posto do Vento' };
     expect(mapJourneys(withHexes(expeditionTravelingView, named))).toHaveLength(1);

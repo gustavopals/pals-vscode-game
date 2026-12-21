@@ -2296,6 +2296,8 @@ export type ExpeditionView = {
   nodeTitle: string;
   /** Segundos reais até o nó de agora terminar; `null` na encruzilhada. */
   nodeEndsInSeconds: number | null;
+  /** Só existe na volta para casa: o que `statusText` diz, para o desenho do mapa. */
+  returning?: true | undefined;
   log: ExpeditionLogView[];
   crossroads: CrossroadsView | null;
 };

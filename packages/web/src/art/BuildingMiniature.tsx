@@ -1,6 +1,6 @@
 import './cards.css';
 
-import { type SceneSource, useScene } from './lazyScene';
+import { type SceneSource, useScene, useSceneBody } from './lazyScene';
 import { ArtMode } from './mode';
 import type { Scene } from './scenes/draw';
 
@@ -13,6 +13,7 @@ export const miniature = (building: string): SceneSource<Drawn> => ({
 
 function Box(props: { building: string }) {
   const scene = useScene(miniature(props.building));
+  const body = useSceneBody(scene);
   return (
     <span class="art miniature" aria-hidden="true">
       {scene === null ? null : (
@@ -21,7 +22,7 @@ function Box(props: { building: string }) {
             class="pan-sheet"
             viewBox={scene.viewBox}
             focusable="false"
-            dangerouslySetInnerHTML={{ __html: scene.body }}
+            dangerouslySetInnerHTML={{ __html: body }}
           />
         </span>
       )}

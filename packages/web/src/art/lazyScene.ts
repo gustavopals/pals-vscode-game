@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useId, useMemo, useState } from 'preact/hooks';
 
 import type { Scene } from './scenes/draw';
 
@@ -35,4 +35,14 @@ export function useScene<T extends Scene>(source: SceneSource<T>): T | null {
     };
   }, [key]);
   return (drawn.get(key) ?? null) as T | null;
+}
+
+/**
+ * O desenho com ids só desta instância. O guardado é um por tema, mas a página pode mostrar o mesmo
+ * tema duas vezes, e um id repetido levaria as cores de um desenho ao outro.
+ */
+export function useSceneBody(scene: Scene | null): string {
+  const uid = useId();
+  const body = scene?.body ?? '';
+  return useMemo(() => body.replace(/(id="|url\(#)scene-/g, `$1${uid}-scene-`), [body, uid]);
 }

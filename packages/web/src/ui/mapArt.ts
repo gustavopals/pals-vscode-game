@@ -81,11 +81,11 @@ export function mapJourneys(view: ViewState): JourneyLine[] {
       { kind: 'army', back: campaign.phase === 'returning', label: campaign.destination },
     );
   }
-  for (const { label } of view.guild.expeditions) {
+  for (const { label, returning } of view.guild.expeditions) {
     const model = view.guild.available.find((offer) => offer.label === label)?.modelId;
     add(
       known.find((hex) => hex.site !== null && (hex.site === model || hex.label === label)),
-      { kind: 'heroes', back: false, label },
+      { kind: 'heroes', back: returning === true, label },
     );
   }
   return lines;

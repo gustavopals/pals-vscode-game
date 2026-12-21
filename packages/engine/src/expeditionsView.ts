@@ -640,6 +640,7 @@ function expeditionView(
       expedition.nodeEndsAtMs === null
         ? null
         : realSecondsCeil(expedition.nodeEndsAtMs - state.lastProcessedAt, timeScale),
+    ...(expedition.status === 'returning' ? { returning: true as const } : {}),
     log: logView(state, expedition, expedition.log),
     crossroads: crossroadsView(state, expedition, timeScale),
   };
