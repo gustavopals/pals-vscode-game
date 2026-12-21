@@ -2792,6 +2792,8 @@ describe('cores', () => {
     expect(component.sort()).toEqual([
       '../art/art.css',
       '../art/panorama/panorama.css',
+      '../art/portrait.css',
+      '../art/portraitArt.css',
       '../styles.css',
       '../workbench/workbench.css',
     ]);

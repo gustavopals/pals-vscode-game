@@ -1213,8 +1213,11 @@ progress::-webkit-progress-value {
   border-bottom: 1px solid var(--vscode-panel-border);
 }
 
+/* Tudo o que é texto fica na primeira coluna: sem o botão, uma linha solta iria para a dele. */
 .hero-name,
 .hero-sheet,
+.hero-commander-text,
+.hero-commanding,
 .hero > .blocked {
   grid-column: 1;
   min-width: 0;

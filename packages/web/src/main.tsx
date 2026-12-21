@@ -2,6 +2,7 @@ import '@vscode/codicons/dist/codicon.css';
 import './theme/themes.css';
 import './styles.css';
 import './art/art.css';
+import './art/portrait.css';
 import './workbench/workbench.css';
 
 import { render } from 'preact';

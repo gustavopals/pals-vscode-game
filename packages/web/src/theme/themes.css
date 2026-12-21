@@ -11,6 +11,76 @@
   --vscode-font-size: 13px;
 }
 
+/*
+ * Os retratos dos heróis (V6B-T4). Pele, cabelo e roupa são os mesmos em todo tema: o rosto de um
+ * herói não muda com a cor do editor. No alto contraste, só o fundo escurece
+ * (no fim da folha).
+ */
+
+:root {
+  --vscode-portrait-skin-pale-1: #f8dfcb;
+  --vscode-portrait-skin-pale-2: #e5bba2;
+  --vscode-portrait-skin-fair-1: #edbf9b;
+  --vscode-portrait-skin-fair-2: #d09a77;
+  --vscode-portrait-skin-olive-1: #d0aa76;
+  --vscode-portrait-skin-olive-2: #a17d4c;
+  --vscode-portrait-skin-tan-1: #b9835a;
+  --vscode-portrait-skin-tan-2: #8b5937;
+  --vscode-portrait-skin-brown-1: #8f5d3e;
+  --vscode-portrait-skin-brown-2: #66402a;
+  --vscode-portrait-skin-dark-1: #603c2c;
+  --vscode-portrait-skin-dark-2: #40271c;
+  --vscode-portrait-hair-black-1: #2c2831;
+  --vscode-portrait-hair-black-2: #131017;
+  --vscode-portrait-hair-brown-1: #5d3b26;
+  --vscode-portrait-hair-brown-2: #372216;
+  --vscode-portrait-hair-chestnut-1: #7f3a20;
+  --vscode-portrait-hair-chestnut-2: #501f10;
+  --vscode-portrait-hair-red-1: #c25a22;
+  --vscode-portrait-hair-red-2: #833512;
+  --vscode-portrait-hair-blond-1: #dcb263;
+  --vscode-portrait-hair-blond-2: #9a7030;
+  --vscode-portrait-hair-grey-1: #b9b6b4;
+  --vscode-portrait-hair-grey-2: #7a7677;
+  --vscode-portrait-warrior-field: #6d2c2b;
+  --vscode-portrait-warrior-halo: #8f4a3f;
+  --vscode-portrait-warrior-robe: #8b919d;
+  --vscode-portrait-archer-field: #2d4a3a;
+  --vscode-portrait-archer-halo: #4a6e50;
+  --vscode-portrait-archer-robe: #647f4b;
+  --vscode-portrait-mage-field: #2b335e;
+  --vscode-portrait-mage-halo: #4a578f;
+  --vscode-portrait-mage-robe: #3f4785;
+  --vscode-portrait-cleric-field: #7a5a2a;
+  --vscode-portrait-cleric-halo: #a5803f;
+  --vscode-portrait-cleric-robe: #e6dcc6;
+  --vscode-portrait-reserve-field: #3d4352;
+  --vscode-portrait-reserve-halo: #5a6276;
+  --vscode-portrait-reserve-robe: #7c6a58;
+  --vscode-portrait-hood: #4e6f45;
+  --vscode-portrait-hood-2: #2e4630;
+  --vscode-portrait-collar: #6c74b8;
+  --vscode-portrait-leather: #875632;
+  --vscode-portrait-wood: #7a5335;
+  --vscode-portrait-wood-2: #4a2f1d;
+  --vscode-portrait-linen: #f3ecdc;
+  --vscode-portrait-linen-2: #c4b9a3;
+  --vscode-portrait-flame: #ffe08a;
+  --vscode-portrait-flame-2: #d98a35;
+  --vscode-portrait-petal: #f0d9e4;
+  --vscode-portrait-feather: #f0e2bf;
+  --vscode-portrait-feather-2: #b98a45;
+  --vscode-portrait-blood: #b0342b;
+  --vscode-portrait-blush: #d0533f;
+  --vscode-portrait-lip: #b04a46;
+  --vscode-portrait-eye: #faf5ec;
+  --vscode-portrait-eye-brown: #5a3822;
+  --vscode-portrait-eye-hazel: #7d5a24;
+  --vscode-portrait-eye-green: #47704f;
+  --vscode-portrait-eye-blue: #45709a;
+  --vscode-portrait-ink: #1a141c;
+}
+
 :root,
 :root[data-theme='dark'] {
   color-scheme: dark;
@@ -811,4 +881,18 @@
   --vscode-pan-night-haze: #27406b;
   --vscode-pan-night-orb: #eef2ff;
   --vscode-pan-night-tint: #081c56;
+}
+
+/* Os retratos no alto contraste (V6B-T4): só o fundo escurece. */
+:root[data-theme='high-contrast'] {
+  --vscode-portrait-warrior-field: #2a0c0c;
+  --vscode-portrait-warrior-halo: #63322b;
+  --vscode-portrait-archer-field: #0a2015;
+  --vscode-portrait-archer-halo: #2f5239;
+  --vscode-portrait-mage-field: #0c1130;
+  --vscode-portrait-mage-halo: #36427a;
+  --vscode-portrait-cleric-field: #2a1c04;
+  --vscode-portrait-cleric-halo: #6e5320;
+  --vscode-portrait-reserve-field: #10131b;
+  --vscode-portrait-reserve-halo: #3f4657;
 }

@@ -1,0 +1,388 @@
+/*
+ * As tintas dos retratos (V6B-T4), baixadas junto com o desenho. Cada peça diz a sua por classe
+ * (`pt-*`), e a cor sai de theme/themes.css: a política de conteúdo não aceita `style` no SVG.
+ */
+
+.portrait {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.pt {
+  fill: currentcolor;
+}
+
+.pt-line {
+  fill: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Peça que esta versão não conhece: a pele e o cabelo do meio da lista. */
+.portrait {
+  --pt-skin: var(--vscode-portrait-skin-tan-1);
+  --pt-skin-2: var(--vscode-portrait-skin-tan-2);
+  --pt-hair: var(--vscode-portrait-hair-brown-1);
+  --pt-hair-2: var(--vscode-portrait-hair-brown-2);
+}
+
+.skin-pale {
+  --pt-skin: var(--vscode-portrait-skin-pale-1);
+  --pt-skin-2: var(--vscode-portrait-skin-pale-2);
+}
+
+.skin-fair {
+  --pt-skin: var(--vscode-portrait-skin-fair-1);
+  --pt-skin-2: var(--vscode-portrait-skin-fair-2);
+}
+
+.skin-olive {
+  --pt-skin: var(--vscode-portrait-skin-olive-1);
+  --pt-skin-2: var(--vscode-portrait-skin-olive-2);
+}
+
+.skin-tan {
+  --pt-skin: var(--vscode-portrait-skin-tan-1);
+  --pt-skin-2: var(--vscode-portrait-skin-tan-2);
+}
+
+.skin-brown {
+  --pt-skin: var(--vscode-portrait-skin-brown-1);
+  --pt-skin-2: var(--vscode-portrait-skin-brown-2);
+}
+
+.skin-dark {
+  --pt-skin: var(--vscode-portrait-skin-dark-1);
+  --pt-skin-2: var(--vscode-portrait-skin-dark-2);
+}
+
+.hair-black {
+  --pt-hair: var(--vscode-portrait-hair-black-1);
+  --pt-hair-2: var(--vscode-portrait-hair-black-2);
+}
+
+.hair-brown {
+  --pt-hair: var(--vscode-portrait-hair-brown-1);
+  --pt-hair-2: var(--vscode-portrait-hair-brown-2);
+}
+
+.hair-chestnut {
+  --pt-hair: var(--vscode-portrait-hair-chestnut-1);
+  --pt-hair-2: var(--vscode-portrait-hair-chestnut-2);
+}
+
+.hair-red {
+  --pt-hair: var(--vscode-portrait-hair-red-1);
+  --pt-hair-2: var(--vscode-portrait-hair-red-2);
+}
+
+.hair-blond {
+  --pt-hair: var(--vscode-portrait-hair-blond-1);
+  --pt-hair-2: var(--vscode-portrait-hair-blond-2);
+}
+
+.hair-grey {
+  --pt-hair: var(--vscode-portrait-hair-grey-1);
+  --pt-hair-2: var(--vscode-portrait-hair-grey-2);
+}
+
+.portrait-warrior {
+  --pt-field: var(--vscode-portrait-warrior-field);
+  --pt-halo: var(--vscode-portrait-warrior-halo);
+  --pt-robe: var(--vscode-portrait-warrior-robe);
+}
+
+.portrait-archer {
+  --pt-field: var(--vscode-portrait-archer-field);
+  --pt-halo: var(--vscode-portrait-archer-halo);
+  --pt-robe: var(--vscode-portrait-archer-robe);
+}
+
+.portrait-mage {
+  --pt-field: var(--vscode-portrait-mage-field);
+  --pt-halo: var(--vscode-portrait-mage-halo);
+  --pt-robe: var(--vscode-portrait-mage-robe);
+}
+
+.portrait-cleric {
+  --pt-field: var(--vscode-portrait-cleric-field);
+  --pt-halo: var(--vscode-portrait-cleric-halo);
+  --pt-robe: var(--vscode-portrait-cleric-robe);
+}
+
+.portrait-reserve {
+  --pt-field: var(--vscode-portrait-reserve-field);
+  --pt-halo: var(--vscode-portrait-reserve-halo);
+  --pt-robe: var(--vscode-portrait-reserve-robe);
+}
+
+.pt-field {
+  color: var(--pt-field);
+}
+
+.pt-cloth {
+  color: var(--pt-halo);
+  opacity: 0.38;
+}
+
+.pt-halo {
+  color: var(--pt-halo);
+  opacity: 0.62;
+}
+
+.pt-robe {
+  color: var(--pt-robe);
+}
+
+.pt-skin {
+  color: var(--pt-skin);
+}
+
+.pt-skin-2 {
+  color: var(--pt-skin-2);
+}
+
+.pt-hair {
+  color: var(--pt-hair);
+}
+
+.pt-hair-2,
+.pt-brow {
+  color: var(--pt-hair-2);
+}
+
+.pt-hair-dark {
+  color: var(--pt-hair-2);
+  opacity: 0.62;
+}
+
+.pt-stubble {
+  color: var(--pt-hair);
+  opacity: 0.36;
+}
+
+.pt-shade {
+  color: var(--vscode-art-shadow);
+  opacity: 0.28;
+}
+
+.pt-glow {
+  color: var(--vscode-art-shine);
+  opacity: 0.3;
+}
+
+.pt-blush {
+  color: var(--vscode-portrait-blush);
+  opacity: 0.13;
+}
+
+.pt-lip {
+  color: var(--vscode-portrait-lip);
+  opacity: 0.5;
+}
+
+.pt-nose {
+  color: var(--pt-skin-2);
+}
+
+.pt-smile,
+.pt-lash,
+.pt-pupil {
+  color: var(--vscode-portrait-ink);
+}
+
+.pt-smile {
+  opacity: 0.6;
+}
+
+.pt-spark {
+  color: var(--vscode-art-shine);
+}
+
+.pt-scar {
+  color: var(--vscode-portrait-petal);
+  opacity: 0.75;
+}
+
+.pt-scar-2 {
+  color: var(--vscode-portrait-blood);
+  opacity: 0.45;
+}
+
+.pt-eye {
+  color: var(--vscode-portrait-eye);
+}
+
+.pt-eye-brown {
+  color: var(--vscode-portrait-eye-brown);
+}
+
+.pt-eye-hazel {
+  color: var(--vscode-portrait-eye-hazel);
+}
+
+.pt-eye-green {
+  color: var(--vscode-portrait-eye-green);
+}
+
+.pt-eye-blue {
+  color: var(--vscode-portrait-eye-blue);
+}
+
+.pt-hood {
+  color: var(--vscode-portrait-hood);
+}
+
+.pt-hood-2 {
+  color: var(--vscode-portrait-hood-2);
+}
+
+.pt-collar {
+  color: var(--vscode-portrait-collar);
+}
+
+.pt-leather {
+  color: var(--vscode-portrait-leather);
+}
+
+.pt-wood {
+  color: var(--vscode-portrait-wood);
+}
+
+.pt-wood-2 {
+  color: var(--vscode-portrait-wood-2);
+}
+
+.pt-linen {
+  color: var(--vscode-portrait-linen);
+}
+
+.pt-linen-2 {
+  color: var(--vscode-portrait-linen-2);
+}
+
+.pt-flame {
+  color: var(--vscode-portrait-flame);
+}
+
+.pt-flame-2 {
+  color: var(--vscode-portrait-flame-2);
+}
+
+.pt-petal {
+  color: var(--vscode-portrait-petal);
+}
+
+.pt-feather {
+  color: var(--vscode-portrait-feather);
+}
+
+.pt-feather-2 {
+  color: var(--vscode-portrait-feather-2);
+}
+
+.pt-blood {
+  color: var(--vscode-portrait-blood);
+}
+
+/* O vulto sob o capuz: a cor do fundo da classe, mais funda. */
+.pt-halo-soft {
+  color: var(--pt-halo);
+  opacity: 0.55;
+}
+
+.pt-night {
+  color: var(--pt-field);
+}
+
+.pt-deep {
+  color: var(--vscode-art-shadow);
+  opacity: 0.6;
+}
+
+.pt-gold {
+  color: var(--vscode-art-gold-2);
+}
+
+.pt-gold-3 {
+  color: var(--vscode-art-gold-3);
+}
+
+.pt-steel {
+  color: var(--vscode-art-silver-2);
+}
+
+.pt-steel-1 {
+  color: var(--vscode-art-silver-1);
+}
+
+.pt-steel-2 {
+  color: var(--vscode-art-silver-2);
+}
+
+.pt-steel-3 {
+  color: var(--vscode-art-silver-3);
+}
+
+.pt-ice {
+  color: var(--vscode-art-ice-2);
+}
+
+.pt-ice-3 {
+  color: var(--vscode-art-ice-3);
+}
+
+.pt-azure {
+  color: var(--vscode-art-azure);
+}
+
+.pt-gules {
+  color: var(--vscode-art-gules);
+}
+
+.pt-vert {
+  color: var(--vscode-art-vert);
+}
+
+.pt-accent {
+  color: var(--vscode-art-gold-2);
+}
+
+.pt-aura {
+  opacity: 0.35;
+}
+
+/* As contas do cordão do Devoto. */
+.pt-beads {
+  stroke-dasharray: 0 4.4;
+}
+
+/* O capuz da silhueta tem a cor da roupa da classe. */
+.portrait-warrior .pt-hood {
+  color: var(--vscode-art-silver-3);
+}
+
+.portrait-mage .pt-hood {
+  color: var(--pt-robe);
+}
+
+.portrait-cleric .pt-hood {
+  color: var(--vscode-portrait-linen-2);
+}
+
+.portrait-reserve .pt-hood {
+  color: var(--pt-robe);
+}
+
+.pt-frame {
+  fill: none;
+  stroke: var(--vscode-art-frame-1);
+  stroke-width: 4;
+}
+
+.pt-frame-inner {
+  stroke: var(--vscode-art-frame-2);
+  stroke-width: 1.2;
+}

@@ -1,6 +1,8 @@
 import type { ViewState } from '@lotg/protocol';
 import { useState } from 'preact/hooks';
 
+import { ArtMode } from '../art/mode';
+import { HeroPortrait } from '../art/Portrait';
 import {
   blockedReason,
   canSend,
@@ -15,6 +17,7 @@ import {
   EXPEDITIONS_ANCHOR,
   expeditionsOwnText,
   type Guild,
+  type Hero,
   heroFitPower,
   type Posture,
   REPORTS_ANCHOR,
@@ -68,12 +71,37 @@ function Raise(props: { view: ViewState; disabled: boolean; actions: Actions }) 
 }
 
 /**
+ * Os rostos de quem está na estrada. A visão da expedição só traz nomes: com um nome repetido no
+ * feudo não dá para saber de quem é o rosto, e ele fica de fora. Os nomes estão no texto ao lado.
+ */
+function TeamFaces(props: { names: readonly string[]; heroes: readonly Hero[] }) {
+  const faces = props.names.flatMap((name) => {
+    const found = props.heroes.filter((hero) => hero.name === name);
+    return found.length === 1 ? found : [];
+  });
+  return (
+    <ArtMode.Consumer>
+      {(art) =>
+        !art || faces.length === 0 ? null : (
+          <span class="expedition-faces">
+            {faces.map((hero) => (
+              <HeroPortrait key={hero.id} hero={hero} crop />
+            ))}
+          </span>
+        )
+      }
+    </ArtMode.Consumer>
+  );
+}
+
+/**
  * Uma equipe fora do feudo (GDD §9.2): quem foi e com que Postura, onde está, na frase do
  * servidor, e em quanto tempo o trecho de agora termina. O que já aconteceu fica recolhido,
  * passo a passo, como no relatório. Parada na encruzilhada, a folha da escolha vem logo abaixo.
  */
 function Ongoing(props: {
   expedition: Expedition;
+  heroes: readonly Hero[];
   elapsed: number;
   disabled: boolean;
   busy: ReadonlySet<string>;
@@ -83,6 +111,7 @@ function Ongoing(props: {
   const ends = stretchEnds(expedition, elapsed);
   return (
     <li class="expedition" data-expedition={expedition.id}>
+      <TeamFaces names={expedition.teamNames} heroes={props.heroes} />
       <p class="hero-name">
         <Icon name={EXPEDITION_ICON} /> <strong>{expedition.label}</strong> ·{' '}
         {teamLine(expedition.teamNames)} · Postura {expedition.postureLabel}
@@ -165,6 +194,7 @@ function SendForm(props: {
                 aria-describedby={about}
                 onChange={(event) => toggle(hero.id, event.currentTarget.checked)}
               />
+              <HeroPortrait hero={hero} crop />
               <span id={line}>
                 {hero.name} · {sheetLine(hero)}
               </span>
@@ -330,6 +360,7 @@ export function ExpeditionsPanel(props: {
             <Ongoing
               key={expedition.id}
               expedition={expedition}
+              heroes={guild.heroes}
               elapsed={elapsed}
               disabled={props.disabled}
               busy={props.busy}
