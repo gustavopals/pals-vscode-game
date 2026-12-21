@@ -1,7 +1,11 @@
 import type { GameEvent, ViewState } from '@lotg/protocol';
 
+import { CrestNiche, type CrestPieces } from '../art/Crest';
+import { useArt } from '../art/mode';
+import { lastEndedYear, yearFeats } from '../ui/feats';
 import { VOW_ICON, yearEndedVowsSummary } from '../ui/vows';
 import type { Actions } from './actions';
+import { FeatSeals } from './FeatSeals';
 import { formatNumber } from './format';
 import { Icon } from './shared';
 
@@ -13,6 +17,8 @@ export function YearChronicle(props: {
   events?: readonly GameEvent[] | undefined;
   vows?: ViewState['vows'] | undefined;
   vowLabels?: ReadonlyMap<string, string> | undefined;
+  crest?: CrestPieces | undefined;
+  feats?: ViewState['feats'];
   actions: Actions;
 }) {
   const years =
@@ -31,17 +37,24 @@ export function YearChronicle(props: {
     const summary = yearEndedVowsSummary(year, props.events, props.vows, props.vowLabels);
     return summary === null ? [] : [{ year, ...summary }];
   });
+  const { crest } = props;
+  const art = useArt() && crest !== undefined;
+  const featsYear = props.selected ?? lastEndedYear(props.events);
   return (
     <section class="year-chronicle" aria-labelledby="year-chronicle-title">
-      <div>
-        <h2 id="year-chronicle-title">
-          <Icon name="book" /> Crônica do Ano
-        </h2>
-        <p class="muted" id="year-chronicle-note">
-          {props.completedYears.length === 0
-            ? 'Ainda não há anos encerrados para ler. A Crônica completa continua disponível.'
-            : 'Cada ano encerrado reúne as estações, o Cerco, a pontuação e os Feitos. Anos sem registro de encerramento ficam indisponíveis.'}
-        </p>
+      <div class={art ? 'year-chronicle-head' : undefined}>
+        {art ? <CrestNiche crest={crest} /> : null}
+        <div>
+          <h2 id="year-chronicle-title">
+            <Icon name="book" /> Crônica do Ano
+          </h2>
+          <p class="muted" id="year-chronicle-note">
+            {props.completedYears.length === 0
+              ? 'Ainda não há anos encerrados para ler. A Crônica completa continua disponível.'
+              : 'Cada ano encerrado reúne as estações, o Cerco, a pontuação e os Feitos. Anos sem registro de encerramento ficam indisponíveis.'}
+          </p>
+          {crest === undefined ? null : <p class="muted">Brasão: {crest.description}</p>}
+        </div>
       </div>
       {summaries.length === 0 ? null : (
         <div class="year-chronicle-legacy" data-testid="year-chronicle-legacy">
@@ -56,6 +69,9 @@ export function YearChronicle(props: {
             </p>
           ))}
         </div>
+      )}
+      {featsYear === null ? null : (
+        <FeatSeals year={featsYear} feats={yearFeats(featsYear, props.events, props.feats)} />
       )}
       <div class="year-chronicle-controls">
         <label for="chronicle-year">Ano</label>

@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
 import type { Controller } from '../app/controller';
 import { GAME_ROUTES, type Route } from '../app/router';
 import type { Actions } from '../components/actions';
+import { ArtMode } from '../art/mode';
 import { OfflineBanner } from '../components/Banners';
 import { useElapsedSeconds } from '../components/shared';
 import { Welcome } from '../components/Welcome';
@@ -129,6 +130,7 @@ function TabContent(props: {
             hasSeasonFief: controller.seasonFief !== null,
           }}
           signedIn={account.kind !== 'signedOut'}
+          crest={controller.activeFief === 'season' ? undefined : view?.settlement.crest}
           actions={actions}
         />
       );
@@ -143,6 +145,8 @@ function TabContent(props: {
           events={controller.yearEvents}
           vows={controller.view?.vows}
           vowLabels={controller.vowLabels}
+          crest={view?.settlement.crest}
+          feats={view?.feats}
           actions={actions}
         />
       );
@@ -347,15 +351,17 @@ export function Workbench(props: {
           role="tabpanel"
           aria-labelledby={`tab-${controller.route}`}
         >
-          <TabContent
-            key={GAME_ROUTES.includes(controller.route) ? controller.gameOpening : undefined}
-            controller={controller}
-            route={controller.route}
-            elapsed={elapsed}
-            theme={props.theme}
-            actions={actions}
-            browserNotificationsSupported={props.browserNotificationsSupported}
-          />
+          <ArtMode.Provider value={!controller.preferences.discreetMode}>
+            <TabContent
+              key={GAME_ROUTES.includes(controller.route) ? controller.gameOpening : undefined}
+              controller={controller}
+              route={controller.route}
+              elapsed={elapsed}
+              theme={props.theme}
+              actions={actions}
+              browserNotificationsSupported={props.browserNotificationsSupported}
+            />
+          </ArtMode.Provider>
         </div>
       </div>
       <StatusBar

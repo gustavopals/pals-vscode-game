@@ -2719,7 +2719,11 @@ describe('cores', () => {
 
   it('nenhuma cor fixa fora de theme/themes.css: só variáveis --vscode-*', () => {
     expect(names).toContain(THEMES_FILE);
-    expect(component.sort()).toEqual(['../styles.css', '../workbench/workbench.css']);
+    expect(component.sort()).toEqual([
+      '../art/art.css',
+      '../styles.css',
+      '../workbench/workbench.css',
+    ]);
     for (const name of component) {
       const styles = sheets[name] ?? '';
       expect(styles.length, name).toBeGreaterThan(1000);
@@ -2751,7 +2755,7 @@ describe('cores', () => {
     const used = new Set<string>();
     for (const name of component) {
       // Uma variável com valor reserva (`var(--x, …)`) também precisa existir nos temas.
-      for (const match of (sheets[name] ?? '').matchAll(/var\((--vscode-[A-Za-z-]+)/g)) {
+      for (const match of (sheets[name] ?? '').matchAll(/var\((--vscode-[A-Za-z0-9-]+)/g)) {
         used.add(match[1] ?? '');
       }
     }

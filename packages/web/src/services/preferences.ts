@@ -8,7 +8,7 @@ export type ThemeId = (typeof THEMES)[number];
 /** As escolhas do jogador neste navegador. A Vigília também é enviada ao feudo aberto. */
 export type Preferences = {
   notifications: NotificationLevel;
-  /** Barra de status e título da aba mostram só um contador; nenhum aviso aparece. */
+  /** Barra de status e título da aba mostram só um contador; nenhum aviso nem arte aparece. */
   discreetMode: boolean;
   /** Hora local (0 a 23) da Vigília, enviada ao fundar um feudo e ao mudar a preferência. */
   vigilHour: number;
