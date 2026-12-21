@@ -551,7 +551,7 @@ describe('aba Preferências', () => {
     it('fica depois das preferências do navegador, que continuam com os mesmos campos', () => {
       const markup = render({ game });
       expect(markup.indexOf('Esta partida')).toBeGreaterThan(markup.indexOf('Hora da Vigília'));
-      expect(tags(markup, /<(input|select)[^>]*>/g)).toHaveLength(3 + 3 + 1 + 1 + 1 + 1);
+      expect(tags(markup, /<(input|select)[^>]*>/g)).toHaveLength(3 + 3 + 1 + 1 + 2 + 1 + 1);
     });
 
     it('exibe a semente da partida, o link #/nova?seed=… e o botão "Nova partida com esta semente" (V5D-T1)', () => {
@@ -567,8 +567,8 @@ describe('aba Preferências', () => {
     const markup = render();
     const labelled = tags(markup, /<label>.*?<\/label>/g).join('');
     const fields = tags(markup, /<(input|select)[^>]*>/g);
-    // V4G-T1: há também o campo de fuso IANA, com rótulo como os demais.
-    expect(fields.length).toBe(3 + 3 + 1 + 1 + 1 + 1);
+    // V4G-T1: o campo de fuso IANA; V6B-T2: os dois do panorama. Todos com rótulo.
+    expect(fields.length).toBe(3 + 3 + 1 + 1 + 2 + 1 + 1);
     for (const field of fields) {
       expect(labelled).toContain(field);
     }

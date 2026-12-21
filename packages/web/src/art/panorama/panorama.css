@@ -1,0 +1,679 @@
+/*
+ * As tintas do panorama (V6B-T2). Vem com o desenho, sob demanda. Nenhuma cor nasce aqui: os
+ * pigmentos são variáveis de theme/themes.css, e cada peça diz só o seu (`p-*`), o tom (`t*`) e a
+ * distância (`h*`). A luz da hora, a bruma e a estação são misturadas por variável, de uma vez.
+ */
+
+/* --- A estação e a hora, escolhidas na raiz da cena -------------------------- */
+
+.pan-spring {
+  --far: var(--vscode-pan-spring-far);
+  --mid: var(--vscode-pan-spring-mid);
+  --near: var(--vscode-pan-spring-near);
+  --verge: var(--vscode-pan-spring-verge);
+  --conifer: var(--vscode-pan-spring-conifer);
+  --leaf0: var(--vscode-pan-spring-leaf0);
+  --leaf1: var(--vscode-pan-spring-leaf1);
+  --leaf2: var(--vscode-pan-spring-leaf2);
+  --leaf3: var(--vscode-pan-spring-leaf3);
+  --bush: var(--vscode-pan-spring-bush);
+  --rock: var(--vscode-pan-spring-rock);
+  --road: var(--vscode-pan-spring-road);
+  --crop: var(--vscode-pan-spring-crop);
+  --furrow: var(--vscode-pan-spring-furrow);
+}
+
+.pan-summer {
+  --far: var(--vscode-pan-summer-far);
+  --mid: var(--vscode-pan-summer-mid);
+  --near: var(--vscode-pan-summer-near);
+  --verge: var(--vscode-pan-summer-verge);
+  --conifer: var(--vscode-pan-summer-conifer);
+  --leaf0: var(--vscode-pan-summer-leaf0);
+  --leaf1: var(--vscode-pan-summer-leaf1);
+  --leaf2: var(--vscode-pan-summer-leaf2);
+  --leaf3: var(--vscode-pan-summer-leaf3);
+  --bush: var(--vscode-pan-summer-bush);
+  --rock: var(--vscode-pan-summer-rock);
+  --road: var(--vscode-pan-summer-road);
+  --crop: var(--vscode-pan-summer-crop);
+  --furrow: var(--vscode-pan-summer-furrow);
+}
+
+.pan-autumn {
+  --far: var(--vscode-pan-autumn-far);
+  --mid: var(--vscode-pan-autumn-mid);
+  --near: var(--vscode-pan-autumn-near);
+  --verge: var(--vscode-pan-autumn-verge);
+  --conifer: var(--vscode-pan-autumn-conifer);
+  --leaf0: var(--vscode-pan-autumn-leaf0);
+  --leaf1: var(--vscode-pan-autumn-leaf1);
+  --leaf2: var(--vscode-pan-autumn-leaf2);
+  --leaf3: var(--vscode-pan-autumn-leaf3);
+  --bush: var(--vscode-pan-autumn-bush);
+  --rock: var(--vscode-pan-autumn-rock);
+  --road: var(--vscode-pan-autumn-road);
+  --crop: var(--vscode-pan-autumn-crop);
+  --furrow: var(--vscode-pan-autumn-furrow);
+}
+
+.pan-winter {
+  --far: var(--vscode-pan-winter-far);
+  --mid: var(--vscode-pan-winter-mid);
+  --near: var(--vscode-pan-winter-near);
+  --verge: var(--vscode-pan-winter-verge);
+  --conifer: var(--vscode-pan-winter-conifer);
+  --leaf0: var(--vscode-pan-winter-leaf0);
+  --leaf1: var(--vscode-pan-winter-leaf1);
+  --leaf2: var(--vscode-pan-winter-leaf2);
+  --leaf3: var(--vscode-pan-winter-leaf3);
+  --bush: var(--vscode-pan-winter-bush);
+  --rock: var(--vscode-pan-winter-rock);
+  --road: var(--vscode-pan-winter-road);
+  --crop: var(--vscode-pan-winter-crop);
+  --furrow: var(--vscode-pan-winter-furrow);
+}
+
+.pan-dawn {
+  --sky1: var(--vscode-pan-dawn-sky1);
+  --sky2: var(--vscode-pan-dawn-sky2);
+  --sky3: var(--vscode-pan-dawn-sky3);
+  --mist: var(--vscode-pan-dawn-haze);
+  --orb: var(--vscode-pan-dawn-orb);
+  --tint: var(--vscode-pan-dawn-tint);
+  --dim: 17%;
+}
+
+.pan-day {
+  --sky1: var(--vscode-pan-day-sky1);
+  --sky2: var(--vscode-pan-day-sky2);
+  --sky3: var(--vscode-pan-day-sky3);
+  --mist: var(--vscode-pan-day-haze);
+  --orb: var(--vscode-pan-day-orb);
+  --tint: var(--vscode-pan-day-tint);
+  --dim: 0%;
+}
+
+.pan-dusk {
+  --sky1: var(--vscode-pan-dusk-sky1);
+  --sky2: var(--vscode-pan-dusk-sky2);
+  --sky3: var(--vscode-pan-dusk-sky3);
+  --mist: var(--vscode-pan-dusk-haze);
+  --orb: var(--vscode-pan-dusk-orb);
+  --tint: var(--vscode-pan-dusk-tint);
+  --dim: 30%;
+}
+
+.pan-night {
+  --sky1: var(--vscode-pan-night-sky1);
+  --sky2: var(--vscode-pan-night-sky2);
+  --sky3: var(--vscode-pan-night-sky3);
+  --mist: var(--vscode-pan-night-haze);
+  --orb: var(--vscode-pan-night-orb);
+  --tint: var(--vscode-pan-night-tint);
+  --dim: 60%;
+}
+
+/* --- Os pigmentos ------------------------------------------------------------ */
+
+.p-far {
+  --ink: var(--far);
+}
+
+.p-mid {
+  --ink: var(--mid);
+}
+
+.p-near {
+  --ink: var(--near);
+}
+
+.p-verge {
+  --ink: var(--verge);
+}
+
+.p-conifer {
+  --ink: var(--conifer);
+}
+
+.p-leaf0 {
+  --ink: var(--leaf0);
+}
+
+.p-leaf1 {
+  --ink: var(--leaf1);
+}
+
+.p-leaf2 {
+  --ink: var(--leaf2);
+}
+
+.p-leaf3 {
+  --ink: var(--leaf3);
+}
+
+.p-bush {
+  --ink: var(--bush);
+}
+
+.p-rock {
+  --ink: var(--rock);
+}
+
+.p-road {
+  --ink: var(--road);
+}
+
+.p-crop {
+  --ink: var(--crop);
+}
+
+.p-furrow {
+  --ink: var(--furrow);
+}
+
+.p-stone {
+  --ink: var(--vscode-pan-stone);
+}
+
+.p-plaster {
+  --ink: var(--vscode-pan-plaster);
+}
+
+.p-timber {
+  --ink: var(--vscode-pan-timber);
+}
+
+.p-barn {
+  --ink: var(--vscode-pan-barn);
+}
+
+.p-thatch {
+  --ink: var(--vscode-pan-thatch);
+}
+
+.p-red {
+  --ink: var(--vscode-pan-red);
+}
+
+.p-slate {
+  --ink: var(--vscode-pan-slate);
+}
+
+.p-wine {
+  --ink: var(--vscode-pan-wine);
+}
+
+.p-blue {
+  --ink: var(--vscode-pan-blue);
+}
+
+.p-purple {
+  --ink: var(--vscode-pan-purple);
+}
+
+.p-green {
+  --ink: var(--vscode-pan-green);
+}
+
+.p-gold {
+  --ink: var(--vscode-pan-gold);
+}
+
+.p-wood {
+  --ink: var(--vscode-pan-wood);
+}
+
+.p-pine {
+  --ink: var(--vscode-pan-pine);
+}
+
+.p-log {
+  --ink: var(--vscode-pan-log);
+}
+
+.p-dark {
+  --ink: var(--vscode-pan-dark);
+}
+
+.p-soil {
+  --ink: var(--vscode-pan-soil);
+}
+
+.p-straw {
+  --ink: var(--vscode-pan-straw);
+}
+
+.p-cloth {
+  --ink: var(--vscode-pan-cloth);
+}
+
+.p-steel {
+  --ink: var(--vscode-pan-steel);
+}
+
+.p-pane {
+  --ink: var(--vscode-pan-pane);
+}
+
+.p-ink {
+  --ink: var(--vscode-pan-ink);
+}
+
+.p-skin {
+  --ink: var(--vscode-pan-skin);
+}
+
+.p-ox {
+  --ink: var(--vscode-pan-ox);
+}
+
+.p-warpaint {
+  --ink: var(--vscode-pan-warpaint);
+}
+
+.p-snow {
+  --ink: var(--vscode-pan-snow);
+}
+
+.p-snowroof {
+  --ink: var(--vscode-pan-snowroof);
+}
+
+.p-snowcap {
+  --ink: var(--vscode-pan-snowcap);
+}
+
+.p-ice {
+  --ink: var(--vscode-pan-ice);
+}
+
+.p-range {
+  --ink: var(--vscode-pan-range);
+}
+
+.p-ridge {
+  --ink: var(--vscode-pan-ridge);
+}
+
+.p-fire {
+  --ink: var(--vscode-pan-fire);
+}
+
+.p-lamp {
+  --ink: var(--vscode-pan-lamp);
+}
+
+.p-ember {
+  --ink: var(--vscode-pan-ember);
+}
+
+.p-star {
+  --ink: var(--vscode-pan-star);
+}
+
+.p-crater {
+  --ink: var(--vscode-pan-crater);
+}
+
+.p-flake {
+  --ink: var(--vscode-pan-flake);
+}
+
+/* As bandeiras levam as cores do brasão do feudo. */
+.p-azure {
+  --ink: var(--vscode-art-azure);
+}
+
+.p-gules {
+  --ink: var(--vscode-art-gules);
+}
+
+.p-vert {
+  --ink: var(--vscode-art-vert);
+}
+
+.p-sable {
+  --ink: var(--vscode-art-sable);
+}
+
+.p-purpure {
+  --ink: var(--vscode-art-purpure);
+}
+
+.p-argent {
+  --ink: var(--vscode-art-silver-1);
+}
+
+.p-orb {
+  --ink: var(--orb);
+}
+
+.p-glint {
+  --ink: color-mix(in srgb, var(--sky3), var(--vscode-pan-flake) 45%);
+}
+
+.p-cloud {
+  --ink: color-mix(in srgb, var(--sky-b), var(--cloud-top) var(--cloud-mix));
+}
+
+.p-belly {
+  --ink: color-mix(in srgb, var(--sky-b), var(--cloud-belly) 50%);
+}
+
+/* --- A conta da cor ---------------------------------------------------------- */
+
+.pan {
+  --veil: var(--mist);
+  --veil-mix: 0%;
+  --season-sky: 0%;
+  --cloud-top: var(--vscode-pan-flake);
+  --cloud-mix: 68%;
+  --cloud-belly: var(--sky3);
+  /* O céu da estação: a claridade fria do inverno e o ouro do outono, já na luz da hora. */
+  --cast: color-mix(in srgb, var(--vscode-pan-overcast), var(--tint) var(--dim));
+  --sky-a: color-mix(in srgb, var(--sky1), var(--cast) var(--season-sky));
+  --sky-b: color-mix(in srgb, var(--sky2), var(--cast) var(--season-sky));
+  --sky-c: color-mix(in srgb, var(--sky3), var(--cast) var(--season-sky));
+  --haze: color-mix(in srgb, var(--mist), var(--veil) var(--veil-mix));
+}
+
+.pan-night {
+  --cloud-top: var(--vscode-pan-overcast);
+  --cloud-mix: 24%;
+}
+
+.pan-winter {
+  --season-sky: 45%;
+  --veil: var(--cast);
+  --veil-mix: 35%;
+}
+
+/* A neve devolve a luz da lua. */
+.pan-winter.pan-night {
+  --dim: 50%;
+  --season-sky: 18%;
+}
+
+.pan-siege {
+  --cloud-belly: var(--vscode-pan-dread1);
+  --veil: color-mix(in srgb, var(--vscode-pan-dread2), var(--tint) var(--dim));
+  --veil-mix: 14%;
+}
+
+/* No inverno a bruma continua fria: só a barra do céu avermelha. */
+.pan-siege.pan-winter {
+  --veil: var(--cast);
+}
+
+.pan-famine {
+  --crop: var(--vscode-pan-drought);
+  --furrow: var(--vscode-pan-blight);
+  --veil: var(--vscode-pan-drought);
+  --veil-mix: 25%;
+}
+
+.pan [class^='p-'] {
+  --lit: var(--ink);
+  --paint: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--lit), var(--tint) var(--dim)),
+    var(--haze) var(--away, 0%)
+  );
+  fill: var(--paint);
+}
+
+.pan .ts {
+  --lit: color-mix(in srgb, var(--ink), var(--vscode-pan-shade) 42%);
+}
+
+.pan .tm {
+  --lit: color-mix(in srgb, var(--ink), var(--vscode-pan-shade) 22%);
+}
+
+.pan .tl {
+  --lit: color-mix(in srgb, var(--ink), var(--vscode-pan-sun) 30%);
+}
+
+/* O que tem luz própria não escurece com a hora. */
+.pan .tw {
+  --paint: var(--ink);
+}
+
+.pan .ln {
+  fill: none;
+  stroke: var(--paint);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pan .dash {
+  stroke-dasharray: 2 5;
+}
+
+.h1 {
+  --away: 7%;
+}
+
+.h2 {
+  --away: 13%;
+}
+
+.h3 {
+  --away: 30%;
+}
+
+.h4 {
+  --away: 36%;
+}
+
+.h5 {
+  --away: 50%;
+}
+
+.st-sky1 {
+  stop-color: var(--sky-a);
+}
+
+.st-sky2 {
+  stop-color: var(--sky-b);
+}
+
+.st-sky3 {
+  stop-color: var(--sky-c);
+}
+
+.st-orb {
+  stop-color: var(--orb);
+}
+
+.st-haze {
+  stop-color: var(--haze);
+}
+
+.st-lamp {
+  stop-color: var(--vscode-pan-lamp);
+}
+
+.st-fire {
+  stop-color: var(--vscode-pan-fire);
+}
+
+.st-dread1 {
+  stop-color: var(--vscode-pan-dread1);
+}
+
+.st-dread2 {
+  stop-color: var(--vscode-pan-dread2);
+}
+
+.st-water1 {
+  stop-color: color-mix(in srgb, var(--sky-c), var(--vscode-pan-flake) 12%);
+}
+
+.st-water2 {
+  stop-color: color-mix(
+    in srgb,
+    var(--sky-b),
+    color-mix(in srgb, var(--vscode-pan-water), var(--tint) var(--dim)) 55%
+  );
+}
+
+.st-smoke {
+  stop-color: color-mix(in srgb, var(--vscode-pan-smoke), var(--tint) var(--dim));
+}
+
+.st-soot {
+  stop-color: var(--vscode-pan-soot);
+}
+
+.st-verge {
+  stop-color: color-mix(in srgb, var(--verge), var(--vscode-pan-shade) 60%);
+}
+
+/* --- As folhas ---------------------------------------------------------------- */
+
+.pan {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+}
+
+.pan-sheet {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* A fome tira a cor do feudo; o Cerco o escurece. */
+.pan-famine > .pan-sheet {
+  filter: saturate(0.5) sepia(0.16);
+}
+
+.pan-famine.pan-night > .pan-sheet {
+  filter: saturate(0.7) brightness(1.3);
+}
+
+.pan-siege > .pan-land,
+.pan-siege > .pan-clouds {
+  filter: saturate(0.88) brightness(0.88);
+}
+
+/* A noite já é escura: ali o Cerco não pode apagar o feudo. */
+.pan-siege.pan-night > .pan-land {
+  filter: brightness(1.08);
+}
+
+:root[data-theme='high-contrast'] .pan-land {
+  filter: contrast(1.16);
+}
+
+:root[data-theme='high-contrast'] .pan-famine > .pan-land {
+  filter: saturate(0.5) contrast(1.16);
+}
+
+/* A folha do que cai tem o dobro da altura da cena e desce metade dela. */
+.pan-fall {
+  top: -100%;
+  height: 200%;
+}
+
+/* --- O movimento -------------------------------------------------------------- */
+
+/*
+ * Leve, lento e só aqui (E-4). Quem pede menos movimento, no sistema ou nas Preferências
+ * (`still`), vê a mesma cena parada.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .panorama:not(.still) .pan-clouds {
+    animation: pan-drift 90s ease-in-out infinite alternate;
+  }
+
+  .panorama:not(.still) .pan-fall {
+    animation: pan-fall 26s linear infinite;
+  }
+
+  .panorama:not(.still) .pan-spring > .pan-fall,
+  .panorama:not(.still) .pan-autumn > .pan-fall {
+    animation-duration: 48s;
+  }
+
+  .panorama:not(.still) .pan-live {
+    will-change: transform;
+  }
+
+  .panorama:not(.still) .pan-flag {
+    animation: pan-flag 3.4s ease-in-out infinite;
+  }
+
+  .panorama:not(.still) .pan-smoke {
+    animation: pan-smoke 7s ease-in-out infinite;
+  }
+
+  .panorama:not(.still) .pan-flame {
+    animation: pan-flame 1.3s ease-in-out infinite;
+  }
+
+  .panorama:not(.still) .pan-glint {
+    animation: pan-glint 4.5s ease-in-out infinite;
+  }
+
+  .panorama:not(.still) .g1 {
+    animation-delay: -1.5s;
+  }
+
+  .panorama:not(.still) .g2 {
+    animation-delay: -3s;
+  }
+
+  .panorama:not(.still) .pan-sails {
+    animation: pan-sails 24s linear infinite;
+  }
+}
+
+@keyframes pan-drift {
+  to {
+    transform: translateX(4%);
+  }
+}
+
+@keyframes pan-fall {
+  to {
+    transform: translateY(50%);
+  }
+}
+
+@keyframes pan-flag {
+  50% {
+    transform: skewY(5deg) scaleX(0.94);
+  }
+}
+
+@keyframes pan-smoke {
+  50% {
+    transform: translateX(3px);
+    opacity: 0.7;
+  }
+}
+
+@keyframes pan-flame {
+  50% {
+    transform: scaleY(0.86);
+    opacity: 0.8;
+  }
+}
+
+@keyframes pan-glint {
+  50% {
+    opacity: 0.15;
+  }
+}
+
+@keyframes pan-sails {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -57,7 +57,7 @@ O `ViewState` de exemplo dos testes é o golden do motor, importado por caminho 
 | `src/tabs/` | Conteúdo das abas: Feudo, Hoje, Conselho, Guilda, Mercado, Exército, Mapa, Crônica, Reino, Preferências (com a dificuldade, o ritmo e a semente da partida pessoal, só para leitura), Novidades, Sobre |
 | `src/components/` | Os painéis do feudo (recursos com os avisos de depósito, trabalhadores com a troca de ofício, a experiência e os feridos, moral termo a termo, construções com as filas e as planejadas, a Ameaça com a incursão à vista, a Paliçada e a Torre de Vigia ao lado, recrutamento, objetivos com o que falta e o botão que leva até lá), a carta do Conselho (`CouncilCard.tsx`), os heróis com o soldo e o equipamento e a Taverna com os candidatos e o festival (`HeroesPanel.tsx`, `TavernPanel.tsx`), as expedições (`ExpeditionsPanel.tsx`: equipes fora do feudo, destinos com o envio, relatórios; `CrossroadsCard.tsx`: a folha da encruzilhada; `ExpeditionReport.tsx`: o relatório nó a nó; `ArsenalPanel.tsx`: os itens sem dono; `RelicsPanel.tsx`: as relíquias na Capela), a escolha dos Votos do ano (`VowsPanel.tsx`) e a Crônica do Ano (`YearChronicle.tsx`), a grade hexagonal em SVG (`HexMap.tsx`), os avisos do painel (`Banners.tsx`: sem ligação, fome com o que ela faz ao povo, frio e a conta da lenha) e as boas-vindas, com os grupos de opções de nova partida (dificuldade, ritmo, cenário e semente opcional) |
 | `src/ui/` | Árvore e barra de status como dados (`treeModel.ts`, `format.ts`); a troca de ofício e a experiência como texto (`workers.ts`); a moral como texto e ícone (`morale.ts`); o Conselho como texto (`council.ts`); a Guilda, a Taverna e as relíquias como texto (`guild.ts`, `relics.ts`); as expedições, a encruzilhada, o relatório e o arsenal como texto e ícone (`expeditions.ts`); os Votos como texto (`vows.ts`); a Ameaça como texto e ícone (`threat.ts`); os objetivos como texto e o comando de cada um (`objectives.ts`); o mapa hexagonal e os postos avançados como geometria, texto e ícone (`hexmap.ts`) |
-| `src/art/` | A arte das abas em SVG (V6A-T6): o molde do arco (`Arch.tsx`), o brasão (`Crest.tsx`, figuras em `crestFigures.ts`), os selos dos Feitos (`Seal.tsx`, relevos em `featShapes.ts`), as peças comuns (`shapes.tsx`), o modo sem arte (`mode.ts`) e as classes de cor (`art.css`) |
+| `src/art/` | A arte das abas em SVG (V6A-T6): o molde do arco (`Arch.tsx`), o brasão (`Crest.tsx`, figuras em `crestFigures.ts`), os selos dos Feitos (`Seal.tsx`, relevos em `featShapes.ts`), as peças comuns (`shapes.tsx`), o modo sem arte (`mode.ts`) e as classes de cor (`art.css`); o panorama do feudo (`Panorama.tsx`, desenho em `panorama/`, V6B-T2) |
 | `src/theme/` | `themes.css`: o **único** arquivo com cores. Os três temas são valores para as variáveis `--vscode-*` que o resto do CSS usa |
 
 ## Novidades
@@ -602,6 +602,26 @@ capturas da landing não foram executados nesta revisão; o playtest continua co
 
 `tests/e2e/23-arte.spec.ts` confere os dois modos nos três temas, a 1280 e 390 px.
 `LOTG_ART_CAPTURE_DIR=<diretório>` grava as capturas.
+
+## O panorama do feudo (roadmap da v0.6, §5.4; V6B-T2)
+
+- **Três partes.** `ui/panorama.ts` traduz a visão em props; `art/Panorama.tsx` e `art/panorama/`
+  desenham, sem conhecer a visão; `components/FiefPanorama.tsx` põe a cena na aba, com o mesmo
+  conteúdo em texto (`sr-only`), e baixa o desenho só quando ele vai aparecer.
+- **De onde vem o nível de cada edifício:** só de `standingBuildings(view)`. Hoje ela junta as obras
+  disponíveis e as filas; edifício fora das duas está no teto. Quando a visão trouxer o nível de
+  todos (V6B-T1), troque apenas essa função.
+- **Não é refeita no tique do relógio:** `panoramaKey` reúne estação, hora, situação, níveis, obras,
+  muralha, postos, guarnição, bandeira e tamanho. Prop nova entra na chave e no teste.
+- **Cor:** o desenho diz o pigmento (`p-*`) e o tom; `panorama.css` mistura as variáveis
+  `--vscode-pan-*` com a luz da hora, a bruma e a estação. É a única folha que usa `color-mix`.
+- **Hora do dia:** a do relógio do navegador. É só luz, sem regra de jogo.
+- **Escolhas do jogador** (`lords.preferences`): `panorama` (aberto) e `panoramaMotion` (movimento
+  leve). `prefers-reduced-motion` para tudo; o modo discreto tira a cena e não a baixa.
+- **Edifício novo no conteúdo:** desenhe-o em `buildings.ts` e acrescente-o a `DRAWN_BUILDINGS`; o
+  teste acusa a falta.
+
+`tests/e2e/26-panorama.spec.ts` confere a cena nas duas abas; `LOTG_ART_CAPTURE_DIR` grava as capturas.
 
 ## Retorno com a guerra (V4H-T4)
 

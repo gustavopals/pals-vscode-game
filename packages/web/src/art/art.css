@@ -448,3 +448,77 @@
     width: 76px;
   }
 }
+
+/* --- O panorama do feudo ------------------------------------------------------ */
+
+/*
+ * A moldura da cena (V6B-T2), de borda a borda da aba. O tamanho é dela, e não do desenho, que
+ * chega depois: nada pula quando ele aparece. As tintas estão em panorama/panorama.css.
+ */
+.panorama {
+  position: relative;
+  /* Dita a largura: sem ela, os limites de altura abaixo a mudariam pela proporção. */
+  width: calc(100% + 32px);
+  margin: 0 -16px;
+  background: var(--vscode-editorWidget-background);
+}
+
+.panorama-full {
+  aspect-ratio: 1200 / 330;
+  min-height: 176px;
+  max-height: 46vh;
+}
+
+.panorama-low {
+  aspect-ratio: 1200 / 248;
+  min-height: 104px;
+  max-height: 28vh;
+}
+
+/* Preso ou não, o cabeçalho vem logo abaixo da cena: uma linha separa a imagem do texto. */
+.panorama-full,
+.panorama-low {
+  border-bottom: 1px solid var(--vscode-panel-border);
+}
+
+.panorama-closed {
+  width: auto;
+  margin: 0;
+  padding-top: 8px;
+  background: none;
+}
+
+.panorama-toggle {
+  padding: 2px 8px;
+}
+
+.panorama-full > .panorama-toggle,
+.panorama-low > .panorama-toggle {
+  position: absolute;
+  top: 8px;
+  right: 16px;
+  z-index: 1;
+  min-width: 26px;
+  min-height: 26px;
+  padding: 2px 4px;
+}
+
+@media (max-width: 720px) {
+  .panorama {
+    width: calc(100% + 20px);
+    margin: 0 -10px;
+  }
+
+  .panorama-closed {
+    width: auto;
+    margin: 0;
+  }
+
+  /* Na tela estreita o canto de cima é o céu inteiro: o botão desce para não tapar a lua. */
+  .panorama-full > .panorama-toggle,
+  .panorama-low > .panorama-toggle {
+    top: auto;
+    right: 8px;
+    bottom: 8px;
+  }
+}
