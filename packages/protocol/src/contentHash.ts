@@ -96,6 +96,10 @@ import { canonicalJson } from './canonical';
  */
 function hashedContent(): Record<string, unknown> {
   return {
+    artThemes,
+    councilCardThemes,
+    expeditionModelThemes,
+    heroLookParts,
     offerings,
     postNames,
     mapRules,

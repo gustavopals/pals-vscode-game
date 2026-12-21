@@ -1,6 +1,10 @@
 import {
   balance,
   offerings,
+  artThemes,
+  councilCardThemes,
+  expeditionModelThemes,
+  heroLookParts,
   postNames,
   vows,
   mapRules,
@@ -2856,6 +2860,10 @@ describe('contentHash', () => {
     expect(hashed).toEqual([
       canonicalJson({
         offerings,
+        artThemes,
+        councilCardThemes,
+        expeditionModelThemes,
+        heroLookParts,
         postNames,
         balance,
         vows,
@@ -2930,11 +2938,13 @@ describe('contentHash', () => {
     });
     const parsed = JSON.parse(hashed) as Record<string, unknown>;
     expect(Object.keys(parsed)).toEqual([
+      'artThemes',
       'balance',
       'buildings',
       'caravanTemplates',
       'chronicleTemplates',
       'coldReliefs',
+      'councilCardThemes',
       'councilCards',
       'craftGuilds',
       'crestFields',
@@ -2943,6 +2953,7 @@ describe('contentHash', () => {
       'crestPartitions',
       'enemies',
       'expeditionMapTemplate',
+      'expeditionModelThemes',
       'expeditionModels',
       'expeditionTexts',
       'featRules',
@@ -2951,6 +2962,7 @@ describe('contentHash', () => {
       'foundingTemplates',
       'heroAttributes',
       'heroClasses',
+      'heroLookParts',
       'heroNames',
       'heroStatuses',
       'heroTraits',

@@ -1,6 +1,10 @@
 import { createHash } from 'node:crypto';
 
 import {
+  artThemes,
+  councilCardThemes,
+  expeditionModelThemes,
+  heroLookParts,
   offerings,
   postNames,
   caravanTemplates,
@@ -665,6 +669,10 @@ describe('resumo de uma partida', () => {
         .update(
           canonicalJson({
             balance,
+            artThemes,
+            councilCardThemes,
+            expeditionModelThemes,
+            heroLookParts,
             offerings,
             postNames,
             hordeUnits,
