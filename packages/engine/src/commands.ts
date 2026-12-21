@@ -20,6 +20,7 @@ import { equipItem, unequipItem } from './equipment';
 import { chooseExpeditionPath, sendExpedition } from './expeditionOrders';
 import { trade } from './marketOrders';
 import { assignMaster } from './masterOrders';
+import { settleMasterArrivals } from './masterTurn';
 import { settlePlanned } from './planned';
 import { repairItem } from './repairOrders';
 import { cancelForge, forgeWeapons } from './smithyOrders';
@@ -242,6 +243,9 @@ export function applyCommand(
   // O herói que a resposta a uma carta acabou de dar entra agora, e o que esperava lugar na
   // lista entra no lugar de quem foi dispensado.
   settleHeroArrivals(draft, nowMs, events);
+  // E o Mestre à porta, se a ordem abriu uma vaga (um recruta cancelado, uma carta que levou
+  // aldeões): sem isto ele entraria só quando alguém olhasse o feudo (M-1).
+  settleMasterArrivals(draft, nowMs, events);
   // Toda ordem pode liberar uma planejada automática (um cancelamento devolve recurso e fila,
   // uma recompensa paga um custo): a lista é conferida aqui, junto com os objetivos.
   settlePlanned(draft, nowMs, events);

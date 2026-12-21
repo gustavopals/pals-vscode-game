@@ -9,6 +9,7 @@ import { deliverMaster, masterCanArrive, settleMasterArrivals } from './masterTu
 import { currentShape } from './migrations';
 import { aboveFloor, moraleTermsAt } from './morale';
 import { ableVillagers, freeVillagers, housingCapacity, housingVacancy } from './population';
+import { readySiege } from './siege.test-helpers';
 import { cloneState } from './state';
 import {
   accept,
@@ -307,6 +308,36 @@ describe('a chegada (V3E-T3.3)', () => {
     ]);
     expect(draft.settlement.mastersWaiting).toEqual([]);
     expect(shaped(draft)).toBeNull();
+  });
+});
+
+describe('a vaga aberta deixa o Mestre entrar no mesmo instante (M-1)', () => {
+  it('a perda no Cerco: olhar o feudo logo depois não muda quando ele entra', () => {
+    const start = readySiege('lord', 1, 3);
+    // Poucos soldados: a onda os mata. Até ela, as casas estão cheias de aldeões e deles.
+    start.army.units = { spearman: 0, swordsman: 0, knight: 0, shieldbearer: 6, archer: 0 };
+    start.settlement.wall.hp = { left: 0, center: 0, right: 0 };
+    start.settlement.population.villagers += housingVacancy(start);
+    bringMaster(start, 'odo');
+    expect(start.settlement.mastersWaiting).toHaveLength(1);
+    const waveAt = start.siege!.atMs;
+    const wave = advanceTo(start, waveAt);
+    expect(ofType(wave.events, 'masterArrived').map((event) => event.atMs)).toEqual([waveAt]);
+    const end = waveAt + 5 * HOUR;
+    const peeked = advanceTo(advanceTo(wave.state, waveAt + 1).state, end).state;
+    expect(peeked).toEqual(advanceTo(start, end).state);
+  });
+
+  it('uma partida de versão anterior, com a vaga já aberta, o recebe na fronteira', () => {
+    const old = cloneState(
+      fief((state) => (state.settlement.population.villagers += housingVacancy(state))),
+    );
+    bringMaster(old, 'odo');
+    expect(old.settlement.mastersWaiting).toHaveLength(1);
+    old.settlement.population.villagers -= 2;
+    const at = old.lastProcessedAt;
+    const { events } = advanceTo(old, at + 3 * MINUTE);
+    expect(ofType(events, 'masterArrived').map((event) => event.atMs)).toEqual([at]);
   });
 });
 

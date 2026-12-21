@@ -67,8 +67,9 @@ export function masterCanArrive(state: GameState, masterId: unknown): masterId i
  * edifício; pô-lo para trabalhar é ordem do senhor (`assignMaster`).
  *
  * Roda em todo instante processado, logo depois dos aldeões que chegam (a obra que amplia as
- * casas neste instante já terminou) e de novo depois da virada do dia (o aldeão que partiu ou
- * desertou nela abriu uma vaga). Como a vaga só abre nesses dois pontos, quem espera nunca
+ * casas neste instante já terminou), de novo depois da virada do dia (o aldeão que partiu ou
+ * desertou nela abriu uma vaga), depois da campanha (as cartas, as incursões, o Cerco e a campanha levam
+ * aldeões ou soldados, que também moram nas casas) e ao fim de toda ordem aceita. Como a vaga só abre nesses pontos, quem espera nunca
  * precisa de um instante próprio na linha do tempo, e um estado em repouso nunca tem Mestre à
  * porta com vaga aberta.
  *

@@ -142,7 +142,7 @@ export type EventProcessor = (draft: GameState, atMs: number, events: GameEvent[
 /**
  * Eventos discretos cujo instante é exatamente `atMs`, em ordem fixa: reparo da muralha, obras do feudo, postos avançados, forja, aldeões
  * que chegam (os recrutas e os feridos que saram), os Mestres que esperavam à porta e agora têm
- * vaga (`settleMasterArrivals`, que roda de novo logo depois da virada do dia, para a vaga que
+ * vaga (`settleMasterArrivals`, que roda de novo logo depois da virada do dia e da campanha, para a vaga que
  * um aldeão deixou ao partir nela), heróis feridos que saram (`recoverHeroes`),
  * virada do dia (o desperdício do dia que
  * acabou, o ano, a estação, o dia, a experiência do ofício, a moral: recálculo, sorteios e
@@ -240,6 +240,9 @@ export function processEventsAt(
   settleExpeditions(draft, atMs, events);
   // O exército chega e volta após as expedições; a incursão deste instante já foi resolvida.
   settleCampaign(draft, atMs, events);
+  // Os Mestres à porta uma terceira vez (M-1): a carta, a incursão, o Cerco ou a campanha que
+  // levou aldeões ou soldados abriu a vaga agora, e não quando alguém olhar o feudo.
+  settleMasterArrivals(draft, atMs, events);
   // As caravanas que chegam, na ordem do identificador, com a emboscada de quem foi sem escolta
   // sorteada no fluxo de cada uma. Depois das obras (a Torre de Vigia que fica pronta neste
   // instante já baixa o risco) e da virada do dia (o preço que andou agora não muda o da
@@ -367,6 +370,8 @@ export function advanceWith(
   // das planejadas e da conta do ouro, que já contam com o saque (`recallStranded`).
   settleCartographer(draft, draft.lastProcessedAt, events);
   announceRaids(draft, draft.lastProcessedAt, events);
+  // E para o Mestre à porta com a vaga já aberta, que uma versão anterior deixava esperar (M-1).
+  settleMasterArrivals(draft, draft.lastProcessedAt, events);
   settleTavern(draft, draft.lastProcessedAt, events);
   expireExpeditionUnlocks(draft, draft.lastProcessedAt);
   recallStranded(draft, draft.lastProcessedAt, events);
