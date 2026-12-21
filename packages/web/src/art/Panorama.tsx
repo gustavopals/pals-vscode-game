@@ -2,6 +2,7 @@ import './panorama/panorama.css';
 
 import { Component } from 'preact';
 
+import { gradients } from './panorama/gradients';
 import { FALL_HEIGHT } from './panorama/nature';
 import { drawScene, panoramaKey } from './panorama/scene';
 import type { PanoramaProps, Scene } from './panorama/types';
@@ -29,33 +30,6 @@ const VIEW_BOX = {
   full: `0 76 1200 ${FALL_HEIGHT.full}`,
   low: `0 104 1200 ${FALL_HEIGHT.low}`,
 } as const;
-
-const stops = (...list: readonly (readonly [number, string, number])[]) =>
-  list
-    .map(
-      ([at, tint, opacity]) => `<stop offset="${at}" class="${tint}" stop-opacity="${opacity}"/>`,
-    )
-    .join('');
-
-function gradients(size: PanoramaProps['size']): string {
-  const down = (id: string, body: string) =>
-    `<linearGradient id="pan-${size}-${id}" x1="0" y1="0" x2="0" y2="1">${body}</linearGradient>`;
-  const round = (id: string, body: string) =>
-    `<radialGradient id="pan-${size}-${id}">${body}</radialGradient>`;
-  return [
-    '<defs>',
-    down('s', stops([0, 'st-sky1', 1], [0.6, 'st-sky2', 1], [1, 'st-sky3', 1])),
-    down('r', stops([0, 'st-dread1', 0.4], [0.35, 'st-dread1', 0.3], [0.62, 'st-dread2', 0.6])),
-    round('g', stops([0, 'st-orb', 0.8], [0.2, 'st-orb', 0.34], [0.5, 'st-orb', 0.1], [1, 'st-orb', 0])), // prettier-ignore
-    round('f', stops([0, 'st-lamp', 0.85], [0.35, 'st-fire', 0.34], [1, 'st-fire', 0])),
-    down('h', stops([0, 'st-haze', 0], [1, 'st-haze', 0.75])),
-    down('w', stops([0, 'st-water1', 1], [1, 'st-water2', 1])),
-    down('k', stops([0, 'st-smoke', 0], [1, 'st-smoke', 0.62])),
-    down('b', stops([0, 'st-soot', 0], [1, 'st-soot', 0.8])),
-    down('v', stops([0, 'st-verge', 0], [1, 'st-verge', 0.55])),
-    '</defs>',
-  ].join('');
-}
 
 /**
  * O panorama do feudo (roadmap da v0.6, §5.4; V6B-T2). Enfeite para quem lê com a tela: o que ele
@@ -85,7 +59,7 @@ export class Panorama extends Component<PanoramaProps> {
     );
     return (
       <div class={`art pan pan-${size} pan-${season} pan-${hour} pan-${mood}`} aria-hidden="true">
-        {sheet('sky', gradients(size) + scene.sky)}
+        {sheet('sky', gradients(`pan-${size}`) + scene.sky)}
         {sheet('clouds', scene.clouds)}
         {sheet('land', scene.land)}
         {sheet('live', scene.live)}

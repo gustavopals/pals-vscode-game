@@ -25,6 +25,19 @@ export default defineConfig(({ mode }) => {
     plugins: [preact(), devContentSecurityPolicy()],
     server: { port: 5173, strictPort: true, proxy },
     preview: { port: Number(process.env.E2E_WEB_PORT ?? 4173), strictPort: true, proxy },
-    build: { outDir: 'dist', emptyOutDir: true, sourcemap: false },
+    build: {
+      outDir: 'dist',
+      emptyOutDir: true,
+      sourcemap: false,
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            // O panorama e as cenas das cartas dividem as mesmas tintas e casas: em um pedaço só, elas
+            // comprimem juntas e a aba do Conselho reaproveita o que o Feudo já baixou.
+            groups: [{ name: 'panorama', test: /\/art\/(panorama\/|scenes\/(kit|draw)\.)/ }],
+          },
+        },
+      },
+    },
   };
 });

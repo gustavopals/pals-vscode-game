@@ -49,7 +49,7 @@ async function shots(page: Page, name: string): Promise<void> {
 }
 
 const panorama = (page: Page) => page.getByTestId('panorama');
-const scene = (page: Page) => page.locator('.editor-content .pan');
+const scene = (page: Page) => page.locator('.editor-content .panorama .pan');
 const toggle = (page: Page) => page.getByRole('button', { name: 'Panorama do feudo' });
 
 /** Abre uma aba pelo endereço, tentando de novo enquanto o app ainda corrige o endereço. */

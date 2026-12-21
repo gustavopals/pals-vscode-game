@@ -106,6 +106,7 @@ function Ongoing(props: {
   disabled: boolean;
   busy: ReadonlySet<string>;
   actions: Actions;
+  season: ViewState['calendar']['season'];
 }) {
   const { expedition, elapsed } = props;
   const ends = stretchEnds(expedition, elapsed);
@@ -136,6 +137,7 @@ function Ongoing(props: {
         readOnly={props.disabled}
         choosing={props.busy.has(`path:${expedition.id}`)}
         actions={props.actions}
+        season={props.season}
       />
     </li>
   );
@@ -365,6 +367,7 @@ export function ExpeditionsPanel(props: {
               disabled={props.disabled}
               busy={props.busy}
               actions={props.actions}
+              season={view.calendar.season}
             />
           ))}
         </ul>

@@ -1,3 +1,6 @@
+import { CardCorners, CardScene, CardSeal } from '../art/CardScene';
+import { WithoutArt } from '../art/Portrait';
+import type { PanoramaSeason } from '../art/panorama/types';
 import type { Actions } from './actions';
 import { Icon } from './shared';
 import {
@@ -72,6 +75,9 @@ function Option(props: { card: Card; option: CouncilOption; disabled: boolean; a
  * Cada botão manda a resposta pelo comando `lords.answerCard`, o mesmo da árvore e da paleta.
  * Enquanto a resposta não volta (`answering`), sem ligação (`readOnly`) e depois que o prazo
  * acabou no relógio desta página, os botões ficam desabilitados, e a carta diz por quê.
+ *
+ * A moldura, o lacre e a cena do tema (V6B-T5) são enfeite e somem no modo discreto; as opções
+ * ficam sempre fora deles, na largura toda da folha.
  */
 export function CouncilCard(props: {
   card: Card;
@@ -81,6 +87,8 @@ export function CouncilCard(props: {
   /** A resposta desta carta está a caminho do servidor. */
   answering: boolean;
   actions: Actions;
+  /** A estação do feudo, que a cena da carta acompanha. */
+  season?: PanoramaSeason;
 }) {
   const { card, elapsed } = props;
   const overdue = cardOverdue(card, elapsed);
@@ -88,24 +96,34 @@ export function CouncilCard(props: {
   const title = elementId(card.instanceId, 'title');
   return (
     <article class="council-card" aria-labelledby={title} aria-busy={props.answering}>
-      <p class="card-kicker">
-        <span>
-          <Icon name="mail" /> Carta do Conselho
-        </span>
-        <span class={soon || overdue ? 'card-deadline warning' : 'card-deadline'}>
-          <Icon name={soon || overdue ? 'warning' : 'watch'} />{' '}
-          {capitalize(cardDeadline(card, elapsed))}
-        </span>
-      </p>
-      <h3 id={title} class="card-title">
-        {card.title}
-      </h3>
-      {card.followsFrom === null ? null : (
-        <p class="card-follows muted">
-          <Icon name="history" /> {card.followsFrom.text}
-        </p>
-      )}
-      <p class="card-text">{card.text}</p>
+      <CardCorners />
+      <div class="card-lead">
+        <CardScene theme={card.theme} season={props.season} />
+        <div class="card-words">
+          <p class="card-kicker">
+            <CardSeal />
+            <span>
+              <WithoutArt>
+                <Icon name="mail" />{' '}
+              </WithoutArt>
+              Carta do Conselho
+            </span>
+            <span class={soon || overdue ? 'card-deadline warning' : 'card-deadline'}>
+              <Icon name={soon || overdue ? 'warning' : 'watch'} />{' '}
+              {capitalize(cardDeadline(card, elapsed))}
+            </span>
+          </p>
+          <h3 id={title} class="card-title">
+            {card.title}
+          </h3>
+          {card.followsFrom === null ? null : (
+            <p class="card-follows muted">
+              <Icon name="history" /> {card.followsFrom.text}
+            </p>
+          )}
+          <p class="card-text">{card.text}</p>
+        </div>
+      </div>
       <ul class="card-options" aria-label={`Opções de ${card.title}`}>
         {card.options.map((option) => (
           <Option
