@@ -1,6 +1,6 @@
 # Roadmap da v0.6 — "Histórias que voltam"
 
-> **Versão 0.1 do plano** (2026-12-21), sobre o `main` `7c1d3e08`: v0.5.0 publicada, estado
+> **Versão 0.2 do plano** (2026-12-21, depois da revisão independente do Codex), sobre o `main` `7c1d3e08`: v0.5.0 publicada, estado
 > **46**, protocolo **4**. **Só o que está em "Já decidido" (§3) está aprovado**; o autor responde
 > à §4. "Proposta" marca regra, nome ou número que ainda não existe. Insumos em
 > [planejamento-v0.6](planejamento-v0.6/): dois levantamentos técnicos, três desenhos, a direção
@@ -54,10 +54,10 @@ A Renome ─► B Rosto do feudo ─► C Memória ─► D Laços ─► E Acad
 
 | Fase | O que entrega | Estado | Tam. |
 | --- | --- | --- | --- |
-| **A. Renome** | Pontuação do ano ao vivo, copiar resultado, Cartógrafo, postos com nome, Oferenda; brasão do feudo e selos dos Feitos | 47 | G |
+| **A. Renome** | Pontuação do ano ao vivo, copiar resultado, Cartógrafo, postos com nome, Oferenda; base visual, brasão do feudo e selos dos Feitos | 47 | G |
 | **B. Rosto do feudo** | Panorama vivo, mapa ilustrado, retratos dos heróis, cartas com cena | — | G |
 | **C. Memória** | Ecos (primeiro lote), rival com nome, Promessa do Ano, volta curta que conta algo | 48 | G |
-| **D. Laços** | Laços e rixas entre heróis, segundo lote de Ecos, o ano em quatro quadros | 49 | M |
+| **D. Laços** | Laços e rixas entre heróis, segundo lote de Ecos, o ano em quatro quadros | 49 | G |
 | **E. Academia** | Edifício, pesquisas de verão e inverno, agendamento | 50 | G |
 | **F. Ano completo** | Pesquisas de primavera e outono, Tradição, Feitos de longo prazo, cena do Cerco | 51 | G |
 | **G. Fechamento** | Bots, matriz, medição de anos longos, revisão de risco, documentos, 0.6.0 | — | M |
@@ -86,7 +86,7 @@ Vale a regra da D-1 da v0.5, se o autor a mantiver: **sem resposta, vale a recom
 | E-3 | O estilo da maquete é o do jogo? | Sim: vetor em camadas, luz única, arco. A pintura por IA fica só na página de apresentação. |
 | E-4 | Movimento leve no panorama (muda o GDD §13.7, que diz zero por padrão)? | Sim, só ali, desligável, nenhum no discreto nem com movimento reduzido. |
 | E-5 | O modo discreto esconde toda a arte? | Sim; hoje ele não muda as abas. |
-| E-6 | Pontos de expedição. Cada uma vale 5 e a Patrulha é curta: 36 dão 180, mais que os 100 da Vitória. | Só as 12 primeiras do ano pontuam. Vale também para o ranking, por isso entra no fim de semana (§5.3). |
+| E-6 | Pontos de expedição. Cada uma vale 5 e a Patrulha é curta: 36 dão 180, mais que os 100 da Vitória (com o Feito Primeiro Inverno, 125). | Só as 12 primeiras do ano pontuam. A Crônica continua dizendo quantas foram. Entra pelo ano de regra (§5.3). |
 | E-7 | Cartógrafo e Feitos novos dão pontos? | **Não.** Só os seis atuais pontuam; os novos são coleção e Crônica. Evita inflar pontuação, Legado e ranking. |
 | E-8 | Quantos Feitos? O GDD anuncia 30 e só define **10**, seis já no jogo. | 18: os dez do GDD e oito novos ([relatório 4](planejamento-v0.6/4-desenho-academia-feitos.md)). |
 | E-9 | Oferenda: bênçãos da Semente (comida ×11/10), da Estrada (soldo −20%) e da Vigília (+5 de moral no Cerco). | Aprovar para medir. Reduzir a que subir a Vitória em mais de 5 pontos percentuais. |
@@ -96,7 +96,7 @@ Vale a regra da D-1 da v0.5, se o autor a mantiver: **sem resposta, vale a recom
 | E-13 | O rival muda a Horda ou é só história? | Só história nesta versão; temperamento depois de medir. |
 | E-14 | Laços têm efeito? | Pequeno e visível, no máximo um por herói. |
 | E-15 | Cartas de história têm prazo? | Não expiram, e não ocupam as duas vagas da mesa. |
-| E-16 | Academia: onde abre? No Salão 6 do GDD, 0 de 50 Regulares chegam lá no Ano 1 do 3×. | Salão 3, três níveis. |
+| E-16 | Academia: onde abre? No Salão 6 do GDD, 0 de 50 Regulares chegam lá no Ano 1 do 3×. | Salão 3. Níveis 1 e 2 na Fase E; o 3 só na F, quando tiver função. |
 | E-17 | Quanto dura uma pesquisa? | Um ano; o Nv3 guarda uma Tradição, que passa de ano. |
 | E-18 | O GDD multiplica o Legado pela dificuldade e o jogo não. | Corrigir o GDD agora. |
 | E-19 | O mistério do Sino Submerso (várias pistas, três finais). | v0.7: é o melhor motivo para o dia 20 e o mais caro. |
@@ -107,11 +107,11 @@ Vale a regra da D-1 da v0.5, se o autor a mantiver: **sem resposta, vale a recom
 
 | Versão | Forma nova (nomes propostos) |
 | --- | --- |
-| 47 | `map.outposts[].name`; `offering: { year, blessingId } \| null` e a bênção do ano anterior. Feitos da casa em `stats`, já aberto. |
-| 48 | Marcadores de escolha com o ano; `horde.warlord`; `promise`. |
-| 49 | `guild.bonds`. |
-| 50 | `buildings.academy`; `research`. |
-| 51 | Tradição e contadores dos Feitos de vários anos. |
+| 47 | `rules: { renown: ano }` (§5.3); `map.outposts[].name`; `offering: { year, blessingId, activeFromMs, previousId } \| null`; em `stats`, com prefixo que a virada **não** apaga: recorde de Renome da partida (nasce do último ano fechado), Feitos da casa e sequências. |
+| 48 | `rules.memory`; escolhas marcadas `{ id, year }` (hoje `council.flags` só guarda `true`); fila limitada de cartas de história com identidade, consumo e ordem fixa; `horde.warlord`; `promise`. |
+| 49 | `guild.bonds`. Os quadros do ano **não** vão no estado: saem em evento de fim de estação, só com dado público. |
+| 50 | `rules.academy`; `buildings.academy`; `research` com ativa, agendada e em vigor. |
+| 51 | Tradição e sequências dos Feitos de vários anos. |
 
 Cada passo segue a receita do README do motor: não importa `content`, não sorteia, não emite.
 
@@ -121,22 +121,41 @@ Cada passo segue a receita do README do motor: não importa `content`, não sort
   (subiria o protocolo): sai em campo próprio da visão, como os Votos.
 - **Uma conta só.** `endYear` e a visão usam a mesma função pura de pontuação, com teste de
   paridade. A visão nunca soma um Feito que o jogador ainda não pode saber: 25 pontos a mais
-  denunciam o segredo, mesmo sem o nome.
+  denunciam o segredo, mesmo sem o nome. A paridade é sobre o **mesmo estado antes do fecho**:
+  recrutas e Mestres que chegam no instante da virada entram antes de `endYear`.
+- **Feito tem contrato.** Cada um diz se é do ano ou da casa, o gatilho, a chave e o que fazer com
+  partida migrada. Os seis que pontuam ficam numa lista própria, usada por `endYear` e pelo
+  ranking; os demais saem em evento próprio, sem mexer no CSV nem no schema estrito de `yearEnded`.
+- **Recibo antigo** não tem os campos novos: toda adição à visão tolera ausência, com teste de
+  reenvio de ordem gravada antes da migração.
 - **Modificador entra como fração antes do piso da taxa**, nunca sobre ganho já arredondado, e
   toda fonte nova (Oferenda, pesquisa) prova `advanceTo(t2)` ≡ `advanceTo(t1)` + `advanceTo(t2)`.
 - **Sorteio** só em evento marcado, em fluxo próprio. O rosto do herói sai da semente e do
   identificador, calculado na visão, sem sorteio nem estado.
 - **Decisões espaçadas.** Votos na virada, Promessa na primavera, Oferenda depois dos Votos,
-  Academia ao longo do ano. Nunca duas novas na mesma visita sem o jogador procurar.
+  Academia ao longo do ano. Depois de uma ausência longa, **no máximo dois pedidos por visita**,
+  nesta ordem: o que expira, história, o resto; os outros ficam na sua aba, sem alerta.
 - **Texto livre** (nome de posto): 1 a 24 caracteres, letras, números, espaço, hífen e apóstrofo;
-  sem controle nem marca de direção; escapado no Markdown da Crônica.
+  sem controle nem marca de direção; escapado no Markdown da Crônica. O evento guarda a
+  **referência** ao posto, não o nome dentro da frase: a Crônica do dono mostra o nome, a de
+  terceiros mostra o terreno, inclusive nos Ecos que citam postos.
 
-### 5.3 Justiça na Temporada
+### 5.3 Regra nova vale a partir de um ano
 
-Quem entra até terça fecha o Ano 1 (56 h) até sexta às 08:00. Regra que muda pontuação ou força
-é publicada **entre sábado e domingo às 23:00 de Brasília**, com o job horário já rodado: nenhuma
-prova em disputa muda no meio, sem versão de regra por Temporada. Falhou a janela, espera a
-seguinte. Fase só visual (B) publica qualquer dia.
+A janela de fim de semana sozinha não basta: o job horário tem orçamento, pula partida travada e
+pode falhar, e uma partida atrasada fecharia o Ano 1 depois do deploy com outra conta. O ranking lê
+a pontuação gravada, e o Legado já teria sido creditado. Por isso:
+
+- Toda regra que muda **pontuação, força ou o sorteio do Conselho** olha `rules.<fase>`, o primeiro
+  ano em que ela vale. Partida nova: 1. Partida migrada: **o ano seguinte** ao corrente.
+- Ninguém muda de regra no meio do ano, na Temporada ou no feudo pessoal. Resultado já gravado
+  nunca é recalculado.
+- Publicação dessas fases **de quarta a domingo às 20:00 de Brasília**, com a entrada da Temporada
+  já encerrada: toda a semana corrente termina na regra velha e a seguinte começa toda na nova.
+  Se a CI atrasar e passar disso, espera a quarta.
+- Teste obrigatório: dois participantes da mesma Temporada atravessam o deploy, um fechado antes e
+  outro atrasado, e recebem a mesma conta.
+- Fase só visual publica em qualquer dia.
 
 ### 5.4 Arte no app
 
@@ -159,30 +178,30 @@ recusa legível, evento na Crônica, explicação na visão e teste.
 
 | Tarefa | Entrega | Arquivos principais | Testes | Pronto quando |
 | --- | --- | --- | --- | --- |
-| **V6A-T1** Conta do ano (M) | Função pura compartilhada; teto de expedições (E-6); `yearProgress` na visão com parcelas e um próximo Feito. Linha em Hoje: "Renome do Ano 2: 87. O ano passado fechou em 214"; parcelas recolhidas no Reino; recorde pessoal. Diz "até aqui", nunca "se fechasse hoje". | `engine/{yearEnd,yearStats,view}.ts`, `content/{balance,feats}.ts`, `protocol/view.ts`, `web` Hoje e Reino | paridade com `endYear`, visão igual quando só o oculto difere, `yearEnd`, `vows` | A conta ao vivo no último instante é a do fecho. |
-| **V6A-T2** Copiar resultado (M) | Texto com pontos, Cerco, Feitos, Votos e link com semente, ritmo, dificuldade e cenário; quem recebe confirma, com aviso de que aceitar arquiva o feudo atual. Na Temporada, sem semente antes do fecho. | `web` `YearChronicle`, `router`, `Welcome`, paleta; `leaderboard` se faltar dado | `router`, `season`, e2e `19-semente`, `22-temporada` | O link abre a mesma prova; trocar de feudo não mistura os dados. |
-| **V6A-T3** Feitos à vista (M) | Cartógrafo (raio 3, 37 hexágonos, uma vez por partida), Celeiro Cheio, Senhor Amado, Rei de Ferro, Palavra Dada, Nenhum Passo Atrás, Por Um Fio, Das Cinzas. Progresso, até três em destaque, aviso na hora. Zero ponto (E-7). | `content/feats.ts`, `engine/{yearEnd,yearStats,moraleTurn}.ts`, `mapView` | `yearEnd`, `hexmap`, ranking conta só os seis, `landing/page` | "Terras conhecidas: 14 de 37" no Mapa e o Feito sai no momento certo. |
-| **V6A-T4** Estado 47 e postos com nome (M) | Passo 46→47; ordem `nameOutpost`, três sugestões ou texto; nome no mapa, risco, dano e reparo; terceiros veem o terreno. | `migrations/v47.ts`, `outposts*`, `chronicle.ts` do servidor | `fixtures`, `migrations`, injeção de Markdown, Crônica de terceiro | Crônica antiga não muda. |
-| **V6A-T5** Oferenda (G) | Três bênçãos, custo por nível do Salão, ano conferido na ordem, uma por ano, sem repetir a anterior, vale na próxima virada de dia. | novos `offerings.ts`, `offeringOrders.ts`; `economy`, `advance`, `battle`, Mapa | divisão exata, virada, ordem preparada no ano velho, duas abas | Nenhuma das três domina nas três dificuldades. |
-| **V6A-T6** Brasão e selos (M) | Gerador de brasão a partir do nome e da semente (sem revelar a semente da Temporada); selo de cada Feito, em metal ou a seco; tudo some no discreto. | `web` novos `art/`, Reino, Crônica, cabeçalho | `theme`, `bundle`, capturas nos três temas e 390 px | Dois feudos têm brasões diferentes. |
-| **V6A-T7** Fechamento da v0.5 (P) | CHANGELOG da 0.5.0 com data e SHA; `CLAUDE.md`, considerando o PR #10. | documentos | formato | Nada diz "em andamento" sobre a v0.5. |
+| **V6A-T0** Preparo (P) | CHANGELOG da 0.5.0 com data e SHA; `CLAUDE.md` atual, considerando o PR #10; medição inicial da §7; o job de deploy tenta de outra máquina quando a primeira não alcança o servidor (aconteceu em 14 e 21/12). | `ci.yml`, documentos, `deploy/analytics` | deploy de ensaio | Nada diz "em andamento" sobre a v0.5, e há linha de base para comparar. |
+| **V6A-T1** Conta do ano e estado 47 (G) | Função pura compartilhada; teto de expedições (E-6); `yearProgress` na visão com parcelas e um próximo Feito. Linha em Hoje: "Renome do Ano 2: 87. O ano passado fechou em 214"; parcelas recolhidas no Reino; recorde da partida. Passo 46→47 com toda a forma da fase. Diz "até aqui", nunca "se fechasse hoje". | `engine/{yearEnd,yearStats,view,types}.ts`, `content/{balance,feats}.ts`, `protocol/view.ts`, `web/tabs/{Today,Kingdom}.tsx` | paridade, 11/12/13 envios, visão igual quando só o oculto difere, golden da visão, `contentHash`, `view`, `protocol`, `tabs`, `vows`, e2e | A conta ao vivo no último instante é a do fecho. |
+| **V6A-T2** Copiar resultado (M) | Texto com pontos, Cerco, Feitos, Votos e link com semente, ritmo, dificuldade e cenário; quem recebe confirma, com aviso de que aceitar arquiva o feudo atual. Na Temporada, sem semente antes do fecho; depois dele, a do resumo da Temporada, porque a visão nunca a traz. | `web` `YearChronicle`, `router`, `Welcome`, paleta; `leaderboard` se faltar dado | `router`, `season`, e2e `19-semente`, `22-temporada` | O link abre a mesma prova; trocar de feudo não mistura os dados. |
+| **V6A-T3** Feitos à vista (G, em dois commits) | Primeiro os quatro do GDD: Cartógrafo (raio 3, 37 hexágonos, uma vez por partida), Celeiro Cheio, Senhor Amado, Rei de Ferro. Depois: Palavra Dada, Nenhum Passo Atrás, Por Um Fio, Das Cinzas. Progresso, até três em destaque, aviso na hora. Zero ponto (E-7). | `content/feats.ts`, `engine/{yearEnd,yearStats,moraleTurn}.ts`, `mapView` | `yearEnd`, `hexmap`, ranking conta só os seis, `landing/page` | "Terras conhecidas: 14 de 37" no Mapa e o Feito sai no momento certo. |
+| **V6A-T4** Postos com nome (M) | Ordem `nameOutpost`, três sugestões ou texto; nome no mapa, risco, dano e reparo; terceiros veem o terreno. | `engine/outposts*`, `server/games/chronicle.ts`, Mapa | injeção de Markdown, Crônica de terceiro | Crônica antiga não muda. |
+| **V6A-T5** Oferenda (G) | Três bênçãos, custo por nível do Salão, ano conferido na ordem, uma por ano, sem repetir a anterior, vale na próxima virada de dia. Recusa a compra que não teria um dia útil até a virada do ano. | novos `offerings.ts`, `offeringOrders.ts`; `economy`, `advance`, `battle`, Mapa | divisão exata, virada, ordem preparada no ano velho, duas abas | Medida com bot que oferece, em cada bênção contra nenhuma: nenhuma domina nas três dificuldades (E-9). |
+| **V6A-T6** Base visual, brasão e selos (G) | Variáveis de cor nos três temas, molde do arco, chave de movimento e modo discreto sem arte. Brasão **calculado no servidor** a partir do nome e da semente e enviado já como peças, para não revelar a semente da Temporada; selo de cada Feito, em metal ou a seco; tudo some no discreto. | `web` novos `art/`, Reino, Crônica, cabeçalho | `theme`, `bundle`, capturas nos três temas e 390 px | Dois feudos têm brasões diferentes. |
 
 ### Fase B — Rosto do feudo (sem estado)
 
 | Tarefa | Entrega | Testes e aceite |
 | --- | --- | --- |
-| **V6B-T1** Base da arte (M) | Variáveis de cor nos três temas, molde do arco, luz por hora, chave de movimento, discreto. Confirmar se a visão informa o nível de todo edifício, inclusive no máximo; se não, acrescentar. | contraste, CSP sem `style`, peso por aba |
+| **V6B-T1** Contrato da arte (M) | Campos que faltam na visão: nível de **todo** edifício (hoje obra no máximo ou em andamento fica fora de `available`), classe e traços por id, aparência fixa do herói, tema público da carta, sem id que entregue a história. Luz por hora. | tolera ausência; tema não denuncia carta futura; contraste, CSP, peso por aba |
 | **V6B-T2** Panorama (G) | Quatro estações, quatro horas, paz, fome e Cerco, portes pelo nível real dos edifícios, postos e danos à vista; recolhível e lembrado; versão baixa em Hoje. | não refaz no tique; capturas das combinações principais |
 | **V6B-T3** Mapa ilustrado (M) | Explorado é pintado, avistado é traço, desconhecido é névoa; posto, dano e equipe a caminho. | névoa: o desenho não revela mais que a visão; teclado intacto; e2e `20`, `21` |
 | **V6B-T4** Retratos (M) | Peças por classe, traço, ferimento e aparência definida no servidor; sem deduzir gênero pelo nome. | mesmo herói, mesmo rosto em qualquer navegador |
-| **V6B-T5** Cartas com cena (M) | Moldura, lacre e oito cenas por tema, carregadas sob demanda; miniaturas das obras. | carta sem tema cai na moldura simples; 390 px |
+| **V6B-T5** Cartas com cena (M) | Moldura, lacre e oito cenas ao todo, uma por tema (não por carta), carregadas sob demanda; miniaturas das obras. | carta sem tema cai na moldura simples; 390 px |
 | **V6B-T6** Página de apresentação (P) | Capturas e textos refeitos. | `page`, smoke |
 
 ### Fase C — Memória (estado 48)
 
 | Tarefa | Entrega | Testes e aceite |
 | --- | --- | --- |
-| **V6C-T1** Motor dos Ecos (M) | Escolha marcada com o ano; requisito "anos desde a escolha"; carta de história sem prazo, fora das duas vagas. | névoa dos marcadores; replay; partida migrada sem marcador não quebra |
+| **V6C-T1** Motor dos Ecos (G) | Escolha marcada com o ano; eco usado uma vez; escolha anterior à migração não vira eco; requisito "anos desde a escolha"; carta de história sem prazo, fora das duas vagas. | névoa dos marcadores; replay; partida migrada sem marcador não quebra |
 | **V6C-T2** Ecos, lote 1 (M) | 12 cartas que citam uma decisão antiga e mudam conforme ela; aviso de que o conselho vai lembrar, sem dizer como. O eco nunca castiga de surpresa. | cobertura do Conselho; leitura do autor (D-30) |
 | **V6C-T3** O rival (M) | O Senhor da Guerra ganha nome, brasão e fala; se vence ou escapa, volta citando o último Cerco; se cai, vem sucessor. Só história (E-13). | números do Cerco idênticos aos de antes |
 | **V6C-T4** Promessa do Ano (M) | Na primavera, uma de três ambições; progresso no Renome; cumprida, dá título e frase na Crônica. Não cumprir não custa nada. | não confunde com Votos nem Feitos na tela |
@@ -194,14 +213,14 @@ recusa legível, evento na Crônica, explicação na visão e teste.
 | --- | --- | --- |
 | **V6D-T1** Laços e rixas (G) | Jornadas juntas somam convivência; em marcos, o jogador reconcilia, separa ou deixa disputar; efeito pequeno, um por herói. Ausência nunca desfaz laço. | divisão exata, herói que parte ou morre, previsão não revela marco |
 | **V6D-T2** Ecos, lote 2 (M) | Mais 12, incluindo os que citam herói, laço, posto pelo nome e rival. | cobertura |
-| **V6D-T3** O ano em quatro quadros (M) | O feudo no fim de cada estação, na Crônica do Ano. O retrato de cada estação precisa ser gravado; anos já fechados mostram só o inverno. | tamanho do dado gravado |
+| **V6D-T3** O ano em quatro quadros (M) | O feudo no fim de cada estação, na Crônica do Ano. Evento de fim de estação grava só o que já era público; ano anterior à fase fica em texto. | tamanho do dado gravado |
 
 ### Fase E — Academia, primeiras lições (estado 50)
 
 | Tarefa | Entrega | Testes e aceite |
 | --- | --- | --- |
-| **V6E-T1** Edifício (M) | Salão 3, três níveis, pelo caminho da Capela. | `migrations`, `fixtures`, planejadas |
-| **V6E-T2** Pesquisa (G) | Uma por estação entre três, 6 h de jogo, fila própria, próxima agendável, vale até a estação voltar. | viradas, exclusão, replay, `nextPollMs` |
+| **V6E-T1** Edifício (M) | Salão 3, níveis 1 e 2, pelo caminho da Capela. | `migrations`, `fixtures`, planejadas |
+| **V6E-T2** Pesquisa (G) | Uma por estação entre três; 6 h de jogo, 4 h no Nv2; vaga própria; a próxima pode ser agendada; cancelar em curso devolve 80%; conclui mesmo se a estação virar; vale até a mesma estação voltar. | viradas, exclusão, replay, `nextPollMs` |
 | **V6E-T3** Verão e inverno (G) | Seis pesquisas sem comida nem combate. A tela diz o que mudou ("+210 de madeira nesta estação"). | divisão exata com Oferenda, relíquia e posto juntos |
 
 ### Fase F — Ano completo (estado 51)
@@ -214,10 +233,10 @@ recusa legível, evento na Crônica, explicação na visão e teste.
 
 ### Fase G — Fechamento
 
-- **V6G-T1** Bots de todos os perfis usam Oferenda, Promessa e Academia, e mais de dois exploram;
-  matriz remedida; **rodada nova de nove anos no 3×**, que hoje não existe (a matriz para no Ano 3).
-- **V6G-T2** Revisão independente do risco, **antes** da publicação de A, C, D e E, não só no fim.
-- **V6G-T3** GDD, arquitetura, READMEs, aceite, roteiro de 15 minutos, versão 0.6.0. Tag do autor.
+- **Em toda fase com regra (A, C, D, E, F), antes de publicar:** pelo menos um bot usa a mecânica
+  nova, experimento de cada opção contra nenhuma e revisão independente do risco.
+- **V6G-T1** Todos os perfis usam as mecânicas novas e mais de dois exploram; matriz remedida; **rodada nova de nove anos no 3×**, que hoje não existe (a matriz para no Ano 3).
+- **V6G-T2** GDD, arquitetura, READMEs, aceite, roteiro de 15 minutos, versão 0.6.0. Tag do autor.
 
 ## 7. Como saber se funcionou
 
@@ -225,7 +244,8 @@ Só com o que o servidor já guarda, sempre agregado, sem medição nova de pess
 
 | Medida | Hoje | Meta |
 | --- | --- | --- |
-| Cartas inéditas ou mudadas pela memória, dias 11 a 20, 3× (bot) | 10% | ≥ 30% |
+| Cartas inéditas ou com **decisão** mudada pela memória (texto trocado não conta), dias 11 a 20, 3× (bot) | 10% | ≥ 30% |
+| Ecos respondidos contra deixados na fila | não existe | a maioria respondida; fila parada é sinal de cansaço |
 | Contas com alguma ordem nos dias 1, 3, 7, 14 e 20 | medir antes da Fase A | subir |
 | Partidas que chegam aos Anos 2, 4 e 6 | medir antes da Fase A | subir |
 | Sessões por dia | medir antes da Fase A | **alerta**, não meta: se subir sem permanência, o jogo está cobrando presença |
@@ -243,9 +263,9 @@ jogando.
 | Texto demais para o autor ler | 24 Ecos em dois lotes; nada de texto novo sem leitura por amostra. |
 | Efeitos somados mudam conforme a hora em que se abre o jogo | Propriedade de divisão exata com todas as fontes juntas. |
 | Oferenda ou pesquisa vira resposta única | Medir cada opção contra nenhuma; refazer o trio dominante. |
-| Regra nova no meio da Temporada | Janela de fim de semana (§5.3). |
+| Regra nova no meio da Temporada | Ano de regra por partida e janela de quarta a domingo (§5.3). |
 | Desenho entrega segredo do mapa ou da Horda | A arte só lê a visão; teste de visão igual quando só o oculto difere. |
-| Arte trava no app por CSP ou estilo embutido | V6B-T1 antes de qualquer tela. |
+| Arte trava no app por CSP ou estilo embutido | Base visual na V6A-T6, antes de qualquer cena. |
 
 ## 9. Fora da v0.6
 
