@@ -347,6 +347,50 @@
   --vscode-pan-night-haze: #27406b;
   --vscode-pan-night-orb: #eef2ff;
   --vscode-pan-night-tint: #081c56;
+
+  /* A carta ilustrada do mapa (V6B-T3): o papel, a tinta, a névoa e a terra de cada lugar. */
+  --vscode-carta-veil: #1c1a2c;
+  --vscode-carta-veil-shade: #1f1a33;
+  --vscode-carta-sheet: #2b2724;
+  --vscode-carta-frame: #9c8052;
+  --vscode-carta-paper: #4b4439;
+  --vscode-carta-stain: #564d3f;
+  --vscode-carta-ink: #e2d2ae;
+  --vscode-carta-bank: #6d7482;
+  --vscode-carta-fog: #343943;
+  --vscode-carta-puff: #3f4551;
+  --vscode-carta-curl: #727a89;
+  --vscode-carta-halo: #17140f;
+  --vscode-carta-seal: #e5b547;
+  --vscode-carta-seal-rim: #2a1f12;
+  --vscode-carta-seal-ink: #2a1f12;
+  --vscode-carta-road: #f6e9c9;
+  --vscode-carta-road-edge: #2a1f16;
+  --vscode-carta-land-forest: #55703f;
+  --vscode-carta-land-hills: #8b7a52;
+  --vscode-carta-land-fields: #8d8447;
+  --vscode-carta-land-lake: #647c4c;
+  --vscode-carta-land-swamp: #4d6149;
+  --vscode-carta-land-ruins: #646b4c;
+  --vscode-carta-land-ironVein: #716459;
+  --vscode-carta-land-sanctuary: #6d8048;
+  --vscode-carta-pine: #386b4c;
+  --vscode-carta-leaf: #5d8c40;
+  --vscode-carta-moss: #8f9a3c;
+  --vscode-carta-scarp: #a8987d;
+  --vscode-carta-iron: #857b78;
+  --vscode-carta-ore: #d9793c;
+  --vscode-carta-water: #4687aa;
+  --vscode-carta-foam: #cfe6ee;
+  --vscode-carta-bog: #5f8f85;
+  --vscode-carta-reed: #a9b659;
+  --vscode-carta-sand: #b39d6b;
+  --vscode-carta-green: #8aa44a;
+  --vscode-carta-soil: #8a6644;
+  --vscode-carta-verge: #7e9b4a;
+  --vscode-carta-glow: #ffe08a;
+  --vscode-carta-horde: #3c3440;
+  --vscode-carta-hide: #a07d58;
 }
 
 :root[data-theme='light'] {
@@ -614,6 +658,50 @@
   --vscode-pan-night-haze: #27406b;
   --vscode-pan-night-orb: #eef2ff;
   --vscode-pan-night-tint: #081c56;
+
+  /* A carta ilustrada do mapa (V6B-T3): o papel, a tinta, a névoa e a terra de cada lugar. */
+  --vscode-carta-veil: #f6e8c8;
+  --vscode-carta-veil-shade: #4a3a4e;
+  --vscode-carta-sheet: #eadbb9;
+  --vscode-carta-frame: #8a6a43;
+  --vscode-carta-paper: #f8f0dc;
+  --vscode-carta-stain: #ecdcb8;
+  --vscode-carta-ink: #5b4630;
+  --vscode-carta-bank: #8f999f;
+  --vscode-carta-fog: #d5dadb;
+  --vscode-carta-puff: #ebeeed;
+  --vscode-carta-curl: #98a2a8;
+  --vscode-carta-halo: #fffaf0;
+  --vscode-carta-seal: #fff6dc;
+  --vscode-carta-seal-rim: #8a4b12;
+  --vscode-carta-seal-ink: #7a3d0c;
+  --vscode-carta-road: #3f2c1c;
+  --vscode-carta-road-edge: #fff8e6;
+  --vscode-carta-land-forest: #a8c07c;
+  --vscode-carta-land-hills: #d6cb93;
+  --vscode-carta-land-fields: #dfcf87;
+  --vscode-carta-land-lake: #bdd39a;
+  --vscode-carta-land-swamp: #a3b88c;
+  --vscode-carta-land-ruins: #a5ad7e;
+  --vscode-carta-land-ironVein: #cfbca0;
+  --vscode-carta-land-sanctuary: #c5d58e;
+  --vscode-carta-pine: #386b4c;
+  --vscode-carta-leaf: #5f9142;
+  --vscode-carta-moss: #a3a63f;
+  --vscode-carta-scarp: #b39c78;
+  --vscode-carta-iron: #8b807b;
+  --vscode-carta-ore: #c9642a;
+  --vscode-carta-water: #4b96bd;
+  --vscode-carta-foam: #e6f5fa;
+  --vscode-carta-bog: #5d948a;
+  --vscode-carta-reed: #6b7f33;
+  --vscode-carta-sand: #e3cf9d;
+  --vscode-carta-green: #9bb553;
+  --vscode-carta-soil: #a47a50;
+  --vscode-carta-verge: #6f8f3f;
+  --vscode-carta-glow: #ffe9a0;
+  --vscode-carta-horde: #43383f;
+  --vscode-carta-hide: #a37f58;
 }
 
 :root[data-theme='high-contrast'] {
@@ -881,6 +969,50 @@
   --vscode-pan-night-haze: #27406b;
   --vscode-pan-night-orb: #eef2ff;
   --vscode-pan-night-tint: #081c56;
+
+  /* A carta ilustrada do mapa (V6B-T3): o papel, a tinta, a névoa e a terra de cada lugar. */
+  --vscode-carta-veil: #000000;
+  --vscode-carta-veil-shade: #000000;
+  --vscode-carta-sheet: #000000;
+  --vscode-carta-frame: #ffffff;
+  --vscode-carta-paper: #000000;
+  --vscode-carta-stain: #1c1c1c;
+  --vscode-carta-ink: #ffffff;
+  --vscode-carta-bank: #6fc3df;
+  --vscode-carta-fog: #161b24;
+  --vscode-carta-puff: #232c3a;
+  --vscode-carta-curl: #6fc3df;
+  --vscode-carta-halo: #000000;
+  --vscode-carta-seal: #ffffff;
+  --vscode-carta-seal-rim: #000000;
+  --vscode-carta-seal-ink: #000000;
+  --vscode-carta-road: #ffffff;
+  --vscode-carta-road-edge: #000000;
+  --vscode-carta-land-forest: #26481f;
+  --vscode-carta-land-hills: #54421f;
+  --vscode-carta-land-fields: #565012;
+  --vscode-carta-land-lake: #2c4a26;
+  --vscode-carta-land-swamp: #1c3d30;
+  --vscode-carta-land-ruins: #453b2c;
+  --vscode-carta-land-ironVein: #3b332e;
+  --vscode-carta-land-sanctuary: #36501b;
+  --vscode-carta-pine: #3f8a5c;
+  --vscode-carta-leaf: #74b34c;
+  --vscode-carta-moss: #c0c452;
+  --vscode-carta-scarp: #cbb892;
+  --vscode-carta-iron: #aaa09c;
+  --vscode-carta-ore: #ff8f45;
+  --vscode-carta-water: #4ba5d6;
+  --vscode-carta-foam: #ffffff;
+  --vscode-carta-bog: #6fc0b2;
+  --vscode-carta-reed: #d3e070;
+  --vscode-carta-sand: #8c7545;
+  --vscode-carta-green: #8fc04a;
+  --vscode-carta-soil: #a8764a;
+  --vscode-carta-verge: #a8d060;
+  --vscode-carta-glow: #ffe08a;
+  --vscode-carta-horde: #6d5f70;
+  --vscode-carta-hide: #c99c6a;
 }
 
 /* Os retratos no alto contraste (V6B-T4): só o fundo escurece. */

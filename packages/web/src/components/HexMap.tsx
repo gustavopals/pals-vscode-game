@@ -1,11 +1,13 @@
 import { useLayoutEffect, useRef } from 'preact/hooks';
 
+import type { MapArtProps } from '../art/map/types';
 import {
   axialToPixel,
   defaultHexKey,
   HEX_DRAW_RADIUS,
   HEX_ICON_SIZE,
   HEX_OUTPOST_CREST_RADIUS,
+  HEX_SIZE,
   hexAccessibleLabel,
   hexActions,
   hexFog,
@@ -26,6 +28,8 @@ const ICON_HALF = HEX_ICON_SIZE / 2;
 const ACTION_DOT_OFFSET_X = 11;
 const ACTION_DOT_OFFSET_Y = -11;
 const ACTION_DOT_RADIUS = 3.5;
+/** Na carta, o contorno do posto corre por dentro da borda, sem cobrir o desenho. */
+const PAINTED_CREST_RADIUS = 28.2;
 
 function hexClasses(hex: MapHex, selected: boolean): string {
   const fog = hexFog(hex);
@@ -50,19 +54,30 @@ function hexClasses(hex: MapHex, selected: boolean): string {
   return classes.join(' ');
 }
 
+/** O desenho já baixado e o que ele mostra; sem ele, a grade usa os ícones. */
+export type MapPainting = {
+  readonly drawing: typeof import('../art/MapArt');
+  readonly scene: MapArtProps;
+};
+
 /**
  * Grade hexagonal em SVG (D-20, D-21): nenhuma regra de negócio nem estilo embutido (`style`).
  * Cores vêm só das classes e variáveis `--vscode-*` em `theme/themes.css`; ícones são Codicons.
+ * Com `painting`, a carta ilustrada vai por baixo e cada hexágono só guarda a área de toque, o nome
+ * e o contorno; sem ela (modo discreto, desenho ainda por baixar), ficam os ícones.
  * O teclado usa foco itinerante (um único `tabIndex={0}` no SVG inteiro) com setas e `Home`.
  */
 export function HexMap(props: {
   map: MapView;
   selectedKey: string | null;
   activeThreats?: ReadonlySet<string>;
+  painting?: MapPainting | null;
   onSelect: (key: string) => void;
   onActivate: (key: string) => void;
 }) {
   const { map, activeThreats } = props;
+  const painting = props.painting ?? null;
+  const painted = painting !== null;
   const svgRef = useRef<SVGSVGElement>(null);
   const moveFocus = useRef(false);
 
@@ -105,16 +120,19 @@ export function HexMap(props: {
 
   return (
     <div class="hex-map-stage">
-      <div class="hex-map-compass" aria-hidden="true">
-        <span class="codicon codicon-arrow-small-up" /> Norte
-      </div>
+      {painted ? null : (
+        <div class="hex-map-compass" aria-hidden="true">
+          <span class="codicon codicon-arrow-small-up" /> Norte
+        </div>
+      )}
       <svg
         ref={svgRef}
-        class="hex-map-svg"
+        class={painted ? 'hex-map-svg painted' : 'hex-map-svg'}
         viewBox={bounds.viewBox}
         role="group"
         aria-label="Mapa hexagonal do reino"
       >
+        {painting === null ? null : <painting.drawing.MapArt {...painting.scene} />}
         {map.hexes.map((hex) => {
           const key = hexKey(hex.q, hex.r);
           const selected = key === activeKey;
@@ -122,8 +140,8 @@ export function HexMap(props: {
           const terrain = hexTerrain(hex);
           const outpost = hexOutpost(hex);
           const center = axialToPixel(hex.q, hex.r);
-          const icon = hexIcon(hex, activeThreats);
-          const hasActions = isExploredHex(hex) && hexActions(hex).length > 0;
+          const icon = painted ? null : hexIcon(hex, activeThreats);
+          const hasActions = !painted && isExploredHex(hex) && hexActions(hex).length > 0;
           return (
             <g
               key={key}
@@ -147,11 +165,20 @@ export function HexMap(props: {
               }}
               onKeyDown={onKeyDown(hex)}
             >
-              <polygon class="hex-poly" points={hexPointsAttr(center, HEX_DRAW_RADIUS)} />
+              <polygon
+                class="hex-poly"
+                points={hexPointsAttr(
+                  center,
+                  painted && fog !== 'sighted' ? HEX_SIZE : HEX_DRAW_RADIUS,
+                )}
+              />
               {outpost === null ? null : (
                 <polygon
                   class={`hex-outpost-crest hex-outpost-crest-${outpost.status}`}
-                  points={hexPointsAttr(center, HEX_OUTPOST_CREST_RADIUS)}
+                  points={hexPointsAttr(
+                    center,
+                    painted ? PAINTED_CREST_RADIUS : HEX_OUTPOST_CREST_RADIUS,
+                  )}
                   data-outpost-mark={outpost.status}
                   aria-hidden="true"
                 />
@@ -184,6 +211,12 @@ export function HexMap(props: {
         })}
         {selectedCenter === null ? null : (
           <g class="hex-selection-layer" aria-hidden="true">
+            {painted ? (
+              <polygon
+                class="hex-selected-halo"
+                points={hexPointsAttr(selectedCenter, HEX_DRAW_RADIUS)}
+              />
+            ) : null}
             <polygon
               class="hex-selected-ring"
               points={hexPointsAttr(selectedCenter, HEX_DRAW_RADIUS)}

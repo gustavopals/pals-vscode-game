@@ -2520,6 +2520,11 @@ table.ranking tr.ranking-mine td:first-child {
   overflow-wrap: anywhere;
 }
 
+.map-journeys {
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+
 .map-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(260px, 1fr);

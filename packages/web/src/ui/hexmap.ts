@@ -96,7 +96,7 @@ export function hexFog(hex: MapHex): FogState {
 }
 
 export function hexTerrain(hex: MapHex): MapTerrain | null {
-  return 'terrain' in hex ? hex.terrain : null;
+  return 'fog' in hex ? hex.terrain : null;
 }
 
 export function isSightedHex(hex: MapHex): hex is SightedMapHex {
@@ -452,7 +452,7 @@ export type LegendTerrain = {
 export function visibleLegendTerrains(hexes: readonly MapHex[]): LegendTerrain[] {
   const seen = new Map<MapTerrain, string>();
   for (const hex of hexes) {
-    if ('terrain' in hex && !seen.has(hex.terrain)) {
+    if ('fog' in hex && !seen.has(hex.terrain)) {
       seen.set(hex.terrain, hex.terrainLabel);
     }
   }

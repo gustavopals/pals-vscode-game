@@ -1,0 +1,446 @@
+/*
+ * As tintas da carta ilustrada (V6B-T3). Vem com o desenho, sob demanda. Nenhuma cor nasce aqui: o
+ * papel, a névoa e a terra são as variáveis --vscode-carta-* de theme/themes.css, e o que o mapa e
+ * o panorama têm em comum (pedra, palha, telhado) usa os mesmos pigmentos --vscode-pan-*.
+ */
+
+.map-art {
+  --aged: 10%;
+}
+
+.map-art [class^='m-'] {
+  --paint: color-mix(in srgb, var(--pigment), var(--vscode-carta-veil) var(--aged));
+  fill: var(--paint);
+}
+
+/* A face na sombra e a face na luz. */
+.map-art .ts {
+  --paint: color-mix(in srgb, var(--pigment), var(--vscode-carta-veil-shade) 40%);
+}
+
+.map-art .tl {
+  --paint: color-mix(in srgb, var(--pigment), var(--vscode-pan-sun) 30%);
+}
+
+.map-art .ln {
+  fill: none;
+  stroke: var(--paint);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.map-art .dash {
+  stroke-dasharray: 0.5 5;
+}
+
+/* O papel, a tinta, a névoa e as marcas têm a cor exata do tema. */
+.map-art
+  :is(
+    .m-sheet,
+    .m-frame,
+    .m-paper,
+    .m-stain,
+    .m-ink,
+    .m-bank,
+    .m-fog,
+    .m-puff,
+    .m-curl,
+    .m-seal,
+    .m-seal-rim,
+    .m-seal-ink,
+    .m-road,
+    .m-road-edge
+  ) {
+  --aged: 0%;
+}
+
+.map-art .m-sketch {
+  fill: var(--vscode-carta-paper);
+  stroke: var(--vscode-carta-ink);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+
+.map-art .m-inked {
+  fill: var(--vscode-carta-ink);
+}
+
+.map-art .m-frame-fill {
+  --pigment: var(--vscode-carta-frame);
+}
+
+/* A beira da névoa: só aparece onde ela encosta no que se conhece. */
+.map-art .m-bank {
+  stroke: var(--vscode-carta-bank);
+  stroke-width: 2.4;
+}
+
+.m-cast {
+  --pigment: var(--vscode-art-shadow);
+}
+
+.m-paper {
+  --pigment: var(--vscode-carta-paper);
+}
+
+.m-sheet {
+  --pigment: var(--vscode-carta-sheet);
+}
+
+.m-frame {
+  --pigment: var(--vscode-carta-frame);
+}
+
+.m-stain {
+  --pigment: var(--vscode-carta-stain);
+}
+
+.m-ink {
+  --pigment: var(--vscode-carta-ink);
+}
+
+.m-bank {
+  --pigment: var(--vscode-carta-bank);
+}
+
+.m-fog {
+  --pigment: var(--vscode-carta-fog);
+}
+
+.m-puff {
+  --pigment: var(--vscode-carta-puff);
+}
+
+.m-curl {
+  --pigment: var(--vscode-carta-curl);
+}
+
+.m-seal {
+  --pigment: var(--vscode-carta-seal);
+}
+
+.m-seal-rim {
+  --pigment: var(--vscode-carta-seal-rim);
+}
+
+.m-seal-ink {
+  --pigment: var(--vscode-carta-seal-ink);
+}
+
+.m-road {
+  --pigment: var(--vscode-carta-road);
+}
+
+.m-road-edge {
+  --pigment: var(--vscode-carta-road-edge);
+}
+
+.m-land-forest {
+  --pigment: var(--vscode-carta-land-forest);
+}
+
+.m-land-hills {
+  --pigment: var(--vscode-carta-land-hills);
+}
+
+.m-land-fields {
+  --pigment: var(--vscode-carta-land-fields);
+}
+
+.m-land-lake {
+  --pigment: var(--vscode-carta-land-lake);
+}
+
+.m-land-swamp {
+  --pigment: var(--vscode-carta-land-swamp);
+}
+
+.m-land-ruins {
+  --pigment: var(--vscode-carta-land-ruins);
+}
+
+.m-land-ironVein {
+  --pigment: var(--vscode-carta-land-ironVein);
+}
+
+.m-land-sanctuary {
+  --pigment: var(--vscode-carta-land-sanctuary);
+}
+
+.m-pine {
+  --pigment: var(--vscode-carta-pine);
+}
+
+.m-leaf {
+  --pigment: var(--vscode-carta-leaf);
+}
+
+.m-moss {
+  --pigment: var(--vscode-carta-moss);
+}
+
+.m-scarp {
+  --pigment: var(--vscode-carta-scarp);
+}
+
+.m-iron {
+  --pigment: var(--vscode-carta-iron);
+}
+
+.m-ore {
+  --pigment: var(--vscode-carta-ore);
+}
+
+.m-water {
+  --pigment: var(--vscode-carta-water);
+}
+
+.m-foam {
+  --pigment: var(--vscode-carta-foam);
+}
+
+.m-bog {
+  --pigment: var(--vscode-carta-bog);
+}
+
+.m-reed {
+  --pigment: var(--vscode-carta-reed);
+}
+
+.m-sand {
+  --pigment: var(--vscode-carta-sand);
+}
+
+.m-green {
+  --pigment: var(--vscode-carta-green);
+}
+
+.m-soil {
+  --pigment: var(--vscode-carta-soil);
+}
+
+.m-verge {
+  --pigment: var(--vscode-carta-verge);
+}
+
+.m-glow {
+  --pigment: var(--vscode-carta-glow);
+}
+
+.m-horde {
+  --pigment: var(--vscode-carta-horde);
+}
+
+.m-hide {
+  --pigment: var(--vscode-carta-hide);
+}
+
+.m-stone {
+  --pigment: var(--vscode-pan-stone);
+}
+
+.m-plaster {
+  --pigment: var(--vscode-pan-plaster);
+}
+
+.m-wood {
+  --pigment: var(--vscode-pan-dark);
+}
+
+.m-timber {
+  --pigment: var(--vscode-pan-timber);
+}
+
+.m-thatch {
+  --pigment: var(--vscode-pan-thatch);
+}
+
+.m-red {
+  --pigment: var(--vscode-pan-red);
+}
+
+.m-blue {
+  --pigment: var(--vscode-pan-blue);
+}
+
+.m-slate {
+  --pigment: var(--vscode-pan-slate);
+}
+
+.m-straw {
+  --pigment: var(--vscode-pan-straw);
+}
+
+.m-cloth {
+  --pigment: var(--vscode-pan-cloth);
+}
+
+.m-gold {
+  --pigment: var(--vscode-pan-gold);
+}
+
+.m-fire {
+  --pigment: var(--vscode-pan-fire);
+}
+
+.m-smoke {
+  --pigment: var(--vscode-pan-smoke);
+}
+
+.m-soot {
+  --pigment: var(--vscode-pan-soot);
+}
+
+.m-snow {
+  --pigment: var(--vscode-pan-snow);
+}
+
+.m-ink-dark {
+  --pigment: var(--vscode-pan-ink);
+}
+
+.m-war {
+  --pigment: var(--vscode-pan-warpaint);
+}
+
+/* As bandeiras levam as cores do brasão do feudo. */
+.m-azure {
+  --pigment: var(--vscode-art-azure);
+}
+
+.m-gules {
+  --pigment: var(--vscode-art-gules);
+}
+
+.m-vert {
+  --pigment: var(--vscode-art-vert);
+}
+
+.m-sable {
+  --pigment: var(--vscode-art-sable);
+}
+
+.m-purpure {
+  --pigment: var(--vscode-art-purpure);
+}
+
+.m-argent {
+  --pigment: var(--vscode-art-silver-1);
+}
+
+/* --- Os hexágonos que recebem o toque e o foco, por cima da carta ---------------- */
+
+.painted .hex-cell .hex-poly {
+  fill: transparent;
+  stroke: var(--vscode-carta-ink);
+  stroke-width: 0.8;
+  stroke-opacity: 0.4;
+  stroke-dasharray: none;
+  pointer-events: all;
+}
+
+.painted .hex-fog-unknown .hex-poly {
+  stroke: var(--vscode-carta-curl);
+  stroke-opacity: 0.35;
+}
+
+/* O avistado tem borda tracejada: ainda não é terra firme no papel. */
+.painted .hex-fog-sighted .hex-poly {
+  stroke-dasharray: 3 2.6;
+  stroke-opacity: 0.7;
+}
+
+.painted .hex-cell:hover .hex-poly {
+  fill: var(--vscode-carta-seal);
+  fill-opacity: 0.16;
+  stroke: var(--vscode-map-hex-selected);
+  stroke-opacity: 1;
+  stroke-width: 2;
+}
+
+.painted .hex-outpost-crest {
+  fill: none;
+  stroke: var(--vscode-map-hex-selected);
+  stroke-width: 1.8;
+}
+
+.painted .hex-outpost-crest-building {
+  stroke-dasharray: 5 3;
+}
+
+.painted .hex-outpost-crest-damaged {
+  stroke: var(--vscode-pan-warpaint);
+  stroke-dasharray: 1.5 3;
+}
+
+/* A seleção: um anel da cor do tema entre duas margens, para saltar sobre qualquer terreno. */
+.painted .hex-selected-halo {
+  fill: none;
+  stroke: var(--vscode-carta-halo);
+  stroke-width: 7;
+  stroke-linejoin: round;
+}
+
+.painted .hex-selected-ring {
+  stroke-width: 3.4;
+}
+
+.painted.hex-map-svg:has(.hex-cell:focus-visible) .hex-selected-ring {
+  stroke-width: 4.4;
+}
+
+.painted.hex-map-svg:has(.hex-cell:focus-visible) .hex-selected-halo {
+  stroke-width: 9;
+}
+
+/* --- A aba com a carta ----------------------------------------------------------- */
+
+.map-layout-painted {
+  grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
+}
+
+.map-layout-painted .hex-map-stage {
+  padding: 0;
+  overflow: hidden;
+  border-color: var(--vscode-carta-frame);
+  background: var(--vscode-carta-sheet);
+}
+
+.hex-map-svg.painted {
+  max-width: 860px;
+}
+
+.map-tile {
+  width: 34px;
+  height: 39px;
+}
+
+.map-sheet > .map-tile {
+  width: 128px;
+  height: 147px;
+  align-self: center;
+}
+
+@media (max-width: 900px) {
+  .map-layout-painted {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Embaixo do mapa, o desenho divide a linha com o nome: a ficha não desce. */
+  .map-layout-painted .map-sheet {
+    position: relative;
+  }
+
+  .map-sheet > .map-tile {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    width: 76px;
+    height: 87px;
+  }
+
+  .map-layout-painted .map-sheet-head {
+    min-height: 82px;
+    padding-right: 88px;
+  }
+}
