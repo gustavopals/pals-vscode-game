@@ -3,8 +3,9 @@ import { resolve } from 'node:path';
 import { defineConfig } from '@playwright/test';
 
 const ROOT = resolve(import.meta.dirname, '../../..');
-const API_PORT = 3190;
-const GAME_PORT = 4190;
+// As mesmas variáveis de playwright.config.ts, com portas próprias quando elas não vêm.
+const API_PORT = Number(process.env.E2E_API_PORT ?? 3190);
+const GAME_PORT = Number(process.env.E2E_WEB_PORT ?? 4190);
 const LANDING_PORT = 4174;
 
 /**

@@ -32,7 +32,7 @@
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="Um ano inteiro para preparar um inverno. Ao lado, uma captura do jogo, que tem cara de editor de código."
+      content="Um ano inteiro para preparar um inverno. Ao lado, uma captura do jogo: o castelo de Pedra Alta desenhado no alto de uma tela com cara de editor de código."
     />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -91,28 +91,36 @@
             </p>
           </div>
           <p class="phone-note">
-            Pensado para a tela do computador. No celular o jogo abre, mas ainda não foi testado.
+            Pensado para a tela do computador. No celular o jogo abre, mas ainda não foi testado em
+            um aparelho de verdade.
           </p>
         </div>
 
         <figure class="screen">
-          <picture>
+          <picture
+            ><source
+              media="(max-width: 47.99rem)"
+              type="image/avif"
+              srcset="/src/assets/jogo-feudo-estreito.avif"
+              width="960"
+              height="1560" />
             <source
               media="(max-width: 47.99rem)"
+              type="image/webp"
               srcset="/src/assets/jogo-feudo-estreito.webp"
               width="960"
-              height="1560"
-            />
+              height="1560" />
+            <source type="image/avif" srcset="/src/assets/jogo-feudo.avif" />
             <img
               src="/src/assets/jogo-feudo.webp"
               width="2080"
               height="1530"
-              alt="Captura real do jogo, na aba Feudo de Pedra Alta: a tabela de recursos, os trabalhadores de cada ofício e a barra de status; em telas largas, também a árvore lateral e uma obra em andamento."
-            />
-          </picture>
+              alt="Captura real do jogo, na aba Feudo de Pedra Alta, no verão: no alto, o panorama com o castelo, as casas, as lavouras, o moinho e o rio; embaixo, o brasão, o nome do feudo e a tabela de recursos; em telas largas, também a árvore lateral, os trabalhadores e uma obra em andamento."
+          /></picture>
           <figcaption>
-            Captura real do jogo: a aba Feudo de Pedra Alta. Ele tem cara de editor de código, e é
-            de propósito.
+            Captura real do jogo: a aba Feudo de Pedra Alta, já crescida. Ele tem cara de editor de
+            código, e é de propósito. O panorama no alto muda com a estação, com a hora do seu
+            relógio e com o que você ergue.
           </figcaption>
         </figure>
       </section>
@@ -182,9 +190,10 @@
         <div class="quiet">
           <h3>E ninguém precisa saber.</h3>
           <p>
-            A tela é sóbria como uma ferramenta de trabalho: não tem som, não tem animação, vem em
-            três temas e obedece inteira ao teclado. No modo discreto, a barra de status e o título
-            da aba mostram só um contador.
+            A tela é sóbria como uma ferramenta de trabalho: não tem som, vem em três temas e
+            obedece inteira ao teclado. Só o panorama se mexe, de leve, e dá para recolhê-lo ou
+            pará-lo. No modo discreto os desenhos somem, e a barra de status e o título da aba
+            mostram só um contador.
           </p>
           <figure class="quiet-bar">
             <img
@@ -246,6 +255,22 @@
             guardar é o que o inverno vai comer.
           </p>
 
+          <figure class="shot shot-panorama">
+            <picture
+              ><source type="image/avif" srcset="/src/assets/jogo-panorama-primavera.avif" />
+              <img
+                src="/src/assets/jogo-panorama-primavera.webp"
+                width="1824"
+                height="500"
+                loading="lazy"
+                decoding="async"
+                alt="Captura real do jogo: o panorama do feudo na primavera, ao amanhecer, com um salão de madeira no morro, poucas casas, uma lavoura recém-arada e cerejeiras em flor."
+            /></picture>
+            <figcaption>
+              Captura real: o panorama de um feudo recém-fundado, ao amanhecer.
+            </figcaption>
+          </figure>
+
           <article class="entry">
             <h3>O chão primeiro</h3>
             <p>
@@ -282,8 +307,33 @@
               As cartas do Conselho trazem dilemas com prazo. São
               <span data-council-count>59</span> cartas no baralho, e nenhuma tem resposta certa:
               todas têm preço. Se o prazo vence, o conselho decide sozinho, e nem sempre como você
-              decidiria.
+              decidiria. Cada carta chega lacrada, com uma cena desenhada.
             </p>
+            <figure class="shot shot-card">
+              <picture
+                ><source
+                  media="(max-width: 47.99rem)"
+                  type="image/avif"
+                  srcset="/src/assets/jogo-carta-estreito.avif"
+                  width="824"
+                  height="1324" />
+                <source
+                  media="(max-width: 47.99rem)"
+                  type="image/webp"
+                  srcset="/src/assets/jogo-carta-estreito.webp"
+                  width="824"
+                  height="1324" />
+                <source type="image/avif" srcset="/src/assets/jogo-carta.avif" />
+                <img
+                  src="/src/assets/jogo-carta.webp"
+                  width="1520"
+                  height="1064"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Captura real do jogo, na aba Conselho: a carta “A notícia da primavera”, com o lacre de cera, a cena de uma família diante da lareira, o texto e as três respostas, cada uma com o que custa e o que traz."
+              /></picture>
+              <figcaption>Captura real, no tema claro: uma carta à espera de resposta.</figcaption>
+            </figure>
             <figure class="card">
               <p class="card-title">Estrangeira ferida</p>
               <blockquote class="card-text">
@@ -308,7 +358,8 @@
                 </li>
               </ul>
               <figcaption>
-                Uma carta do jogo, palavra por palavra. Esta chega a toda partida.
+                Outra carta do jogo, aqui só o texto, palavra por palavra. Esta chega a toda
+                partida.
               </figcaption>
             </figure>
           </article>
@@ -361,6 +412,22 @@
             um balcão onde o excedente vira ouro.
           </p>
 
+          <figure class="shot shot-panorama">
+            <picture
+              ><source type="image/avif" srcset="/src/assets/jogo-panorama-verao.avif" />
+              <img
+                src="/src/assets/jogo-panorama-verao.webp"
+                width="1824"
+                height="500"
+                loading="lazy"
+                decoding="async"
+                alt="Captura real do jogo: o panorama do mesmo feudo no verão, de dia, com um castelo de pedra, muralha, moinho, casas, barracas de mercado e trigo maduro."
+            /></picture>
+            <figcaption>
+              Captura real: o mesmo feudo, anos depois. O que se constrói aparece na paisagem.
+            </figcaption>
+          </figure>
+
           <article class="entry">
             <h3>Gente de espada</h3>
             <p>
@@ -385,6 +452,37 @@
               </li>
             </ul>
             <p class="note">Os dois irmãos, com o traço de cada um nas palavras do jogo.</p>
+            <p>
+              Cada herói tem o seu rosto, e ele não muda. O retrato mostra a classe pela roupa e
+              pelo que a pessoa carrega, e o ferimento de quem voltou mal da estrada.
+            </p>
+            <figure class="shot shot-team">
+              <picture
+                ><source
+                  media="(max-width: 47.99rem)"
+                  type="image/avif"
+                  srcset="/src/assets/jogo-equipe-estreito.avif"
+                  width="824"
+                  height="1260" />
+                <source
+                  media="(max-width: 47.99rem)"
+                  type="image/webp"
+                  srcset="/src/assets/jogo-equipe-estreito.webp"
+                  width="824"
+                  height="1260" />
+                <source type="image/avif" srcset="/src/assets/jogo-equipe.avif" />
+                <img
+                  src="/src/assets/jogo-equipe.webp"
+                  width="1068"
+                  height="1230"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Captura real do jogo, na lista de heróis: os retratos de Edda, Guerreira de cabelo grisalho; Rolf, Arqueiro de barba loura; Leonor, Maga ruiva; e Egas, Clérigo de cabelo trançado, com a classe, o poder e o soldo de cada um."
+              /></picture>
+              <figcaption>
+                Captura real: a equipe de Pedra Alta, uma pessoa de cada classe.
+              </figcaption>
+            </figure>
           </article>
 
           <article class="entry entry-expedition">
@@ -442,19 +540,61 @@
                 </ul>
               </div>
               <figure class="shot shot-crossroads">
-                <img
-                  src="/src/assets/jogo-encruzilhada.webp"
-                  width="628"
-                  height="1324"
-                  loading="lazy"
-                  decoding="async"
-                  alt="Captura real do jogo, na aba Guilda: a folha da encruzilhada da Floresta Antiga, com Edda e Rolf na Postura Equilibrada, a espera, a situação e os três caminhos com a pista de cada um."
-                />
+                <picture
+                  ><source type="image/avif" srcset="/src/assets/jogo-encruzilhada.avif" />
+                  <img
+                    src="/src/assets/jogo-encruzilhada.webp"
+                    width="628"
+                    height="1582"
+                    loading="lazy"
+                    decoding="async"
+                    alt="Captura real do jogo, na aba Guilda: a folha da encruzilhada da Floresta Antiga, com uma coruja na mata à noite, Edda e Rolf na Postura Equilibrada, a espera, a situação e os três caminhos com a pista de cada um."
+                /></picture>
                 <figcaption>
                   Captura real: a encruzilhada da Floresta Antiga, à espera da sua palavra.
                 </figcaption>
               </figure>
             </div>
+          </article>
+
+          <article class="entry">
+            <h3>O mapa ganha cor</h3>
+            <p>
+              No começo, a névoa cobre quase todo o reino. O que a equipe explora aparece pintado; o
+              que só se avistou fica no traço da pena. Lá se vê a equipe na estrada e o covil que
+              ainda ameaça.
+            </p>
+            <p>
+              Mais tarde o feudo ergue postos avançados nas terras exploradas, e quem dá nome a eles
+              é você. E quem avista o Santuário pode levar uma oferenda e escolher a bênção do ano.
+            </p>
+            <figure class="shot shot-map">
+              <picture
+                ><source
+                  media="(max-width: 47.99rem)"
+                  type="image/avif"
+                  srcset="/src/assets/jogo-mapa-estreito.avif"
+                  width="1342"
+                  height="1204" />
+                <source
+                  media="(max-width: 47.99rem)"
+                  type="image/webp"
+                  srcset="/src/assets/jogo-mapa-estreito.webp"
+                  width="1342"
+                  height="1204" />
+                <source type="image/avif" srcset="/src/assets/jogo-mapa.avif" />
+                <img
+                  src="/src/assets/jogo-mapa.webp"
+                  width="2040"
+                  height="1212"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Captura real do jogo, na aba Mapa: a carta do reino em hexágonos, com as terras exploradas em cores em volta do castelo, as avistadas só em traço, a névoa na borda, a equipe na estrada e três postos avançados; em telas largas, também a ficha do posto Vigia do Corvo."
+              /></picture>
+              <figcaption>
+                Captura real: a aba Mapa, com a névoa ainda por abrir e três postos de pé.
+              </figcaption>
+            </figure>
           </article>
 
           <article class="entry">
@@ -550,6 +690,23 @@
             As folhas caem e a conversa muda. O que era lavoura vira arsenal, e os vigias começam a
             trazer notícias que ninguém pediu.
           </p>
+
+          <figure class="shot shot-panorama">
+            <picture
+              ><source type="image/avif" srcset="/src/assets/jogo-panorama-outono.avif" />
+              <img
+                src="/src/assets/jogo-panorama-outono.webp"
+                width="1824"
+                height="500"
+                loading="lazy"
+                decoding="async"
+                alt="Captura real do jogo: o panorama do feudo no outono, ao entardecer, com árvores alaranjadas, feixes nas lavouras, tochas na muralha e torres com bandeira nas colinas."
+            /></picture>
+            <figcaption>
+              Captura real: o entardecer no outono. As torres com bandeira, ao longe, são os postos
+              avançados.
+            </figcaption>
+          </figure>
 
           <article class="entry">
             <h3>A forja acende</h3>
@@ -722,6 +879,22 @@
             hora marcada.
           </p>
 
+          <figure class="shot shot-panorama">
+            <picture
+              ><source type="image/avif" srcset="/src/assets/jogo-panorama-inverno.avif" />
+              <img
+                src="/src/assets/jogo-panorama-inverno.webp"
+                width="1824"
+                height="500"
+                loading="lazy"
+                decoding="async"
+                alt="Captura real do jogo: o panorama do feudo no Cerco, em uma noite de neve, com a Horda e as fogueiras dela diante do castelo, uma torre de assalto e a muralha rachada."
+            /></picture>
+            <figcaption>
+              Captura real: a noite do Cerco, com a Horda diante dos portões e a muralha já ferida.
+            </figcaption>
+          </figure>
+
           <article class="entry entry-siege">
             <h3>O Plano de Batalha</h3>
             <p>
@@ -797,8 +970,13 @@
           <article class="entry">
             <h3>O ano vira página</h3>
             <p>
-              No fecho, os escribas juntam tudo na Crônica do Ano: as estações, o Cerco, a pontuação
-              e os Feitos. Dá para baixar e guardar.
+              Enquanto o ano corre, o Renome mostra os pontos juntados até ali, ao lado do que o ano
+              passado fechou. No fecho, os escribas juntam tudo na Crônica do Ano: as estações, o
+              Cerco, a pontuação e os Feitos, cada um com o seu selo.
+            </p>
+            <p>
+              Dá para baixar a Crônica e guardar. Dá também para copiar o resultado em poucas
+              linhas, com um link que abre a mesma terra desde o começo.
             </p>
             <p class="list-title">Os Feitos</p>
             <ul class="feats">
@@ -844,8 +1022,8 @@
               continua sua, do jeito que você a deixou.
             </p>
             <p>
-              Para começar, escolha o seu nome e o nome do feudo. Para continuar em outro navegador,
-              gere um Código do Reino e leve o feudo junto.
+              Para começar, escolha o seu nome e o nome do feudo; o brasão nasce com ele. Para
+              continuar em outro navegador, gere um Código do Reino e leve o feudo junto.
             </p>
           </div>
           <div class="action">
