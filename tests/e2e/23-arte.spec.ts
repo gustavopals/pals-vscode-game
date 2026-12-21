@@ -39,6 +39,17 @@ async function setDiscreet(page: Page, discreetMode: boolean): Promise<void> {
   }, discreetMode);
 }
 
+/**
+ * Abre uma aba pelo endereço. Logo depois de uma recarga o app ainda corrige o endereço para a aba
+ * em que abriu; por isso a ida é tentada de novo até a aba pedida ficar à vista.
+ */
+async function go(page: Page, hash: string, tab: string): Promise<void> {
+  await expect(async () => {
+    await page.goto(`/#/${hash}`);
+    await expect(page.getByRole('tabpanel', { name: tab })).toBeVisible({ timeout: 1_000 });
+  }).toPass();
+}
+
 const crestShape = (page: Page) =>
   fief(page)
     .locator('.header .crest')
@@ -57,6 +68,17 @@ test.describe('Arte das abas', () => {
     await first.getByRole('tab', { name: 'Feudo' }).click();
     const crest = (await serverView(first, request)).settlement.crest;
     const drawn = await crestShape(first);
+
+    // Onde o cabeçalho preso é justo, o brasão fica do tamanho do nome; com espaço, grande.
+    for (const { width, small } of [
+      { width: 1000, small: true },
+      { width: 1280, small: false },
+    ]) {
+      await first.setViewportSize({ width, height: 720 });
+      const box = await fief(first).locator('.header .crest').boundingBox();
+      expect((box?.height ?? 0) < 40, `${width} px`).toBe(small);
+      await shot(first, `brasao-cabecalho-${width}`);
+    }
 
     await palette(first, 'Renomear');
     const dialog = first.getByRole('dialog');
@@ -125,20 +147,20 @@ test.describe('Arte das abas', () => {
             await shot(page, `${screen}-${theme}-${width}-${mode}`);
           };
 
-          await page.goto('/#/feudo');
+          await go(page, 'feudo', 'Feudo');
           const header = fief(page).locator('.header');
           await expect(header).toContainText(`Brasão: ${description}`);
           await expect(header.locator('.crest')).toHaveCount(discreet ? 0 : 1);
           await check('feudo');
 
-          await page.goto('/#/reino');
+          await go(page, 'reino', 'Reino');
           const mine = page.getByTestId('kingdom-crest');
           await expect(mine).toContainText(description);
           await expect(mine.locator('.crest-niche')).toHaveCount(discreet ? 0 : 1);
           await mine.scrollIntoViewIfNeeded();
           await check('reino');
 
-          await page.goto('/#/cronica');
+          await go(page, 'cronica', 'Crônica');
           const feats = page.getByTestId('year-feats');
           await expect(feats.getByRole('listitem')).toHaveCount(total);
           await expect(feats.locator('[data-feat="firstWinter"]')).toContainText('Conquistado');

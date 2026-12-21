@@ -293,13 +293,19 @@
 /* --- Onde a arte entra nas abas --------------------------------------------- */
 
 /*
- * O brasão no cabeçalho do feudo: ao lado das linhas, sem mudar a altura do cabeçalho preso. Em
- * tela estreita ele flutua, e as linhas de baixo usam a largura inteira.
+ * O brasão no cabeçalho do feudo. Grande, à esquerda de todas as linhas, onde sobra janela. Nas
+ * medidas em que o cabeçalho fica preso e já é justo (ver styles.css), pequeno, na linha do nome:
+ * assim ele não quebra nenhuma linha nem toma altura da aba. No celular o cabeçalho rola com o
+ * conteúdo, e o brasão flutua ao lado do nome e do calendário.
  */
 .header-crest {
-  position: relative;
   min-height: 100px;
   padding-left: 82px;
+}
+
+/* `:where` não pesa: onde o cabeçalho fica preso, `position: sticky` de styles.css vence. */
+:where(.header-crest) {
+  position: relative;
 }
 
 .header-crest > .crest {
@@ -307,6 +313,35 @@
   top: 14px;
   left: 0;
   width: 66px;
+}
+
+@media (max-width: 1279px), (max-height: 699px) {
+  .header-crest {
+    min-height: 0;
+    padding-left: 0;
+  }
+
+  .header-crest > .crest {
+    position: static;
+    float: left;
+    width: 27px;
+    margin: -4px 10px 0 0;
+  }
+
+  .header-crest > .season {
+    clear: left;
+  }
+}
+
+@media (max-width: 599px) {
+  .header-crest > .crest {
+    width: 52px;
+    margin: 0 12px 0 0;
+  }
+
+  .header-crest > .season {
+    clear: none;
+  }
 }
 
 .kingdom-crest {
@@ -395,18 +430,6 @@
 }
 
 @media (max-width: 720px) {
-  .header-crest {
-    min-height: 0;
-    padding-left: 0;
-  }
-
-  .header-crest > .crest {
-    position: static;
-    float: left;
-    width: 52px;
-    margin-right: 12px;
-  }
-
   .document .feat-seals {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 18px 12px;
