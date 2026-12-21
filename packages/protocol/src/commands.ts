@@ -1,4 +1,5 @@
 import {
+  BLESSING_IDS,
   BUILDING_IDS,
   LINE_IDS,
   MARKET_RESOURCE_IDS,
@@ -377,7 +378,25 @@ export const RepairOutpostCommandSchema = command(
   }),
 );
 
+export const NameOutpostCommandSchema = command(
+  'nameOutpost',
+  z.strictObject({
+    outpostId: z.string().min(1).max(64).refine(isStorableText, UNSTORABLE),
+    name: z.string().max(200).refine(isStorableText, UNSTORABLE).nullable(),
+  }),
+);
+
+export const MakeOfferingCommandSchema = command(
+  'makeOffering',
+  z.strictObject({
+    year: z.number().int(),
+    blessingId: z.enum(BLESSING_IDS),
+  }),
+);
+
 export const CommandSchema = z.discriminatedUnion('type', [
+  NameOutpostCommandSchema,
+  MakeOfferingCommandSchema,
   ClaimOutpostCommandSchema,
   RepairOutpostCommandSchema,
   TakeVowsCommandSchema,

@@ -34,6 +34,78 @@ import {
   type MapHex,
 } from '../ui/hexmap';
 
+function PostName(props: {
+  post: NonNullable<ExploredMapHex['outpost']>;
+  disabled: boolean;
+  actions: Actions;
+}) {
+  const { post, disabled, actions } = props;
+  const [name, setName] = useState(post.name ?? '');
+  const inputId = `post-name-input-${post.id}`;
+  const helpId = `post-name-help-${post.id}`;
+  return (
+    <form
+      class="map-choice"
+      aria-label="Nome do posto"
+      data-testid="outpost-name-form"
+      onSubmit={(e) => {
+        e.preventDefault();
+        actions.order('nameOutpost', {
+          outpostId: post.id,
+          name: name.trim() ? name : null,
+        });
+      }}
+    >
+      <label for={inputId}>
+        Nome do posto
+        <input
+          id={inputId}
+          type="text"
+          value={name}
+          disabled={disabled}
+          aria-describedby={post.nameHint ? helpId : undefined}
+          onInput={(e) => setName(e.currentTarget.value)}
+        />
+      </label>
+      {post.nameHint ? (
+        <p class="muted" id={helpId}>
+          {post.nameHint}
+        </p>
+      ) : null}
+      {post.suggestions && post.suggestions.length > 0 ? (
+        <div class="map-name-options" role="group" aria-label="Sugestões de nome">
+          {post.suggestions.map((suggestion) => (
+            <button
+              key={suggestion}
+              disabled={disabled}
+              type="button"
+              class="secondary"
+              onClick={() => setName(suggestion)}
+            >
+              {suggestion}
+            </button>
+          ))}
+        </div>
+      ) : null}
+      <div class="map-choice-actions">
+        <button type="submit" disabled={disabled}>
+          Salvar nome
+        </button>
+        {post.name ? (
+          <button
+            type="button"
+            class="secondary"
+            disabled={disabled}
+            onClick={() => actions.order('nameOutpost', { outpostId: post.id, name: null })}
+          >
+            Usar nome do terreno
+          </button>
+        ) : null}
+      </div>
+    </form>
+  );
+}
+
 function OutpostRepairAction(props: {
   outpostId: string;
   blockedReason: string | null;
@@ -156,6 +228,7 @@ export function HexSheet(props: {
   const { hex, view } = props;
   const elapsed = props.elapsed ?? 0;
   const fog = hexFog(hex);
+  const altar = view.offering?.hex === hexKey(hex.q, hex.r) ? view.offering : undefined;
   const icon = hexIcon(hex, props.activeThreats);
 
   const outpost = isExploredHex(hex) ? hex.outpost : undefined;
@@ -225,7 +298,9 @@ export function HexSheet(props: {
             <span>Terreno: {hex.terrainLabel}</span>
           </p>
           <p class="muted map-sheet-note">
-            Avistado à distância. Explore a região para conhecer detalhes e ações.
+            {altar
+              ? 'Avistado à distância.'
+              : 'Avistado à distância. Explore a região para conhecer detalhes e ações.'}
           </p>
         </div>
       ) : (
@@ -305,11 +380,61 @@ export function HexSheet(props: {
             <p class="blocked map-sheet-note">
               <Icon name="lock" /> {siteHint}
             </p>
-          ) : !isHomeHex(hex) ? (
+          ) : !isHomeHex(hex) && !altar && !outpost ? (
             <p class="muted map-sheet-note">Nenhuma ação disponível neste hexágono.</p>
           ) : null}
         </div>
       )}
+      {outpost?.suggestions ? (
+        <PostName
+          key={`${outpost.id}:${outpost.name ?? ''}`}
+          post={outpost}
+          disabled={props.disabled}
+          actions={props.actions}
+        />
+      ) : null}
+      {altar ? (
+        <section
+          class="map-choice"
+          aria-labelledby="sanctuary-offering-title"
+          data-testid="sanctuary-offering"
+        >
+          <h3 id="sanctuary-offering-title">Oferenda</h3>
+          <p>{altar.text}</p>
+          {altar.cost.length > 0 ? (
+            <div class="map-offering-cost" data-testid="offering-cost">
+              <span class="muted">Custo:</span> <Cost cost={altar.cost} />
+            </div>
+          ) : null}
+          {altar.options.map((option) => {
+            const effectId = `offering-effect-${option.id}`;
+            const blockedId = `offering-blocked-${option.id}`;
+            const describedBy = option.blockedReason ? `${effectId} ${blockedId}` : effectId;
+            return (
+              <div key={option.id} class="map-offering-option" data-blessing-id={option.id}>
+                <button
+                  type="button"
+                  disabled={
+                    props.disabled ||
+                    props.busy.has('makeOffering') ||
+                    option.blockedReason !== null
+                  }
+                  aria-describedby={describedBy}
+                  onClick={() => props.actions.run('lords.makeOffering', option.id)}
+                >
+                  {option.label}
+                </button>
+                <p id={effectId}>{option.effect}</p>
+                {option.blockedReason ? (
+                  <p class="muted" id={blockedId}>
+                    {option.blockedReason}
+                  </p>
+                ) : null}
+              </div>
+            );
+          })}
+        </section>
+      ) : null}
     </aside>
   );
 }

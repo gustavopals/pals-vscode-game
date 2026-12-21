@@ -1,3 +1,5 @@
+import { YEAR_MS } from './clock';
+import { blessedWage } from './offerings';
 import {
   balance,
   buildings,
@@ -32,6 +34,7 @@ import {
   heroFactors,
   heroLimit,
   heroPower,
+  baseWageRate,
   heroWageRate,
   isAtHome,
   isBeyondArrears,
@@ -185,7 +188,8 @@ function statusText(state: GameState, hero: Hero, timeScale: number): string {
 
 function heroView(state: GameState, hero: Hero, timeScale: number, target: Hero | null): HeroView {
   const dismissal = dismissBlock(state, hero);
-  const nextWage = wageAtNextLevel(hero.level);
+  const base = wageAtNextLevel(hero.level);
+  const nextWage = base === null ? null : blessedWage(state, base * MILLI) / MILLI;
   return {
     id: hero.id,
     name: hero.name,
@@ -231,7 +235,7 @@ function heroView(state: GameState, hero: Hero, timeScale: number, target: Hero 
     power: heroPower(hero) / MILLI,
     powerBreakdown: powerBreakdown(hero),
     // O cativo não recebe soldo (ADR 0017, decisão 3).
-    wagePerHour: (heroWageRate(hero) * timeScale) / MILLI,
+    wagePerHour: (blessedWage(state, heroWageRate(hero)) * timeScale) / MILLI,
     wageNextLevelPerHour: nextWage === null ? null : nextWage * timeScale,
     wageNextLevelText:
       nextWage === null
@@ -365,7 +369,13 @@ function afterArrivals(
   const wageOf = (entry: (typeof coming)[number]): number =>
     wagePerHourAt(namedHeroOf(entry.namedHeroId)?.level ?? 1) * MILLI;
   const perHour =
-    ((wageRate(state) + coming.reduce((sum, entry) => sum + wageOf(entry), 0)) * timeScale) / MILLI;
+    (blessedWage(
+      state,
+      baseWageRate(state) + coming.reduce((sum, entry) => sum + wageOf(entry), 0),
+      coming.at(-1)!.atMs,
+    ) *
+      timeScale) /
+    MILLI;
   if (state.guild.wageArrears !== null) {
     return { perHour, coveredForSeconds: 0 };
   }
@@ -375,16 +385,25 @@ function afterArrivals(
   }
   const cap = (storageCapacity(state, 'gold') ?? Infinity) * HOUR_MS;
   let balance = stockBalance(state, 'gold');
-  let rate = netRates(state).gold;
+  const production = netRates(state).gold + wageRate(state);
+  let base = baseWageRate(state);
+  let rate = production - blessedWage(state, base);
   let at = now;
   const runsOutAt = () => (rate < 0 ? at + Math.max(0, Math.floor(balance / -rate)) : Infinity);
-  for (const entry of coming) {
-    if (runsOutAt() <= entry.atMs) {
-      break;
+  const turns = new Set(coming.map((e) => e.atMs));
+  if (state.offering?.blessingId === 'road') {
+    turns.add(state.offering.activeFromMs);
+    turns.add(state.offering.year * YEAR_MS);
+  }
+  for (const turn of [...turns].sort((a, b) => a - b)) {
+    if (turn <= now) continue;
+    if (runsOutAt() <= turn) break;
+    balance = Math.min(Math.max(balance, cap), balance + rate * (turn - at));
+    for (const entry of coming) {
+      if (entry.atMs === turn) base += wageOf(entry);
     }
-    balance = Math.min(Math.max(balance, cap), balance + rate * (entry.atMs - at));
-    rate -= wageOf(entry);
-    at = entry.atMs;
+    rate = production - blessedWage(state, base, turn);
+    at = turn;
   }
   const out = runsOutAt();
   return {

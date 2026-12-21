@@ -1,5 +1,7 @@
 import {
   balance,
+  offerings,
+  postNames,
   vows,
   mapRules,
   mapScenarios,
@@ -132,6 +134,8 @@ describe('equivalência de tipos com o motor', () => {
 describe('CommandSchema', () => {
   const valid: Command[] = [
     { commandId: uuid, type: 'claimOutpost', payload: { hex: '-3,0' } },
+    { commandId: uuid, type: 'nameOutpost', payload: { outpostId: 'outpost-1', name: null } },
+    { commandId: uuid, type: 'makeOffering', payload: { year: 1, blessingId: 'seed' } },
     { commandId: uuid, type: 'repairOutpost', payload: { outpostId: 'outpost-1' } },
     { commandId: uuid, type: 'setWorkers', payload: { building: 'farm', count: 2 } },
     { commandId: uuid, type: 'startConstruction', payload: { building: 'townHall' } },
@@ -2846,6 +2850,8 @@ describe('contentHash', () => {
     expect(hash).toBe('0123456789abcdef');
     expect(hashed).toEqual([
       canonicalJson({
+        offerings,
+        postNames,
         balance,
         vows,
         mapRules,
@@ -2950,7 +2956,9 @@ describe('contentHash', () => {
       'moraleBandTemplates',
       'namedHeroes',
       'objectives',
+      'offerings',
       'omenTexts',
+      'postNames',
       'prowlingTileOrder',
       'raidSizes',
       'raidTemplates',
@@ -3248,5 +3256,71 @@ describe('contratos da Temporada (V5G-T1, protocolo 4 por adição)', () => {
     ]) {
       expect(JoinSeasonRequestSchema.safeParse(bad).success).toBe(false);
     }
+  });
+});
+
+describe('V6A-T4/T5: nameOutpost, makeOffering e retrocompatibilidade do protocolo 4', () => {
+  it('valida nameOutpost e makeOffering e recusa formas inválidas', () => {
+    expect(
+      CommandSchema.safeParse({
+        commandId: uuid,
+        type: 'nameOutpost',
+        payload: { outpostId: 'outpost-1', name: "São D'Oeste-2" },
+      }).error,
+    ).toBeUndefined();
+    expect(
+      CommandSchema.safeParse({
+        commandId: uuid,
+        type: 'nameOutpost',
+        payload: { outpostId: 'outpost-1', name: null },
+      }).error,
+    ).toBeUndefined();
+    expect(
+      CommandSchema.safeParse({
+        commandId: uuid,
+        type: 'makeOffering',
+        payload: { year: 2, blessingId: 'vigil' },
+      }).error,
+    ).toBeUndefined();
+
+    for (const bad of [
+      { commandId: uuid, type: 'nameOutpost', payload: { outpostId: '', name: 'Vigia' } },
+      {
+        commandId: uuid,
+        type: 'nameOutpost',
+        payload: { outpostId: 'outpost-1', name: 'a'.repeat(201) },
+      },
+      {
+        commandId: uuid,
+        type: 'nameOutpost',
+        payload: { outpostId: 'outpost-1', name: 'Vigia\u0000' },
+      },
+      { commandId: uuid, type: 'makeOffering', payload: { year: 1.5, blessingId: 'seed' } },
+      { commandId: uuid, type: 'makeOffering', payload: { year: 1, blessingId: 'other' } },
+      { commandId: uuid, type: 'makeOffering', payload: { year: 1, blessingId: 'seed', extra: 1 } },
+    ]) {
+      expect(CommandSchema.safeParse(bad).success).toBe(false);
+    }
+  });
+
+  it('ViewStateSchema aceita recibo antigo sem offering nem campos de nome de posto', () => {
+    const base = deriveViewState(
+      createInitialState('recibo-v46', {
+        settlementName: 'Pedra Alta',
+        timezone: 'America/Sao_Paulo',
+        vigilHourLocal: 20,
+        difficulty: 'lord',
+        timeScale: 1,
+      }),
+      0,
+    );
+    const oldReceipt = JSON.parse(JSON.stringify(base)) as Record<string, unknown>;
+    delete oldReceipt.offering;
+    const hexes = (oldReceipt.map as { hexes: Record<string, unknown>[] }).hexes;
+    const explored = hexes.find((h) => h.fog === 'explored');
+    if (explored) {
+      explored.outpost = { id: 'outpost-1', status: 'active', readyInSeconds: null };
+    }
+    expect(ViewStateSchema.safeParse(oldReceipt).error).toBeUndefined();
   });
 });

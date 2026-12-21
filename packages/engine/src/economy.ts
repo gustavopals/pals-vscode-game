@@ -1,3 +1,5 @@
+import { blessed } from './offerings';
+import { offerings } from '@lotg/content';
 import { vowIsActive } from './vows';
 import { vows } from '@lotg/content';
 import { relicIsActive } from './relics';
@@ -61,6 +63,7 @@ export type ProductionFactor = {
     | 'cold'
     | 'relic'
     | 'vow'
+    | 'blessing'
     | 'outpost';
   ratio: Ratio;
   label: string;
@@ -128,6 +131,13 @@ export function productionFactors(
       ratio: vows.scarceFood.productionMultiplier,
       label: vows.scarceFood.label,
     });
+  if (building === 'farm' && blessed(state, 'seed')) {
+    factors.push({
+      id: 'blessing',
+      ratio: offerings.seed.production,
+      label: offerings.seed.label,
+    });
+  }
   if (famine) {
     factors.push({ id: 'famine', ratio: balance.famine.productionMultiplier, label: 'fome' });
   }
@@ -186,7 +196,7 @@ export function productionRate(
   let num = workers.num * balance.production.perWorkerPerHour[building] * MILLI;
   let den = workers.den;
   const factors = productionFactors(state, building, season, hands.master);
-  if (state.map.outposts.length > 0) {
+  if (state.map.outposts.length > 0 || blessed(state, 'seed')) {
     // Três Florestas, Coração de Carvalho, Mestre e verão podem levar o numerador
     // além do inteiro seguro mesmo depois de simplificar as frações.
     let numerator = BigInt(num);

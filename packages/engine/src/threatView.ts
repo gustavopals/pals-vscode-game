@@ -33,7 +33,7 @@ import {
   shareText,
 } from './format';
 import { clearedTiles, tileWithArticle } from './outcomes';
-import { farthestActiveOutpost, outpostPlace } from './outposts';
+import { farthestActiveOutpost, privateOutpostPlace } from './outposts';
 import { baseRaidComposition } from './raidArmy';
 import { bandText, legacySize, raidInjures } from './raids';
 import {
@@ -642,7 +642,7 @@ function incomingView(state: GameState, timeScale: number): ThreatIncomingView |
       ? {}
       : {
           outpostRiskText: fillText(mapTexts.incomingOutpostRisk, {
-            lugar: outpostPlace(state, exposedOutpost.hex),
+            lugar: privateOutpostPlace(state, exposedOutpost.hex),
           }),
         }),
   };

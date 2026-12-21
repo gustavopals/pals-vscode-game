@@ -1,3 +1,4 @@
+import { ownerText } from './chronicleMarkdown';
 import { YearEndedDataSchema } from '@lotg/content';
 import {
   advanceTo,
@@ -118,7 +119,7 @@ export function toApiEvent(row: GameEventRow): GameEvent {
     type: row.kind as GameEvent['type'],
     at: row.at.toISOString(),
     atMs: row.payload.atMs,
-    text: row.payload.text,
+    text: ownerText(row.payload),
     data: row.payload.data,
   };
 }

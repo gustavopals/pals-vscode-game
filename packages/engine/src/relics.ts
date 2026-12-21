@@ -1,4 +1,6 @@
-import { RELIC_IDS, relics, type RelicId, type Ratio } from '@lotg/content';
+import { offerings, RELIC_IDS, relics, type RelicId, type Ratio } from '@lotg/content';
+import { YEAR_MS } from './clock';
+import { blessed } from './offerings';
 import { emit } from './chronicle';
 import type { GameEvent, GameState } from './types';
 
@@ -31,13 +33,21 @@ export function grantRelic(
 }
 
 /** Modificadores públicos: a batalha real e a prévia recebem os mesmos termos. */
-export function battleRelicModifiers(state: GameState): {
+export function battleRelicModifiers(
+  state: GameState,
+  siege = false,
+): {
   armyMoraleBonus?: number;
   wolfAttackFactor?: Ratio;
+  armyAttackFactor?: Ratio;
 } {
+  const at = Math.min(state.lastProcessedAt, state.clock.year * YEAR_MS - 1);
   return {
     ...(relicIsActive(state, 'ancestralHorn')
       ? { armyMoraleBonus: relics.ancestralHorn.battleMorale }
+      : {}),
+    ...(siege && blessed(state, 'vigil', at)
+      ? { armyAttackFactor: offerings.vigil.siegeAttack }
       : {}),
     ...(relicIsActive(state, 'wolfBone') ? { wolfAttackFactor: relics.wolfBone.wolfAttack } : {}),
   };

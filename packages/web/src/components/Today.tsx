@@ -8,7 +8,7 @@ import { CROSSROADS_ICON } from '../ui/expeditions';
 import { hasMarket } from '../ui/market';
 import { moraleBurdened, moraleIcon, moraleSince } from '../ui/morale';
 import { waveDeadline } from '../ui/siege';
-import { hasVowOffer, isYearTurnVows } from '../ui/vows';
+import { hasVowOffer, isYearTurnVows, vowsWindowOpen } from '../ui/vows';
 import type { Actions } from './actions';
 import { formatAway, formatNumber, formatSigned } from './format';
 import { ObjectivesPanel } from './ObjectivesPanel';
@@ -147,6 +147,7 @@ function ReportBlock(props: {
  * ligação são estados diferentes, com frases e ícones diferentes.
  */
 function BeforeLeaving(props: {
+  showOffering?: boolean;
   view: ViewState;
   elapsed: number;
   online: boolean;
@@ -158,9 +159,30 @@ function BeforeLeaving(props: {
   const items = beforeLeaving(props.view, skip, props.elapsed);
   // Tudo o que havia a preparar já está no relatório: a seção não diz "preparado" à toa.
   const reported = items.length === 0 && leavingItems(props.view).length > 0;
+  const offeringReminder =
+    props.showOffering === true &&
+    !hasVowOffer(props.view) &&
+    !vowsWindowOpen(props.view, props.elapsed)
+      ? (props.view.offering?.reminder ?? null)
+      : null;
   return (
     <section aria-labelledby="leaving-title">
       <h2 id="leaving-title">Antes de partir</h2>
+      {offeringReminder === null ? null : (
+        <div class="leaving-item leaving-info" data-testid="offering-reminder">
+          <p>
+            <Icon name="sparkle" /> {offeringReminder}
+          </p>
+          <button
+            type="button"
+            class="secondary"
+            disabled={!props.online}
+            onClick={() => props.actions.run('lords.makeOffering')}
+          >
+            Ver bênçãos
+          </button>
+        </div>
+      )}
       {items.length > 0 ? null : reported ? (
         <p class="muted">
           <Icon name="arrow-up" /> O que há a preparar já está no relatório, com o botão que
@@ -525,6 +547,7 @@ function Report(props: {
  * que vale buscar a seguir, cada um com o botão que leva até lá. Nenhum deles obriga a nada.
  */
 export function Today(props: {
+  showOffering?: boolean;
   report: ReturnReport | null;
   view: ViewState;
   actions: Actions;
@@ -551,6 +574,7 @@ export function Today(props: {
   const blocks = report === null ? null : currentBlocks(report, props.view, elapsed);
   const leaving = (
     <BeforeLeaving
+      showOffering={props.showOffering ?? false}
       view={props.view}
       elapsed={elapsed}
       online={online}

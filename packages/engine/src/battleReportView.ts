@@ -14,7 +14,7 @@ import {
 
 import type { BattleReport, BattleReportPost } from './battleReport';
 import { fillText, sentenceCase } from './format';
-import { outpostPlace } from './outposts';
+import { privateOutpostPlace } from './outposts';
 import type { ArmyReportView, GameState } from './types';
 
 /**
@@ -150,7 +150,7 @@ function reportView(state: GameState, report: BattleReport): ArmyReportView {
             outpostId: report.damagedOutpost.id,
             hex: report.damagedOutpost.hex,
             text: fillText(mapTexts.battleOutpostDamaged, {
-              lugar: outpostPlace(state, report.damagedOutpost.hex),
+              lugar: privateOutpostPlace(state, report.damagedOutpost.hex),
             }),
           },
         }),

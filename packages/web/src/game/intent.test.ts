@@ -158,4 +158,20 @@ describe('o Mercado, as caravanas e os Mestres', () => {
       intentOf('claimOutpost', { hex: '-3,0' }),
     );
   });
+
+  it('batismo de posto é por posto e oferenda disputa o altar do ano (V6A-T4/T5)', () => {
+    expect(intentOf('nameOutpost', { outpostId: 'outpost-1', name: 'Vigia' })).toBe(
+      'nameOutpost:outpost-1',
+    );
+    expect(intentOf('nameOutpost', { outpostId: 'outpost-1', name: 'A' })).not.toBe(
+      intentOf('nameOutpost', { outpostId: 'outpost-2', name: 'A' }),
+    );
+    expect(intentOf('nameOutpost', { outpostId: 'outpost-1', name: 'A' })).not.toBe(
+      intentOf('repairOutpost', { outpostId: 'outpost-1' }),
+    );
+    expect(intentOf('makeOffering', { year: 1, blessingId: 'seed' })).toBe('makeOffering');
+    expect(intentOf('makeOffering', { year: 1, blessingId: 'seed' })).toBe(
+      intentOf('makeOffering', { year: 1, blessingId: 'road' }),
+    );
+  });
 });

@@ -1,4 +1,4 @@
-import { balance, terrains } from '@lotg/content';
+import { balance, postNames, terrains } from '@lotg/content';
 
 import { emit } from './chronicle';
 import { amountsData, missingResources, payResources } from './construction';
@@ -85,6 +85,37 @@ export function repairOutpost(
     nowMs,
     'outpostRepaired',
     { outpostId: post.id, hex: post.hex, ...amountsData('spent', repairCost) },
+    { lugar: outpostPlace(draft, post.hex) },
+  );
+  return null;
+}
+
+export function nameOutpost(
+  draft: GameState,
+  id: unknown,
+  raw: unknown,
+  nowMs: number,
+  events: GameEvent[],
+): Rejection | null {
+  const post = draft.map.outposts.find((p) => p.id === id);
+  if (!post) return reject('OUTPOST_MISSING');
+  const name = typeof raw === 'string' ? raw.normalize('NFC').replace(/^ +| +$/gu, '') : raw;
+  if (
+    name !== null &&
+    (typeof name !== 'string' ||
+      !/^[\p{L}\p{N} '-]+$/u.test(name) ||
+      [...name].length > postNames.max)
+  ) {
+    return reject('INVALID_OUTPOST_NAME');
+  }
+  if (post.name === name) return null;
+  post.name = name;
+  emit(
+    events,
+    draft,
+    nowMs,
+    'outpostNamed',
+    { outpostId: post.id, hex: post.hex },
     { lugar: outpostPlace(draft, post.hex) },
   );
   return null;

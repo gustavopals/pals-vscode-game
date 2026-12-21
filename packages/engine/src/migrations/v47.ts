@@ -26,7 +26,10 @@ export const stateV47: Shape = (value, path) => {
     const { name, ...previous } = post;
     if (
       name !== null &&
-      (typeof name !== 'string' || !/^[\p{L}\p{N} '-]{1,24}$/u.test(name) || !name.trim())
+      (typeof name !== 'string' ||
+        !/^[\p{L}\p{N} '-]{1,24}$/u.test(name) ||
+        !name.trim() ||
+        name !== name.trim().normalize('NFC'))
     )
       return at(`map.outposts.${index}.name`) + ': nome inválido';
     posts.push(previous);

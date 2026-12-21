@@ -2,6 +2,7 @@ import {
   balance,
   mapScenarios,
   mapTexts,
+  postNames,
   type MapSiteId,
   terrains,
   tileTypes,
@@ -81,12 +82,19 @@ export function mapView(
       ...visible,
       fog: hex.fog,
       site,
-      label,
+      label: post?.name ?? label,
       detail,
       actions,
       ...(post && {
         outpost: {
           id: post.id,
+          name: post.name,
+          nameHint: postNames.hint,
+          suggestions: [
+            ...postNames.suggestions[
+              Math.max(0, (Number(post.id.slice(8)) || 1) - 1) % postNames.suggestions.length
+            ]!,
+          ],
           status: post.status,
           readyInSeconds:
             post.readyAtMs === null

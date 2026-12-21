@@ -23,6 +23,7 @@ import { SettingsTab } from '../tabs/Settings';
 import { TodayTab } from '../tabs/Today';
 import { keptReports } from '../ui/expeditions';
 import { buildTree } from '../ui/treeModel';
+import { hasVowOffer, vowsWindowOpen } from '../ui/vows';
 import { type Activity, ActivityBar } from './ActivityBar';
 import { EditorTabs } from './EditorTabs';
 import { SideBar } from './SideBar';
@@ -53,6 +54,24 @@ function TabContent(props: {
   const retryInSeconds =
     connection.kind === 'offline' ? Math.ceil(connection.retryInMs / 1000) : null;
   const account = controller.account.state;
+
+  const [reminded, setReminded] = useState<string | null>(null);
+  const year =
+    route === 'today' &&
+    online &&
+    view?.offering?.reminder &&
+    !hasVowOffer(view) &&
+    !vowsWindowOpen(view, elapsed)
+      ? view.offering.year
+      : null;
+  const reminderKey = year === null ? null : `${controller.session.gameId}:${year}`;
+  useEffect(() => {
+    if (year === null) {
+      setReminded(null);
+    } else if (controller.claimOfferingReminder(year)) {
+      setReminded(reminderKey);
+    }
+  }, [controller, year, reminderKey]);
 
   switch (route) {
     case 'welcome':
@@ -230,6 +249,7 @@ function TabContent(props: {
       }
       return route === 'today' ? (
         <TodayTab
+          showOffering={reminded !== null && reminderKey === reminded}
           view={view}
           elapsed={elapsed}
           online={online}

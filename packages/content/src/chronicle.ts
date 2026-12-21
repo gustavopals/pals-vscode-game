@@ -81,6 +81,9 @@ export const EVENT_TYPES = [
   'itemEquipped',
   'itemUnequipped',
   'destinationRevealed',
+  'outpostNamed',
+  'offeringMade',
+  'blessingEnded',
   'outpostStarted',
   'outpostClaimed',
   'outpostDamaged',
@@ -226,6 +229,9 @@ export type ChroniclePlaceholder = (typeof CHRONICLE_PLACEHOLDERS)[number];
 
 // GDD Apêndice E: tom de crônica medieval, frases curtas.
 export const chronicleTemplates: Record<GameEventType, string> = {
+  outpostNamed: 'No {dia}º dia {daEstacao}, mudou o nome do posto em {lugar}.',
+  offeringMade: 'No {dia}º dia {daEstacao}, o altar recebeu uma oferenda pela {recompensa}.',
+  blessingEnded: 'Ao fim do ano, cessou a {recompensa}.',
   outpostStarted: 'No {dia}º dia {daEstacao}, os pedreiros começaram um posto avançado em {lugar}.',
   outpostClaimed:
     'No {dia}º dia {daEstacao}, a bandeira de {feudo} foi hasteada no posto avançado de {lugar}.',

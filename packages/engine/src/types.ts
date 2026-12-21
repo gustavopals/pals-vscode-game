@@ -1126,6 +1126,8 @@ export type VowView = { id: VowId; label: string; description: string; legacyBon
 export type VowsView = { offer: VowView[]; taken: VowView[]; closesInSeconds: number };
 
 export type Command =
+  | { commandId: string; type: 'nameOutpost'; payload: { outpostId: string; name: string | null } }
+  | { commandId: string; type: 'makeOffering'; payload: { year: number; blessingId: BlessingId } }
   | { commandId: string; type: 'claimOutpost'; payload: { hex: string } }
   | { commandId: string; type: 'repairOutpost'; payload: { outpostId: string } }
   | { commandId: string; type: 'takeVows'; payload: { vows: string[] } }
@@ -1298,6 +1300,16 @@ export type CommandType = Command['type'];
 export const REJECTION_CODES = [
   'HEX_NOT_EXPLORED',
   'NOT_CLAIMABLE',
+  'INVALID_OUTPOST_NAME',
+  'OUTPOST_MISSING',
+  'SANCTUARY_HIDDEN',
+  'ALTAR_CLOSED',
+  'OFFERING_YEAR',
+  'ALREADY_OFFERED',
+  'OFFERING_LATE',
+  'BLESSING_REPEATED',
+  'VIGIL_ENDED',
+  'INVALID_BLESSING',
   'OUTPOST_LIMIT',
   'OUTPOST_NOT_DAMAGED',
   'VOWS_CLOSED',
@@ -2885,6 +2897,9 @@ export type MapHexView =
       outpost?:
         | {
             id: string;
+            name?: string | null | undefined;
+            suggestions?: string[] | undefined;
+            nameHint?: string | undefined;
             status: Outpost['status'];
             readyInSeconds: number | null;
             detail?: string | undefined;
@@ -2906,7 +2921,21 @@ export type YearProgress = {
 };
 
 /** Tudo que a interface exibe, já calculado. A UI só formata números (GDD §14.5). */
+export type OfferingView = {
+  hex: string;
+  year: number;
+  text: string;
+  cost: ResourceCostView[];
+  reminder: string | null;
+  options: {
+    id: BlessingId;
+    label: string;
+    effect: string;
+    blockedReason: string | null;
+  }[];
+};
 export type ViewState = {
+  offering?: OfferingView | undefined;
   yearProgress?: YearProgress | undefined;
   map: {
     radius: number;

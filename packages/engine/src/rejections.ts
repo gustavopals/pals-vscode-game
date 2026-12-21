@@ -1,3 +1,4 @@
+import { offerings, postNames } from '@lotg/content';
 import {
   mapTexts,
   balance,
@@ -63,6 +64,16 @@ export const SECOND_QUEUE_OPENS = `A segunda fila abre com ${townHall.article} $
 const messages: Record<RejectionCode, (params: RejectionParams) => string> = {
   HEX_NOT_EXPLORED: () => mapTexts.hexNotExplored,
   NOT_CLAIMABLE: () => mapTexts.notClaimable,
+  INVALID_OUTPOST_NAME: () => postNames.hint,
+  OUTPOST_MISSING: () => postNames.missing,
+  SANCTUARY_HIDDEN: () => offerings.errors.SANCTUARY_HIDDEN,
+  ALTAR_CLOSED: () => offerings.errors.ALTAR_CLOSED,
+  OFFERING_YEAR: () => offerings.errors.OFFERING_YEAR,
+  ALREADY_OFFERED: () => offerings.errors.ALREADY_OFFERED,
+  OFFERING_LATE: () => offerings.errors.OFFERING_LATE,
+  BLESSING_REPEATED: () => offerings.errors.BLESSING_REPEATED,
+  VIGIL_ENDED: () => offerings.errors.VIGIL_ENDED,
+  INVALID_BLESSING: () => offerings.errors.INVALID_BLESSING,
   OUTPOST_LIMIT: () => mapTexts.outpostLimit.replace('{limite}', String(balance.outposts.limit)),
   OUTPOST_NOT_DAMAGED: () => mapTexts.outpostNotDamaged,
   VOWS_CLOSED: () => vowTexts.closed,

@@ -193,3 +193,4 @@ export {
   type MapScenarioDef,
   type MapSiteId,
 } from './map';
+export { BLESSING_IDS, offerings, postNames } from './offerings';

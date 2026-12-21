@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  BLESSING_IDS,
   balance,
+  offerings,
+  postNames,
   BUILDING_IDS,
   buildings,
   CHRONICLE_PLACEHOLDERS,
@@ -2447,5 +2450,34 @@ describe('Taverna (GDD §5.7, §6.1 e §9.1; ADR 0017, decisões 4, 5 e 10)', ()
       expect(chronicleTemplates.heroHired).toContain(marker);
     }
     expect(CHRONICLE_PLACEHOLDERS).toContain('preco');
+  });
+});
+
+describe('nomes de postos e oferendas no Santuário (V6A-T4/T5)', () => {
+  it('fixa os ids, custos, frações, sugestões e frases da Crônica', () => {
+    expect(BLESSING_IDS).toEqual(['seed', 'road', 'vigil']);
+    expect(offerings.costPerLevel).toEqual({ food: 25, gold: 10 });
+    expect(offerings.seed.production).toEqual({ num: 21, den: 20 });
+    expect(offerings.road.wage).toEqual({ num: 1, den: 2 });
+    expect(offerings.vigil.siegeAttack).toEqual({ num: 21, den: 20 });
+    expect(postNames.max).toBe(24);
+    expect(postNames.suggestions.length).toBeGreaterThanOrEqual(3);
+    const seen = new Set<string>();
+    for (const group of postNames.suggestions) {
+      expect(group).toHaveLength(3);
+      for (const name of group) {
+        expect(name).toBe(name.trim().normalize('NFC'));
+        expect([...name].length).toBeLessThanOrEqual(postNames.max);
+        expect(name).toMatch(/^[\p{L}\p{N} '-]+$/u);
+        expect(seen.has(name)).toBe(false);
+        seen.add(name);
+      }
+    }
+    expect(EVENT_TYPES).toEqual(
+      expect.arrayContaining(['outpostNamed', 'offeringMade', 'blessingEnded']),
+    );
+    expect(chronicleTemplates.outpostNamed).toContain('{lugar}');
+    expect(chronicleTemplates.offeringMade).toContain('{recompensa}');
+    expect(chronicleTemplates.blessingEnded).toContain('{recompensa}');
   });
 });

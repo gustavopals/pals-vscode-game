@@ -46,6 +46,12 @@ export function emit(
   params: PhraseParams = {},
   template?: string,
 ): void {
+  // Instantâneo privado, inclusive na frase da incursão que cita o posto.
+  const id = data.outpostId ?? data.damagedOutpostId;
+  if (typeof id === 'string') {
+    const post = state.map.outposts.find((p) => p.id === id);
+    if (post?.name) data = { ...data, outpostName: post.name };
+  }
   recordYearEvent(state, type, data);
   events.push({ type, atMs, text: narrate(type, state, atMs, params, template), data });
 }

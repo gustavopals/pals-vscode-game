@@ -6,11 +6,13 @@ import { describe, expect, it } from 'vitest';
 import type { Loadable } from '../app/controller';
 import type { Actions } from '../components/actions';
 import { DEFAULT_PREFERENCES, type Preferences, type ThemeId } from '../services/preferences';
+import { goldenView } from '../test-helpers';
 import { APP_VERSION } from '../version';
 import { AboutTab } from './About';
 import { ChronicleTab } from './Chronicle';
 import { parseChronicle, stripChronicleLinks } from './markdown';
 import { type GameSettings, SettingsTab } from './Settings';
+import { TodayTab } from './Today';
 
 const noop = () => {};
 const actions: Actions = { order: noop, run: noop, playNow: noop };
@@ -681,5 +683,106 @@ describe('ações das abas', () => {
       'lords.openNews',
       'lords.privacy',
     ]);
+  });
+});
+
+describe('aba Hoje — lembrete da Oferenda em "Antes de partir" (V6A-T5)', () => {
+  const offeringBase = {
+    hex: '0,4',
+    year: 1,
+    text: 'Uma oferenda por ano.',
+    cost: [],
+    reminder: 'O Santuário aceita uma oferenda neste ano.',
+    options: [
+      {
+        id: 'seed' as const,
+        label: 'Bênção da Semente',
+        effect: 'A Fazenda produz 10% mais comida.',
+        blockedReason: null,
+      },
+    ],
+  };
+
+  it('mostra sem alarme dentro de "Antes de partir" quando showOffering=true e Votos fechados, nunca junto da janela de Votos', () => {
+    const closedVowsView = {
+      ...goldenView,
+      vows: { offer: [], taken: [], closesInSeconds: 0 },
+      offering: offeringBase,
+    };
+    const shown = html(
+      <TodayTab
+        showOffering={true}
+        view={closedVowsView}
+        elapsed={0}
+        online={true}
+        retryInSeconds={null}
+        report={null}
+        actions={actions}
+      />,
+    );
+    expect(shown).not.toMatch(/\sstyle=/i);
+    expect(shown).toContain('id="leaving-title"');
+    expect(shown).toContain('data-testid="offering-reminder"');
+    expect(shown).toContain('O Santuário aceita uma oferenda neste ano.');
+    expect(shown).toContain('Ver bênçãos');
+    // Sem alarme (usa classe informativa, nunca danger nem warning).
+    expect(shown).toMatch(/class="leaving-item leaving-info"[^>]*data-testid="offering-reminder"/);
+
+    // Quando showOffering=false (já mostrado neste ano): não aparece.
+    const hidden = html(
+      <TodayTab
+        showOffering={false}
+        view={closedVowsView}
+        elapsed={0}
+        online={true}
+        retryInSeconds={null}
+        report={null}
+        actions={actions}
+      />,
+    );
+    expect(hidden).not.toContain('data-testid="offering-reminder"');
+
+    // Com a janela de Votos aberta: nunca aparece junto.
+    const openVowsView = {
+      ...closedVowsView,
+      vows: {
+        offer: [
+          {
+            id: 'scarceFood' as const,
+            label: 'Comida escassa',
+            description: 'Menos comida.',
+            legacyBonusPercent: 25,
+          },
+        ],
+        taken: [],
+        closesInSeconds: 3600,
+      },
+    };
+    const withVows = html(
+      <TodayTab
+        showOffering={true}
+        view={openVowsView}
+        elapsed={0}
+        online={true}
+        retryInSeconds={null}
+        report={null}
+        actions={actions}
+      />,
+    );
+    expect(withVows).not.toContain('data-testid="offering-reminder"');
+
+    // Sem ligação: o botão do lembrete fica desabilitado.
+    const offline = html(
+      <TodayTab
+        showOffering={true}
+        view={closedVowsView}
+        elapsed={0}
+        online={false}
+        retryInSeconds={10}
+        report={null}
+        actions={actions}
+      />,
+    );
+    expect(offline).toMatch(/data-testid="offering-reminder"[\s\S]*?<button[^>]*disabled/);
   });
 });

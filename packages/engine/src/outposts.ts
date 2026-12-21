@@ -18,6 +18,11 @@ export function outpostPlace(state: GameState, hex: Outpost['hex']): string {
   return `${terrains[state.map.hexes[hex]!.terrain].label} (${hex})`;
 }
 
+export function privateOutpostPlace(state: GameState, hex: Outpost['hex']): string {
+  const name = state.map.outposts.find((p) => p.hex === hex)?.name;
+  return name ? `${name} (${hex})` : outpostPlace(state, hex);
+}
+
 export function activeOutpostsFor(state: GameState, resource: ResourceId): Outpost[] {
   return state.map.outposts.filter(
     ({ hex, status }) =>

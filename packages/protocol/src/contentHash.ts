@@ -1,4 +1,6 @@
 import {
+  offerings,
+  postNames,
   mapRules,
   fixedHexes,
   terrains,
@@ -86,6 +88,8 @@ import { canonicalJson } from './canonical';
  */
 function hashedContent(): Record<string, unknown> {
   return {
+    offerings,
+    postNames,
     mapRules,
     fixedHexes,
     terrains,

@@ -122,6 +122,9 @@ const SERVER_KEY = 'self';
 export type FiefChoice = 'personal' | 'season';
 const fiefChoiceKey = (accountId: string) => `lords.activeFief:${accountId}`;
 const seasonHistoryKey = (accountId: string) => `lords.seasonHistory:${accountId}`;
+const offeringReminderPrefix = (accountId: string) => `lords.offering:${accountId}:`;
+const offeringReminderKey = (accountId: string, gameId: string) =>
+  `${offeringReminderPrefix(accountId)}${gameId}`;
 type SeasonReference = { id: string; at: string };
 type SeasonHistory = {
   latest: SeasonReference;
@@ -827,6 +830,12 @@ export class Controller {
         await this.options.store.update(reminderKey(beforeId), undefined);
         await this.options.store.update(fiefChoiceKey(beforeId), undefined);
         await this.options.store.update(seasonHistoryKey(beforeId), undefined);
+        const offeringPrefix = offeringReminderPrefix(beforeId);
+        for (const key of this.options.store
+          .keys()
+          .filter((entry) => entry.startsWith(offeringPrefix))) {
+          await this.options.store.update(key, undefined);
+        }
         await this.newsRead.forget(beforeId);
       }
       await this.openGame(target);
@@ -844,6 +853,10 @@ export class Controller {
         accountId: before.accountId,
         gameId: before.gameId,
       });
+      await this.options.store.update(
+        offeringReminderKey(before.accountId, before.gameId),
+        undefined,
+      );
     }
     if (state.kind === 'signedOut') {
       this.opened = this.opened.filter((route) => route !== 'chronicle');
@@ -2103,6 +2116,32 @@ export class Controller {
   /** Reivindica um posto avançado no hexágono explorado (`claimOutpost`, V5F-T3). */
   claimOutpost(hex: string): Promise<boolean> {
     return this.guildOrder(`claimOutpost:${hex}`, 'claimOutpost', { hex }, 'ao Mapa');
+  }
+
+  /** Faz a oferenda anual no Santuário (`makeOffering`, V6A-T5). */
+  makeOffering(
+    year: number,
+    blessingId: NonNullable<ViewState['offering']>['options'][number]['id'],
+  ): Promise<boolean> {
+    return this.guildOrder('makeOffering', 'makeOffering', { year, blessingId }, 'ao Santuário');
+  }
+
+  /**
+   * Reserva o único lembrete anual da Oferenda em Hoje para esta partida e ano.
+   * Só retorna `true` na primeira visita elegível daquele ano.
+   */
+  claimOfferingReminder(year: number): boolean {
+    const account = this.account.state;
+    const gameId = this.session.gameId;
+    if (account.kind === 'signedOut' || gameId === null) {
+      return false;
+    }
+    const key = offeringReminderKey(account.accountId, gameId);
+    if ((this.options.store.get<number>(key) ?? 0) >= year) {
+      return false;
+    }
+    void this.options.store.update(key, year);
+    return true;
   }
 
   /** Repara um posto avançado danificado (`repairOutpost`, V5F-T3). */
