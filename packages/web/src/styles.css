@@ -450,6 +450,11 @@ progress::-webkit-progress-value {
   grid-column: 1 / -1;
 }
 
+/* Um custo comprido quebra em duas linhas; nunca passa por baixo do botão. */
+.upgrade > .chips > .chip {
+  white-space: normal;
+}
+
 /*
  * Uma planejada: a marca "iniciar quando houver recursos" e o que a obra espera ocupam a largura
  * toda, abaixo do custo. O texto da espera pode ser longo e quebra de linha.

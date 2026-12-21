@@ -219,9 +219,4 @@
   .upgrade > .miniature ~ .upgrade-actions {
     grid-column: 3;
   }
-
-  /* Um custo comprido quebra em duas linhas; nunca passa por baixo do botão. */
-  .upgrade > .miniature ~ .chips > .chip {
-    white-space: normal;
-  }
 }
