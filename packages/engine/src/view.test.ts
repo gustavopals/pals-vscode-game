@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { advanceTo } from './advance';
+import { crestView } from './crest';
 import { createInitialState } from './state';
 import {
   accept,
@@ -75,6 +76,7 @@ describe('deriveViewState', () => {
       difficulty: 'lord',
       difficultyLabel: 'Senhor',
       paceLabel: 'Normal: um ano em 7 dias',
+      crest: crestView('pedra-alta'),
       vigil: initial.settlement.vigil,
     });
     expect(initial.calendar).toEqual({

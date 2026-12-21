@@ -1514,6 +1514,18 @@ export const ViewStateSchema = z.strictObject({
     difficultyLabel: z.string(),
     /** O ritmo da partida, pronto para exibir: "Rápido: um ano em 56 horas". */
     paceLabel: z.string(),
+    /**
+     * O brasão do feudo, em peças; opcional por adição no protocolo 4. Os identificadores são
+     * texto livre: uma peça nova não derruba o app antigo, que a desenha com a de reserva.
+     */
+    crest: z
+      .strictObject({
+        partition: z.string(),
+        figure: z.string(),
+        colors: z.strictObject({ field: z.string(), second: z.string(), figure: z.string() }),
+        description: z.string(),
+      })
+      .optional(),
     vigil: z.strictObject({
       hourLocal: z.number().int(),
       timezone: z.string(),
@@ -1521,6 +1533,10 @@ export const ViewStateSchema = z.strictObject({
       warning: z.string().nullable(),
     }),
   }),
+  /** Os Feitos do ano, com nome e regra; opcional por adição no protocolo 4. */
+  feats: z
+    .array(z.strictObject({ id: z.string(), label: z.string(), description: z.string() }))
+    .optional(),
   calendar: z.strictObject({
     year: z.number(),
     completedYears: z.array(z.number().int().positive()).optional(),

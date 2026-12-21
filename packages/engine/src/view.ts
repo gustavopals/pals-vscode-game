@@ -7,6 +7,7 @@ import {
   balance,
   BUILDING_IDS,
   buildings,
+  feats,
   marketTexts,
   mapTexts,
   vigilTexts,
@@ -26,6 +27,7 @@ import {
   upgradeDurationMs,
   upgradeQuote,
 } from './construction';
+import { crestView } from './crest';
 import {
   consumptionRate,
   firewoodRate,
@@ -410,6 +412,7 @@ export function deriveViewState(
       difficultyLabel: balance.difficulties[state.settings.difficulty].label,
       // O rótulo é o do ritmo em que os prazos desta visão foram escritos.
       paceLabel: paceLabel(timeScale),
+      crest: crestView(state.seed),
       vigil: {
         hourLocal: state.settings.vigil.hourLocal,
         timezone: state.settings.timezone,
@@ -417,6 +420,7 @@ export function deriveViewState(
         warning: state.settings.vigil.timezoneResolved ? null : vigilTexts.unresolved,
       },
     },
+    feats: feats.map(({ id, label, description }) => ({ id, label, description })),
     calendar: {
       year: date.year,
       completedYears: Array.from({ length: date.year - 1 }, (_, index) => index + 1),

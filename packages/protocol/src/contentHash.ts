@@ -22,6 +22,10 @@ import {
   sanctuaryConsolationTemplate,
   coldReliefs,
   councilCards,
+  crestFields,
+  crestFigures,
+  crestMetals,
+  crestPartitions,
   craftGuilds,
   enemies,
   foundingTemplates,
@@ -143,6 +147,10 @@ function hashedContent(): Record<string, unknown> {
     caravanTemplates,
     masters,
     masterTemplates,
+    crestFields,
+    crestMetals,
+    crestPartitions,
+    crestFigures,
   };
 }
 
