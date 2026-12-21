@@ -95,6 +95,12 @@ export function releaseExcessWorkers(
   while (injured.length > population.villagers) {
     injured.pop();
   }
+  // Quem partiu ou virou soldado também deixa a milícia: ela nunca passa dos aldeões de pé.
+  const { militia } = draft.settlement;
+  const standing = population.villagers - injured.length;
+  if (militia !== null && militia.count > standing) {
+    draft.settlement.militia = standing > 0 ? { ...militia, count: standing } : null;
+  }
   const released: Partial<Record<ProductionBuildingId, number>> = {};
   for (let excess = assignedWorkers(draft) - ableVillagers(draft); excess > 0; excess -= 1) {
     const fullest = PRODUCTION_BUILDING_IDS.reduce((best, id) =>

@@ -2,9 +2,10 @@ import { balance, siegeTexts } from '@lotg/content';
 import { describe, expect, it } from 'vitest';
 
 import { advanceTo } from './advance';
+import { finishTraining } from './armyTurn';
 import { callMilitia } from './siegeOrders';
 import { readySiege, siegeYard } from './siege.test-helpers';
-import { ableVillagers } from './population';
+import { ableVillagers, assignedWorkers, releaseExcessWorkers } from './population';
 import { cloneState } from './state';
 import { watchtowerPerks, watchtowerWarningMs } from './threat';
 import { HOUR } from './test-helpers';
@@ -311,5 +312,25 @@ describe('V4G-T2.5 · Milícia (GDD §11.3; ADR 0020, decisão 21)', () => {
     expect(activeOffer.blockedReason).toBe(
       callMilitia(state, openOffer.maxCount, now, [])?.message,
     );
+  });
+
+  it('o treino que termina com a milícia convocada a reduz, e o estado continua gravável', () => {
+    const state = readySiege();
+    const now = state.siege!.nextWaveAtMs! - 2 * HOUR;
+    state.lastProcessedAt = now;
+    state.clock.gameTimeMs = now;
+    const { population, injured } = state.settlement;
+    population.villagers = 34;
+    injured.length = 0;
+    state.settlement.militia = { count: 17, untilMs: state.siege!.nextWaveAtMs! };
+    releaseExcessWorkers(state);
+    state.army.training = { unit: 'archer', amount: 30, startedAtMs: now - 1, endsAtMs: now + 1 };
+
+    finishTraining(state, now + 1, []);
+
+    expect(population.villagers).toBeLessThan(17);
+    expect(state.settlement.militia?.count).toBe(population.villagers);
+    expect(ableVillagers(state)).toBe(0);
+    expect(assignedWorkers(state)).toBe(0);
   });
 });
