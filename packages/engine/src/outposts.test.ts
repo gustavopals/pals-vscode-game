@@ -2,6 +2,7 @@ import { balance } from '@lotg/content';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { advanceTo } from './advance';
+import { cloneState } from './state';
 import { seasonAt } from './clock';
 import { netRates, productionRate } from './economy';
 import { currentShape, migrateState } from './migrations';
@@ -600,5 +601,155 @@ describe('postos avançados', () => {
         },
       ),
     );
+  });
+});
+
+describe('batismo de postos avançados (V6A-T4)', () => {
+  const rename = (name: string | null, outpostId = 'outpost-1') =>
+    command('nameOutpost', { outpostId, name });
+
+  it('batiza na obra sem custo, valida NFC/limites/Markdown e volta ao terreno com null', () => {
+    const start = accept(outpostYard(), order(mine)).state;
+    expect(apply(start, rename('Vigia', 'outpost-99'))).toMatchObject({ code: 'OUTPOST_MISSING' });
+    for (const bad of [
+      '',
+      '   ',
+      'a\nb',
+      'a\rb',
+      '\tVigia',
+      'A\u202eB',
+      'A\u200bB',
+      '[X](https://exemplo.com)',
+      '*forte*',
+      '**negrito**',
+      '# titulo',
+      '`codigo`',
+      '<script>',
+      'a'.repeat(25),
+    ]) {
+      expect(apply(start, rename(bad)), bad).toMatchObject({ code: 'INVALID_OUTPOST_NAME' });
+    }
+
+    const { state, events } = accept(start, rename("  Sa\u0303o D'Oeste-2  "));
+    expect(state.settlement.resources).toEqual(start.settlement.resources);
+    expect(state.rng).toEqual(start.rng);
+    expect(state.ids).toEqual(start.ids);
+    expect(state.map.outposts[0]?.name).toBe("São D'Oeste-2");
+    expect(currentShape(state, '')).toBeNull();
+    // Evento guarda referência ao posto + frase neutra com o terreno + instantâneo privado em data.
+    expect(events).toHaveLength(1);
+    expect(events[0]?.type).toBe('outpostNamed');
+    expect(events[0]?.text).toContain('Veio de Ferro (-3,0)');
+    expect(events[0]?.text).not.toContain('Oeste');
+    expect(events[0]?.data).toMatchObject({
+      outpostId: 'outpost-1',
+      hex: mine,
+      outpostName: "São D'Oeste-2",
+    });
+
+    // Repetir o mesmo nome é idempotente sem novo evento nem gasto.
+    const same = accept(state, rename("São D'Oeste-2"));
+    expect(same.events).toEqual([]);
+    expect(same.state).toEqual(state);
+
+    // Visão do mapa traz o nome e exatamente três sugestões determinísticas sem sorteio.
+    const view1 = deriveViewState(state, 0);
+    const cell1 = view1.map.hexes.find((h) => h.q === -3 && h.r === 0);
+    expect(cell1).toMatchObject({
+      label: "São D'Oeste-2",
+      outpost: {
+        id: 'outpost-1',
+        name: "São D'Oeste-2",
+        nameHint: expect.any(String),
+        suggestions: expect.any(Array),
+      },
+    });
+    if (cell1 && 'outpost' in cell1) {
+      expect(cell1.outpost?.suggestions).toHaveLength(3);
+      expect(new Set(cell1.outpost?.suggestions).size).toBe(3);
+      expect(cell1.outpost?.suggestions).toEqual(
+        (deriveViewState(state, 0).map.hexes.find((h) => h.q === -3 && h.r === 0) as typeof cell1)
+          ?.outpost?.suggestions,
+      );
+    }
+
+    // Segundo posto recebe outro conjunto determinístico de três sugestões, sem mexer no RNG.
+    const withTwo = accept(state, order('1,0')).state;
+    expect(withTwo.rng).toEqual(state.rng);
+    const cell2 = deriveViewState(withTwo, 0).map.hexes.find((h) => h.q === 1 && h.r === 0);
+    if (cell1 && 'outpost' in cell1 && cell2 && 'outpost' in cell2) {
+      expect(cell2.outpost?.suggestions).toHaveLength(3);
+      expect(cell2.outpost?.suggestions).not.toEqual(cell1.outpost?.suggestions);
+    }
+
+    // Conclusão da obra registra o nome da época em data e frase neutra em text; limpar volta ao terreno.
+    const active = advanceTo(state, ready);
+    const claimed = active.events.find((e) => e.type === 'outpostClaimed');
+    expect(claimed?.text).not.toContain('Oeste');
+    expect(claimed?.data).toMatchObject({ outpostId: 'outpost-1', outpostName: "São D'Oeste-2" });
+
+    const cleared = accept(active.state, rename(null));
+    expect(cleared.state.map.outposts[0]?.name).toBeNull();
+    expect(cleared.events[0]?.type).toBe('outpostNamed');
+    expect(cleared.events[0]?.data.outpostName).toBeUndefined();
+    const afterClear = deriveViewState(cleared.state, ready).map.hexes.find(
+      (h) => h.q === -3 && h.r === 0,
+    );
+    expect(afterClear).toMatchObject({ label: 'Veio de Ferro', outpost: { name: null } });
+  });
+
+  it('mostra o nome no aviso de risco, dano, relatório de batalha e reparo sem reescrever o passado', () => {
+    let state = outpostYard();
+    state.settlement.buildings.watchtower = 2;
+    state.settlement.buildings.palisade = 0;
+    state.settlement.resources.wood = 500_000;
+    state.settlement.resources.stone = 500_000;
+    state = accept(state, order(mine)).state;
+    state = accept(state, rename('Vigia do Corvo')).state;
+    state = advanceTo(state, ready).state;
+
+    // Aviso de incursão à vista cita o nome privado do posto exposto.
+    const raidAt = ready + 30 * MINUTE;
+    scheduleBreachingRaid(state, raidAt, 'raid-named');
+    const riskView = deriveViewState(state, ready);
+    expect(riskView.threat.incoming?.outpostRiskText).toContain('Vigia do Corvo (-3,0)');
+
+    // Incursão danifica o posto: eventos guardam frase neutra + instantâneo 'Vigia do Corvo'.
+    const hit = advanceTo(state, raidAt);
+    const raidEvt = hit.events.find((e) => e.type === 'raidSuffered');
+    const dmgEvt = hit.events.find((e) => e.type === 'outpostDamaged');
+    expect(raidEvt?.text).not.toContain('Vigia do Corvo');
+    expect(raidEvt?.data).toMatchObject({
+      damagedOutpostId: 'outpost-1',
+      outpostName: 'Vigia do Corvo',
+    });
+    expect(dmgEvt?.text).toContain('Veio de Ferro (-3,0)');
+    expect(dmgEvt?.text).not.toContain('Vigia do Corvo');
+    expect(dmgEvt?.data).toMatchObject({ outpostId: 'outpost-1', outpostName: 'Vigia do Corvo' });
+
+    const dmgView = deriveViewState(hit.state, raidAt);
+    expect(dmgView.army.reports[0]?.damagedOutpost?.text).toContain('Vigia do Corvo (-3,0)');
+
+    // Renomear o posto danificado não altera os eventos já emitidos; o reparo registra o novo nome.
+    const renamed = accept(hit.state, rename('Marco Novo'));
+    expect(dmgEvt?.data.outpostName).toBe('Vigia do Corvo');
+    expect(renamed.events[0]?.data.outpostName).toBe('Marco Novo');
+
+    const repaired = accept(renamed.state, repairOrder('outpost-1'));
+    const repEvt = repaired.events.find((e) => e.type === 'outpostRepaired');
+    expect(repEvt?.text).toContain('Veio de Ferro (-3,0)');
+    expect(repEvt?.text).not.toContain('Marco Novo');
+    expect(repEvt?.data).toMatchObject({ outpostId: 'outpost-1', outpostName: 'Marco Novo' });
+  });
+
+  it('replay de batismo é idêntico e preserva a névoa de hexágonos ocultos', () => {
+    const a = accept(outpostYard(), order(mine)).state;
+    const b = cloneState(a);
+    b.map.hexes['0,5']!.terrain = b.map.hexes['0,5']!.terrain === 'lake' ? 'forest' : 'lake';
+    const cmd = rename('Alto do Lobo');
+    const rA = accept(a, cmd);
+    const rB = accept(b, cmd);
+    expect(rA.events).toEqual(rB.events);
+    expect(deriveViewState(rA.state, 0)).toEqual(deriveViewState(rB.state, 0));
   });
 });

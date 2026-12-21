@@ -557,4 +557,129 @@ describe('aba Mapa (V5E-T3)', () => {
     );
     expect(busyRepairMarkup).toMatch(/<button[^>]*data-map-action="repairOutpost"[^>]*disabled/);
   });
+
+  it('mostra o formulário de nome do posto na obra/ativo e a ficha de Oferenda no Santuário avistado ou explorado (V6A-T4/T5)', () => {
+    const namedOutpostHex: MapHex = {
+      q: -3,
+      r: 0,
+      fog: 'explored',
+      terrain: 'ironVein',
+      terrainLabel: 'Veio de Ferro',
+      site: null,
+      label: 'Vigia do Corvo',
+      detail: 'O ferro aflora entre as rochas.',
+      actions: [],
+      outpost: {
+        id: 'outpost-1',
+        name: 'Vigia do Corvo',
+        nameHint: 'Use de 1 a 24 caracteres.',
+        suggestions: ['Vigia do Corvo', 'Marco do Norte', 'Pedra Clara'],
+        status: 'building',
+        readyInSeconds: 1200,
+      },
+    };
+    const namedMarkup = html(
+      <HexSheet
+        hex={namedOutpostHex}
+        view={goldenView}
+        elapsed={0}
+        activeThreats={new Set()}
+        disabled={false}
+        busy={new Set()}
+        actions={actions}
+        titleRef={{ current: null }}
+      />,
+    );
+    expect(namedMarkup).not.toMatch(/\sstyle=/i);
+    expect(namedMarkup).toContain('Vigia do Corvo');
+    expect(namedMarkup).toContain('data-testid="outpost-name-form"');
+    expect(namedMarkup).toContain('Marco do Norte');
+    expect(namedMarkup).toContain('Pedra Clara');
+    expect(namedMarkup).toContain('Salvar nome');
+    expect(namedMarkup).toContain('Usar nome do terreno');
+    expect(namedMarkup).toContain('aria-describedby="post-name-help-outpost-1"');
+
+    // Santuário avistado já abre a ficha de Oferenda com as três opções, efeito e custo.
+    const sightedSanctuary: MapHex = {
+      q: 0,
+      r: 4,
+      fog: 'sighted',
+      terrain: 'sanctuary',
+      terrainLabel: 'Santuário',
+    };
+    const offeringView: ViewState = {
+      ...goldenView,
+      offering: {
+        hex: '0,4',
+        year: 1,
+        text: 'Uma oferenda por ano.',
+        cost: [
+          { resource: 'food', label: 'Comida', amount: 150, missing: 0 },
+          { resource: 'gold', label: 'Ouro', amount: 75, missing: 0 },
+        ],
+        reminder: 'O Santuário aceita uma oferenda neste ano.',
+        options: [
+          {
+            id: 'seed',
+            label: 'Bênção da Semente',
+            effect: 'A Fazenda produz 10% mais comida.',
+            blockedReason: null,
+          },
+          {
+            id: 'road',
+            label: 'Bênção da Estrada',
+            effect: 'O soldo dos heróis cai 20%.',
+            blockedReason: 'Escolha uma bênção diferente da do ano passado.',
+          },
+          {
+            id: 'vigil',
+            label: 'Bênção da Vigília',
+            effect: 'O exército ganha 5 de moral apenas nas batalhas do Cerco.',
+            blockedReason: null,
+          },
+        ],
+      },
+    };
+    const sanctuaryMarkup = html(
+      <HexSheet
+        hex={sightedSanctuary}
+        view={offeringView}
+        elapsed={0}
+        activeThreats={new Set()}
+        disabled={false}
+        busy={new Set()}
+        actions={actions}
+        titleRef={{ current: null }}
+      />,
+    );
+    expect(sanctuaryMarkup).not.toMatch(/\sstyle=/i);
+    expect(sanctuaryMarkup).toContain('data-testid="sanctuary-offering"');
+    expect(sanctuaryMarkup).toContain('Bênção da Semente');
+    expect(sanctuaryMarkup).toContain('Bênção da Estrada');
+    expect(sanctuaryMarkup).toContain('Bênção da Vigília');
+    expect(sanctuaryMarkup).toContain('A Fazenda produz 10% mais comida.');
+    expect(sanctuaryMarkup).toContain('150');
+    expect(sanctuaryMarkup).toContain('75');
+    expect(sanctuaryMarkup).toContain('Escolha uma bênção diferente da do ano passado.');
+    // Opção bloqueada fica desabilitada; opções livres acionam lords.makeOffering.
+    expect(sanctuaryMarkup).toMatch(
+      /data-blessing-id="road"><button[^>]*disabled[^>]*>Bênção da Estrada/,
+    );
+    expect(sanctuaryMarkup).not.toMatch(/data-blessing-id="seed"><button[^>]*disabled/);
+
+    // Ocupado em voo desabilita os botões de oferenda.
+    const busyMarkup = html(
+      <HexSheet
+        hex={sightedSanctuary}
+        view={offeringView}
+        elapsed={0}
+        activeThreats={new Set()}
+        disabled={false}
+        busy={new Set(['makeOffering'])}
+        actions={actions}
+        titleRef={{ current: null }}
+      />,
+    );
+    expect(busyMarkup).toMatch(/data-blessing-id="seed"><button[^>]*disabled/);
+  });
 });

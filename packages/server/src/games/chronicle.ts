@@ -1,3 +1,4 @@
+import { ownerText } from './chronicleMarkdown';
 import {
   balance,
   scoringFeats,
@@ -60,8 +61,10 @@ export function buildYearChronicleMarkdown(
   year: number,
   rows: readonly YearChronicleRow[],
   yearEnded: YearEndedData,
-  options: { links?: boolean } = {},
+  options: { links?: boolean; owner?: boolean } = {},
 ): string {
+  const line = (row: YearChronicleRow) =>
+    options.owner ? ownerText(row.payload, true) : row.payload.text;
   const lines: string[] = [];
 
   // 1. Título
@@ -114,17 +117,17 @@ export function buildYearChronicleMarkdown(
       lines.push(yearChronicleTexts.emptySeason, '');
     } else {
       for (const row of events) {
-        const { text, data } = row.payload;
+        const { data } = row.payload;
         const link =
           options.links === true && isExpeditionId(data.expeditionId)
             ? chronicleLinkSuffix(data.expeditionId)
             : '';
-        lines.push(`- ${text}${link}`);
+        lines.push(`- ${line(row)}${link}`);
         if (row.kind === 'cardDrawn' && typeof data.previousInstanceId === 'string') {
           const previous = outcomes.get(data.previousInstanceId);
           const label = previous === undefined ? undefined : ECHO_LABELS[previous.kind];
           if (previous !== undefined && label !== undefined) {
-            lines.push(`  - ${label}: “${previous.payload.text}”`);
+            lines.push(`  - ${label}: “${line(previous)}”`);
           }
         }
         if (row.kind in ECHO_LABELS && typeof data.instanceId === 'string') {
@@ -249,12 +252,9 @@ export async function readYearChronicleMarkdown(
 
     const rows = await readYearChronicleRows(tx, reading.game.id, yearEndedRow.seq, startSeq);
 
-    return buildYearChronicleMarkdown(
-      reading.state.settlement.name,
-      year,
-      rows,
-      yearEnded,
-      options,
-    );
+    return buildYearChronicleMarkdown(reading.state.settlement.name, year, rows, yearEnded, {
+      ...options,
+      owner: true,
+    });
   });
 }

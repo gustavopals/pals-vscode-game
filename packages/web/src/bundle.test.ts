@@ -16,6 +16,7 @@ import * as content from '../../content/src/index';
  */
 const ALLOWED_CONTENT_EXPORTS: readonly string[] = [
   'BUILDING_IDS',
+  'BLESSING_IDS',
   'RELIC_IDS',
   'TERRAIN_IDS',
   'VOW_IDS',
@@ -502,5 +503,33 @@ describe('o pacote do app', () => {
     expect(leaked).toContain('ironPerHour:');
     expect(leaked).toContain('productionFactor:{');
     expect(markers.filter((marker) => code.includes(marker))).toEqual([]);
+  });
+
+  it('não leva custos, fatores nem textos de regra das oferendas nem sugestões de nome de posto (V6A-T4/T5)', () => {
+    const markers = [
+      'costPerLevel:{',
+      'siegeAttack:',
+      content.offerings.description,
+      content.offerings.reminder,
+      content.offerings.seed.effect,
+      content.offerings.road.effect,
+      content.offerings.vigil.effect,
+      content.offerings.errors.SANCTUARY_HIDDEN,
+      content.offerings.errors.BLESSING_REPEATED,
+      content.offerings.errors.VIGIL_ENDED,
+      content.postNames.hint,
+      asJavaScript(content.offerings.costPerLevel),
+      asJavaScript(content.offerings.seed.production),
+      asJavaScript(content.offerings.road.wage),
+    ];
+    const leaked = asJavaScript({ offerings: content.offerings, postNames: content.postNames });
+    expect(leaked).toContain('costPerLevel:{');
+    expect(leaked).toContain('siegeAttack:');
+    expect(markers.filter((marker) => code.includes(marker))).toEqual([]);
+    for (const group of content.postNames.suggestions) {
+      for (const name of group) {
+        expect(code.includes(name), name).toBe(false);
+      }
+    }
   });
 });

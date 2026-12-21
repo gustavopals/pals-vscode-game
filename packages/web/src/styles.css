@@ -2733,6 +2733,66 @@ table.ranking tr.ranking-mine td:first-child {
   overflow-wrap: anywhere;
 }
 
+.map-choice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--vscode-panel-border);
+  overflow-wrap: anywhere;
+  color: var(--vscode-foreground);
+}
+
+.map-choice h3,
+.map-choice p {
+  margin: 0;
+}
+
+.map-choice label {
+  display: grid;
+  gap: 4px;
+  font-weight: 600;
+}
+
+.map-choice input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 5px 8px;
+  border: 1px solid var(--vscode-input-border);
+  border-radius: 2px;
+  background: var(--vscode-input-background);
+  color: var(--vscode-input-foreground);
+  font: inherit;
+}
+
+.map-choice input:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 1px;
+}
+
+.map-name-options,
+.map-choice-actions,
+.map-offering-cost {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.map-offering-option {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--vscode-panel-border);
+  border-radius: 4px;
+}
+
+.map-offering-option > button {
+  justify-self: start;
+}
 .map-sheet-head {
   display: flex;
   flex-direction: column;

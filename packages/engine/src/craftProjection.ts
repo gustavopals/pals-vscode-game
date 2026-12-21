@@ -1,6 +1,12 @@
 import { PRODUCTION_BUILDING_IDS } from '@lotg/content';
 
-import { DAYS_PER_YEAR, isDayBoundary, nextDayBoundary, nextSeasonBoundary } from './clock';
+import {
+  DAYS_PER_YEAR,
+  isDayBoundary,
+  nextDayBoundary,
+  nextSeasonBoundary,
+  YEAR_MS,
+} from './clock';
 import {
   anyoneAdapting,
   experienceChange,
@@ -162,6 +168,16 @@ function stretchesOf(state: GameState, throughScarcity = false): Stretch[] {
         .filter((item) => item.placed && item.effectiveFromMs !== null && item.effectiveFromMs > at)
         .map((item) => item.effectiveFromMs!),
     );
+    const gift = current.offering;
+    const giftEnd = gift ? gift.year * YEAR_MS : 0;
+    const giftTurn =
+      gift && gift.blessingId !== 'vigil' && gift.year >= current.rules.renown && giftEnd > at
+        ? gift.activeFromMs > at
+          ? gift.activeFromMs
+          : gift.blessingId === 'road'
+            ? giftEnd
+            : Infinity
+        : Infinity;
     const settled = craftSettled(current) && moraleSettled(current, at) && relicTurn === Infinity;
     const scarce =
       at +
@@ -174,13 +190,18 @@ function stretchesOf(state: GameState, throughScarcity = false): Stretch[] {
     // e a penalidade e a moral voltam a mexer nas taxas.
     // O ouro que acaba com soldo a pagar: o atraso abre ali, e o ouro deixa de cair.
     const goldOut = at + (goldRunsOutIn(current, rates) ?? Infinity);
-    const done = settled && goldOut === Infinity && (!throughScarcity || scarce === Infinity);
+    const done =
+      giftTurn === Infinity &&
+      settled &&
+      goldOut === Infinity &&
+      (!throughScarcity || scarce === Infinity);
     if (done || stretches.length + 1 >= MAX_STRETCHES) {
       stretches.push({ atMs: at, state: current, rates, untilMs: Infinity });
       return stretches;
     }
     const step = Math.min(
       relicTurn,
+      giftTurn,
       goldOut,
       settled
         ? // Nenhuma virada muda nada até lá: o trecho vai direto ao instante em que algo acaba.
@@ -200,6 +221,10 @@ function stretchesOf(state: GameState, throughScarcity = false): Stretch[] {
     stretches.push({ atMs: at, state: current, rates, untilMs: until });
     const next = fork(current);
     applyContinuous(next, until - at);
+    // A projeção congela o relógio, mas atravessa o amanhecer e (para o soldo) o fim da bênção.
+    if (gift && until === giftTurn) {
+      next.offering = until === giftEnd ? null : { ...gift, activeFromMs: current.lastProcessedAt };
+    }
     if (until === relicTurn) {
       // A projeção congela a estação; só antecipa a ativação já conhecida na cópia.
       next.settlement.relics = next.settlement.relics.map((item) =>

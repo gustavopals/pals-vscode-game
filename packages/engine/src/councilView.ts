@@ -1,3 +1,4 @@
+import { blessedWage } from './offerings';
 import { crownGoldFactor } from './relics';
 import { relics } from '@lotg/content';
 import { healingDurationMs } from './chapel';
@@ -85,7 +86,12 @@ function gainText(state: GameState, resource: ResourceId, amount: number): strin
  * quando (em dias de jogo e no tempo real do ritmo) e o que ele passa a custar, por hora real.
  * A promessa de um herói não é segredo, e o soldo é o preço que a opção sem custo tem.
  */
-function heroText(namedHeroId: string, afterDays: number | undefined, timeScale: number): string {
+function heroText(
+  state: GameState,
+  namedHeroId: string,
+  afterDays: number | undefined,
+  timeScale: number,
+): string {
   const named = namedHeroOf(namedHeroId);
   if (named === null) {
     return '';
@@ -98,7 +104,15 @@ function heroText(namedHeroId: string, afterDays: number | undefined, timeScale:
       : `chega em ${plural(afterDays, 'dia', 'dias')} de jogo (${durationText(
           realSecondsCeil(afterDays * DAY_MS, timeScale),
         )})`;
-  const wage = `${decimal(wagePerHourAt(named.level) * timeScale)} ${resourceName('gold')}/h`;
+  const wage = `${decimal(
+    (blessedWage(
+      state,
+      wagePerHourAt(named.level) * 1000,
+      state.lastProcessedAt + (afterDays ?? 0) * DAY_MS,
+    ) *
+      timeScale) /
+      1000,
+  )} ${resourceName('gold')}/h`;
   return `${who}, ${when}, com soldo de ${wage}`;
 }
 
@@ -213,7 +227,7 @@ function effectsText(
         );
       }
     } else if (effect.type === 'addHero') {
-      const text = heroText(effect.heroId, effect.afterDays, timeScale);
+      const text = heroText(state, effect.heroId, effect.afterDays, timeScale);
       if (text !== '') {
         parts.push(text);
       }

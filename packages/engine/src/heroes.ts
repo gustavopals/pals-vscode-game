@@ -1,3 +1,4 @@
+import { blessedWage } from './offerings';
 import {
   balance,
   equipmentTexts,
@@ -201,6 +202,10 @@ export function heroWageRate(hero: Hero): number {
 
 /** O soldo de toda a equipe, em milésimos de ouro por hora de jogo: a soma do de cada um. */
 export function wageRate(state: GameState): number {
+  return blessedWage(state, baseWageRate(state));
+}
+
+export function baseWageRate(state: GameState): number {
   return state.guild.heroes.reduce((sum, hero) => sum + heroWageRate(hero), 0);
 }
 

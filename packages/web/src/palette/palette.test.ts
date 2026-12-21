@@ -3451,4 +3451,144 @@ describe('postos avançados na paleta e na árvore (V5F-T3)', () => {
     expect(blockedNode?.tooltip).toContain(reason);
     expect(blockedNode !== undefined ? rowActions(blockedNode) : []).toEqual([]);
   });
+
+  it('mostra o nome batizado do posto na árvore e na paleta de reparo (V6A-T4)', async () => {
+    const namedView: ViewState = {
+      ...outpostsView,
+      map: {
+        ...outpostsView.map,
+        hexes: outpostsView.map.hexes.map((hex) =>
+          hex.q === -3 && hex.r === 0 && 'outpost' in hex && hex.outpost !== undefined
+            ? {
+                ...hex,
+                label: 'Vigia do Corvo',
+                outpost: {
+                  ...hex.outpost,
+                  name: 'Vigia do Corvo',
+                  suggestions: ['Vigia do Corvo', 'Marco do Norte', 'Pedra Clara'],
+                },
+              }
+            : hex,
+        ),
+      },
+    };
+    const { run, shown, answers, orders, controller } = await setup({
+      before: ({ api, store }) => {
+        delete store.data[`lords.cache:${ACCOUNT_ID}`];
+        api.state.view = namedView;
+      },
+    });
+    const tree = buildTree({
+      view: controller.view,
+      account: controller.account.state,
+      connection: controller.connection,
+      unseen: controller.unseen,
+      elapsedSeconds: 0,
+      chronicle: controller.chronicle,
+    });
+    const node = everyNode(tree).find((entry) => entry.id === 'outpost:outpost-1');
+    expect(node?.label).toBe('Vigia do Corvo (-3, 0)');
+    expect(node !== undefined ? rowActions(node)[0]?.label : null).toBe(
+      'Reparar posto: Vigia do Corvo (-3, 0)',
+    );
+
+    answers.push(0);
+    await run('lords.repairOutpost');
+    expect(shownAs(shown, 0, 'pick').items[0]?.label).toBe('Vigia do Corvo (-3, 0)');
+    expect(orders()).toEqual([{ type: 'repairOutpost', payload: { outpostId: 'outpost-1' } }]);
+  });
+
+  it('lords.makeOffering confirma em duas etapas, confere visão fresca e reserva o lembrete anual uma vez por ano (V6A-T5)', async () => {
+    const offeringView: ViewState = {
+      ...goldenView,
+      offering: {
+        hex: '0,4',
+        year: 2,
+        text: 'Uma oferenda por ano.',
+        cost: [
+          { resource: 'food', label: 'Comida', amount: 100, missing: 0 },
+          { resource: 'gold', label: 'Ouro', amount: 50, missing: 0 },
+        ],
+        reminder: 'O Santuário aceita uma oferenda neste ano.',
+        options: [
+          {
+            id: 'seed',
+            label: 'Bênção da Semente',
+            effect: 'A Fazenda produz 10% mais comida.',
+            blockedReason: null,
+          },
+          {
+            id: 'road',
+            label: 'Bênção da Estrada',
+            effect: 'O soldo dos heróis cai 20%.',
+            blockedReason: 'Escolha uma bênção diferente da do ano passado.',
+          },
+          {
+            id: 'vigil',
+            label: 'Bênção da Vigília',
+            effect: 'O exército ganha 5 de moral apenas nas batalhas do Cerco.',
+            blockedReason: null,
+          },
+        ],
+      },
+    };
+
+    // 1. Pela paleta: escolhe opção + confirma em segunda etapa → envia makeOffering.
+    const confirmed = await setup({
+      before: ({ api, store }) => {
+        delete store.data[`lords.cache:${ACCOUNT_ID}`];
+        api.state.view = offeringView;
+      },
+    });
+    confirmed.answers.push(0, true);
+    await confirmed.run('lords.makeOffering');
+    expect(confirmed.shown.map((entry) => entry.kind)).toEqual(['pick', 'confirm']);
+    expect(confirmed.orders()).toEqual([
+      { type: 'makeOffering', payload: { year: 2, blessingId: 'seed' } },
+    ]);
+
+    // 2. Direto do botão na ficha do mapa com cancelamento: abre só a confirmação e não envia.
+    const cancelled = await setup({
+      before: ({ api, store }) => {
+        delete store.data[`lords.cache:${ACCOUNT_ID}`];
+        api.state.view = offeringView;
+      },
+    });
+    cancelled.answers.push(false);
+    await cancelled.run('lords.makeOffering', 'vigil');
+    expect(cancelled.shown.map((entry) => entry.kind)).toEqual(['confirm']);
+    expect(cancelled.orders()).toEqual([]);
+
+    // 3. Opção bloqueada na paleta: avisa sem confirmar nem enviar.
+    const blockedPick = await setup({
+      before: ({ api, store }) => {
+        delete store.data[`lords.cache:${ACCOUNT_ID}`];
+        api.state.view = offeringView;
+      },
+    });
+    blockedPick.answers.push(1);
+    await blockedPick.run('lords.makeOffering');
+    expect(blockedPick.orders()).toEqual([]);
+    expect(blockedPick.controller.toasts).toMatchObject([
+      { kind: 'info', text: 'Escolha uma bênção diferente da do ano passado.' },
+    ]);
+
+    // 4. Sem Santuário à vista: informa sem abrir diálogo.
+    const hidden = await setup();
+    await hidden.run('lords.makeOffering');
+    expect(hidden.shown).toEqual([]);
+    expect(hidden.orders()).toEqual([]);
+    expect(hidden.controller.toasts).toMatchObject([
+      { kind: 'info', text: 'O Santuário ainda não está à vista.' },
+    ]);
+
+    // 5. Lembrete anual em Hoje: reservado no máximo uma vez por ano e limpo ao sair da conta.
+    expect(confirmed.controller.claimOfferingReminder(2)).toBe(true);
+    expect(confirmed.controller.claimOfferingReminder(2)).toBe(false);
+    expect(confirmed.controller.claimOfferingReminder(3)).toBe(true);
+    await confirmed.controller.signOut();
+    expect(confirmed.store.keys().filter((entry) => entry.startsWith('lords.offering:'))).toEqual(
+      [],
+    );
+  });
 });

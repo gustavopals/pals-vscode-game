@@ -45,6 +45,8 @@ export type BattleInput = {
   /** `defense`: a Horda ataca o feudo (muralha e torres valem); `attack`: o jogador ataca. */
   readonly armyMoraleBonus?: number;
   readonly wolfAttackFactor?: Ratio;
+  /** O ataque de toda a tropa do jogador, máquinas à parte (Bênção da Vigília). */
+  readonly armyAttackFactor?: Ratio;
   readonly mode: 'defense' | 'attack';
   readonly player: {
     readonly posts: BattlePosts<UnitId | 'militia'>;
@@ -576,6 +578,8 @@ export function resolveBattle(input: BattleInput, luck: LuckSource): BattleResol
     let raw = frac(squad.stats.attack * squad.count);
     if (squad.side !== playerSide && squad.unit === 'wolf' && input.wolfAttackFactor !== undefined)
       raw = mul(raw, input.wolfAttackFactor);
+    if (squad.side === playerSide && input.armyAttackFactor !== undefined)
+      raw = mul(raw, input.armyAttackFactor);
     for (const factor of factors) {
       raw = mul(raw, factor.value);
     }

@@ -1,3 +1,6 @@
+import { offeringView } from './offeringOrders';
+import { blessed } from './offerings';
+import { offerings } from '@lotg/content';
 import { yearProgress } from './yearScore';
 import { vowsView } from './vowsView';
 import { relics } from '@lotg/content';
@@ -173,7 +176,11 @@ function resourceBreakdown(state: GameState, resource: ResourceId, timeScale: nu
   const wages = wageRate(state);
   if (resource === 'gold' && wages > 0) {
     const paid = decimal((wages * timeScale) / MILLI);
-    parts.push(`−${paid}/h (soldo de ${plural(paidHeroes(state), 'herói', 'heróis')})`);
+    const road = offerings.road;
+    const reduction = blessed(state, 'road')
+      ? ` × ${decimal(road.wage.num / road.wage.den)} (${road.label})`
+      : '';
+    parts.push(`−${paid}/h (soldo de ${plural(paidHeroes(state), 'herói', 'heróis')}${reduction})`);
   }
   return parts.join('; ');
 }
@@ -402,8 +409,11 @@ export function deriveViewState(
     Math.min(maxPerOrder, maxQueue - settlement.recruitmentQueue.length, housingVacancy(state)),
   );
 
+  const offering = offeringView(state);
+
   return {
     seed: state.seed,
+    ...(offering === undefined ? {} : { offering }),
     map: mapView(state, guild.guild, army, timeScale),
     settlement: {
       name: settlement.name,

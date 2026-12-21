@@ -1,4 +1,5 @@
-import { claimOutpost, repairOutpost } from './outpostOrders';
+import { makeOffering } from './offeringOrders';
+import { claimOutpost, nameOutpost, repairOutpost } from './outpostOrders';
 import { takeVows } from './vowOrders';
 import { placeRelic, removeRelic } from './relicOrders';
 import { balance } from '@lotg/content';
@@ -68,6 +69,10 @@ function dispatch(
   // O servidor valida a forma com zod; o motor ainda assim não confia no payload.
   const payload: Record<string, unknown> = { ...(command.payload as object | undefined) };
   switch (command.type) {
+    case 'nameOutpost':
+      return nameOutpost(draft, payload.outpostId, payload.name, nowMs, events);
+    case 'makeOffering':
+      return makeOffering(draft, payload.year, payload.blessingId, nowMs, events);
     case 'claimOutpost':
       return claimOutpost(draft, payload.hex, nowMs, events);
     case 'repairOutpost':

@@ -393,6 +393,7 @@ describe('desperdício contado', () => {
     );
     expect(types(events)).toEqual([
       'storageWasted',
+      'featEarned',
       'yearEnded',
       'yearStarted',
       'seasonChanged',

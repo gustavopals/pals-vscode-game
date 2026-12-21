@@ -1,4 +1,5 @@
 import {
+  BLESSING_IDS,
   VOW_IDS,
   TERRAIN_IDS,
   BUILDING_IDS,
@@ -27,6 +28,16 @@ const buildingId = z.enum(BUILDING_IDS);
 export const REJECTION_CODES = [
   'HEX_NOT_EXPLORED',
   'NOT_CLAIMABLE',
+  'INVALID_OUTPOST_NAME',
+  'OUTPOST_MISSING',
+  'SANCTUARY_HIDDEN',
+  'ALTAR_CLOSED',
+  'OFFERING_YEAR',
+  'ALREADY_OFFERED',
+  'OFFERING_LATE',
+  'BLESSING_REPEATED',
+  'VIGIL_ENDED',
+  'INVALID_BLESSING',
   'OUTPOST_LIMIT',
   'OUTPOST_NOT_DAMAGED',
   'VOWS_CLOSED',
@@ -1477,6 +1488,9 @@ const mapHexSchema = z.union([
     outpost: z
       .strictObject({
         id: z.string(),
+        name: z.string().nullable().optional(),
+        suggestions: z.array(z.string()).optional(),
+        nameHint: z.string().optional(),
         status: z.enum(['building', 'active', 'damaged']),
         readyInSeconds: z.int().nonnegative().nullable(),
         detail: z.string().optional(),
@@ -1512,6 +1526,23 @@ export const ViewStateSchema = z.strictObject({
         }),
       ),
       highlights: z.array(z.string()).max(3),
+    })
+    .optional(),
+  offering: z
+    .strictObject({
+      hex: z.string(),
+      year: z.int(),
+      text: z.string(),
+      cost: z.array(ResourceCostSchema),
+      reminder: z.string().nullable(),
+      options: z.array(
+        z.strictObject({
+          id: z.enum(BLESSING_IDS),
+          label: z.string(),
+          effect: z.string(),
+          blockedReason: z.string().nullable(),
+        }),
+      ),
     })
     .optional(),
   yearProgress: z

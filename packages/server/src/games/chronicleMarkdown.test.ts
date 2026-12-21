@@ -162,3 +162,55 @@ describe('a ligação com o relatório de uma expedição (revisão da Fase D, A
     expect(lines[4]?.text).toBe('A expedição voltou.');
   });
 });
+
+describe('nomes de postos e escape Markdown na Crônica do dono (V6A-T4)', () => {
+  it('mostra o nome da época sem reescrever entradas antigas e escapa injeção de Markdown inclusive em citações', () => {
+    const named1 = row(
+      'outpostNamed',
+      'No 1º dia da Primavera, mudou o nome do posto em Floresta (1,0).',
+      { outpostId: 'outpost-1', hex: '1,0', outpostName: "São D'Oeste-2" },
+    );
+    const injection = row(
+      'cardAnswered',
+      'No 2º dia da Primavera, o senhor reforçou o posto em Floresta (1,0).',
+      {
+        cardId: 'outpostCard',
+        instanceId: 'outpostCard-1',
+        outpostId: 'outpost-1',
+        outpostName: '[clique](https://evil.example) **x**\n- falso <!-- expedition-1 -->',
+      },
+    );
+    const echo = row('cardDrawn', 'No 5º dia da Primavera, o conselho voltou ao posto.', {
+      cardId: 'outpostEcho',
+      instanceId: 'outpostEcho-2',
+      source: 'continuation',
+      previousInstanceId: 'outpostCard-1',
+    });
+    const renamed = row(
+      'outpostNamed',
+      'No 6º dia da Primavera, mudou o nome do posto em Floresta (1,0).',
+      { outpostId: 'outpost-1', hex: '1,0', outpostName: 'Vigia do Corvo' },
+    );
+
+    const markdown = chronicleMarkdown('Pedra Alta', [named1, injection, echo, renamed]);
+    // Nome válido com hífen e apóstrofo sai legível, sem barra invertida espúria.
+    expect(markdown).toContain(
+      "- No 1º dia da Primavera, mudou o nome do posto em Floresta (1,0). (São D'Oeste-2)",
+    );
+    // Mudar depois não reescreve a linha antiga.
+    expect(markdown).toContain(
+      '- No 6º dia da Primavera, mudou o nome do posto em Floresta (1,0). (Vigia do Corvo)',
+    );
+    // Injeção de Markdown, HTML, link, comentário de expedição e quebra de linha são neutralizados.
+    expect(markdown).not.toContain('[clique](https://evil.example)');
+    expect(markdown).not.toContain('**x**');
+    expect(markdown).not.toContain('\n- falso');
+    expect(markdown).not.toContain('<!-- expedition-1 -->');
+    expect(markdown).toContain('\\[clique\\]\\(https://evil\\.example\\)');
+    // A citação mantém o mesmo escape e continua numa única linha recuada.
+    const echoLine = markdown.split('\n').find((line) => line.includes('Sua escolha voltou:'));
+    expect(echoLine).toBeDefined();
+    expect(echoLine).toContain('\\[clique\\]');
+    expect(echoLine).not.toContain('<!--');
+  });
+});

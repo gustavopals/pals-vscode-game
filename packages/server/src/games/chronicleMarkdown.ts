@@ -6,6 +6,16 @@ export type ChronicleRow = {
   payload: { text: string; data: Record<string, string | number> };
 };
 
+// Só o dono recebe o instantâneo do nome da época. A frase persistida continua pública e neutra.
+export function ownerText(payload: ChronicleRow['payload'], markdown = false): string {
+  const { outpostName } = payload.data;
+  if (typeof outpostName !== 'string') return payload.text;
+  const name = markdown
+    ? outpostName.replace(/[\r\n\u2028\u2029]/gu, ' ').replace(/[\\`*_{}[\]()#+.!|<>~&]/gu, '\\$&')
+    : outpostName;
+  return `${payload.text} (${name})`;
+}
+
 /**
  * Como a nota de uma continuação chama a escolha que a trouxe: a resposta do jogador, ou a
  * opção que o conselho aplicou sozinho quando o prazo acabou. Um desfecho de outro tipo não
@@ -43,7 +53,8 @@ export function chronicleMarkdown(
   /** O desfecho de cada ocorrência de carta já contado: a resposta, ou a decisão do conselho. */
   const outcomes = new Map<string, ChronicleRow>();
   for (const row of rows) {
-    const { text, data } = row.payload;
+    const { data } = row.payload;
+    const text = ownerText(row.payload, true);
     if (row.kind === 'yearStarted') {
       lines.push('', `## Ano ${data.year}`, '');
     }
@@ -58,7 +69,7 @@ export function chronicleMarkdown(
       const previous = outcomes.get(data.previousInstanceId);
       const label = previous === undefined ? undefined : ECHO_LABELS[previous.kind];
       if (previous !== undefined && label !== undefined) {
-        lines.push(`  - ${label}: “${previous.payload.text}”`);
+        lines.push(`  - ${label}: “${ownerText(previous.payload, true)}”`);
       }
     }
     if (row.kind in ECHO_LABELS && typeof data.instanceId === 'string') {

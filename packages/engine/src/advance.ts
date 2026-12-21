@@ -1,4 +1,5 @@
 import { settleCartographer } from './feats';
+import { offerings } from '@lotg/content';
 import { turnVowsYear } from './vows';
 import { activateRelics } from './relics';
 import { expireExpeditionUnlocks } from './expeditionUnlocks';
@@ -62,7 +63,24 @@ function processCalendar(
   reportWaste(draft, atMs, events);
   const date = calendarAt(atMs);
   if (isYearBoundary(atMs)) {
-    // Fecha o ano anterior antes de emitir qualquer linha da nova crônica anual.
+    // O trecho contínuo já pagou o soldo antigo. Uma última onda na fronteira
+    // ainda pertence ao Cerco velho e precede tanto o fim da bênção quanto o fecho.
+    if (draft.siege?.year === draft.clock.year && draft.siege.nextWaveAtMs === atMs) {
+      settleSiege(draft, atMs, events);
+    }
+    const gift = draft.offering;
+    if (gift?.year === draft.clock.year) {
+      emit(
+        events,
+        draft,
+        atMs,
+        'blessingEnded',
+        { year: gift.year, blessingId: gift.blessingId },
+        { recompensa: offerings[gift.blessingId].label },
+      );
+    } else {
+      draft.offering = null;
+    }
     endYear(draft, atMs, events);
     turnVowsYear(draft, atMs);
     draft.clock.year = yearOf(atMs);

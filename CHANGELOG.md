@@ -4,6 +4,12 @@ Todas as mudanças relevantes de Lords of the Guild ficam registradas aqui. O fo
 
 ## [Não lançado]
 
+**v0.6 "Histórias que voltam", Fase A (Renome), estado 47, protocolo 4:**
+- **Renome do ano** ao vivo em Hoje, com as parcelas e o recorde no Reino. Só as 12 primeiras expedições do ano pontuam; partida em andamento termina o ano na regra antiga.
+- **Oito Feitos novos**, de coleção, sem pontos, com progresso; **brasão** do feudo e **selos** dos Feitos. O modo discreto esconde toda a arte.
+- **Copiar o resultado do ano**, com um link que abre a mesma prova.
+- **Postos avançados com nome** e **Oferenda no Santuário**, uma por ano, com três bênçãos.
+
 **Corrigido**
 - O monitor de saúde deixou de avisar queda quando só uma máquina do GitHub não alcança o servidor (`7c1d3e08`), e o deploy da CI passa para outra máquina no mesmo caso.
 

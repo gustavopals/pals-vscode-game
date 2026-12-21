@@ -3924,6 +3924,78 @@ export function createCommands(
    * já informou a coordenada; por lista de hexágonos elegíveis na paleta, relendo a visão depois
    * da escolha.
    */
+  /**
+   * Faz a oferenda anual no Santuário (`lords.makeOffering`, V6A-T5): direto na confirmação em
+   * duas etapas quando a ficha do mapa já escolheu a bênção; pela paleta, escolhe entre as
+   * opções e confirma em seguida, relendo a visão antes de enviar.
+   */
+  const makeOffering = oneAtATime(async (arg) => {
+    const view = requireView();
+    if (!view) return;
+    const altar = view.offering;
+    if (!altar?.options.length) {
+      controller.toast({
+        kind: 'info',
+        text: altar?.text ?? 'O Santuário ainda não está à vista.',
+        actions: [seeMap],
+      });
+      return;
+    }
+    const gameId = controller.session.gameId;
+    const price = formatCost(altar.cost);
+    const choice =
+      arg === undefined
+        ? await dialogs.pick({
+            title: 'Oferenda no Santuário',
+            placeholder: price,
+            items: altar.options.map((option) => ({
+              label: option.label,
+              description: option.effect,
+              detail: option.blockedReason ?? price,
+              value: option.id,
+            })),
+          })
+        : arg;
+    if (choice === undefined) return;
+    const option = altar.options.find((entry) => entry.id === choice);
+    if (!option) return;
+    if (option.blockedReason) {
+      controller.toast({ kind: 'info', text: option.blockedReason });
+      return;
+    }
+    if (!sameGame(gameId)) {
+      sessionEnded('a oferenda');
+      return;
+    }
+    const confirmed = await dialogs.confirm({
+      title: `Pedir a ${option.label}?`,
+      detail: [option.effect, price, altar.text],
+      confirmLabel: 'Fazer oferenda',
+      cancelLabel: 'Agora não',
+    });
+    if (!confirmed) return;
+    if (!sameGame(gameId)) {
+      sessionEnded('a oferenda');
+      return;
+    }
+    const current = controller.view?.offering;
+    const fresh = current?.options.find((entry) => entry.id === option.id);
+    if (
+      !current ||
+      current.year !== altar.year ||
+      !fresh ||
+      fresh.blockedReason ||
+      formatCost(current.cost) !== price
+    ) {
+      controller.toast({
+        kind: 'info',
+        text: fresh?.blockedReason ?? current?.text ?? 'A oferta mudou. Confira o Santuário.',
+        actions: [seeMap],
+      });
+      return;
+    }
+    await controller.makeOffering(altar.year, option.id);
+  });
   const claimOutpost = oneAtATime(
     async (arg) => {
       const view = requireView();
@@ -5139,6 +5211,13 @@ export function createCommands(
       palette: true,
       when: hasGame,
       run: go('map'),
+    },
+    {
+      id: 'lords.makeOffering',
+      title: 'Fazer oferenda no Santuário…',
+      palette: true,
+      when: hasGame,
+      run: makeOffering,
     },
     {
       id: 'lords.claimOutpost',

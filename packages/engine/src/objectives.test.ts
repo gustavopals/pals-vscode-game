@@ -681,6 +681,7 @@ describe('objetivo: atravesse o inverno sem passar frio', () => {
     expect(winterDone(almost.state)).toBe(false);
     const { state, events } = advanceTo(almost.state, YEAR);
     expect(events.map((event) => event.type)).toEqual([
+      'featEarned',
       'yearEnded',
       'yearStarted',
       'seasonChanged',
