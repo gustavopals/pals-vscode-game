@@ -48,9 +48,11 @@ describe('versão 41 → 42: prazos das expedições liberadas por carta', () =>
           bell: before.clock.year + 1,
           siege: before.clock.year + 1,
           years: before.clock.year + 1,
+          neighbors: before.clock.year + 1,
         },
         bell: NO_BELL,
         years: { lived: [], next: null },
+        neighbors: { letters: [], regard: {} },
         guild: { ...before.guild, bonds: [] },
         offering: null,
         promise: null,
@@ -132,6 +134,7 @@ describe('versão 41 → 42: prazos das expedições liberadas por carta', () =>
     delete old.horde.warlord;
     delete old.bell;
     delete old.years;
+    delete old.neighbors;
     delete old.council.seenLastYear;
     delete old.guild.bonds;
     delete old.settlement.buildings.chapel;

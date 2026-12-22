@@ -9,10 +9,11 @@ import {
 
 import { markWords, MEMORY, type Memory, recordMark } from './choiceMarks';
 import { emit } from './chronicle';
-import { calendarAt, DAY_MS } from './clock';
+import { calendarAt, DAY_MS, yearOf } from './clock';
 import { missingResources, payResources } from './construction';
 import { applyEffects, lowerFirst, noOutcome, outcomeData } from './council';
 import { nextId } from './ids';
+import { letterOf, nextLetter, openLetters, settleLetter } from './neighbors';
 import { reject } from './rejections';
 import type { CouncilMark, GameEvent, GameState, Rejection } from './types';
 import { MILLI, positiveEntries } from './units';
@@ -59,7 +60,10 @@ function nextStory(
   return null;
 }
 
-/** Na virada do dia, depois do Conselho: entrega no máximo uma história. */
+/**
+ * Na virada do dia, depois do Conselho: entrega no máximo uma história, que é um Eco ou uma carta de
+ * vizinho. As duas dividem a fila e o intervalo, então nunca caem na mesma estação.
+ */
 export function turnStories(
   draft: GameState,
   atMs: number,
@@ -74,14 +78,34 @@ export function turnStories(
     return story !== null && readingOf(story, entry.markId) !== null;
   });
   if (
-    year < draft.rules.memory ||
     dayOfYear < storyRules.firstDayOfYear ||
     atMs < shelf.nextAtMs ||
-    shelf.open.length >= storyRules.maxOpen
+    shelf.open.length + openLetters(draft).length >= storyRules.maxOpen
   ) {
     return;
   }
-  const next = nextStory(draft, year, memory);
+  const next = year < draft.rules.memory ? null : nextStory(draft, year, memory);
+  const letter = nextLetter(draft, atMs);
+  // Com as duas prontas, alternam: a carta cede a vez se a última história já foi uma carta.
+  const lastLetter = draft.neighbors.letters.at(-1);
+  const letterWasLast =
+    lastLetter !== undefined &&
+    lastLetter.atMs + storyRules.intervalDays * DAY_MS === shelf.nextAtMs;
+  if (letter !== null && (next === null || !letterWasLast)) {
+    const instanceId = nextId(draft, 'story');
+    draft.neighbors.letters.push({ id: letter.id, instanceId, atMs, optionId: null });
+    shelf.nextAtMs = atMs + storyRules.intervalDays * DAY_MS;
+    emit(
+      events,
+      draft,
+      atMs,
+      'storyArrived',
+      { storyId: letter.id, instanceId, year },
+      { carta: letter.title },
+      letter.arrival,
+    );
+    return;
+  }
   if (next === null) {
     return;
   }
@@ -110,6 +134,42 @@ export function turnStories(
 /** A opção de uma história com a forma da de uma carta, para usar as mesmas contas e frases. */
 export const asCouncilOption = (option: StoryOption): CouncilOption => option;
 
+/** O que está à espera sob `instanceId`: um Eco ou uma carta de vizinho, na mesma forma. */
+function openSubject(draft: GameState, instanceId: unknown, memory: Memory) {
+  const shelf = draft.council.stories;
+  const entry = shelf.open.find((open) => open.instanceId === instanceId);
+  const story = entry === undefined ? null : storyOf(memory, entry.storyId);
+  const reading = entry === undefined || story === null ? null : readingOf(story, entry.markId);
+  if (entry !== undefined && story !== null && reading !== null) {
+    return {
+      id: story.id,
+      title: story.title,
+      instanceId: entry.instanceId,
+      year: entry.markYear,
+      options: reading.options,
+      words: markWords(draft, entry.markId, false, memory),
+      close(option: StoryOption, nowMs: number) {
+        shelf.open = shelf.open.filter((open) => open !== entry);
+        recordMark(draft, story.id, option.id, nowMs, memory);
+      },
+    };
+  }
+  const sent = openLetters(draft).find((open) => open.instanceId === instanceId);
+  if (sent === undefined) {
+    return null;
+  }
+  const { letter } = letterOf(sent.id)!;
+  return {
+    id: letter.id,
+    title: letter.title,
+    instanceId: sent.instanceId,
+    year: yearOf(sent.atMs),
+    options: letter.options,
+    words: {},
+    close: (option: StoryOption) => settleLetter(draft, sent.instanceId, option),
+  };
+}
+
 /** A resposta a uma história: recusa sem mexer em nada, ou paga e recebe o que estava à vista. */
 export function answerStory(
   draft: GameState,
@@ -119,16 +179,13 @@ export function answerStory(
   events: GameEvent[],
   memory: Memory = MEMORY,
 ): Rejection | null {
-  const shelf = draft.council.stories;
-  const entry = shelf.open.find((open) => open.instanceId === instanceId);
-  const story = entry === undefined ? null : storyOf(memory, entry.storyId);
-  const reading = entry === undefined || story === null ? null : readingOf(story, entry.markId);
-  if (entry === undefined || story === null || reading === null) {
+  const subject = openSubject(draft, instanceId, memory);
+  if (subject === null) {
     return reject('STORY_NOT_OPEN');
   }
-  const option = reading.options.find((candidate) => candidate.id === optionId);
+  const option = subject.options.find((candidate) => candidate.id === optionId);
   if (option === undefined) {
-    return reject('INVALID_OPTION', { label: story.title });
+    return reject('INVALID_OPTION', { label: subject.title });
   }
   const cost = option.cost ?? {};
   const missing = missingResources(draft, cost);
@@ -136,7 +193,6 @@ export function answerStory(
     return reject('INSUFFICIENT_RESOURCES', { missing });
   }
   payResources(draft, cost);
-  shelf.open = shelf.open.filter((open) => open !== entry);
   const outcome = noOutcome();
   for (const [resource, amount] of positiveEntries(cost)) {
     outcome.spent[resource] += amount * MILLI;
@@ -145,32 +201,28 @@ export function answerStory(
     draft,
     option.effects,
     {
-      card: { id: story.id, title: story.title } as CouncilCard,
+      card: { id: subject.id, title: subject.title } as CouncilCard,
       option: asCouncilOption(option),
-      instanceId: entry.instanceId,
+      instanceId: subject.instanceId,
       hidden: false,
     },
     nowMs,
     outcome,
   );
-  recordMark(draft, story.id, option.id, nowMs, memory);
+  subject.close(option, nowMs);
   emit(
     events,
     draft,
     nowMs,
     'storyAnswered',
     {
-      storyId: story.id,
-      instanceId: entry.instanceId,
+      storyId: subject.id,
+      instanceId: subject.instanceId,
       optionId: option.id,
-      year: entry.markYear,
+      year: subject.year,
       ...outcomeData(outcome),
     },
-    {
-      ...markWords(draft, entry.markId, false, memory),
-      carta: story.title,
-      opcao: lowerFirst(option.label),
-    },
+    { ...subject.words, carta: subject.title, opcao: lowerFirst(option.label) },
     option.chronicle,
   );
   events.push(...outcome.events);

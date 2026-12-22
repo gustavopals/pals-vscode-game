@@ -1,9 +1,10 @@
 import { expect, it } from 'vitest';
 
 import original from './__fixtures__/state-v50-council.json';
-import { currentShape, migrateState } from './migrations';
+import { migrateState } from './migrations';
+import { stateV51 } from './migrations/v51';
 import { firstNamedYear } from './years';
-import { newGame } from './test-helpers';
+import { beforeNeighbors, newGame } from './test-helpers';
 
 it.each([
   [1, 3],
@@ -18,7 +19,7 @@ it.each([
   const snapshot = JSON.parse(JSON.stringify(before));
   const state = migrateState(before, { timeScale: 1 });
   expect(before).toEqual(snapshot);
-  expect(state).toEqual({
+  expect({ ...beforeNeighbors(state), schemaVersion: 51 }).toEqual({
     ...before,
     schemaVersion: 51,
     migratedAtMs: before.lastProcessedAt,
@@ -32,11 +33,11 @@ it.each([
 });
 
 it('v51 confere a forma exata dos anos, do descanso e da carta na mesa', () => {
-  const base = newGame();
+  const base = { ...beforeNeighbors(newGame()), schemaVersion: 51 };
   expect(base.rules.years).toBe(1);
-  expect(currentShape(base, '')).toBeNull();
+  expect(stateV51(base, '')).toBeNull();
   const late = { ...base, clock: { ...base.clock, year: 6 }, vows: { ...base.vows, year: 6 } };
-  const years = (value: unknown) => currentShape({ ...late, years: value }, '');
+  const years = (value: unknown) => stateV51({ ...late, years: value }, '');
   const three = [
     { id: 'fair', year: 4 },
     { id: 'wolf', year: 5 },
@@ -68,7 +69,7 @@ it('v51 confere a forma exata dos anos, do descanso e da carta na mesa', () => {
   }
 
   const council = (part: object) =>
-    currentShape({ ...base, council: { ...base.council, ...part } }, '');
+    stateV51({ ...base, council: { ...base.council, ...part } }, '');
   expect(council({ seenLastYear: ['toll'] })).toBeNull();
   for (const seenLastYear of [undefined, null, [1], 'toll']) {
     expect(council({ seenLastYear })).toContain('seenLastYear');
@@ -88,6 +89,6 @@ it('v51 confere a forma exata dos anos, do descanso e da carta na mesa', () => {
   const { years: rule, ...rules } = base.rules;
   void rule;
   for (const bad of [rules, { ...rules, years: 0 }]) {
-    expect(currentShape({ ...base, rules: bad }, '')).toContain('rules');
+    expect(stateV51({ ...base, rules: bad }, '')).toContain('rules');
   }
 });

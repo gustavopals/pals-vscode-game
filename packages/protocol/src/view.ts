@@ -438,6 +438,8 @@ const StorySchema = z.strictObject({
   title: z.string(),
   theme: z.enum(ART_THEME_IDS),
   origin: z.string(),
+  /** Só na carta de vizinho: as casas que a mandaram. */
+  houses: z.array(z.string()).optional(),
   text: z.string(),
   options: z.array(CouncilOptionSchema),
 });
@@ -1674,6 +1676,22 @@ export const ViewStateSchema = z.strictObject({
       sign: z.string().nullable(),
       past: z.array(
         z.strictObject({ id: z.string().optional(), year: z.int().positive(), title: z.string() }),
+      ),
+    })
+    .optional(),
+  /** As casas vizinhas que já escreveram; ausente antes da primeira carta. */
+  neighbors: z
+    .strictObject({
+      houses: z.array(
+        z.strictObject({
+          id: z.string(),
+          name: z.string(),
+          crest: CrestSchema,
+          person: z.string(),
+          about: z.string(),
+          regard: z.string(),
+          last: z.strictObject({ title: z.string(), year: z.int().positive() }),
+        }),
       ),
     })
     .optional(),

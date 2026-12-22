@@ -62,6 +62,15 @@ import {
 import { ARCHETYPES, hordeUnits } from './enemies';
 import { mapTexts, terrains } from './map';
 import { OBJECTIVE_CONDITION_TYPES } from './objectives';
+import {
+  crestFields,
+  crestFigures,
+  crestMetals,
+  type CrestFieldId,
+  type CrestFigureId,
+  type CrestMetalId,
+} from './crest';
+import { HOUSE_IDS, type HouseId } from './neighbors';
 import { MARK_SOURCES } from './stories';
 import { namedYears } from './years';
 
@@ -2865,3 +2874,72 @@ export const NamedYearSchema = z
       }
     }
   });
+
+/** A carta de vizinho (v0.7, Fase C): a de um Eco, com o que as casas acham de cada resposta. */
+const LetterSchema = z.strictObject({
+  id: identifier,
+  title: label.regex(/^\p{Lu}[^{}\d]*[^.{}\d]$/u),
+  theme: z.enum(ART_THEME_IDS),
+  text: plainSentence.refine((text) => {
+    const count = sentenceCount(text);
+    return count >= 2 && count <= 5;
+  }, 'a situação tem de 2 a 5 frases'),
+  arrival: storyChronicle.refine(
+    (text) => placeholdersOf(text).every((name) => STORY_PLACEHOLDERS.includes(name)),
+    'a carta de vizinho não cita herói, rival nem posto',
+  ),
+  options: z
+    .array(
+      StoryOptionSchema.extend({
+        regard: z
+          .partialRecord(z.enum(HOUSE_IDS), z.union([z.literal(1), z.literal(-1)]))
+          .optional(),
+      }),
+    )
+    .min(2)
+    .max(3)
+    .refine((list) => uniqueBy(list, (option) => option.id), 'opções com o mesmo id')
+    .refine((list) => list.some((option) => option.cost === undefined), 'nenhuma opção sem custo'),
+});
+const LetterPairSchema = z.strictObject({ warm: LetterSchema, cold: LetterSchema });
+
+export const HouseSchema = z
+  .strictObject({
+    id: z.enum(HOUSE_IDS),
+    name: label.regex(/^Casa d[eoa]s? \p{Lu}[^.{}\d]*$/u),
+    crest: z.strictObject({
+      partition: z.enum(['chief', 'bordure', 'waves']),
+      field: z.enum(Object.keys(crestFields) as [CrestFieldId, ...CrestFieldId[]]),
+      figure: z.enum(Object.keys(crestFigures) as [CrestFigureId, ...CrestFigureId[]]),
+      metal: z.enum(Object.keys(crestMetals) as [CrestMetalId, ...CrestMetalId[]]),
+    }),
+    elder: z.strictObject({ name: label, about: plainSentence, aged: plainSentence }),
+    heir: z.strictObject({ name: label, about: plainSentence }),
+    intro: LetterSchema,
+    need: LetterPairSchema,
+    succession: LetterPairSchema,
+  })
+  .superRefine((house, context) => {
+    const { intro, need, succession } = house;
+    for (const letter of [intro, need.warm, need.cold, succession.warm, succession.cold]) {
+      const touched = letter.options.flatMap((option) => Object.keys(option.regard ?? {}));
+      if (touched.length === 0 || touched.some((id) => id !== house.id)) {
+        context.addIssue({ code: 'custom', message: `${letter.id}: estima de outra casa` });
+      }
+    }
+  });
+
+export const MeetingSchema = z
+  .strictObject({
+    houses: z.tuple([z.enum(HOUSE_IDS), z.enum(HOUSE_IDS)]),
+    letter: LetterSchema,
+  })
+  .refine(
+    ({ houses, letter }) =>
+      houses[0] !== houses[1] &&
+      letter.options.every((option) => {
+        const touched = Object.keys(option.regard ?? {});
+        return touched.length === 2 && touched.every((id) => houses.includes(id as HouseId));
+      }),
+    'toda resposta de um encontro diz o que as duas casas acharam, e só elas',
+  );

@@ -52,7 +52,23 @@ export function crestAt(index: number): CrestView {
   const figure = FIGURES[index % FIGURES.length]!;
   const rest = Math.floor(index / FIGURES.length);
   const metal = METALS[rest % METALS.length]!;
-  const { partition, field, other } = DIVISIONS[Math.floor(rest / METALS.length)]!;
+  return crestOf({ figure, metal, ...DIVISIONS[Math.floor(rest / METALS.length)]! });
+}
+
+/** Um brasão a partir das peças; sem `other`, a segunda cor é o metal que a figura não usa. */
+export function crestOf({
+  partition,
+  field,
+  other = null,
+  figure,
+  metal,
+}: {
+  partition: CrestPartitionId;
+  field: CrestFieldId;
+  other?: CrestFieldId | null;
+  figure: CrestFigureId;
+  metal: CrestMetalId;
+}): CrestView {
   const second = other ?? METALS.find((candidate) => candidate !== metal)!;
   const secondLabel = other === null ? crestMetals[second as CrestMetalId] : crestFields[other];
   return {

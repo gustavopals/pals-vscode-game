@@ -2,6 +2,12 @@
 
 Todas as mudanças relevantes de Lords of the Guild ficam registradas aqui. O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e a numeração, o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [Não lançado]
+
+Estado 52, protocolo 4 por adição. Partida em andamento recebe os vizinhos no ano seguinte, nunca antes do Ano 4.
+
+- **Casas vizinhas:** quatro casas escrevem duas cartas por ano, sem prazo. Lembram como foram tratadas, brigam entre si, envelhecem e passam a herdeiros. São 26 cartas (ADR 0028). Falta a tela própria: por ora chegam junto das lembranças, no Conselho.
+
 ## [0.7.1] — 2026-12-22
 
 Os anos têm nome. Estado 51, protocolo 4 por adição. Partida em andamento recebe os nomes no próximo ano novo.

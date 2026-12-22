@@ -6,6 +6,7 @@ import { wallFullHp } from './wall';
 import { revealOmen, settleHordeTiles } from './hordePlan';
 import { advanceTo } from './advance';
 import { CURRENT_SCHEMA_VERSION, migrateState } from './migrations';
+import { letterOf } from './neighbors';
 import { housingCapacity } from './population';
 import { createInitialState } from './state';
 import { storageCapacity } from './storage';
@@ -95,6 +96,18 @@ function omensScenario(tower: number): GameState {
 }
 
 const scenarios: Record<string, () => GameState> = {
+  // Duas casas que já escreveram: uma respondida, com estima, e outra à espera.
+  neighbors: () => {
+    const start = gameAt(3 * YEAR + DAY, undefined, 'fixture-neighbors');
+    const first = advanceTo(start, 3 * YEAR + 3 * DAY).state;
+    const [letter] = first.neighbors.letters;
+    const option = letterOf(letter!.id)!.letter.options.find((entry) => entry.cost === undefined)!;
+    const answered = accept(
+      first,
+      command('answerStory', { instanceId: letter!.instanceId, optionId: option.id }),
+    ).state;
+    return advanceTo(answered, 3 * YEAR + 43 * DAY).state;
+  },
   outposts: () => {
     const started = accept(outpostYard(), command('claimOutpost', { hex: '-3,0' })).state;
     const producing = advanceTo(started, 45 * MINUTE + 1234).state;

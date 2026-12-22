@@ -2,6 +2,7 @@ import { offeringView } from './offeringOrders';
 import { blessed } from './offerings';
 import { bellView } from './bellView';
 import { yearsView } from './years';
+import { neighborsView } from './neighbors';
 import { promiseView } from './promises';
 import { storiesView } from './storiesView';
 import { warlordView } from './warlord';
@@ -420,6 +421,7 @@ export function deriveViewState(
   const promise = promiseView(state);
   const bell = bellView(state);
   const years = yearsView(state);
+  const neighbors = neighborsView(state);
 
   return {
     seed: state.seed,
@@ -428,6 +430,7 @@ export function deriveViewState(
     ...(promise === undefined ? {} : { promise }),
     ...(bell === undefined ? {} : { bell }),
     ...(years === undefined ? {} : { years }),
+    ...(neighbors === undefined ? {} : { neighbors }),
     map: mapView(state, guild.guild, army, timeScale),
     settlement: {
       name: settlement.name,

@@ -261,3 +261,15 @@ export {
   type YearCard,
   type YearTwist,
 } from './years';
+export {
+  HOUSE_IDS,
+  houseRules,
+  houses,
+  houseTexts,
+  meetings,
+  type House,
+  type HouseId,
+  type Letter,
+  type LetterOption,
+  type Meeting,
+} from './neighbors';

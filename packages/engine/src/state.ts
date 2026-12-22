@@ -38,9 +38,10 @@ export function createInitialState(seed: string, settings: GameCreationSettings)
   ) as Record<BuildingId, number>;
 
   return {
-    schemaVersion: 51,
-    rules: { renown: 1, memory: 1, bonds: 1, bell: 1, siege: 1, years: 1 },
+    schemaVersion: 52,
+    rules: { renown: 1, memory: 1, bonds: 1, bell: 1, siege: 1, years: 1, neighbors: 1 },
     years: { lived: [], next: null },
+    neighbors: { letters: [], regard: {} },
     bell: {
       envelope: settings.bellEnvelope ?? null,
       sheets: [],

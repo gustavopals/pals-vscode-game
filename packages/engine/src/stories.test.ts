@@ -63,6 +63,8 @@ function yearDay(year: number, day: number, marks: [string, number][]): GameStat
     roomy(draft);
     draft.settlement.resources.food = 500_000;
     draft.council.marks = marks.map(([id, at]) => ({ id, year: at, names: [] }));
+    // Só os Ecos: a fila dividida com as casas vizinhas está em `neighbors.test.ts`.
+    draft.rules.neighbors = 99;
   });
 }
 

@@ -16,6 +16,7 @@ import type {
   HeroStatusId,
   HeroTraitId,
   HordeUnitId,
+  HouseId,
   InjurySeverityId,
   ItemSlotId,
   LineId,
@@ -622,7 +623,7 @@ export type OpenStory = {
  * estados gravados em produção, e eles só chegam aqui por `migrateState`.
  */
 export type GameState = {
-  schemaVersion: 51;
+  schemaVersion: 52;
   /** O primeiro ano em que cada regra nova vale: 1 na partida nova, o ano seguinte na migrada. */
   rules: {
     renown: number;
@@ -631,6 +632,15 @@ export type GameState = {
     bell: number;
     siege: number;
     years: number;
+    neighbors: number;
+  };
+  /**
+   * As casas vizinhas (`neighbors.ts`): toda carta que já chegou, em ordem, com a resposta (`null`
+   * enquanto espera), e a estima de cada casa, de −2 a 2. Casa sem estima gravada está em zero.
+   */
+  neighbors: {
+    letters: Array<{ id: string; instanceId: string; atMs: number; optionId: string | null }>;
+    regard: Partial<Record<HouseId, number>>;
   };
   /**
    * Os anos com nome (`years.ts`): os que já começaram, em ordem, e o que o sinal do outono escolheu
@@ -1830,14 +1840,33 @@ export type YearsView = {
   past: Array<{ id?: string | undefined; year: number; title: string }>;
 };
 
+/** As casas vizinhas que já escreveram. Não diz quantas faltam nem o que vem. */
+export type NeighborsView = {
+  houses: Array<{
+    id: string;
+    /** "Casa do Vau". */
+    name: string;
+    crest: CrestView;
+    /** Quem responde pela casa hoje, e quem é. */
+    person: string;
+    about: string;
+    /** A estima em palavras, nunca em número. */
+    regard: string;
+    /** A última carta em que a casa entrou, com o ano. */
+    last: { title: string; year: number };
+  }>;
+};
+
 /** Uma história à espera de resposta (os Ecos): sem prazo, fora das vagas do Conselho. */
 export type StoryView = {
   /** O que `answerStory` recebe. */
   instanceId: string;
   title: string;
   theme: ArtThemeId;
-  /** "Uma lembrança do Ano 1." */
+  /** "Uma lembrança do Ano 1." ou, na carta de vizinho, "Carta da Casa do Vau." */
   origin: string;
+  /** Só na carta de vizinho: as casas que a mandaram. */
+  houses?: string[] | undefined;
   text: string;
   options: CouncilOptionView[];
 };
@@ -3265,6 +3294,8 @@ export type ViewState = {
   bell?: BellView | undefined;
   /** Ausente antes do primeiro sinal. */
   years?: YearsView | undefined;
+  /** Ausente antes da primeira carta. */
+  neighbors?: NeighborsView | undefined;
   yearProgress?: YearProgress | undefined;
   map: {
     radius: number;

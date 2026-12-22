@@ -433,6 +433,19 @@ Regras em `years.ts`, textos em `content/src/years/` ([ADR 0027](../../docs/deci
 
 **Um nome novo:** um arquivo em `content/src/years/`, por extenso, e uma linha em `index.ts`; duas marcas e um Eco com `afterYears: 5` em `stories.ts`; `pnpm --filter @lotg/content test -- years stories`. Os anos já vividos não mudam. Depois, atualize [textos-anos-com-nome.md](../../docs/planejamento-v0.7/textos-anos-com-nome.md).
 
+## As casas vizinhas (V7C-T1, estado 52)
+
+Regras em `neighbors.ts`, textos em `content/src/neighbors/` ([ADR 0028](../../docs/decisions/0028-casas-vizinhas.md)). Nada aqui gasta gerador.
+
+- **Quando:** a partir de `firstLetterYear`, o maior entre o Ano 4 e `rules.neighbors`. Duas cartas por ano, nos dias de `houseRules.letterDays` ou depois, na virada do dia.
+- **A mesma fila dos Ecos** (`turnStories`): uma chegada a cada 21 dias, até duas à espera, contando Ecos e cartas. Com um Eco e uma carta prontos, vai a carta; se a última chegada já foi carta, vai o Eco. Os dois usam o contador `story`, o comando `answerStory` e os eventos `storyArrived` e `storyAnswered`. Em dia de folha do Sino, ninguém chega.
+- **O estado guarda só as cartas chegadas e a estima.** A etapa da casa é quantas cartas próprias dela já vieram: apresentação, aperto (um ano depois) e herança (três anos depois do aperto). Ausência não muda estima; só o calendário envelhece.
+- **Qual carta:** primeiro as apresentações, na ordem de `seededNumber(seed, 'casa:<id>')`; depois, alternam um encontro de duas casas e uma carta de casa. O encontro é o do par com estima mais distante, até quatro por partida, e só entre quem ainda não passou a casa. Casa à espera de resposta não escreve.
+- **A leitura** (`warm` ou `cold`) é decidida na chegada: magoada só com estima abaixo de zero.
+- **Névoa:** a visão (`neighbors`) mostra só quem já escreveu, com a estima em palavras. Herdeiro, casas que faltam e carta por vir não saem.
+
+**Uma carta nova:** o texto em `content/src/neighbors/`; `UPDATE_GOLDEN=1 pnpm --filter @lotg/content test -- neighbors` confere e regrava [textos-vizinhos.md](../../docs/planejamento-v0.7/textos-vizinhos.md). Id publicado não muda.
+
 ## Ameaça, Torre de Vigia e Paliçada
 
 Os números são os de `balance.threat` e `balance.raids`; os tiles, os inimigos e os nomes dos tamanhos de incursão, os de `tiles.ts`; e as frases das incursões, as de `raidTemplates`, `injuryTemplates` e `injuredLoss`, em `@lotg/content` (GDD §8.2 e §12.3; [ADR 0014](../../docs/decisions/0014-conselho-e-ameaca-na-v0.2.md), decisões 10, 11 e 20). A subida da Ameaça e a regra da Paliçada ficam em `threat.ts`; o sorteio da incursão, em `hordeTurn.ts`; o roteiro, o aviso da Torre, a resolução e os feridos, em `raids.ts` (delega o sorteio de batalha a `battleTurn.ts`; as previsões não resolvem o combate); o que a visão diz, em `threatView.ts`.
@@ -878,7 +891,7 @@ A ordem por versão numérica e nome distribui os retratos em rodízio. Valores 
 `migration-slices.test.ts` verifica cobertura sem duplicatas no portão rápido.
 Na CI a primeira fatia executa também o arquivo global.
 
-O `GameState` tem um número de versão, `schemaVersion`, e há estados gravados em produção. Um estado gravado só entra no motor por `migrateState`, que o leva da versão em que foi escrito até `CURRENT_SCHEMA_VERSION` (hoje, 51):
+O `GameState` tem um número de versão, `schemaVersion`, e há estados gravados em produção. Um estado gravado só entra no motor por `migrateState`, que o leva da versão em que foi escrito até `CURRENT_SCHEMA_VERSION` (hoje, 52):
 
 - É **pura**: não altera a entrada e, para a mesma entrada, devolve sempre o mesmo estado. O ritmo vem de fora (`context.timeScale`, que o servidor lê de `games.time_scale`), porque na versão 1 ele não estava no estado.
 - É **sequencial**: os passos rodam em ordem (1 → 2 → 3 …). Cada passo confere, antes de mexer, a **forma exata** da versão de que parte, e o resultado final é conferido contra a forma da versão atual.
@@ -939,6 +952,7 @@ O `GameState` tem um número de versão, `schemaVersion`, e há estados gravados
 | 49 | V6D-T1 (Fase D) | O passo 48 → 49 grava `rules.bonds = clock.year + 1` (1 na criação), `guild.bonds: []` e `names: []` em cada marca de `council.marks`. A forma recusa dupla repetida, dois laços formados do mesmo herói, laço formado sem nomes, história aberta de quem já tem laço, laço fora do ano da regra e campo sobrando ou faltando. Os 71 retratos v48 ficam congelados. |
 | 50 | V7A-T1 (Fase A da v0.7) | O passo 49 → 50 grava `rules.bell` e `rules.siege` (V7A-T5) com `clock.year + 1` (1 na criação) e `bell: { envelope, sheets: [], order: null, endedYear: null, scenes: 0 }`. O envelope vem de `context.bellEnvelope`, que o servidor só passa na partida pessoal; sem ele, `null`. A forma recusa envelope que não tenha 48 dígitos hexadecimais, folha fora de sequência, duas folhas abertas, ordem sem a folha 7 anotada, final sem ordem e cena sem final. Os 71 retratos v49 ficam congelados. |
 | 51 | V7B-T1 (Fase B da v0.7) | O passo 50 → 51 grava `rules.years = clock.year + 1` (1 na criação), `years: { lived: [], next: null }` e `council.seenLastYear: []`. A carta na mesa pode ter `year`. A forma recusa anos vividos fora de sequência ou no futuro, e texto vazio. Os 71 retratos v50 ficam congelados. |
+| 52 | V7C-T1 (Fase C da v0.7) | O passo 51 → 52 grava `rules.neighbors = clock.year + 1` (1 na criação) e `neighbors: { letters: [], regard: {} }`. A forma recusa carta repetida, fora de ordem, no futuro ou com número que o contador `story` não deu ou que um Eco aberto já usa, e estima fora de −2 a 2. Os 71 retratos v51 ficam congelados. |
 
 **`migratedAtMs` é a fronteira da atualização mais recente** ([ADR 0013](../../docs/decisions/0013-regras-da-v0.2-tempo-ritmo-migracao-e-economia.md), decisão 4): o instante de jogo em que a última migração encontrou a partida, isto é, até onde uma versão anterior das regras a simulou. Nas partidas que nasceram na versão atual, é `null`.
 

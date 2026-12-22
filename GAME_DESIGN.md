@@ -499,6 +499,13 @@ Prazos, ordem e conteúdo da v0.2 estão fechados no [ADR 0014](docs/decisions/0
 - **A carta velha descansa:** a que saiu num ano não sai no seguinte, e nenhuma sai duas vezes no mesmo ano, nem as recorrentes. A que ganhou opção do ano não descansa e aparece mais.
 - Nada disso mexe na guerra, na pontuação ou nos Anos 1 e 2. Na partida migrada, começa no ano seguinte à atualização. Ninguém perde por não responder.
 
+**Casas vizinhas** `[v0.7]` ([ADR 0028](docs/decisions/0028-casas-vizinhas.md)). Quatro casas escrevem ao feudo do **Ano 4** em diante: a do Vau, a dos Cem Degraus, a de São Mudo e a do Meio-Muro. A ordem é de cada partida.
+
+- São **duas cartas por ano**, sem prazo, na mesma fila dos Ecos: uma história por estação, no máximo duas à espera. Havendo dos dois, alternam.
+- Cada casa se apresenta, passa por um aperto pelo menos um ano depois e, três anos depois do aperto, muda de dono: quem escrevia morre, e o herdeiro assume. No meio, duas casas podem pedir que o senhor julgue uma briga, até quatro vezes por partida.
+- A opção diz se a casa **se agrada** ou **se ofende**. A estima só escolhe a versão da carta seguinte: nunca mexe em recurso, moral, guerra nem ponto. Nenhuma casa ataca ou rouba.
+- **Ninguém perde por ficar fora:** só o calendário envelhece as pessoas, a estima só muda por resposta, e sempre há uma opção sem custo.
+
 ### 7.2 Estrutura de dados (conceitual)
 
 ```ts
@@ -1300,9 +1307,10 @@ type UnitType = 'spearman' | 'swordsman' | 'archer' | 'knight' | 'shieldbearer' 
 type Wing = 'left' | 'center' | 'right'; type Row = 'front' | 'back';
 
 type GameState = {
-  schemaVersion: number;                                     // 51 na Fase B da v0.7
-  rules: { renown: number; memory: number; bonds: number; bell: number; siege: number; years: number };  // primeiro ano de cada regra
+  schemaVersion: number;                                     // 52 na Fase C da v0.7
+  rules: { renown: number; memory: number; bonds: number; bell: number; siege: number; years: number; neighbors: number };  // primeiro ano de cada regra
   years: { lived: { id: string; year: number }[]; next: string | null };  // anos com nome (§7.1); `next` é segredo até a virada `[v0.7]`
+  neighbors: { letters: { id: string; instanceId: string; atMs: number; optionId: string | null }[]; regard: Record<string, number> };  // casas vizinhas (§7.1) `[v0.7]`
   bell: { envelope: string | null;                           // segredo do servidor, nunca sai na API (§7.1); null na Temporada `[v0.7]`
           sheets: { number: number; year: number; note: string | null; bearer: string | null }[];
           order: { choice: 'works' | 'promise' | 'theft'; endsAtMs: number } | null;
@@ -1447,6 +1455,7 @@ Bots com estratégias (`econômico`, `militar`, `explorador`, `preguiçoso`) jog
 - **Estado 49** (Fase D). `guild.bonds` guarda a convivência e os laços, e cada marca ganha `names`, com quem a lembrança fala. As histórias entre heróis e o efeito dos laços valem a partir de `rules.bonds`.
 - **Estado 50** (Fase A da v0.7, [ADR 0025](docs/decisions/0025-envelope-do-sino.md)). `bell` guarda o caderno do sino e o envelope, que o servidor dá na criação ou nesta migração e nunca troca. A Temporada fica com `envelope: null`. O mistério vale a partir de `rules.bell`, e as regras de guerra do [ADR 0026](docs/decisions/0026-peso-das-feras-e-crescimento-por-vitoria.md), a partir de `rules.siege`.
 - **Estado 51** (Fase B da v0.7, [ADR 0027](docs/decisions/0027-anos-com-nome.md)). `years` guarda os anos com nome já vividos e o escolhido pelo sinal; `council.seenLastYear`, as cartas em descanso; e a carta na mesa pode trazer `year`, o ano cuja opção veio nela. O passo só acrescenta campos, e a regra vale a partir de `rules.years`.
+- **Estado 52** (Fase C da v0.7, [ADR 0028](docs/decisions/0028-casas-vizinhas.md)). `neighbors` guarda as cartas que já chegaram, com a resposta, e a estima de cada casa. O passo só acrescenta campos, e a regra vale a partir de `rules.neighbors`.
 
 - **Unitários:** produção, consumo, custos, gates, filas, escassez, moral, cartas, expedições, batalha (tabelas de contra-ataque, muralha, flanco, moral).
 - **Propriedade (fast-check):** invariante de `advanceTo` por segmentos; recursos nunca negativos nem acima do cap; nenhum comando duplica recursos.

@@ -101,9 +101,17 @@ export function beforeRenown<T extends { rules: object; offering: unknown }>(sta
   return rest;
 }
 
-/** Retira os campos da v51 (os anos com nome e as cartas em descanso) ao montar uma entrada histórica. */
+/** Retira os campos da v52 (as casas vizinhas) ao montar uma entrada histórica. */
+export function beforeNeighbors(state: GameState) {
+  const { rules, neighbors, ...rest } = state;
+  const { neighbors: rule, ...oldRules } = rules;
+  void [neighbors, rule];
+  return { ...rest, rules: oldRules };
+}
+
+/** Retira também os da v51: os anos com nome e as cartas em descanso. */
 export function beforeYears(state: GameState) {
-  const { rules, years, council, ...rest } = state;
+  const { rules, years, council, ...rest } = beforeNeighbors(state);
   const { years: rule, ...oldRules } = rules;
   const { seenLastYear, ...oldCouncil } = council;
   void [rule, years, seenLastYear];

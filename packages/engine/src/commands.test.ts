@@ -281,7 +281,10 @@ describe('catálogo de recusas', () => {
     OUTPOST_MISSING: [altar, command('nameOutpost', { outpostId: 'outpost-1', name: null })],
     SANCTUARY_HIDDEN: [newGame(), gift],
     ALTAR_CLOSED: [
-      { ...altar, rules: { renown: 2, memory: 1, bonds: 1, bell: 1, siege: 1, years: 1 } },
+      {
+        ...altar,
+        rules: { renown: 2, memory: 1, bonds: 1, bell: 1, siege: 1, years: 1, neighbors: 1 },
+      },
       gift,
     ],
     OFFERING_YEAR: [late, command('makeOffering', { year: 2, blessingId: 'seed' })],

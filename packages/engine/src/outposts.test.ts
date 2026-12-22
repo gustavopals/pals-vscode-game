@@ -255,10 +255,11 @@ describe('postos avançados', () => {
   it('migra o v45 por adição e só aceita postos com identidade, hexágono e prazo coerentes', () => {
     expect(migrateState(v45, { timeScale: 1 })).toEqual({
       ...v45,
-      schemaVersion: 51,
-      rules: { renown: 2, memory: 2, bonds: 2, bell: 2, siege: 2, years: 2 },
+      schemaVersion: 52,
+      rules: { renown: 2, memory: 2, bonds: 2, bell: 2, siege: 2, years: 2, neighbors: 2 },
       bell: NO_BELL,
       years: { lived: [], next: null },
+      neighbors: { letters: [], regard: {} },
       guild: { ...v45.guild, bonds: [] },
       offering: null,
       promise: null,

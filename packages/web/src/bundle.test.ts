@@ -507,6 +507,18 @@ describe('o pacote do app', () => {
     expect(secret.filter((phrase) => code.includes(phrase))).toEqual([]);
   });
 
+  it('não leva carta, herdeiro nem estima das casas vizinhas: só a visão os conta (V7C-T1)', () => {
+    const { houses, houseTexts, meetings } = content;
+    const secret = [
+      ...phrases(houses),
+      ...phrases(meetings),
+      ...houses.flatMap(({ elder, heir, name }) => [elder.name, heir.name, name]),
+      ...houseTexts.regard.map((text) => text.replace('{nome} ', '')),
+    ];
+    expect(secret.length).toBeGreaterThan(150);
+    expect(secret.filter((phrase) => code.includes(phrase))).toEqual([]);
+  });
+
   it('cada ano desenha em arquivo próprio, leve, que nenhum outro puxa antes da hora (V7B-T3)', () => {
     const own = content.namedYears.flatMap(({ id }) => [id, `${id}Cards`]);
     expect(own.filter((name) => !chunks.has(name))).toEqual([]);
