@@ -7,6 +7,7 @@ import {
 
 import { awaitGithubAuthorization } from '../account/githubDevice';
 import { type ConflictChoice, conflictOptions } from '../account/githubLink';
+import { canReturn } from '../account/accountService';
 import { validateRecoveryCode } from '../account/recoveryCode';
 import { type Controller, hasLinkContent, type PendingLink } from '../app/controller';
 import type { Dialogs, PickItem, Validation } from '../app/dialogs';
@@ -286,9 +287,9 @@ export const PALETTE_PREFIX = 'Lords: ';
 export const NAME_RULE = 'De 2 a 24 caracteres.';
 
 export const PRIVACY_PARAGRAPHS = [
-  'O servidor guarda o nome de exibição que você escolheu, o identificador do GitHub (só se você vincular), o rótulo deste navegador, as datas de acesso e os hashes das credenciais. O progresso do feudo e as ordens dadas ficam vinculados à conta.',
+  'O servidor guarda o nome de exibição que você escolheu, o identificador do GitHub (só se você vincular), o rótulo deste navegador, as datas de acesso e os hashes das credenciais. Se você criar uma senha, guarda também o nome de entrada; a senha em si nunca fica gravada. O progresso do feudo e as ordens dadas ficam vinculados à conta.',
   'O token do GitHub passa pelo servidor a caminho da validação e não é guardado.',
-  'Neste navegador, as credenciais e o último estado do feudo (para o modo sem conexão) ficam no armazenamento local do site. Limpar os dados de navegação os apaga; sem GitHub nem Código do Reino, isso também apaga o acesso à conta.',
+  'Neste navegador, as credenciais e o último estado do feudo (para o modo sem conexão) ficam no armazenamento local do site. Limpar os dados de navegação os apaga; sem nome e senha, GitHub ou Código do Reino, isso também apaga o acesso à conta.',
   'Excluir a conta bloqueia o acesso na hora. Os dados saem do servidor depois de sete dias; cópias de segurança podem guardá-los por até 14 dias depois de geradas.',
   'O app não carrega nada de terceiros: sem anúncios, sem rastreadores, sem scripts de outros sites.',
 ];
@@ -5181,14 +5182,74 @@ export function createCommands(
     }
   };
 
+  /** O motivo de uma recusa, para ficar ao lado dos campos; falha de rede também. */
+  const refusal = async (run: () => Promise<unknown>): Promise<string | null> => {
+    try {
+      await controller.whileBusy(run);
+      return null;
+    } catch (error) {
+      return error instanceof Error ? error.message : 'Não deu certo. Tente de novo.';
+    }
+  };
+
+  const setLogin = async () => {
+    const state = controller.account.state;
+    if (state.kind === 'signedOut') {
+      return;
+    }
+    const known = state.loginName ?? null;
+    const saved = await dialogs.login({
+      mode: 'create',
+      title: known === null ? 'Guardar meu feudo' : 'Trocar nome ou senha',
+      paragraphs: [
+        known === null
+          ? 'Escolha um nome e uma senha. Com eles você volta a este feudo de qualquer aparelho, mesmo se este navegador perder os dados. Não pedimos e-mail.'
+          : 'O nome e a senha novos passam a valer no lugar dos antigos. Quem já está jogando em outro aparelho continua lá.',
+      ],
+      confirmLabel: known === null ? 'Guardar' : 'Trocar',
+      ...(known === null ? {} : { loginName: known }),
+      submit: (input) => refusal(() => controller.account.setLogin(input)),
+    });
+    const now = controller.account.state;
+    if (saved && now.kind !== 'signedOut') {
+      controller.toast({
+        kind: 'info',
+        text: now.hasRecoveryCode
+          ? `Feudo guardado. Para voltar, entre como ${now.loginName}.`
+          : `Feudo guardado. Para voltar, entre como ${now.loginName}. Se esquecer a senha, só um Código do Reino abre a porta.`,
+        ...(now.hasRecoveryCode
+          ? {}
+          : {
+              actions: [
+                {
+                  label: 'Gerar Código do Reino',
+                  run: () => controller.runCommand('lords.generateRecoveryCode'),
+                },
+              ],
+            }),
+      });
+    }
+  };
+
+  const signIn = async () => {
+    await dialogs.login({
+      mode: 'enter',
+      title: 'Voltar ao meu feudo',
+      paragraphs: ['Use o nome e a senha que você escolheu em Conta, no outro aparelho.'],
+      confirmLabel: 'Entrar',
+      submit: (input) => refusal(() => controller.account.signInWithPassword(input)),
+    });
+  };
+
   const signOut = async () => {
     const state = controller.account.state;
     if (state.kind === 'signedOut') {
       return;
     }
-    const warning =
-      state.kind === 'anonymous' && !state.hasRecoveryCode
-        ? 'Esta conta é anônima e não tem Código do Reino: ao sair deste navegador, você não poderá mais voltar a este feudo.'
+    const warning = !canReturn(state)
+      ? 'Esta conta só existe neste navegador: ao sair, você não poderá mais voltar a este feudo. Antes, escolha um nome e uma senha em Conta.'
+      : (state.loginName ?? null) !== null
+        ? `Você poderá voltar com a sua senha, entrando como ${state.loginName}.`
         : 'Você poderá voltar com o GitHub ou com o Código do Reino.';
     const confirmed = await dialogs.confirm({
       title: 'Sair desta máquina?',
@@ -5734,6 +5795,20 @@ export function createCommands(
       run: async () => {
         await github();
       },
+    },
+    {
+      id: 'lords.setLogin',
+      title: 'Conta: guardar meu feudo com nome e senha',
+      palette: true,
+      when: signedIn,
+      run: setLogin,
+    },
+    {
+      id: 'lords.signIn',
+      title: 'Conta: entrar com nome e senha',
+      palette: true,
+      when: signedOut,
+      run: signIn,
     },
     {
       id: 'lords.generateRecoveryCode',

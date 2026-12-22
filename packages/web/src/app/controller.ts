@@ -134,7 +134,8 @@ function mergeBySeq(...lists: GameEvent[][]): GameEvent[] {
   return [...bySeq.values()].sort((a, b) => a.seq - b.seq);
 }
 /** O lembrete do dia 3 é um por conta: outra conta no mesmo navegador recebe o seu. */
-const reminderKey = (accountId: string) => `lords.linkReminder:${accountId}`;
+// Chave própria da 0.6.1: quem dispensou o lembrete antigo, sem nome e senha, vê este uma vez.
+const reminderKey = (accountId: string) => `lords.loginReminder:${accountId}`;
 /** No navegador o servidor é sempre a própria origem: uma chave só. */
 const SERVER_KEY = 'self';
 
@@ -511,7 +512,7 @@ export class Controller {
     if (this.options.persistentStorage === false) {
       this.toast({
         kind: 'warning',
-        text: 'Este navegador não deixa o site guardar dados. Dá para jogar, mas ao fechar a aba a conta se perde, a menos que você gere um Código do Reino.',
+        text: 'Este navegador não deixa o site guardar dados. Dá para jogar, mas ao fechar a aba a conta se perde, a menos que você escolha um nome e uma senha em Conta.',
         actions: [{ label: 'Entendi', run: () => {} }],
       });
     }
@@ -869,6 +870,8 @@ export class Controller {
         // Sair, excluir, perder sessão ou trocar de conta também apaga os caches arquivados.
         await clearAccountCaches(this.options.store, SERVER_KEY, beforeId);
         await this.options.store.update(reminderKey(beforeId), undefined);
+        // A chave de antes da 0.6.1, que ninguém mais lê.
+        await this.options.store.update(`lords.linkReminder:${beforeId}`, undefined);
         await this.options.store.update(fiefChoiceKey(beforeId), undefined);
         await this.options.store.update(seasonHistoryKey(beforeId), undefined);
         const marks = [offeringReminderPrefix(beforeId), foundingPrefix(beforeId)];
@@ -1732,12 +1735,12 @@ export class Controller {
       actions.push({ label: 'Vincular ao GitHub', run: () => this.runCommand('lords.linkGithub') });
     }
     actions.push(
-      { label: 'Gerar Código do Reino', run: () => this.runCommand('lords.generateRecoveryCode') },
+      { label: 'Guardar meu feudo', run: () => this.runCommand('lords.setLogin') },
       { label: 'Não lembrar mais', run: () => {} },
     );
     this.toast({
       kind: 'info',
-      text: 'Proteja seu reino: esta conta só existe neste navegador, e limpar os dados de navegação apaga o acesso a ela. Vincule-a para continuar de outro lugar.',
+      text: 'Proteja seu reino: esta conta só existe neste navegador, e limpar os dados de navegação apaga o acesso a ela. Um nome e uma senha bastam para voltar de qualquer lugar.',
       actions,
     });
   }

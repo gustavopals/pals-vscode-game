@@ -5,8 +5,13 @@ import { jwtVerify, SignJWT } from 'jose';
 import type { Config } from '../config';
 
 export const ACCESS_TOKEN_TTL_MS = 15 * 60 * 1000;
-/** Validade absoluta de uma sessão. A rotação do refresh token não a prorroga. */
-export const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+/**
+ * Quanto uma sessão dura **sem uso**. Cada renovação recomeça a contagem (ADR 0024): quem joga não
+ * é posto para fora, e quem some volta em até um ano.
+ */
+export const SESSION_TTL_MS = 365 * 24 * 60 * 60 * 1000;
+/** Tokens já usados mais velhos do que isto saem do histórico da sessão na renovação. */
+export const USED_TOKEN_KEEP_MS = 30 * 24 * 60 * 60 * 1000;
 
 export type AccessClaims = { accountId: string; sessionId: string };
 

@@ -89,7 +89,8 @@ function ChoiceGroup<T extends string | number>(props: {
 }
 
 /**
- * Primeira abertura (GDD §13.9): dois campos e um clique. Sem e-mail, sem senha, sem formulário.
+ * Primeira abertura (GDD §13.9): dois campos e um clique. Sem e-mail e sem cadastro; nome e senha só
+ * servem para voltar, e quem quiser os cria depois.
  * Quem já tem conta mas ainda não tem feudo só precisa do nome do feudo. A dificuldade e o ritmo
  * já vêm marcados com o padrão do servidor: escolher é opcional, e "Jogar agora" não espera.
  */
@@ -335,6 +336,14 @@ export function Welcome(props: {
                 Entrar com GitHub
               </button>
             ) : null}
+            <button
+              type="button"
+              class="secondary"
+              disabled={busy}
+              onClick={() => actions.run('lords.signIn')}
+            >
+              Entrar com nome e senha
+            </button>
             <button
               type="button"
               class="secondary"

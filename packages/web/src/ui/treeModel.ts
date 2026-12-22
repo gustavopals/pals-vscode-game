@@ -1006,7 +1006,15 @@ function accountNode(
     icon,
     command: { id: command },
   });
-  const children: TreeNode[] = [];
+  const loginName = account.loginName ?? null;
+  const children: TreeNode[] = [
+    action(
+      'login',
+      loginName === null ? 'Guardar meu feudo: nome e senha' : 'Trocar nome ou senha',
+      'lords.setLogin',
+      'shield',
+    ),
+  ];
   if (account.kind === 'anonymous' && githubAvailable) {
     children.push(action('github', 'Vincular ao GitHub', 'lords.linkGithub', 'github'));
   }
@@ -1030,7 +1038,14 @@ function accountNode(
   return {
     id: 'account',
     label: `Conta: ${account.displayName}`,
-    description: account.kind === 'linked' ? 'GitHub' : 'anônima',
+    description:
+      loginName !== null
+        ? `entra como ${loginName}`
+        : account.kind === 'linked'
+          ? 'GitHub'
+          : account.hasRecoveryCode
+            ? 'com Código do Reino'
+            : 'só neste navegador',
     icon: 'account',
     children,
   };

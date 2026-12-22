@@ -18,12 +18,18 @@ export type AccountState =
       accountId: string;
       displayName: string;
       hasRecoveryCode: boolean;
+      /** Nome de entrada, se a conta tem senha. Ausente no que um navegador guardou antes da 0.6.1. */
+      loginName?: string | null;
       /** Partida pessoal ativa; `null` quando a conta ainda não fundou um feudo pessoal. */
       gameId: string | null;
       seasonGames?: SeasonGame[];
     };
 
 export type SignedInState = Exclude<AccountState, { kind: 'signedOut' }>;
+
+/** A conta tem como voltar se este navegador perder os dados. */
+export const canReturn = (state: SignedInState): boolean =>
+  state.kind === 'linked' || state.hasRecoveryCode || (state.loginName ?? null) !== null;
 type SeasonGame = Pick<GameSummary, 'id' | 'status' | 'createdAt'> & { seasonId: string };
 
 /**
@@ -69,6 +75,7 @@ function stateOf(account: Account, games: GameSummary[] = []): SignedInState {
     accountId: account.id,
     displayName: account.displayName,
     hasRecoveryCode: account.hasRecoveryCode,
+    loginName: account.loginName,
     gameId: games.find((game) => game.status === 'active' && game.seasonId == null)?.id ?? null,
     ...(seasonGames.length === 0 ? {} : { seasonGames }),
   };
@@ -199,6 +206,22 @@ export class AccountService {
     const state = stateOf(auth.account, await this.deps.client.listGames());
     await this.set(state);
     return state;
+  }
+
+  /** Entra em outra máquina com nome e senha. */
+  async signInWithPassword(input: { loginName: string; password: string }): Promise<SignedInState> {
+    const auth = await this.deps.client.login({ ...input, deviceLabel: this.deps.deviceLabel });
+    const state = stateOf(auth.account, await this.deps.client.listGames());
+    await this.set(state);
+    return state;
+  }
+
+  /** Dá nome e senha à conta desta máquina, ou troca os que ela tem. */
+  async setLogin(input: { loginName: string; password: string }): Promise<void> {
+    const account = await this.deps.client.setLogin(input);
+    if (this.current.kind !== 'signedOut') {
+      await this.set({ ...this.current, loginName: account.loginName });
+    }
   }
 
   /**

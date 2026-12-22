@@ -160,7 +160,10 @@ describe('boas-vindas', () => {
     expect(page).toContain('Entrar com GitHub');
     expect(page).toContain('Usar Código do Reino');
     // Sem as opções do servidor a tela é a da v0.1: nada de dificuldade nem de ritmo.
-    expect(page).not.toMatch(/Dificuldade|Ritmo|e-mail|senha/i);
+    expect(page).not.toMatch(/Dificuldade|Ritmo|e-mail/i);
+    // Nome e senha só aparecem para quem quer voltar: nada a preencher para começar.
+    expect(page).toContain('Entrar com nome e senha');
+    expect(page).not.toContain('type="password"');
     expect(page).not.toContain('type="radio"');
   });
 

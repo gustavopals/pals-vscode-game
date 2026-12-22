@@ -1,26 +1,35 @@
 import { randomUUID } from 'node:crypto';
 
-import type {
-  Account,
-  AccountConflictDetails,
-  AuthResponse,
-  DeleteMeResponse,
-  GithubAuthResponse,
-  TokenPair,
+import {
+  type Account,
+  type AccountConflictDetails,
+  type AuthResponse,
+  type DeleteMeResponse,
+  type GithubAuthResponse,
+  normalizeLoginName,
+  type TokenPair,
 } from '@lotg/protocol';
-import { and, eq, isNull, sql } from 'drizzle-orm';
+import { and, eq, isNull, lt, ne, sql } from 'drizzle-orm';
 
 import { ApiError, notFound, sessionRevoked, unauthorized } from '../api-error';
 import type { AppContext } from '../context';
 import { isUniqueViolation, type Tx } from '../db/client';
 import { type AccountRow, accounts, commands, games, refreshTokens, sessions } from '../db/schema';
+import type { LoginAttempts } from './loginAttempts';
 import {
   formatRecoveryCode,
   generateRecoveryCode,
   hashRecoveryCode,
   normalizeRecoveryCode,
 } from './recovery';
-import { hashRefreshToken, newRefreshToken, SESSION_TTL_MS, signAccessToken } from './tokens';
+import { hashPassword, verifyPassword } from './password';
+import {
+  hashRefreshToken,
+  newRefreshToken,
+  SESSION_TTL_MS,
+  signAccessToken,
+  USED_TOKEN_KEEP_MS,
+} from './tokens';
 
 /** Carência entre o bloqueio da conta e a remoção física dos dados. */
 export const PURGE_AFTER_MS = 7 * 24 * 60 * 60 * 1000;
@@ -31,6 +40,7 @@ export function toAccount(row: AccountRow): Account {
     displayName: row.displayName,
     linked: { github: row.githubId !== null },
     hasRecoveryCode: row.recoveryCodeHash !== null,
+    loginName: row.loginName,
     createdAt: row.createdAt.toISOString(),
   };
 }
@@ -117,10 +127,14 @@ type RotationOutcome =
 /**
  * `POST /auth/refresh`: troca o refresh token pelo sucessor, na mesma sessão.
  *
- * Trava conta e sessão, nessa ordem, e revalida tudo dentro da transação. Apresentar um token
- * já utilizado, mesmo depois de várias rotações, é sinal de roubo: a sessão inteira é revogada
- * e a revogação recebe commit antes do 401, por isso o desfecho sai da transação como valor
- * e não como exceção (ADR 0005).
+ * Trava conta e sessão, nessa ordem, e revalida tudo dentro da transação. A renovação recomeça o
+ * prazo da sessão (ADR 0024).
+ *
+ * Um token já utilizado tem dois casos. Se é o antecessor direto do token atual, e o atual ainda não
+ * foi usado, a resposta da troca se perdeu no caminho: o sucessor que não chegou é aposentado e sai
+ * outro. Qualquer outro token usado é sinal de roubo, inclusive o sucessor aposentado: a sessão
+ * inteira é revogada, e a revogação recebe commit antes do 401. Por isso o desfecho sai da transação
+ * como valor e não como exceção (ADR 0005).
  */
 export async function rotateRefreshToken(
   ctx: AppContext,
@@ -159,26 +173,50 @@ export async function rotateRefreshToken(
     if (session.expiresAt.getTime() <= now.getTime()) {
       return { kind: 'unauthorized' };
     }
+    let current = token;
     if (token.usedAt !== null) {
-      await tx.update(sessions).set({ revokedAt: now }).where(eq(sessions.id, session.id));
-      return { kind: 'revoked' };
+      const [unused] = await tx
+        .select()
+        .from(refreshTokens)
+        .where(and(eq(refreshTokens.sessionId, session.id), isNull(refreshTokens.usedAt)))
+        .for('update');
+      if (unused === undefined || unused.predecessorHash !== tokenHash) {
+        await tx.update(sessions).set({ revokedAt: now }).where(eq(sessions.id, session.id));
+        return { kind: 'revoked' };
+      }
+      current = unused;
     }
 
     const successor = newRefreshToken();
+    const expiresAt = new Date(now.getTime() + SESSION_TTL_MS);
     await tx
       .update(refreshTokens)
       .set({ usedAt: now })
-      .where(eq(refreshTokens.tokenHash, tokenHash));
+      .where(eq(refreshTokens.tokenHash, current.tokenHash));
     await ctx.hooks.afterRefreshTokenUsed?.();
+    await tx.insert(refreshTokens).values({
+      tokenHash: successor.hash,
+      sessionId: session.id,
+      createdAt: now,
+      predecessorHash: tokenHash,
+    });
+    await tx.update(sessions).set({ expiresAt }).where(eq(sessions.id, session.id));
+    // A sessão não vence mais em data certa: sem isto, o histórico cresceria para sempre.
     await tx
-      .insert(refreshTokens)
-      .values({ tokenHash: successor.hash, sessionId: session.id, createdAt: now });
+      .delete(refreshTokens)
+      .where(
+        and(
+          eq(refreshTokens.sessionId, session.id),
+          ne(refreshTokens.tokenHash, tokenHash),
+          lt(refreshTokens.usedAt, new Date(now.getTime() - USED_TOKEN_KEEP_MS)),
+        ),
+      );
     return {
       kind: 'rotated',
       accountId: session.accountId,
       session: {
         sessionId: session.id,
-        expiresAt: session.expiresAt,
+        expiresAt,
         refreshToken: successor.token,
       },
     };
@@ -236,7 +274,13 @@ export async function renameAccount(
 async function markAccountDeleted(tx: Tx, accountId: string, now: Date): Promise<void> {
   await tx
     .update(accounts)
-    .set({ deletedAt: now, recoveryCodeHash: null, githubId: null })
+    .set({
+      deletedAt: now,
+      recoveryCodeHash: null,
+      githubId: null,
+      loginName: null,
+      passwordHash: null,
+    })
     .where(eq(accounts.id, accountId));
   await tx
     .update(sessions)
@@ -323,6 +367,79 @@ export async function recoverAccount(
   if (result === null) {
     throw unauthorized();
   }
+  return {
+    account: toAccount(result.account),
+    ...(await tokenPair(ctx, result.account.id, result.session, now)),
+  };
+}
+
+/**
+ * `PUT /auth/login`: dá nome e senha à conta desta sessão, ou troca os que ela tem. A sessão basta:
+ * quem esqueceu a senha e continua jogando põe outra. As outras sessões continuam.
+ */
+export async function setLogin(
+  ctx: AppContext,
+  accountId: string,
+  input: { loginName: string; password: string },
+): Promise<Account> {
+  if (normalizeLoginName(input.password) === input.loginName) {
+    throw new ApiError('VALIDATION', 'A senha não pode ser igual ao nome.');
+  }
+  const passwordHash = await hashPassword(input.password);
+  try {
+    return await ctx.db.transaction(async (tx) => {
+      if ((await lockLiveAccount(tx, accountId)) === null) {
+        throw sessionRevoked();
+      }
+      const [row] = await tx
+        .update(accounts)
+        .set({ loginName: input.loginName, passwordHash })
+        .where(eq(accounts.id, accountId))
+        .returning();
+      return toAccount(row!);
+    });
+  } catch (error) {
+    if (isUniqueViolation(error)) {
+      throw new ApiError('CONFLICT', 'Este nome já está em uso. Escolha outro.');
+    }
+    throw error;
+  }
+}
+
+/** `POST /auth/login`: nome desconhecido, senha errada e conta excluída têm a mesma resposta. */
+export async function login(
+  ctx: AppContext,
+  attempts: LoginAttempts,
+  input: { loginName: string; password: string; deviceLabel?: string | undefined },
+): Promise<AuthResponse> {
+  const now = ctx.clock();
+  const loginName = normalizeLoginName(input.loginName);
+  if (!attempts.begin(loginName, now.getTime())) {
+    throw new ApiError(
+      'RATE_LIMITED',
+      'Muitas tentativas com este nome. Espere 15 minutos ou use o Código do Reino.',
+    );
+  }
+  const [found] = await ctx.db
+    .select({ id: accounts.id, passwordHash: accounts.passwordHash })
+    .from(accounts)
+    .where(eq(accounts.loginName, loginName));
+  const matches = await verifyPassword(input.password, found?.passwordHash ?? null);
+  const result =
+    found === undefined || !matches
+      ? null
+      : await ctx.db.transaction(async (tx) => {
+          // Revalida sob lock: a senha pode ter mudado, ou a conta sido excluída, nesse meio-tempo.
+          const account = await lockLiveAccount(tx, found.id);
+          if (account === null || account.passwordHash !== found.passwordHash) {
+            return null;
+          }
+          return { account, session: await createSession(tx, account.id, input.deviceLabel, now) };
+        });
+  if (result === null) {
+    throw new ApiError('UNAUTHORIZED', 'Nome ou senha não conferem.');
+  }
+  attempts.succeeded(loginName);
   return {
     account: toAccount(result.account),
     ...(await tokenPair(ctx, result.account.id, result.session, now)),

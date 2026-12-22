@@ -324,43 +324,38 @@ describe('autenticação: conta anônima, JWT, refresh rotativo e /me (F2-T4)', 
       expect((await sessionRow(server, sessionIdOf(auth.accessToken))).revoked_at).toBeNull();
     });
 
-    it('a sessão expira em 30 dias exatos desde a criação', async () => {
+    it('a sessão nasce valendo um ano', async () => {
       const createdAt = clock.now().getTime();
       const auth = await signUp(server);
       const session = await sessionRow(server, sessionIdOf(auth.accessToken));
-      expect(session.expires_at.getTime()).toBe(createdAt + 30 * DAY);
+      expect(session.expires_at.getTime()).toBe(createdAt + 365 * DAY);
     });
 
-    it('a rotação não prorroga a sessão e o JWT nunca passa de sessions.expires_at', async () => {
+    it('cada renovação recomeça o ano: quem joga nunca é posto para fora', async () => {
       const auth = await signUp(server);
       const sessionId = sessionIdOf(auth.accessToken);
-      const expiresAt = (await sessionRow(server, sessionId)).expires_at.getTime();
+      let current = auth.refreshToken;
+      // Dois anos entrando a cada quarenta dias, na mesma sessão.
+      for (let turn = 0; turn < 18; turn += 1) {
+        clock.advance(40 * DAY);
+        const pair = await rotate(turn % 2 === 0 ? server : replica, current);
+        expect(sessionIdOf(pair.accessToken)).toBe(sessionId);
+        expect((await sessionRow(server, sessionId)).expires_at.getTime()).toBe(
+          clock.now().getTime() + 365 * DAY,
+        );
+        current = pair.refreshToken;
+      }
+      // O histórico não cresce para sempre: ficam o vigente e o antecessor direto dele.
+      expect(await refreshRows(server, sessionId)).toHaveLength(2);
 
-      // Dez dias depois, uma rotação: o prazo absoluto continua o mesmo.
-      clock.advance(10 * DAY);
-      const mid = await rotate(server, auth.refreshToken);
-      expect(mid.expiresIn).toBe(ACCESS_TTL_S);
-      expect((await sessionRow(server, sessionId)).expires_at.getTime()).toBe(expiresAt);
-
-      // A cinco minutos do fim, o JWT novo é encurtado para caber na sessão.
-      clock.set(new Date(expiresAt - 5 * MINUTE));
-      const last = await rotate(server, mid.refreshToken);
-      expect(sessionIdOf(last.accessToken)).toBe(sessionId);
-      expect(decodeJwt(last.accessToken).exp).toBe(Math.floor(expiresAt / 1000));
-      expect(last.expiresIn).toBe(5 * 60);
-      expect((await sessionRow(server, sessionId)).expires_at.getTime()).toBe(expiresAt);
-      expect((await me(server, last.accessToken)).status).toBe(200);
-
-      // Passado o prazo absoluto, nem o JWT nem o refresh mais recente servem.
-      clock.set(new Date(expiresAt + SECOND));
-      expectError(await me(server, last.accessToken), 401, 'UNAUTHORIZED');
-      expectError(await refresh(server, last.refreshToken), 401, 'UNAUTHORIZED');
-      expectError(await refresh(replica, last.refreshToken), 401, 'UNAUTHORIZED');
+      clock.advance(365 * DAY + SECOND);
+      expectError(await refresh(server, current), 401, 'UNAUTHORIZED');
+      expectError(await refresh(replica, current), 401, 'UNAUTHORIZED');
     });
 
     it('refresh nunca usado também deixa de valer quando a sessão expira', async () => {
       const auth = await signUp(server);
-      clock.advance(30 * DAY - MINUTE);
+      clock.advance(365 * DAY - MINUTE);
       const before = await authSnapshot(server);
       clock.advance(2 * MINUTE);
       expectError(await refresh(server, auth.refreshToken), 401, 'UNAUTHORIZED');
@@ -375,9 +370,9 @@ describe('autenticação: conta anônima, JWT, refresh rotativo e /me (F2-T4)', 
         sub: auth.account.id,
         sid: sessionId,
         iss: PUBLIC_URL,
-        expMs: clock.now().getTime() + 60 * DAY,
+        expMs: clock.now().getTime() + 400 * DAY,
       });
-      clock.advance(30 * DAY + MINUTE);
+      clock.advance(365 * DAY + MINUTE);
       const reply = await me(server, forged);
       expect(reply.status).toBe(401);
     });
@@ -562,19 +557,40 @@ describe('autenticação: conta anônima, JWT, refresh rotativo e /me (F2-T4)', 
       expect((await accountRow(server, r0.account.id)).deleted_at).toBeNull();
     });
 
-    it('reuso do antecessor imediato também revoga a sessão', async () => {
+    it('a resposta da troca se perdeu: reapresentar o antecessor mantém a conta', async () => {
+      const r0 = await signUp(server);
+      const sessionId = sessionIdOf(r0.accessToken);
+      // Três respostas perdidas seguidas, em réplicas diferentes, e dias entre elas.
+      for (const target of [server, replica, server]) {
+        expect((await refresh(target, r0.refreshToken)).status).toBe(200);
+        clock.advance(3 * DAY);
+      }
+      const arrived = await rotate(server, r0.refreshToken);
+      expect((await me(server, arrived.accessToken)).status).toBe(200);
+      expect((await refreshRows(server, sessionId)).filter((row) => row.used_at === null)).toEqual([
+        expect.objectContaining({ token_hash: sha256Hex(arrived.refreshToken) }),
+      ]);
+      const next = await rotate(server, arrived.refreshToken);
+      expect((await me(server, next.accessToken)).status).toBe(200);
+      // Usado o sucessor, o antecessor antigo volta a ser reuso.
+      expectError(await refresh(server, r0.refreshToken), 401, 'SESSION_REVOKED');
+    });
+
+    it('o sucessor aposentado que reaparece denuncia a cópia e revoga a sessão', async () => {
       const r0 = await signUp(server);
       const r1 = await rotate(server, r0.refreshToken);
-      expectError(await refresh(server, r0.refreshToken), 401, 'SESSION_REVOKED');
+      // Alguém com uma cópia de R0 toma o lugar; o dono, que recebeu R1, aparece depois.
+      const thief = await rotate(server, r0.refreshToken);
       expectError(await refresh(server, r1.refreshToken), 401, 'SESSION_REVOKED');
-      expectError(await me(server, r1.accessToken), 401, 'SESSION_REVOKED');
-      expect((await sessionRow(server, sessionIdOf(r0.accessToken))).revoked_at).not.toBeNull();
+      expectError(await refresh(server, thief.refreshToken), 401, 'SESSION_REVOKED');
+      expectError(await me(server, thief.accessToken), 401, 'SESSION_REVOKED');
     });
 
     it('reuso não afeta sessões de outras contas', async () => {
       const victim = await signUp(server, 'Vítima');
       const bystander = await signUp(server, 'Vizinho');
-      await rotate(server, victim.refreshToken);
+      const r1 = await rotate(server, victim.refreshToken);
+      await rotate(server, r1.refreshToken);
       expectError(await refresh(server, victim.refreshToken), 401, 'SESSION_REVOKED');
 
       expect((await me(server, bystander.accessToken)).status).toBe(200);
@@ -663,31 +679,24 @@ describe('autenticação: conta anônima, JWT, refresh rotativo e /me (F2-T4)', 
       const r1 = await rotate(server, auth.refreshToken);
 
       const replies = await Promise.all(targets.map((target) => refresh(target, r1.refreshToken)));
-      const winners = replies.filter((reply) => reply.status === 200);
-      const losers = replies.filter((reply) => reply.status !== 200);
+      // As abas que renovam juntas recebem todas uma sessão viva, uma de cada vez.
+      expect(replies.map((reply) => reply.status)).toEqual(targets.map(() => 200));
 
-      // Só uma requisição encontra o token ainda não utilizado; as demais são reuso.
-      expect(winners).toHaveLength(1);
-      for (const loser of losers) {
-        expectError(loser, 401, 'SESSION_REVOKED');
-      }
-
-      // Nunca dois sucessores válidos: um único token não utilizado, e a família está revogada.
+      // Nunca dois sucessores válidos: um único token não utilizado, e a sessão segue de pé.
       const rows = await refreshRows(server, sessionId);
-      expect(rows.filter((row) => row.used_at === null).length).toBeLessThanOrEqual(1);
-      expect(rows).toHaveLength(3);
-      expect((await sessionRow(server, sessionId)).revoked_at).not.toBeNull();
+      const unused = rows.filter((row) => row.used_at === null);
+      expect(unused).toHaveLength(1);
+      expect(rows).toHaveLength(2 + targets.length);
+      expect((await sessionRow(server, sessionId)).revoked_at).toBeNull();
 
-      // O reuso revoga inclusive o sucessor recém-emitido e o JWT que veio com ele.
-      const winner = winners[0]?.body;
-      if (!winner) {
-        throw new Error('Nenhum refresh concorrente teve sucesso.');
+      const last = replies.find(
+        (reply) => sha256Hex(reply.body.refreshToken) === unused[0]?.token_hash,
+      );
+      if (last === undefined) {
+        throw new Error('Nenhuma resposta trouxe o token vigente.');
       }
-      expectError(await refresh(server, winner.refreshToken), 401, 'SESSION_REVOKED');
-      expectError(await refresh(replica, winner.refreshToken), 401, 'SESSION_REVOKED');
-      expectError(await me(server, winner.accessToken), 401, 'SESSION_REVOKED');
-      expectError(await me(replica, winner.accessToken), 401, 'SESSION_REVOKED');
-      expectError(await me(server, auth.accessToken), 401, 'SESSION_REVOKED');
+      expect((await me(server, last.body.accessToken)).status).toBe(200);
+      await rotate(replica, last.body.refreshToken);
     }
 
     it('dois refreshes do mesmo token na mesma instância não deixam dois sucessores', async () => {
@@ -698,7 +707,7 @@ describe('autenticação: conta anônima, JWT, refresh rotativo e /me (F2-T4)', 
       await race([server, replica]);
     });
 
-    it('uma rajada de oito refreshes do mesmo token tem um único vencedor', async () => {
+    it('uma rajada de oito refreshes do mesmo token deixa um só vigente', async () => {
       await race([server, replica, server, replica, server, replica, server, replica]);
     });
 

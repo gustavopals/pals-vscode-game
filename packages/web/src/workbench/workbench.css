@@ -685,3 +685,37 @@ input::placeholder {
   border-inline: 1px solid var(--vscode-statusBarItem-hoverBackground);
   font-weight: 600;
 }
+
+/* Nome e senha: um campo por linha, do tamanho do dedo no celular. */
+.login-form label:not(.login-show) {
+  display: grid;
+  gap: 4px;
+  margin-top: 12px;
+}
+
+.login-form label:not(.login-show) input {
+  width: 100%;
+  min-height: 36px;
+  box-sizing: border-box;
+}
+
+.login-form .login-show {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  margin-top: 6px;
+}
+
+@media (width <= 600px) {
+  .login-form label:not(.login-show) input,
+  .login-form .login-show,
+  .login-form .dialog-actions button {
+    min-height: 44px;
+  }
+
+  /* Abaixo de 16px o iOS aproxima a tela ao tocar no campo. */
+  .login-form label:not(.login-show) input {
+    font-size: 16px;
+  }
+}

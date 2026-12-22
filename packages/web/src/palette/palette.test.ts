@@ -577,6 +577,7 @@ describe('toda ação da interface tem um comando', () => {
       'lords.master',
       'lords.threatBuild',
       'lords.threatUpgrade',
+      'lords.loginReminder',
       'lords.linkReminder',
       'lords.relicAvailable',
       'lords.relicPlaced',
@@ -647,6 +648,8 @@ describe('toda ação da interface tem um comando', () => {
       ['lords.signInGithub', /entrar com GitHub/i],
       ['lords.generateRecoveryCode', /gerar Código do Reino/i],
       ['lords.signInRecoveryCode', /entrar com Código do Reino/i],
+      ['lords.setLogin', /guardar meu feudo com nome e senha/i],
+      ['lords.signIn', /entrar com nome e senha/i],
       ['lords.signOut', /sair desta máquina/i],
       ['lords.deleteAccount', /excluir conta/i],
       ['lords.privacy', /^Privacidade/],
@@ -2720,6 +2723,37 @@ describe('conta: Código do Reino', () => {
     expect(controller.toasts.some((toast) => toast.text.includes('PEDR'))).toBe(false);
   });
 
+  it('guardar com nome e senha: nome ocupado fica no diálogo, e a senha nunca vai para aviso nem log', async () => {
+    const { run, answers, refusals, controller, logs, store, requested } = await setup();
+    answers.push(
+      { loginName: 'ocupado', password: 'senha-certa' },
+      { loginName: 'gustavo', password: 'senha-certa' },
+    );
+    await run('lords.setLogin');
+    expect(refusals).toEqual(['Este nome já está em uso. Escolha outro.']);
+    expect(requested('PUT /auth/login')).toBe(2);
+    expect(controller.account.state).toMatchObject({ loginName: 'gustavo' });
+    const said = controller.toasts.map((toast) => toast.text).join(' ');
+    expect(said).toContain('entre como gustavo');
+    expect(said).toContain('Se esquecer a senha');
+    for (const place of [
+      said,
+      logs.join(' '),
+      JSON.stringify(store.keys().map((key) => store.get(key))),
+    ]) {
+      expect(place).not.toContain('senha-certa');
+    }
+  });
+
+  it('guardar com nome e senha: desistir não muda nada', async () => {
+    const { run, answers, controller, requested } = await setup();
+    const toasts = controller.toasts.length;
+    answers.push(undefined);
+    await run('lords.setLogin');
+    expect(requested('PUT /auth/login')).toBe(0);
+    expect(controller.toasts).toHaveLength(toasts);
+  });
+
   it('gerar: mostra o código uma vez, em um diálogo, e não em avisos nem no log', async () => {
     const { run, shown, requested, controller, logs } = await setup();
     await run('lords.generateRecoveryCode');
@@ -2773,7 +2807,7 @@ describe('conta: sair e excluir', () => {
     answers.push(false);
     await run('lords.signOut');
     const confirm = shownAs(shown, 0, 'confirm');
-    expect(confirm.detail?.join(' ')).toMatch(/anônima/);
+    expect(confirm.detail?.join(' ')).toMatch(/só existe neste navegador/);
     expect(confirm.detail?.join(' ')).toMatch(/não poderá mais voltar/);
     // Sem confirmar, continua dentro.
     expect(controller.account.state.kind).toBe('anonymous');
@@ -3147,7 +3181,9 @@ describe('privacidade', () => {
     expect(text).toMatch(/último estado do feudo/);
     expect(text).toMatch(/Limpar os dados de navegação os apaga/);
     // E o que isso custa a uma conta sem vínculo.
-    expect(text).toMatch(/sem GitHub nem Código do Reino, isso também apaga o acesso à conta/);
+    expect(text).toMatch(
+      /sem nome e senha, GitHub ou Código do Reino, isso também apaga o acesso à conta/,
+    );
   });
 
   it('diz que o token do GitHub passa pelo servidor e não é guardado', () => {

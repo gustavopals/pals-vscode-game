@@ -45,6 +45,8 @@ export const AccountSchema = z.strictObject({
   displayName: z.string(),
   linked: z.strictObject({ github: z.boolean() }),
   hasRecoveryCode: z.boolean(),
+  /** O nome de entrada, se a conta tem nome e senha. Nunca é mostrado a outros jogadores. */
+  loginName: z.string().nullable(),
   createdAt: isoDate,
 });
 export type Account = z.infer<typeof AccountSchema>;
@@ -85,6 +87,39 @@ export const RecoverRequestSchema = z.strictObject({
   deviceLabel: DeviceLabelSchema.optional(),
 });
 export type RecoverRequest = z.infer<typeof RecoverRequestSchema>;
+
+/**
+ * O nome de entrada como ele é comparado: sem espaços nas pontas, sem acentos e em minúsculas.
+ * "José" e "jose" são o mesmo nome, para ninguém ficar de fora por causa do teclado do celular.
+ */
+export const normalizeLoginName = (input: string): string =>
+  input
+    .trim()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+
+/** De 3 a 24: letras, números, ponto, hífen e sublinhado. Sem `@`: o jogo não pede e-mail. */
+export const LoginNameSchema = z
+  .string()
+  .max(100)
+  .transform(normalizeLoginName)
+  .pipe(z.string().regex(/^[a-z0-9._-]{3,24}$/));
+export const PasswordSchema = z.string().min(8).max(128);
+
+export const SetLoginRequestSchema = z.strictObject({
+  loginName: LoginNameSchema,
+  password: PasswordSchema,
+});
+export type SetLoginRequest = z.input<typeof SetLoginRequestSchema>;
+
+/** Na entrada a forma é frouxa de propósito: nome impossível e senha errada têm a mesma resposta. */
+export const LoginRequestSchema = z.strictObject({
+  loginName: z.string().max(100),
+  password: z.string().max(128),
+  deviceLabel: DeviceLabelSchema.optional(),
+});
+export type LoginRequest = z.infer<typeof LoginRequestSchema>;
 
 export const GithubAuthRequestSchema = z.strictObject({
   githubAccessToken: z.string().min(1).max(4096),

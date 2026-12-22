@@ -42,11 +42,13 @@ const REDACTED = [
   'refreshToken',
   'githubAccessToken',
   'code',
+  'password',
   '*.authorization',
   '*.accessToken',
   '*.refreshToken',
   '*.githubAccessToken',
   '*.code',
+  '*.password',
 ];
 
 export function createContext(deps: AppDeps): AppContext {

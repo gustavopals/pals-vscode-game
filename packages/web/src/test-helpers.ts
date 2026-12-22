@@ -707,6 +707,7 @@ export function fakeApi() {
     displayName,
     linked: { github: false },
     hasRecoveryCode: false,
+    loginName: null,
     createdAt: CREATED_AT,
   });
   const tokens = () => ({ accessToken: 'acesso', refreshToken: 'renovacao', expiresIn: 900 });
@@ -765,6 +766,21 @@ export function fakeApi() {
     }
     if (path === '/auth/recover') {
       state.account ??= { ...account('Gustavo'), hasRecoveryCode: true };
+      return json({ account: state.account, ...tokens() });
+    }
+    if (path === '/auth/login') {
+      const { loginName, password } = body as { loginName: string; password: string };
+      if (method === 'PUT') {
+        if (loginName === 'ocupado') {
+          return error(409, 'CONFLICT', 'Este nome já está em uso. Escolha outro.');
+        }
+        state.account = { ...(state.account ?? account('Gustavo')), loginName };
+        return json(state.account);
+      }
+      if (password !== 'senha-certa') {
+        return error(401, 'UNAUTHORIZED', 'Nome ou senha não conferem.');
+      }
+      state.account ??= { ...account('Gustavo'), loginName };
       return json({ account: state.account, ...tokens() });
     }
     if (path === '/auth/recovery-code') {
@@ -979,6 +995,7 @@ export function scriptedDialogs() {
   > = [];
   const infos: Array<{ options: InfoOptions; open: boolean }> = [];
   const next = () => answers.shift();
+  const refusals: string[] = [];
   const dialogs: Dialogs = {
     confirm: async (options) => {
       shown.push({ kind: 'confirm', ...options });
@@ -992,6 +1009,18 @@ export function scriptedDialogs() {
     input: async (options) => {
       shown.push({ kind: 'input', ...options });
       return next() as string | undefined;
+    },
+    // A resposta é o que o jogador digita. Cada item é uma tentativa: a recusada deixa o diálogo
+    // aberto e a próxima resposta é a tentativa seguinte; `undefined` é desistência.
+    login: async (options) => {
+      shown.push({ kind: 'login', ...options });
+      for (;;) {
+        const answer = next() as { loginName: string; password: string } | undefined;
+        if (answer === undefined) return false;
+        const refused = await options.submit(answer);
+        if (refused === null) return true;
+        refusals.push(refused);
+      }
     },
     pick: async <T>(options: PickOptions<T>) => {
       shown.push({ kind: 'pick', ...options } as (typeof shown)[number]);
@@ -1035,7 +1064,7 @@ export function scriptedDialogs() {
       };
     },
   };
-  return { dialogs, answers, shown, infos };
+  return { dialogs, answers, shown, infos, refusals };
 }
 
 /** Espera as promessas pendentes (várias voltas da fila de microtarefas) terminarem. */

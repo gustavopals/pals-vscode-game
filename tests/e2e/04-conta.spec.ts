@@ -115,6 +115,81 @@ test.describe('Código do Reino', () => {
   });
 });
 
+test.describe('nome e senha', () => {
+  test('guardar o feudo em um navegador e voltar em outro, com os enganos do caminho', async ({
+    browser,
+    context,
+    world,
+  }) => {
+    const page = await world.open(context);
+    await playNow(page, 'Gustavo', 'Vale Sereno');
+    await page.getByRole('button', { name: 'Conta', exact: true }).click();
+    await expect(tree(page).getByText('só neste navegador')).toBeVisible();
+    await tree(page).getByRole('treeitem', { name: 'Guardar meu feudo' }).click();
+
+    const dialog = page.getByRole('dialog');
+    await dialog.getByLabel('Nome de entrada').fill('Gustavo.Sereno');
+    await dialog.getByLabel('Senha', { exact: true }).fill('curta');
+    await page.keyboard.press('Enter');
+    await expect(dialog.getByText('pelo menos 8 caracteres')).toBeVisible();
+    await dialog.getByLabel('Senha', { exact: true }).fill('uma sopa no Salão');
+    await page.keyboard.press('Enter');
+    await expect(toasts(page)).toContainText('Feudo guardado. Para voltar, entre como gustavo.sereno');
+    await expect(tree(page).getByText('entra como gustavo.sereno')).toBeVisible();
+    // A senha não fica no armazenamento do jogo.
+    expect(JSON.stringify(await stored(page))).not.toContain('sopa');
+
+    const other = await browser.newContext({
+      locale: 'pt-BR',
+      viewport: { width: 390, height: 844 },
+    });
+    try {
+      const phone = await world.open(other);
+      await phone.getByRole('button', { name: 'Entrar com nome e senha' }).click();
+      const form = phone.getByRole('dialog');
+      await form.getByLabel('Nome de entrada').fill('gustavo.sereno');
+      await form.getByLabel('Senha', { exact: true }).fill('uma sopa no salão');
+      await form.getByRole('button', { name: 'Entrar' }).click();
+      await expect(form.getByText('Nome ou senha não conferem.')).toBeVisible();
+      // O diálogo continua aberto, com o nome: só a senha é digitada de novo.
+      await expect(form.getByLabel('Nome de entrada')).toHaveValue('gustavo.sereno');
+      await form.getByLabel('Mostrar a senha').check();
+      await form.getByLabel('Senha', { exact: true }).fill('uma sopa no Salão');
+      await form.getByRole('button', { name: 'Entrar' }).click();
+      await expect(phone.getByRole('heading', { name: 'Vale Sereno', level: 1 })).toBeVisible();
+    } finally {
+      await other.close();
+    }
+
+    // Sair agora não é perder o feudo.
+    await tree(page).getByRole('treeitem', { name: 'Sair desta máquina' }).click();
+    await expect(page.getByRole('dialog')).toContainText('entrando como gustavo.sereno');
+  });
+
+  test('a resposta da renovação se perde na rede e a conta continua', async ({ context, world }) => {
+    const page = await world.open(context);
+    await playNow(page);
+    // O servidor troca o token, mas a resposta não chega: era assim que uma conta se perdia.
+    let lost = 0;
+    await page.route('**/auth/refresh', async (route) => {
+      if (lost === 0) {
+        lost += 1;
+        await route.fetch();
+        await route.abort('connectionreset');
+        return;
+      }
+      await route.continue();
+    });
+    await world.passTime(20 * MINUTE, page);
+    await world.passTime(5 * MINUTE, page);
+    expect(lost).toBe(1);
+    await expect(page.getByRole('heading', { name: 'Pedra Alta', level: 1 })).toBeVisible();
+    await fief(page).getByRole('button', { name: 'Pôr mais um trabalhador em Fazenda' }).click();
+    await expect(fief(page).getByText('Trabalhadores (1/5)')).toBeVisible();
+    await expect(welcomeTab(page)).toHaveCount(0);
+  });
+});
+
 test.describe('várias abas', () => {
   test('duas abas por mais de 15 minutos: a sessão é renovada uma vez e nenhuma cai', async ({
     context,
@@ -287,7 +362,7 @@ test.describe('GitHub pelo navegador (device flow, com o GitHub simulado)', () =
     await fief(page).getByRole('button', { name: 'Pôr mais um trabalhador em Fazenda' }).click();
     await page.getByRole('button', { name: 'Conta', exact: true }).click();
     await expect(tree(page).getByRole('treeitem', { name: /Conta: Gustavo/ })).toContainText(
-      'anônima',
+      'só neste navegador',
     );
     await tree(page).getByRole('treeitem', { name: 'Vincular ao GitHub' }).click();
     await authorize(world, page, 4242);
@@ -413,7 +488,7 @@ test('o lembrete do dia 3 aparece uma vez para a conta anônima sem código', as
   const later = await world.open(context);
   const reminder = toasts(later).getByRole('status').filter({ hasText: 'Proteja seu reino' });
   await expect(reminder).toContainText('limpar os dados de navegação apaga o acesso');
-  await expect(reminder.getByRole('button', { name: 'Gerar Código do Reino' })).toBeVisible();
+  await expect(reminder.getByRole('button', { name: 'Guardar meu feudo' })).toBeVisible();
   await expect(reminder.getByRole('button', { name: 'Vincular ao GitHub' })).toBeVisible();
   await reminder.getByRole('button', { name: 'Não lembrar mais' }).click();
   await expect(reminder).toHaveCount(0);

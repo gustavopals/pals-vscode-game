@@ -124,7 +124,7 @@ persistência, sem timer por partida.
 
 - Estado inteiro JSONB, sem patches; `schemaVersion` espelhado na coluna. Replay = estado inicial + semente + comandos; migrado exige também cada fronteira. Estado não é SQL. Motor emite; tabelas guardam eventos/Crônica.
 - Polling 30 s à vista/2 min oculto, `/view` e `/events?after=`. ETag fraco SHA-256 de `{ view, stateVersion }`, muda sem escrita. Versão decimal string, cabeçalho só aviso, sem `If-Match`. Replay busca atuais sem repetir eventos; sem fila local.
-- Sessão/família por máquina, 30 dias absolutos, histórico em `refresh_tokens`; reuso revoga com commit antes do 401. Auth sem cache positivo. Recuperação HMAC-SHA256 com segredo independente (ADRs 0003/0005).
+- Sessão/família por máquina, um ano sem uso (cada renovação recomeça), histórico em `refresh_tokens`; o antecessor direto é aceito se o sucessor não foi usado, qualquer outro reuso revoga com commit antes do 401. Nome e senha opcionais, scrypt (ADR 0024). Auth sem cache positivo. Recuperação HMAC-SHA256 com segredo independente (ADRs 0003/0005/0024).
 - Exclusão transacional: bloqueio/revogação/limpeza do código/arquivamento; 202 com `deletedAt`/`purgeAfter`; job a partir de sete dias expurga estado/eventos/dependentes. Backup: 14 dias desde geração. Não prometer remoção física imediata nem desfazer.
 - Crônica: API/Markdown/app usam `CHRONICLE_HIDDEN_EVENT_TYPES` (`dayStarted`, `storageWasted`, `expeditionNodeResolved`); falha de nó aparece. `/events` conserva tudo.
 
@@ -140,7 +140,7 @@ avulsos; só visão/eventos); “Cache e versões” (schema/marca/`VIEW_FORMAT`
 
 - Conta por `enqueue`; comandos/diálogos em `palette/commands.ts`, entradas por `runCommand`. Abas com `Actions` (`order`, `run`, `playNow`), sem rede. Árvore navega/`rowActions` age. Conselho por `answerCard`/`prepare`.
 - Prazo que muda tela antecipa polling em `nextPollMs`; zero duradouro é estado. Única conta de regra no app: quantidade × preço de hoje (`ui/market.ts`); demais números/textos vêm da visão, completada no motor.
-- Lembrete: 48 h reais desde primeira visão da conta no navegador; `{ since, shown }` em `lords.linkReminder:<accountId>` por `maybeRemindToLink`; sem ritmo/calendário.
+- Lembrete: 48 h reais desde primeira visão da conta no navegador; `{ since, shown }` em `lords.loginReminder:<accountId>` por `maybeRemindToLink`; sem ritmo/calendário.
 - `localStorage`: prefixo `lords.`. Sair/excluir/perder sessão limpa tokens/cache em todas as abas. Refresh sob `navigator.locks.request('lords.refresh')`: token vale uma vez.
 - CSP `default-src 'self'`: sem estilo/script embutido; indentação por classe. Cores só em `theme/themes.css`; demais CSS só `--vscode-*`. Três temas completos, contraste ≥4,5:1.
 

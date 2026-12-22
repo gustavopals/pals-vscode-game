@@ -598,7 +598,7 @@ describe('jobs de avanço e exclusão definitiva (F2-T7)', () => {
         expect(remaining[table], table).toBe(controlBefore[table].length);
       }
 
-      // E continua utilizável: a sessão de 30 dias ainda vale.
+      // E continua utilizável: a sessão ainda vale.
       const token = await renew(server, control);
       const view = await call<ViewResponse>(server, 'GET', `/games/${control.game.id}/view`, {
         token,

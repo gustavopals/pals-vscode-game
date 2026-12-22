@@ -72,9 +72,24 @@ export type InfoOptions = {
   closeLabel?: string;
 };
 
+export type LoginOptions = {
+  title: string;
+  paragraphs: string[];
+  confirmLabel: string;
+  /** `create`: senha nova, e o navegador se oferece para guardá-la. `enter`: a senha que já existe. */
+  mode: 'create' | 'enter';
+  loginName?: string;
+  /**
+   * Tenta de fato, com o diálogo aberto: devolve o motivo da recusa, mostrado ao lado dos campos, ou
+   * `null` quando deu certo. Quem errou uma letra não digita tudo outra vez.
+   */
+  submit: (input: { loginName: string; password: string }) => Promise<string | null>;
+};
+
 export type DialogState =
   | ({ kind: 'confirm' } & ConfirmOptions)
   | ({ kind: 'input' } & InputOptions)
+  | ({ kind: 'login' } & LoginOptions)
   | ({ kind: 'pick' } & PickOptions<unknown>)
   | ({ kind: 'info' } & InfoOptions);
 
@@ -93,6 +108,8 @@ export type InfoHandle = {
 export type Dialogs = {
   confirm(options: ConfirmOptions): Promise<boolean>;
   input(options: InputOptions): Promise<string | undefined>;
+  /** `true` quando `submit` deu certo; `false` é desistência. */
+  login(options: LoginOptions): Promise<boolean>;
   pick<T>(options: PickOptions<T>): Promise<T | undefined>;
   info(options: InfoOptions): InfoHandle;
 };
@@ -152,6 +169,10 @@ export class DialogService implements Dialogs {
 
   input(options: InputOptions): Promise<string | undefined> {
     return this.openCancellable<string>({ kind: 'input', ...options }, options.signal);
+  }
+
+  async login(options: LoginOptions): Promise<boolean> {
+    return (await this.open<boolean | undefined>({ kind: 'login', ...options }).result) === true;
   }
 
   private openCancellable<T>(state: DialogState, signal?: AbortSignal): Promise<T | undefined> {

@@ -1,3 +1,4 @@
+import { LoginNameSchema, PasswordSchema } from '@lotg/protocol';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 
 import { QuickPick } from '../palette/CommandPalette';
@@ -47,6 +48,100 @@ function InputBody(props: { state: Extract<DialogState, { kind: 'input' }>; reso
         </button>
         <button type="submit" disabled={invalid}>
           {state.confirmLabel ?? 'Confirmar'}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+/** Nome e senha em um formulário de verdade, que o gerenciador de senhas do aparelho reconhece. */
+function LoginBody(props: { state: Extract<DialogState, { kind: 'login' }>; resolve: Resolve }) {
+  const { state } = props;
+  const create = state.mode === 'create';
+  const [loginName, setLoginName] = useState(state.loginName ?? '');
+  const [password, setPassword] = useState('');
+  const [shown, setShown] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const submit = async (event: Event) => {
+    event.preventDefault();
+    if (sending) {
+      return;
+    }
+    // As regras são as do protocolo; o servidor confere outra vez.
+    const invalid = !create
+      ? null
+      : !LoginNameSchema.safeParse(loginName).success
+        ? 'O nome tem de 3 a 24 letras ou números. Também valem ponto, hífen e sublinhado.'
+        : !PasswordSchema.safeParse(password).success
+          ? 'A senha precisa de pelo menos 8 caracteres.'
+          : null;
+    if (invalid !== null) {
+      setProblem(invalid);
+      return;
+    }
+    setProblem(null);
+    setSending(true);
+    const refused = await state.submit({ loginName, password });
+    setSending(false);
+    if (refused === null) {
+      props.resolve(true);
+    } else {
+      setProblem(refused);
+    }
+  };
+  return (
+    <form class="login-form" onSubmit={(event) => void submit(event)}>
+      <h2 id="dialog-title">{state.title}</h2>
+      <div id="dialog-detail">
+        {state.paragraphs.map((paragraph) => (
+          <p key={paragraph}>{paragraph}</p>
+        ))}
+      </div>
+      <label>
+        Nome de entrada
+        <input
+          type="text"
+          name="username"
+          data-autofocus
+          autocomplete="username"
+          autocapitalize="off"
+          spellcheck={false}
+          maxLength={100}
+          value={loginName}
+          aria-describedby="dialog-validation"
+          onInput={(event) => setLoginName((event.target as HTMLInputElement).value)}
+        />
+      </label>
+      <label>
+        Senha
+        <input
+          // À vista, o celular trataria a senha como frase e poria a primeira letra em maiúscula.
+          {...(shown
+            ? { type: 'text' as const, autocapitalize: 'none' as const }
+            : { type: 'password' as const })}
+          name="password"
+          autocomplete={create ? 'new-password' : 'current-password'}
+          spellcheck={false}
+          maxLength={128}
+          value={password}
+          aria-describedby="dialog-validation"
+          onInput={(event) => setPassword((event.target as HTMLInputElement).value)}
+        />
+      </label>
+      <label class="login-show">
+        <input type="checkbox" checked={shown} onChange={() => setShown(!shown)} />
+        Mostrar a senha
+      </label>
+      <div id="dialog-validation" aria-live="polite">
+        {problem === null ? null : <p class="validation validation-error">{problem}</p>}
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="secondary" onClick={() => props.resolve(undefined)}>
+          Cancelar
+        </button>
+        <button type="submit" disabled={sending || loginName.trim() === '' || password === ''}>
+          {sending ? 'Um instante…' : state.confirmLabel}
         </button>
       </div>
     </form>
@@ -229,7 +324,8 @@ export function DialogHost(props: {
       onMouseDown={(event) => {
         // Um código que só aparece uma vez não se perde por um clique fora do diálogo.
         const oneTime = state.kind === 'info' && state.code !== undefined;
-        if (event.target === event.currentTarget && !oneTime) {
+        // Nem o que se digitou em um formulário.
+        if (event.target === event.currentTarget && !oneTime && state.kind !== 'login') {
           dialogs.cancel();
         }
       }}
@@ -247,6 +343,7 @@ export function DialogHost(props: {
         aria-describedby={
           state.kind === 'confirm' ||
           state.kind === 'info' ||
+          state.kind === 'login' ||
           (state.kind === 'pick' && state.detail !== undefined)
             ? 'dialog-detail'
             : undefined
@@ -254,6 +351,7 @@ export function DialogHost(props: {
       >
         {state.kind === 'confirm' ? <ConfirmBody state={state} resolve={resolve} /> : null}
         {state.kind === 'input' ? <InputBody state={state} resolve={resolve} /> : null}
+        {state.kind === 'login' ? <LoginBody state={state} resolve={resolve} /> : null}
         {state.kind === 'info' ? (
           <InfoBody state={state} resolve={resolve} copy={props.copy} />
         ) : null}
