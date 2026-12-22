@@ -272,7 +272,7 @@ describe('divisão de intervalo com fluxos de entidade que nascem e morrem', () 
     const { state, events } = advanceWithEntities(start, 30 * DAY_MS, plan);
     expect(syntheticEntitiesOf(state)).toEqual([]);
     expect(Object.keys(state.rng).sort()).toEqual([...RNG_STREAMS].sort());
-    // As batalhas das incursões (V4E-T2.3) contam em `ids` à parte: fora desta conta.
+    // As batalhas das incursões (V4E-T2.3) e as histórias (V6C) contam em `ids` à parte: fora desta conta.
     expect({ ...state.ids, battle: undefined }).toEqual({ outpost: 0, expedition: 2, caravan: 1 });
     expect(steps(events, 'born').map((event) => [event.atMs / DAY_MS, event.data.entity])).toEqual([
       [2, 'expedition-1'],
@@ -495,8 +495,8 @@ describe('divisão de intervalo com fluxos de entidade que nascem e morrem', () 
     // passado e não nasce. As outras três nasceram, e só a última ainda vive. No caminho o feudo
     // recebeu a carta da estrangeira, que ninguém respondeu: o conselho a acolheu, e o herói
     // dela tem o identificador dele, igual nos dois caminhos.
-    // As batalhas das incursões (V4E-T2.3) contam em `ids` à parte: fora desta conta.
-    expect({ ...direct.state.ids, battle: undefined }).toEqual({
+    // As batalhas das incursões (V4E-T2.3) e as histórias (V6C) contam em `ids` à parte: fora desta conta.
+    expect({ ...direct.state.ids, battle: undefined, story: undefined }).toEqual({
       outpost: 0,
       expedition: 2,
       caravan: 1,

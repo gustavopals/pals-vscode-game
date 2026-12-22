@@ -533,7 +533,10 @@ describe('partidas que já passaram do 13º dia (ADR 0017, decisão 6: "Sim, a t
     expect(scriptedCard(years.state, years.state.lastProcessedAt, CATALOG)).toBeNull();
     // A virada do ano zera a lista das cartas vistas, e a estrangeira não depende dela.
     expect(years.state.council.seenThisYear).not.toContain(STRANGER);
-    expect({ ...years.state.ids, battle: undefined }).toEqual({ outpost: 0, hero: 1 });
+    expect({ ...years.state.ids, battle: undefined, story: undefined }).toEqual({
+      outpost: 0,
+      hero: 1,
+    });
   });
 });
 
