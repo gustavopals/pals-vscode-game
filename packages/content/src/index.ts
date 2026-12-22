@@ -1,4 +1,4 @@
-export const CONTENT_VERSION = '0.5.0';
+export const CONTENT_VERSION = '0.6.1';
 
 export * from './ids';
 export { vows, vowRules, vowTexts } from './vows';
@@ -43,6 +43,16 @@ export { objectives, OBJECTIVE_CONDITION_TYPES } from './objectives';
 export type { ObjectiveCondition, ObjectiveDef, ObjectiveMoraleReward } from './objectives';
 export { caravanTexts, marketTexts } from './caravans';
 export { masters, masterTexts } from './masters';
+export {
+  ART_THEME_IDS,
+  artThemes,
+  councilCardThemes,
+  expeditionModelThemes,
+  heroLookParts,
+} from './art';
+export type { ArtThemeId, HeroLookPartId } from './art';
+export { crestFields, crestFigures, crestMetals, crestPartitions } from './crest';
+export type { CrestFieldId, CrestFigureId, CrestMetalId, CrestPartitionId } from './crest';
 export {
   battleReportTexts,
   formationTexts,
@@ -164,6 +174,7 @@ export type {
   CouncilOption,
   CouncilOptionRequires,
 } from './council';
+export { councilEffectTexts } from './councilEffectTexts';
 export { councilCards } from './cards';
 export { WAR_RAID_SIZE_IDS, warRaids } from './raidWar';
 export { vigilRules, vigilTexts } from './vigil';
@@ -176,12 +187,14 @@ export { campaignTexts } from './campaign';
 export { siegeTexts } from './siege';
 export {
   feats,
+  scoringFeats,
+  collectionFeats,
   featRules,
   yearChronicleTexts,
   YearEndedDataSchema,
   type YearEndedData,
 } from './feats';
-export type { FeatId } from './feats';
+export type { FeatId, CollectionFeatId } from './feats';
 export {
   mapRules,
   terrains,
@@ -192,3 +205,33 @@ export {
   type MapScenarioDef,
   type MapSiteId,
 } from './map';
+export { BLESSING_IDS, offerings, postNames } from './offerings';
+export {
+  choiceMarks,
+  MARK_SOURCES,
+  stories,
+  storyRules,
+  storyTexts,
+  type ChoiceMark,
+  type Story,
+  type StoryEffect,
+  type StoryOption,
+  type StoryReading,
+} from './stories';
+export {
+  promises,
+  promiseRules,
+  promiseTexts,
+  type PromiseMeasure,
+  type YearPromise,
+} from './promises';
+export { warlords } from './warlords';
+export {
+  BOND_KINDS,
+  bondMoments,
+  bondRules,
+  bondTexts,
+  type BondKind,
+  type BondMoment,
+  type BondOption,
+} from './bonds';

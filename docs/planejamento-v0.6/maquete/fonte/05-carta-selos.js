@@ -1,0 +1,63 @@
+/* A ilustração da carta: vista de dentro do portão, à noite, alguém pede entrada. */
+function cenaPortao() {
+  const q = rng(41); let o = `<defs><linearGradient id="cp-s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#101a38"/><stop offset=".55" stop-color="#2c4674"/><stop offset="1" stop-color="#7d94b8"/></linearGradient><radialGradient id="cp-l"><stop offset="0" stop-color="#ffe2a0" stop-opacity=".95"/><stop offset=".22" stop-color="#ffb75a" stop-opacity=".55"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient><linearGradient id="cp-n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fb4d2"/><stop offset="1" stop-color="#5d7299"/></linearGradient></defs>`;
+  o += R(0, 0, 240, 320, 'url(#cp-s)'); for (let i = 0; i < 40; i++) o += C(q() * 240, q() * 130, 0.4 + q() * 0.9, '#e6eeff', `opacity="${n(0.3 + q() * 0.6)}"`);
+  o += C(168, 62, 46, '#dfe8ff', 'opacity=".08"') + C(168, 62, 28, '#dfe8ff', 'opacity=".12"') + C(168, 62, 15, '#f2f5ff') + C(163, 58, 3, '#cdd6ec') + C(173, 67, 2.2, '#cdd6ec');
+  o += poly([[0, 190], [34, 132], [62, 160], [96, 112], [132, 158], [160, 128], [204, 172], [240, 140], [240, 220], [0, 220]], '#40588a') + poly([[96, 112], [132, 158], [160, 128], [204, 172], [240, 140], [240, 220], [120, 220], [104, 160]], '#324873') + poly([[96, 112], [84, 127], [92, 131], [98, 126], [106, 134], [112, 132]], '#c3d1ea') + poly([[34, 132], [25, 147], [34, 146], [40, 150], [46, 145]], '#c3d1ea') + poly([[160, 128], [150, 139], [159, 142], [168, 146], [176, 144]], '#a9bbda');
+  o += P('M0 206Q60 186 120 196T240 190V320H0Z', 'url(#cp-n)');
+  const pine = (x, y, s, c1, c2) => [0, 1, 2, 3].map((i) => { const w = (15 - i * 3) * s, t = y - i * 9.5 * s, h = 17 * s; return poly([[x - w, t], [x, t - h], [x, t + 2 * s]], c1) + poly([[x, t - h], [x + w, t], [x, t + 2 * s]], c2) + poly([[x - w * 0.86, t - 2 * s], [x, t - h], [x + w * 0.5, t - 8 * s], [x, t - 5 * s], [x - w * 0.4, t - 5 * s]], '#c9d6ec'); }).join('');
+  [[52, 200, 0.7], [70, 204, 0.85], [186, 198, 0.75], [204, 204, 0.9], [170, 196, 0.55], [88, 197, 0.5]].forEach(([x, y, s]) => { o += pine(x, y, s, '#2b4668', '#1f3452'); });
+  o += P('M112 198C104 214 134 222 128 240C120 262 88 280 74 320H186C180 284 160 262 154 240C150 222 126 212 124 198Z', '#8296ba') + P('M112 198C104 214 134 222 128 240C120 262 88 280 74 320H92C104 284 134 262 138 240C140 222 112 212 116 198Z', '#4e638b', 'opacity=".6"');
+  /* pegadas */
+  for (let i = 0; i < 9; i++) o += E(121 + (i % 2 ? 4 : -4) + Math.sin(i / 2) * 5, 206 + i * 5.4, 1.2 + i * 0.22, 0.6 + i * 0.12, '#3b4f78');
+  o += C(150, 214, 78, 'url(#cp-l)') + E(138, 268, 58, 13, '#ffcf80', 'opacity=".42"');
+  /* a figura */
+  o += E(126, 270, 27, 5, '#24304f', 'opacity=".6"') + P('M84 296L112 270H140L104 304Z', '#24304f', 'opacity=".28"');
+  o += P('M104 270C100 240 104 208 112 190C114 180 136 180 139 190C148 208 152 240 149 270Q127 277 104 270Z', '#5c3b34') + P('M128 182Q137 182 139 190C148 208 152 240 149 270Q140 274 131 274C139 240 136 208 128 182Z', '#9b5f3f') + P('M112 190C104 208 100 240 104 270Q108 272 113 273C108 244 110 214 117 192Z', '#38262f') + L('M120 200Q117 236 121 273M129 206Q131 238 128 274', '#3d2830', 1.5, 'opacity=".7"');
+  o += P('M110 192C106 170 112 156 125 154C140 155 145 172 140 192Q126 202 110 192Z', '#6a443a') + P('M125 154C140 155 145 172 140 192Q136 196 130 197Q140 176 125 154Z', '#b06f47') + P('M117 188C114 174 118 165 126 165C135 166 137 178 135 188Q126 194 117 188Z', '#241a26') + P('M124 172Q132 170 133 180Q133 187 128 190Q122 188 122 181Z', '#d79a6e') + P('M129 171Q133 173 133 180Q133 187 128 190Q130 180 129 171Z', '#f6c98f') + C(126.6, 179, 0.9, '#241a26') + C(131.2, 179, 0.9, '#241a26') + L('M127 185.4h3', '#7a4632', 0.9);
+  o += P('M109 176Q112 156 126 153Q138 154 142 170Q134 160 125 160Q114 162 109 176Z', '#e3ebf8') + P('M104 206Q106 200 109 196L112 200Q108 206 106 212Z', '#dbe5f5');
+  o += P('M136 204Q148 206 157 200L160 207Q150 217 137 216Z', '#a5653f') + C(159.6, 203.4, 3.4, '#f0bd88');
+  /* a lanterna */
+  o += L('M160 204V212', '#2d2126', 1.6) + P('M154 214q6 -7 12 0Z', '#3a2b2c') + R(154.6, 214, 10.8, 13, '#ffd98a') + P('M160 216q4 5 0 9q-4 -4 0 -9Z', '#fff6dc') + L('M154.6 214V227M165.4 214V227M160 214V216', '#3a2b2c', 1.4) + R(153.6, 227, 12.8, 2.6, '#3a2b2c');
+  o += C(160, 220, 25, 'url(#cp-l)');
+  /* embrulho às costas */
+  o += P('M104 214Q92 212 91 226Q92 240 104 240Q108 226 104 214Z', '#7a5a3f') + L('M94 218q8 6 10 18M105 214Q112 204 122 200', '#4a3328', 1.6);
+  for (let i = 0; i < 60; i++) o += C(q() * 240, q() * 300, 0.7 + q() * 1.5, '#f2f6ff', `opacity="${n(0.35 + q() * 0.6)}"`);
+  /* o arco do portão em primeiro plano, com a luz da lanterna na aresta */
+  const arc = 'M0 0H240V320H204V118Q204 36 120 34Q36 36 36 118V320H0Z';
+  o += P(arc, '#1d1a26');
+  const stones = 13; for (let i = 0; i <= stones; i++) { const a = Math.PI - (Math.PI * i) / stones; const c = Math.cos(a), s = Math.sin(a); const x = 120 + 84 * c, y = 118 - 84 * s, X = 120 + 108 * c, Y = 118 - 108 * s; o += L(`M${n(x)} ${n(y)}L${n(X)} ${n(Y)}`, '#3a3444', 1.4); }
+  o += L('M12 118Q12 10 120 10Q228 10 228 118', '#3a3444', 1.4) + [150, 184, 218, 252, 286].map((y, i) => L(`M0 ${y}H36M204 ${y - 8}H240M${i % 2 ? 14 : 24} ${y}V${y + 34}M${i % 2 ? 226 : 216} ${y - 8}V${y + 26}`, '#3a3444', 1.4)).join('');
+  o += L('M204 320V118Q204 60 160 42', '#c97f45', 2.2, 'opacity=".75"') + L('M36 320V130', '#7d94c0', 1.6, 'opacity=".55"');
+  /* a sentinela, de costas */
+  o += P('M34 320V262Q36 246 50 244Q66 246 68 262V320Z', '#15131d') + P('M40 246Q39 226 51 224Q63 226 62 246Q51 252 40 246Z', '#2f2c3c') + L('M62 246Q63 228 53 224M68 320V264Q67 252 60 247', '#d58a4c', 1.5) + L('M76 320V170', '#2a2430', 3) + L('M77.4 320V172', '#b8743f', 0.9) + P('M72 172L76 150L80.6 172Z', '#6c7180') + P('M76 150L80.6 172H76Z', '#e0a56c');
+  return `<svg viewBox="0 0 240 320" class="arte cena" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ilustração: uma figura de capuz, com lanterna, espera diante do portão na neve">${o}</svg>`;
+}
+/* Lacre: o relevo é o arco do jogo. */
+const lacre = () => `<svg viewBox="0 0 64 64" class="arte lacre" aria-hidden="true">${P('M32 3C39 2 43 7 49 8C56 10 55 17 59 22C63 28 59 34 60 40C60 48 53 49 49 54C44 60 37 57 31 60C24 63 19 57 14 54C7 51 8 44 5 38C1 31 6 27 6 20C7 12 14 13 19 8C23 4 27 4 32 3Z', '#a3291f')}${P('M32 3C39 2 43 7 49 8C56 10 55 17 59 22C63 28 59 34 60 40C60 48 53 49 49 54C44 60 37 57 31 60C48 52 56 30 32 3Z', '#7c1c1a')}${C(32, 32, 19, '#8b211c')}${C(31, 31, 18, '#b8352a')}${L('M15 27Q18 15 31 14', '#e88a72', 1.8, 'opacity=".8"')}${P('M22 44V29Q32 13 42 29V44H36V32Q32 25 28 32V44Z', '#7c1c1a')}${P('M21 43V28Q31 12 41 28V43H35V31Q31 24 27 31V43Z', '#d85a48')}</svg>`;
+/* Selos dos Feitos. Conquistado: metal e fita. Por conquistar: gravação a seco no papel. */
+const METAL = { ouro: ['#f6dc8c', '#d5a53e', '#8f6420', '#5f3f14'], prata: ['#eef2f6', '#b3bcc8', '#6f7a8a', '#454e5d'], bronze: ['#f0bd8c', '#bf7a44', '#7d4726', '#4f2b18'], gelo: ['#e6f5fb', '#8ec0d8', '#477c9b', '#28506b'] };
+const FEITOS = {
+  inverno: (a, b, c) => P('M36 74V44H32V34H38V38H44V34H56V38H62V34H68V44H64V74Z', a) + P('M50 34H56V38H62V34H68V44H64V74H50Z', b) + P('M45 74V62Q50 55 55 62V74Z', c) + L('M50 8V28M41.4 13L58.6 23M58.6 13L41.4 23M46.6 9.6L50 13L53.4 9.6M46.6 26.4L50 23L53.4 26.4', a, 2.2),
+  muralha: (a, b, c) => P('M18 70V40H26V46H34V40H42V46H58V40H66V46H74V40H82V70Z', a) + P('M50 46H58V40H66V46H74V40H82V70H50Z', b) + L('M18 54H82M18 62H82M30 46V54M46 46V54M62 46V54M38 54V62M54 54V62M70 54V62M30 62V70M46 62V70M62 62V70', c, 1.6) + P('M50 14L62 18V27Q61 35 50 40Q39 35 38 27V18Z', a) + P('M50 14L62 18V27Q61 35 50 40Z', b) + L('M44 26l4.6 5l8 -9', c, 2.6),
+  regicida: (a, b, c) => P('M22 62L18 34L33 46L42 26L49 42L46 62Z', a) + P('M54 62L51 45L58 27L67 46L82 34L78 62Z', b) + P('M23 66H46L45 74H24ZM55 66H77L76 74H56Z', a) + L('M52 82L49 12', c, 5.4) + L('M52 80L49 14', a, 2.6) + L('M40 66L63 64', a, 3.6) + C(18, 32, 2.8, a) + C(82, 32, 2.8, b),
+  finta: (a, b, c) => P('M50 18L76 26V48Q74 68 50 80Q26 68 24 48V26Z', c) + P('M46 24V74Q30 65 29 47V29.6Z', a) + P('M54 24V74Q70 65 71 47V29.6Z', b) + L('M12 42Q34 30 60 40', a, 3.4) + P('M58 33L70 43L56 47Z', a) + L('M88 60Q66 70 41 60', a, 3.4) + P('M43 53L31 57L41 67Z', a),
+  sabotador: (a, b, c) => P('M44 84L46 48H55L57 84Z', b) + P('M44 84L46 48H50V84Z', a) + P('M41 42H60L56 51H45Z', a) + P('M50 10Q66 24 62 36Q60 42 50 42Q39 42 38 33Q38 26 44 21Q43 28 47 29Q52 22 50 10Z', a) + P('M51 24Q58 32 55 37Q52 41 48 38Q46 34 51 24Z', c) + L('M16 58Q28 52 36 60M66 60Q74 52 84 58M36 60l4 -4M36 60l4 3M66 60l-4 -4M66 60l-4 3', a, 3.2),
+  resgate: (a, b, c) => C(50, 30, 13, 'none', `stroke="${a}" stroke-width="6"`) + C(50, 30, 5, c, 'opacity=".5"') + L('M50 43V78', a, 6) + L('M50 66H62M50 76H66', b, 6) + L('M18 62a7 5 0 1 1 10 4M30 70l5 5M82 62a7 5 0 1 0 -10 4', b, 3.4),
+};
+function selo(id, metal, ganho) {
+  const uid = 'sl-' + id;
+  if (!ganho) { const i = 'var(--tinta-seca)'; const g = FEITOS[id](i, i, 'transparent').replace(/<(path|circle|rect)([^>]*?)fill="(?!none)[^"]*"/g, `<$1$2fill="none" stroke="${i}" stroke-width="1.3" stroke-linejoin="round"`); return `<svg viewBox="0 0 120 138" class="arte selo seco" role="img" aria-label="Ainda não conquistado">${C(60, 56, 49, 'none', `stroke="${i}" stroke-width="1.4" stroke-dasharray="2 4"`)}${C(60, 56, 41, 'none', `stroke="${i}" stroke-width="1"`)}<g transform="translate(26 22) scale(.68)">${g}</g></svg>`; }
+  const [h, m, s, d] = METAL[metal]; let edge = '', contas = ''; const q = rng(id.length * 31 + id.charCodeAt(0));
+  const N = 22, pt = []; for (let i = 0; i < N; i++) { const a = (Math.PI * 2 * i) / N, r = 50 + q() * 2.6; pt.push([60 + r * Math.cos(a), 56 + r * Math.sin(a)]); }
+  pt.forEach((p, i) => { const z = pt[(i + 1) % N]; if (!i) edge = `M${n((p[0] + pt[N - 1][0]) / 2)} ${n((p[1] + pt[N - 1][1]) / 2)}`; edge += `Q${n(p[0])} ${n(p[1])} ${n((p[0] + z[0]) / 2)} ${n((p[1] + z[1]) / 2)}`; });
+  for (let i = 0; i < 44; i++) { const a = (Math.PI * i) / 22, x = 60 + 45.4 * Math.cos(a), y = 56 + 45.4 * Math.sin(a); contas += C(x + 0.5, y + 0.6, 1.5, d, 'opacity=".55"') + C(x, y, 1.3, h); }
+  return `<svg viewBox="0 0 120 138" class="arte selo" role="img" aria-label="Conquistado"><defs><linearGradient id="${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${h}"/><stop offset=".45" stop-color="${m}"/><stop offset="1" stop-color="${s}"/></linearGradient><linearGradient id="${uid}i" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${m}"/><stop offset="1" stop-color="${s}"/></linearGradient></defs>${P('M40 92L31 130L37 128L42 134L47 130L54 96Z', '#e4d6b4')}${P('M66 96L72 132L78 127L83 133L89 129L82 92Z', '#cbb98f')}${L('M41 108l8 2M39 114l8.6 2M38 120l8 2M73 108l8 -1.6M74.4 114l8 -1.6M75.6 120l8 -1.6', '#8a744c', 1)}${P(edge + 'Z', `url(#${uid})`, `stroke="${d}" stroke-width="1.4"`)}${C(60, 56, 42.5, `url(#${uid}i)`)}${contas}${C(60, 56, 41.5, 'none', `stroke="${d}" stroke-width="1" opacity=".6"`)}<g transform="translate(27.2 24) scale(.68)" opacity=".55">${FEITOS[id](d, d, 'transparent')}</g><g transform="translate(26 22) scale(.68)">${FEITOS[id](h, m, d)}</g>${L('M18 46Q24 18 52 12', '#ffffff', 2.4, 'opacity=".6"')}</svg>`;
+}
+/* Miniaturas dos edifícios, para as linhas de obra. */
+const MINI = {
+  serraria: () => P('M8 40L14 22L28 14L46 14L58 24V40Z', '#94704e') + P('M8 24L22 9H50L62 24L54 24L46 16H26L18 24Z', '#7d5a44') + P('M50 9L62 24H40L30 9Z', '#5d4036') + R(28, 26, 26, 14, '#6b4a35') + C(36, 32, 7, '#c3c7ce') + C(36, 32, 2, '#5b4232') + L('M36 25v14M29 32h14', '#8f949e', 1) + E(16, 40, 4, 4, '#c99a66') + E(24, 40, 4, 4, '#c99a66') + E(20, 34, 4, 4, '#dcb380') + C(16, 40, 1.6, '#8a6240') + C(24, 40, 1.6, '#8a6240') + C(20, 34, 1.6, '#8a6240'),
+  torre: () => P('M24 44L27 16H45L48 44Z', '#cdbfa6') + P('M36 44V16H45L48 44Z', '#94897b') + R(22, 10, 28, 7, '#dccfb7') + R(36, 10, 14, 7, '#a59a88') + [22, 29.6, 37.2, 44.8].map((x) => R(x, 6, 5, 5, x > 34 ? '#a59a88' : '#dccfb7')).join('') + R(33.6, 22, 4, 8, '#33303f') + P('M32 44v-7q4 -5 8 0v7Z', '#33303f') + L('M36 6V-2', '#5b4232', 1.4) + P('M36 -2l10 2.6l-10 3Z', '#3c639b'),
+  fazenda: () => P('M10 42V26L20 16L30 26V42Z', '#8f3f30') + P('M30 26H60V42H30Z', '#b55a43') + P('M18 14H52L63 27H31L20 15Z', '#d6ab52') + P('M20 14L31 27L28 28L19.6 18L10 28L7 26Z', '#b58a3a') + P('M16 42V32H24V42Z', '#5b2a24') + L('M16 32L24 42M24 32L16 42', '#d9c6a4', 1) + L('M4 42q1 -6 -1 -9M66 42q0 -6 2 -9M69 42q0 -5 3 -7', '#d6ab52', 1.6),
+};
+const mini = (k) => `<svg viewBox="0 -4 72 50" class="arte mini" aria-hidden="true">${E(36, 43, 32, 3.6, '#000000', 'opacity=".18"')}${MINI[k]()}</svg>`;

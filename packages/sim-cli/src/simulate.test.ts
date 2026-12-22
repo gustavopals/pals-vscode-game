@@ -1,9 +1,26 @@
 import { createHash } from 'node:crypto';
 
 import {
+  artThemes,
+  councilCardThemes,
+  expeditionModelThemes,
+  heroLookParts,
+  offerings,
+  postNames,
   caravanTemplates,
   masters,
   masterTemplates,
+  choiceMarks,
+  stories,
+  storyRules,
+  storyTexts,
+  promises,
+  promiseRules,
+  promiseTexts,
+  warlords,
+  bondMoments,
+  bondRules,
+  bondTexts,
   balance,
   hordeUnits,
   vows,
@@ -25,6 +42,11 @@ import {
   chronicleTemplates,
   coldReliefs,
   councilCards,
+  councilEffectTexts,
+  crestFields,
+  crestFigures,
+  crestMetals,
+  crestPartitions,
   craftGuilds,
   enemies,
   foundingTemplates,
@@ -659,6 +681,12 @@ describe('resumo de uma partida', () => {
         .update(
           canonicalJson({
             balance,
+            artThemes,
+            councilCardThemes,
+            expeditionModelThemes,
+            heroLookParts,
+            offerings,
+            postNames,
             hordeUnits,
             vows,
             mapRules,
@@ -684,6 +712,11 @@ describe('resumo de uma partida', () => {
             moraleBandTemplates,
             idleVillager,
             councilCards,
+            councilEffectTexts,
+            crestFields,
+            crestFigures,
+            crestMetals,
+            crestPartitions,
             tileTypes,
             prowlingTileOrder,
             startingTiles,
@@ -715,6 +748,17 @@ describe('resumo de uma partida', () => {
             caravanTemplates,
             masters,
             masterTemplates,
+            choiceMarks,
+            stories,
+            storyRules,
+            storyTexts,
+            promises,
+            promiseRules,
+            promiseTexts,
+            warlords,
+            bondMoments,
+            bondRules,
+            bondTexts,
           }),
         )
         .digest('hex')
@@ -727,7 +771,7 @@ describe('resumo de uma partida', () => {
     expect(lines[1]).toBe('Partida: Senhor · Normal: um ano em 7 dias');
     expect(lines[2]).toBe(identityLine());
     expect(lines[3]).toBe(
-      'Políticas: escolher os Votos, preparar o Cerco, erguer a Paliçada, seguir os objetivos, erguer o Quartel, treinar no inverno, erguer a Torre, reparar e reivindicar postos, colocar as relíquias, obra mais barata, ampliar o estoque, planejar automáticas, recrutar, responder a carta, alocar por demanda, alocar o Mestre, mandar caravana, vender o excedente, treinar soldados, erguer o Mercado, comprar lenha, guardar lenha, montar a formação, responder ao cerco preparado',
+      'Políticas: escolher os Votos, preparar o Cerco, erguer a Paliçada, seguir os objetivos, erguer o Quartel, treinar no inverno, erguer a Torre, reparar e reivindicar postos, colocar as relíquias, obra mais barata, ampliar o estoque, planejar automáticas, recrutar, responder a carta, responder a história, fazer a promessa, alocar por demanda, alocar o Mestre, mandar caravana, vender o excedente, treinar soldados, erguer o Mercado, comprar lenha, guardar lenha, montar a formação, responder ao cerco preparado',
     );
   });
 

@@ -527,6 +527,8 @@ describe('mestria e experiência do ofício (GDD §5.3 e §5.4)', () => {
       });
       const { state, events } = advanceTo(start, YEAR);
       expect(events.map((event) => event.type)).toEqual([
+        'seasonPortrait',
+        'featEarned',
         'yearEnded',
         'yearStarted',
         'seasonChanged',

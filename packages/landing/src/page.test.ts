@@ -1,4 +1,5 @@
 import {
+  bondMoments,
   buildings,
   caravanTexts,
   chronicleTemplates,
@@ -14,9 +15,13 @@ import {
   masterTexts,
   namedHeroes,
   omenTexts,
+  postNames,
+  promiseTexts,
   siegeTexts,
+  stories,
   units,
   unitTexts,
+  warlords,
   yearChronicleTexts,
 } from '@lotg/content';
 import { describe, expect, it } from 'vitest';
@@ -151,7 +156,7 @@ describe('index.html', () => {
     for (const image of tags(html, 'img')) {
       const source = attribute(image, 'src') ?? '';
       const alt = attribute(image, 'alt') ?? '';
-      if (/\/jogo-(feudo|encruzilhada|cerco)/.test(source)) expect(alt).toMatch(/^Captura real/);
+      if (/\/jogo-(?!discreto)/.test(source)) expect(alt).toMatch(/^Captura real/);
       if (/pedra-alta-estacoes/.test(source)) expect(alt).toMatch(/^Arte conceitual:/);
     }
   });
@@ -390,7 +395,9 @@ describe('index.html', () => {
         yearChronicleTexts.siegeResults.victory,
         yearChronicleTexts.siegeResults.fall,
       ]);
-      expect(itemsOf(html, 'feats')).toEqual(feats.map((feat) => feat.label));
+      // Os rumores são surpresa: a página não os conta.
+      const known = feats.filter((feat) => !('visibility' in feat && feat.visibility === 'rumor'));
+      expect(itemsOf(html, 'feats')).toEqual(known.map((feat) => feat.label));
     });
 
     it('a captura do Cerco é uma captura real da aba Exército, e diz o que mostra', () => {
@@ -399,6 +406,68 @@ describe('index.html', () => {
       expect(attribute(image, 'src')).toBe('/src/assets/jogo-cerco.webp');
       expect(attribute(image, 'alt')).toMatch(/^Captura real do jogo, na aba Exército:/);
       expect(shot).toContain('/src/assets/jogo-cerco-estreito.webp');
+    });
+
+    it('as capturas da carta, da equipe, do mapa e dos panoramas mostram o que o texto diz', () => {
+      const alt = (name: string) =>
+        attribute(
+          tags(html, 'img').find(
+            (image) => attribute(image, 'src') === `/src/assets/${name}.webp`,
+          ) ?? '',
+          'alt',
+        ) ?? '';
+      const card = councilCards.find((item) => item.id === 'springNews');
+      expect(card?.options).toHaveLength(3);
+      expect(alt('jogo-carta')).toContain(`a carta “${card?.title}”`);
+      // Uma pessoa de cada classe, com o nome da classe no gênero dela.
+      for (const heroClass of [
+        heroClasses.warrior.labelFeminine,
+        heroClasses.archer.label,
+        heroClasses.mage.labelFeminine,
+        heroClasses.cleric.label,
+      ]) {
+        expect(alt('jogo-equipe')).toContain(heroClass);
+      }
+      expect(Object.keys(heroClasses)).toHaveLength(4);
+      expect(postNames.suggestions.flat()).toContain('Vigia do Corvo');
+      expect(alt('jogo-mapa')).toContain('Vigia do Corvo');
+      for (const [season, label] of [
+        ['primavera', 'primavera'],
+        ['verao', 'verão'],
+        ['outono', 'outono'],
+        ['inverno', 'Cerco'],
+      ] as const) {
+        expect(alt(`jogo-panorama-${season}`)).toContain(label);
+      }
+    });
+
+    it('a lembrança, a história dos dois heróis, o rival e os quadros são os do jogo', () => {
+      const image = (name: string) =>
+        tags(html, 'img').find((tag) => attribute(tag, 'src') === `/src/assets/${name}.webp`) ?? '';
+      const alt = (name: string) => attribute(image(name), 'alt') ?? '';
+      // A lembrança mostrada é a de quem acolheu a estrangeira da carta citada logo antes dela.
+      const story = stories.find((entry) => entry.id === 'oldWound');
+      expect(story?.readings.map((reading) => reading.mark)).toContain('eddaSheltered');
+      expect(alt('jogo-lembranca')).toContain(`a lembrança “${story?.title}”`);
+      expect(html.indexOf('jogo-lembranca.webp')).toBeGreaterThan(html.indexOf('class="card"'));
+      // E a promessa de nunca cobrar vale para todas: há sempre uma resposta sem custo.
+      for (const { readings } of stories) {
+        for (const { options } of readings) {
+          expect(options.some((option) => option.cost === undefined)).toBe(true);
+        }
+      }
+      expect(alt('jogo-laco')).toContain(`a história “${bondMoments.sour.title}”`);
+      const rival = /estandarte vermelho de ([^,]+),/.exec(alt('jogo-rival'))?.[1] ?? '';
+      const [name = '', ...epithet] = rival.split(' ');
+      expect(warlords.names).toContain(name);
+      expect(warlords.epithets).toContain(epithet.join(' '));
+      // A fala citada no Inverno é do mesmo rival, e é a de quem venceu o último Cerco.
+      expect(prose).toContain(`as palavras de ${rival}: ${warlords.speech.fall[0]}`);
+      expect(prose).toContain(promiseTexts.name);
+      expect(alt('jogo-quadros')).toContain('quatro quadros');
+      for (const shot of ['jogo-lembranca', 'jogo-laco', 'jogo-rival', 'jogo-quadros']) {
+        expect(html).toContain(`/src/assets/${shot}-estreito.webp`);
+      }
     });
 
     it('a Crônica citada não traz viradas de dia (ADR 0007)', () => {

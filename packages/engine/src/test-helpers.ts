@@ -93,6 +93,50 @@ export function outpostYard() {
   return state;
 }
 
+/** Retira os campos de raiz da v47 ao montar uma entrada histórica. */
+export function beforeRenown<T extends { rules: object; offering: unknown }>(state: T) {
+  const { rules, offering, ...rest } = state;
+  void rules;
+  void offering;
+  return rest;
+}
+
+/**
+ * Retira os campos da v49 (laços entre heróis e nomes nas marcas) ao montar uma entrada
+ * histórica. Mantém o que vem da v48.
+ */
+export function beforeBonds(state: GameState) {
+  const { rules, guild, council, ...rest } = state;
+  const { bonds: rule, ...oldRules } = rules;
+  const { bonds, ...oldGuild } = guild;
+  void [rule, bonds];
+  return {
+    ...rest,
+    rules: oldRules,
+    guild: oldGuild,
+    council: {
+      ...council,
+      marks: council.marks.map(({ names, ...mark }) => {
+        void names;
+        return mark;
+      }),
+    },
+  };
+}
+
+/**
+ * Retira os campos da v48 (memória do Conselho, rival e Promessa) e, antes deles, os da v49 ao
+ * montar uma entrada histórica. Mantém `rules.renown`, que vem da v47.
+ */
+export function beforeMemory(state: GameState) {
+  const { promise, rules, council, horde, ...rest } = beforeBonds(state);
+  const { memory, ...oldRules } = rules;
+  const { marks, stories, ...oldCouncil } = council;
+  const { warlord, ...oldHorde } = horde;
+  void [promise, memory, marks, stories, warlord];
+  return { ...rest, rules: oldRules, council: oldCouncil, horde: oldHorde };
+}
+
 /** Campos gravados nas versões 42–44, para construir entradas históricas. */
 export function mapBeforeGrid({ tiles, threat, discovered, expeditionUnlocks }: GameState['map']) {
   return { tiles, threat, discovered, expeditionUnlocks };

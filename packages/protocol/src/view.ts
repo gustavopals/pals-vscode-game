@@ -1,4 +1,7 @@
 import {
+  ART_THEME_IDS,
+  BOND_KINDS,
+  BLESSING_IDS,
   VOW_IDS,
   TERRAIN_IDS,
   BUILDING_IDS,
@@ -18,15 +21,46 @@ import {
   UNIT_IDS,
   WING_IDS,
 } from '@lotg/content';
+import type { HeroClassId, HeroTraitId } from '@lotg/content';
 import { z } from 'zod';
 
 const resourceId = z.enum(RESOURCE_IDS);
+
+/**
+ * Os campos de arte (V6B-T1) entram **por adição** no protocolo 4: todos opcionais, porque o recibo
+ * gravado antes deles não os tem. As peças do rosto, a classe e os traços são texto livre na
+ * leitura (a lista de identificadores do conteúdo não vai ao navegador: `bundle.test.ts`), para
+ * uma peça nova não derrubar o app antigo, que desenha o que não conhece com a de reserva.
+ */
+const artTheme = z.enum(ART_THEME_IDS).optional();
+const ClassAndTraitIds = {
+  /** A classe pelo identificador (`HERO_CLASS_IDS`). */
+  classId: z.string().min(1).pipe(z.custom<HeroClassId>()).optional(),
+  /** Os traços pelo identificador, na ordem de `traits`. */
+  traitIds: z.array(z.string().min(1).pipe(z.custom<HeroTraitId>())).optional(),
+};
 const buildingId = z.enum(BUILDING_IDS);
 
 /** Códigos de recusa do motor. Um teste de tipo garante que a lista é a mesma de `@lotg/engine`. */
 export const REJECTION_CODES = [
   'HEX_NOT_EXPLORED',
   'NOT_CLAIMABLE',
+  'INVALID_OUTPOST_NAME',
+  'OUTPOST_MISSING',
+  'SANCTUARY_HIDDEN',
+  'ALTAR_CLOSED',
+  'OFFERING_YEAR',
+  'ALREADY_OFFERED',
+  'OFFERING_LATE',
+  'BLESSING_REPEATED',
+  'VIGIL_ENDED',
+  'INVALID_BLESSING',
+  'STORY_NOT_OPEN',
+  'PROMISE_YEAR',
+  'PROMISE_CLOSED',
+  'ALREADY_PROMISED',
+  'INVALID_PROMISE',
+  'BOND_NOT_OPEN',
   'OUTPOST_LIMIT',
   'OUTPOST_NOT_DAMAGED',
   'VOWS_CLOSED',
@@ -381,6 +415,26 @@ const CouncilOptionSchema = z.strictObject({
   effectsText: z.string(),
   /** A pista do que pode vir depois. */
   hint: z.string(),
+  /** O Conselho vai lembrar desta escolha; não diz como nem quando. */
+  remembered: z.string().optional(),
+});
+
+/** As peças de um brasão. Os identificadores são texto livre: peça nova não derruba app antigo. */
+const CrestSchema = z.strictObject({
+  partition: z.string(),
+  figure: z.string(),
+  colors: z.strictObject({ field: z.string(), second: z.string(), figure: z.string() }),
+  description: z.string(),
+});
+
+/** Uma história à espera (os Ecos): sem prazo e fora de `pendingDecisions`. */
+const StorySchema = z.strictObject({
+  instanceId: z.string(),
+  title: z.string(),
+  theme: z.enum(ART_THEME_IDS),
+  origin: z.string(),
+  text: z.string(),
+  options: z.array(CouncilOptionSchema),
 });
 
 /** Uma carta do Conselho à espera de resposta. */
@@ -395,6 +449,8 @@ const CouncilCardSchema = z.strictObject({
   /** A opção que o conselho aplica se o prazo acabar, na dificuldade desta partida. */
   defaultOptionId: z.string(),
   defaultOptionLabel: z.string(),
+  /** O tema da cena, um dos oito públicos; ausente, a tela usa a moldura simples. */
+  theme: artTheme,
   /** "Sem resposta até o fim do prazo, o conselho decide sozinho: conservar as reservas." */
   expiryNote: z.string(),
   /**
@@ -411,6 +467,8 @@ const CouncilCardSchema = z.strictObject({
 const CouncilSchema = z.strictObject({
   /** As cartas à espera, na ordem em que chegaram. */
   pending: z.array(CouncilCardSchema),
+  /** As histórias à espera; ausente sem nenhuma. */
+  stories: z.array(StorySchema).optional(),
   /**
    * Segundos reais até a próxima audiência, se ela puder trazer carta; `null` quando não pode
    * (a mesa cheia, ou nenhum assunto para o feudo como ele está: `note` diz qual).
@@ -438,12 +496,14 @@ const PendingDecisionSchema = z.discriminatedUnion('kind', [
     id: z.string(),
     title: z.string(),
     expiresInSeconds: z.number(),
+    theme: artTheme,
   }),
   z.strictObject({
     kind: z.literal('crossroads'),
     id: z.string(),
     title: z.string(),
     expiresInSeconds: z.number(),
+    theme: artTheme,
   }),
   z.strictObject({
     kind: z.literal('siegeWave'),
@@ -526,12 +586,36 @@ const ItemSchema = z.strictObject({
   conditionText: z.string(),
 });
 
+/** O rosto de um herói em peças, com o texto da mesma informação e o `hash` das peças. */
+const HeroLookSchema = z.strictObject({
+  skin: z.string(),
+  face: z.string(),
+  hair: z.string(),
+  hairColor: z.string(),
+  brow: z.string(),
+  beard: z.string(),
+  description: z.string(),
+  hash: z.string(),
+});
+
 /** Um herói, como a ficha o mostra: o poder explicado e o soldo em ouro por hora real. */
 const HeroSchema = z.strictObject({
   /** O identificador que `dismissHero` recebe. */
   id: z.string(),
   name: z.string(),
   classLabel: z.string(),
+  ...ClassAndTraitIds,
+  /** A aparência fixa, em peças: calculada no servidor, igual em qualquer navegador. */
+  look: HeroLookSchema.optional(),
+  /** O laço ou a rixa que ele tem com outro herói. */
+  bond: z
+    .strictObject({
+      kind: z.enum(BOND_KINDS),
+      withId: z.string(),
+      label: z.string(),
+      text: z.string(),
+    })
+    .optional(),
   level: z.number(),
   xp: z.number(),
   /** Quanto falta juntar, no total, para o nível seguinte; `null` no nível máximo. */
@@ -603,6 +687,18 @@ const ExpeditionLogSchema = z.strictObject({
 });
 
 const GuildSchema = z.strictObject({
+  /** A história entre dois heróis à espera da palavra do senhor: sem prazo. */
+  bondMoment: z
+    .strictObject({
+      bondId: z.string(),
+      heroIds: z.tuple([z.string(), z.string()]),
+      title: z.string(),
+      theme: z.enum(ART_THEME_IDS),
+      text: z.string(),
+      note: z.string(),
+      options: z.array(CouncilOptionSchema),
+    })
+    .optional(),
   /**
    * A situação da equipe em uma frase: como o primeiro herói chega, o que abre a Guilda dos
    * Aventureiros ou quantas expedições ela sustenta.
@@ -655,6 +751,10 @@ const GuildSchema = z.strictObject({
         .nullable(),
       /** O poder de cada herói que pode partir, contra essa prova: a equipe vale a soma. */
       heroFit: z.array(z.strictObject({ heroId: z.string(), power: z.number() })),
+      /** O que cada dupla de companheiros soma a mais quando vai junta. */
+      pairFit: z
+        .array(z.strictObject({ heroIds: z.tuple([z.string(), z.string()]), power: z.number() }))
+        .optional(),
       locked: z.boolean(),
       lockedReason: z.string().nullable(),
       /** Quem pode ir agora: está pronto e tem o nível que o modelo pede. */
@@ -693,10 +793,13 @@ const GuildSchema = z.strictObject({
       statusText: z.string(),
       nodeTitle: z.string(),
       nodeEndsInSeconds: z.number().nullable(),
+      /** Só existe na volta para casa. */
+      returning: z.literal(true).optional(),
       log: z.array(ExpeditionLogSchema),
       crossroads: z
         .strictObject({
           title: z.string(),
+          theme: artTheme,
           text: z.string(),
           decidesInSeconds: z.number(),
           postureLabel: z.string(),
@@ -749,6 +852,7 @@ const GuildSchema = z.strictObject({
     z.strictObject({
       name: z.string(),
       classLabel: z.string(),
+      ...ClassAndTraitIds,
       traits: z.array(z.strictObject({ label: z.string(), text: z.string() })),
       arrivesInSeconds: z.number(),
       blockedReason: z.string().nullable(),
@@ -809,6 +913,7 @@ const TavernSchema = z.strictObject({
       offerId: z.string(),
       name: z.string(),
       classLabel: z.string(),
+      ...ClassAndTraitIds,
       level: z.number(),
       traits: z.array(z.strictObject({ label: z.string(), text: z.string() })),
       price: z.number(),
@@ -1477,6 +1582,9 @@ const mapHexSchema = z.union([
     outpost: z
       .strictObject({
         id: z.string(),
+        name: z.string().nullable().optional(),
+        suggestions: z.array(z.string()).optional(),
+        nameHint: z.string().optional(),
         status: z.enum(['building', 'active', 'damaged']),
         readyInSeconds: z.int().nonnegative().nullable(),
         detail: z.string().optional(),
@@ -1496,6 +1604,88 @@ const mapHexSchema = z.union([
 ]);
 
 export const ViewStateSchema = z.strictObject({
+  feats: z
+    .strictObject({
+      catalog: z.array(
+        z.strictObject({
+          id: z.string(),
+          label: z.string(),
+          description: z.string(),
+          scoring: z.boolean(),
+          scope: z.enum(['year', 'house']),
+          earned: z.boolean(),
+          progress: z
+            .strictObject({ current: z.int().nonnegative(), total: z.int().positive() })
+            .optional(),
+        }),
+      ),
+      highlights: z.array(z.string()).max(3),
+    })
+    .optional(),
+  offering: z
+    .strictObject({
+      hex: z.string(),
+      year: z.int(),
+      text: z.string(),
+      cost: z.array(ResourceCostSchema),
+      reminder: z.string().nullable(),
+      options: z.array(
+        z.strictObject({
+          id: z.enum(BLESSING_IDS),
+          label: z.string(),
+          effect: z.string(),
+          blockedReason: z.string().nullable(),
+        }),
+      ),
+    })
+    .optional(),
+  /** Quem conduz a Horda; só história, nunca um presságio. */
+  warlord: z
+    .strictObject({
+      name: z.string(),
+      slain: z.boolean(),
+      crest: CrestSchema,
+      text: z.string(),
+    })
+    .optional(),
+  /** A Promessa do Ano. */
+  promise: z
+    .strictObject({
+      year: z.int(),
+      text: z.string(),
+      options: z.array(
+        z.strictObject({
+          id: z.string(),
+          label: z.string(),
+          goal: z.string(),
+          title: z.string(),
+        }),
+      ),
+      made: z
+        .strictObject({
+          id: z.string(),
+          label: z.string(),
+          goal: z.string(),
+          title: z.string(),
+          fulfilled: z.boolean(),
+          progress: z
+            .strictObject({ current: z.int().nonnegative(), total: z.int().positive() })
+            .optional(),
+        })
+        .nullable(),
+      reminder: z.string().nullable(),
+    })
+    .optional(),
+  yearProgress: z
+    .strictObject({
+      year: z.int().positive(),
+      score: z.int().nonnegative(),
+      breakdown: z.array(z.strictObject({ label: z.string(), points: z.int().nonnegative() })),
+      previousScore: z.int().nonnegative().nullable(),
+      record: z.int().nonnegative().nullable(),
+      nextFeat: z.string().nullable(),
+    })
+    .optional(),
   map: z
     .strictObject({
       radius: z.int().nonnegative(),
@@ -1514,6 +1704,11 @@ export const ViewStateSchema = z.strictObject({
     difficultyLabel: z.string(),
     /** O ritmo da partida, pronto para exibir: "Rápido: um ano em 56 horas". */
     paceLabel: z.string(),
+    /**
+     * O brasão do feudo, em peças; opcional por adição no protocolo 4. Os identificadores são
+     * texto livre: uma peça nova não derruba o app antigo, que a desenha com a de reserva.
+     */
+    crest: CrestSchema.optional(),
     vigil: z.strictObject({
       hourLocal: z.number().int(),
       timezone: z.string(),
@@ -1707,6 +1902,19 @@ export const ViewStateSchema = z.strictObject({
     /** As planejadas, na ordem da lista: é a ordem em que as automáticas são tentadas. */
     planned: z.array(PlannedUpgradeSchema),
     available: z.array(UpgradeSchema),
+    /** O nível de todo edifício, inclusive o no teto ou em obra; ausente em recibo antigo. */
+    buildings: z
+      .array(
+        z.strictObject({
+          id: buildingId,
+          label: z.string(),
+          level: z.number().int().nonnegative(),
+          maxLevel: z.number().int().positive(),
+          underConstruction: z.boolean(),
+          targetLevel: z.number().int().positive().nullable(),
+        }),
+      )
+      .optional(),
   }),
   recruitment: z.strictObject({
     cost: z.array(ResourceCostSchema),
@@ -1789,6 +1997,7 @@ export type ViewState = z.infer<typeof ViewStateSchema>;
  * de `/chronicle.md`; o app, da Crônica recente.
  */
 export const CHRONICLE_HIDDEN_EVENT_TYPES = [
+  'seasonPortrait',
   'dayStarted',
   'storageWasted',
   'expeditionNodeResolved',

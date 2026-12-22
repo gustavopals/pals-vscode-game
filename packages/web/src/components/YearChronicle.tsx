@@ -1,9 +1,14 @@
-import type { GameEvent, ViewState } from '@lotg/protocol';
+import type { GameEvent, ViewState, YearPortrait } from '@lotg/protocol';
 
+import { CrestNiche, type CrestPieces } from '../art/Crest';
+import { useArt } from '../art/mode';
+import { collectionFeats, lastEndedYear, yearFeats } from '../ui/feats';
 import { VOW_ICON, yearEndedVowsSummary } from '../ui/vows';
 import type { Actions } from './actions';
+import { FeatSeals } from './FeatSeals';
 import { formatNumber } from './format';
 import { Icon } from './shared';
+import { YearPortraits } from './YearPortraits';
 
 /** O documento anual vem pronto do servidor; o seletor apenas escolhe o ano solicitado. */
 export function YearChronicle(props: {
@@ -13,6 +18,10 @@ export function YearChronicle(props: {
   events?: readonly GameEvent[] | undefined;
   vows?: ViewState['vows'] | undefined;
   vowLabels?: ReadonlyMap<string, string> | undefined;
+  crest?: CrestPieces | undefined;
+  feats?: ViewState['feats'];
+  /** Os quadros do ano à vista; ausentes em ano anterior à regra ou de um servidor antigo. */
+  portraits?: readonly YearPortrait[] | undefined;
   actions: Actions;
 }) {
   const years =
@@ -31,18 +40,28 @@ export function YearChronicle(props: {
     const summary = yearEndedVowsSummary(year, props.events, props.vows, props.vowLabels);
     return summary === null ? [] : [{ year, ...summary }];
   });
+  const { crest } = props;
+  const art = useArt() && crest !== undefined;
+  const featsYear = props.selected ?? lastEndedYear(props.events);
+  const scoring = yearFeats(featsYear, props.events, props.feats);
+  const collection = collectionFeats(featsYear, props.events, props.feats);
   return (
     <section class="year-chronicle" aria-labelledby="year-chronicle-title">
-      <div>
-        <h2 id="year-chronicle-title">
-          <Icon name="book" /> Crônica do Ano
-        </h2>
-        <p class="muted" id="year-chronicle-note">
-          {props.completedYears.length === 0
-            ? 'Ainda não há anos encerrados para ler. A Crônica completa continua disponível.'
-            : 'Cada ano encerrado reúne as estações, o Cerco, a pontuação e os Feitos. Anos sem registro de encerramento ficam indisponíveis.'}
-        </p>
+      <div class={art ? 'year-chronicle-head' : undefined}>
+        {art ? <CrestNiche crest={crest} /> : null}
+        <div>
+          <h2 id="year-chronicle-title">
+            <Icon name="book" /> Crônica do Ano
+          </h2>
+          <p class="muted" id="year-chronicle-note">
+            {props.completedYears.length === 0
+              ? 'Ainda não há anos encerrados para ler. A Crônica completa continua disponível.'
+              : 'Cada ano encerrado reúne as estações, o Cerco, a pontuação e os Feitos. Anos sem registro de encerramento ficam indisponíveis.'}
+          </p>
+          {crest === undefined ? null : <p class="muted">Brasão: {crest.description}</p>}
+        </div>
       </div>
+      <YearPortraits portraits={props.portraits} crest={crest} />
       {summaries.length === 0 ? null : (
         <div class="year-chronicle-legacy" data-testid="year-chronicle-legacy">
           {summaries.map((entry) => (
@@ -57,6 +76,16 @@ export function YearChronicle(props: {
           ))}
         </div>
       )}
+      <FeatSeals
+        name="year-feats"
+        title={`Feitos do Ano ${featsYear}: ${scoring.filter((feat) => feat.earned).length} de ${scoring.length}`}
+        feats={scoring}
+      />
+      <FeatSeals
+        name="year-collection"
+        title={`${collection.title} · Ano ${featsYear}`}
+        feats={collection.feats}
+      />
       <div class="year-chronicle-controls">
         <label for="chronicle-year">Ano</label>
         <select
@@ -89,6 +118,14 @@ export function YearChronicle(props: {
           onClick={() => props.actions.run('lords.downloadYearChronicle', props.selected)}
         >
           <Icon name="desktop-download" /> Baixar a Crônica do Ano
+        </button>
+        <button
+          type="button"
+          class="secondary"
+          disabled={props.completedYears.length === 0 || props.loading}
+          onClick={() => props.actions.run('lords.copyYearResult', props.selected ?? undefined)}
+        >
+          <Icon name="copy" /> Copiar o resultado do ano
         </button>
       </div>
     </section>

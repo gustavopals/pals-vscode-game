@@ -4,6 +4,7 @@ import {
   alocarPorDemanda,
   contratar,
   darFestival,
+  decidirLacos,
   enviarExpedicoes,
   equiparMelhor,
   erguerGuilda,
@@ -73,7 +74,7 @@ export function guildPolicies(
     erguerGuilda,
     ...economyPolicies(vows, reliquiasDaGuilda).flatMap((policy) =>
       policy === alocarPorDemanda
-        ? [contratar, darFestival, choosePath, equiparMelhor, send, policy]
+        ? [contratar, darFestival, choosePath, decidirLacos, equiparMelhor, send, policy]
         : policy === responderCartas
           ? // De novo depois das cartas: a que promete um herói acabou de ser respondida, e a
             // Guilda fica planejada nesta visita, não na seguinte.

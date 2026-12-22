@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
 import type { Controller } from '../app/controller';
 import { GAME_ROUTES, type Route } from '../app/router';
 import type { Actions } from '../components/actions';
+import { ArtMode } from '../art/mode';
 import { OfflineBanner } from '../components/Banners';
 import { useElapsedSeconds } from '../components/shared';
 import { Welcome } from '../components/Welcome';
@@ -22,6 +23,7 @@ import { NewsTab } from '../tabs/News';
 import { SettingsTab } from '../tabs/Settings';
 import { TodayTab } from '../tabs/Today';
 import { keptReports } from '../ui/expeditions';
+import { todayRequests } from '../ui/memory';
 import { buildTree } from '../ui/treeModel';
 import { type Activity, ActivityBar } from './ActivityBar';
 import { EditorTabs } from './EditorTabs';
@@ -53,6 +55,25 @@ function TabContent(props: {
   const retryInSeconds =
     connection.kind === 'offline' ? Math.ceil(connection.retryInMs / 1000) : null;
   const account = controller.account.state;
+  const panorama = {
+    open: controller.preferences.panorama,
+    motion: controller.preferences.panoramaMotion,
+    onToggle: (open: boolean) => void controller.setPreferences({ panorama: open }),
+  };
+
+  const [reminded, setReminded] = useState<string | null>(null);
+  const year =
+    route === 'today' && online && view?.offering && todayRequests(view, elapsed).offering
+      ? view.offering.year
+      : null;
+  const reminderKey = year === null ? null : `${controller.session.gameId}:${year}`;
+  useEffect(() => {
+    if (year === null) {
+      setReminded(null);
+    } else if (controller.claimOfferingReminder(year)) {
+      setReminded(reminderKey);
+    }
+  }, [controller, year, reminderKey]);
 
   switch (route) {
     case 'welcome':
@@ -65,6 +86,7 @@ function TabContent(props: {
           options={controller.newGameOptions}
           legacy={controller.accountLegacy}
           initialSeed={controller.pendingSeed}
+          initialLink={controller.pendingLink}
           openSeed={controller.openSeedField}
           actions={actions}
         />
@@ -115,6 +137,10 @@ function TabContent(props: {
     case 'kingdom':
       return (
         <KingdomTab
+          feats={view?.feats}
+          yearProgress={view?.yearProgress}
+          promise={view?.promise}
+          promiseDisabled={!online || controller.guildOrders.has('makePromise')}
           stats={controller.stats}
           season={{
             current: controller.currentSeason,
@@ -129,6 +155,7 @@ function TabContent(props: {
             hasSeasonFief: controller.seasonFief !== null,
           }}
           signedIn={account.kind !== 'signedOut'}
+          crest={controller.activeFief === 'season' ? undefined : view?.settlement.crest}
           actions={actions}
         />
       );
@@ -143,6 +170,9 @@ function TabContent(props: {
           events={controller.yearEvents}
           vows={controller.view?.vows}
           vowLabels={controller.vowLabels}
+          crest={view?.settlement.crest}
+          feats={view?.feats}
+          portraits={controller.yearPortraits}
           actions={actions}
         />
       );
@@ -222,6 +252,7 @@ function TabContent(props: {
             online={online}
             retryInSeconds={retryInSeconds}
             busy={controller.guildOrders}
+            answering={controller.answering}
             focusedReport={controller.reportInFocus}
             actions={actions}
           />
@@ -229,12 +260,16 @@ function TabContent(props: {
       }
       return route === 'today' ? (
         <TodayTab
+          showOffering={reminded !== null && reminderKey === reminded}
           view={view}
           elapsed={elapsed}
           online={online}
           retryInSeconds={retryInSeconds}
           report={controller.report}
+          missed={controller.missed}
+          founding={controller.foundingScene}
           busy={controller.guildOrders}
+          panorama={panorama}
           actions={actions}
         />
       ) : (
@@ -244,7 +279,9 @@ function TabContent(props: {
           online={online}
           retryInSeconds={retryInSeconds}
           chronicle={controller.chronicle}
+          founding={controller.foundingScene}
           busy={controller.guildOrders}
+          panorama={panorama}
           actions={actions}
         />
       );
@@ -347,15 +384,17 @@ export function Workbench(props: {
           role="tabpanel"
           aria-labelledby={`tab-${controller.route}`}
         >
-          <TabContent
-            key={GAME_ROUTES.includes(controller.route) ? controller.gameOpening : undefined}
-            controller={controller}
-            route={controller.route}
-            elapsed={elapsed}
-            theme={props.theme}
-            actions={actions}
-            browserNotificationsSupported={props.browserNotificationsSupported}
-          />
+          <ArtMode.Provider value={!controller.preferences.discreetMode}>
+            <TabContent
+              key={GAME_ROUTES.includes(controller.route) ? controller.gameOpening : undefined}
+              controller={controller}
+              route={controller.route}
+              elapsed={elapsed}
+              theme={props.theme}
+              actions={actions}
+              browserNotificationsSupported={props.browserNotificationsSupported}
+            />
+          </ArtMode.Provider>
         </div>
       </div>
       <StatusBar

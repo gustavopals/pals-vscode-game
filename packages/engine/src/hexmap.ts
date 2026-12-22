@@ -8,7 +8,7 @@ import {
   type ScenarioId,
   type TerrainId,
 } from '@lotg/content';
-import { hashText } from './hash';
+import { seededNumber } from './secretSeed';
 import type { GameState } from './types';
 
 export type Axial = { readonly q: number; readonly r: number };
@@ -60,7 +60,7 @@ function terrainAt(
   key: string,
   weights: Readonly<Record<TerrainId, number>>,
 ): TerrainId {
-  let part = hashText(`${seed}:map:${key}`) % 100;
+  let part = seededNumber(seed, `map:${key}`) % 100;
   for (const terrain of TERRAIN_IDS) {
     part -= weights[terrain];
     if (part < 0) return terrain;

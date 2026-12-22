@@ -36,6 +36,7 @@ import {
   type JoinSeasonResponse,
   JoinSeasonResponseSchema,
   type LeaderboardResponse,
+  type LoginRequest,
   LeaderboardResponseSchema,
   ListGamesResponseSchema,
   PROTOCOL_VERSION,
@@ -43,6 +44,7 @@ import {
   RankingPreferenceSchema,
   type SeasonChronicleResponse,
   SeasonChronicleResponseSchema,
+  type SetLoginRequest,
   type StatsResponse,
   StatsResponseSchema,
   TokenPairSchema,
@@ -216,8 +218,8 @@ export function createClient(options: ClientOptions) {
 
   /**
    * Troca o refresh token pelo sucessor. Uma renovação por vez: chamadas simultâneas esperam a
-   * mesma. Não há retentativa em falha de rede, porque o token pode já ter sido consumido e
-   * reapresentá-lo revogaria a sessão inteira (ADR 0005); nesse caso o erro de rede sobe.
+   * mesma. Em falha de rede o erro sobe e os tokens ficam guardados: a próxima chamada reapresenta
+   * o mesmo refresh token, e o servidor o aceita se a resposta da troca não chegou (ADR 0024).
    */
   function refreshOnce(staleAccessToken: string): Promise<string | null> {
     refreshing ??= (async () => {
@@ -354,6 +356,14 @@ export function createClient(options: ClientOptions) {
     /** Entra com o Código do Reino e guarda a sessão nova. */
     recover: async (input: { code: string; deviceLabel?: string }): Promise<AuthResponse> =>
       keep(await json(AuthResponseSchema, 'POST', '/auth/recover', { auth: false, body: input })),
+
+    /** Entra com nome e senha e guarda a sessão nova. */
+    login: async (input: LoginRequest): Promise<AuthResponse> =>
+      keep(await json(AuthResponseSchema, 'POST', '/auth/login', { auth: false, body: input })),
+
+    /** Dá nome e senha à conta desta máquina, ou troca os que ela tem. */
+    setLogin: (input: SetLoginRequest): Promise<Account> =>
+      json(AccountSchema, 'PUT', '/auth/login', { auth: true, body: input }),
 
     /**
      * Vincula a conta atual ao GitHub ou entra em uma conta já vinculada. Com sessão nesta

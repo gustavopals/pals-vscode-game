@@ -26,7 +26,7 @@ import { buildingWithArticle } from './construction';
 import { fillText, joinList, plural } from './format';
 import { commandingBlock, canDepartNow } from './formations';
 import { canDepart, captives, teamPower } from './heroes';
-import { hashText } from './hash';
+import { seededNumber } from './secretSeed';
 import { reject } from './rejections';
 import { tileWithArticle } from './outcomes';
 import type {
@@ -115,7 +115,7 @@ export function timesSent(state: GameState, modelId: string): number {
 export function nextVariant(state: GameState, model: ExpeditionModelDef): number {
   const count = model.variants.length;
   return (
-    ((hashText(`${state.seed}:${model.id}`) % count) + (timesSent(state, model.id) % count)) % count
+    ((seededNumber(state.seed, model.id) % count) + (timesSent(state, model.id) % count)) % count
   );
 }
 
@@ -281,8 +281,9 @@ export function powerAgainst(
   team: readonly Hero[],
   trial: ExpeditionTrial,
   posture: PostureId,
+  bonus?: (hero: Hero) => Ratio,
 ): number {
-  return teamPower(team, trial.weights, posture);
+  return teamPower(team, trial.weights, posture, bonus);
 }
 
 /**

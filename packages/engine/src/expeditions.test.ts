@@ -849,6 +849,7 @@ describe('a encruzilhada (ADR 0018, decisão 11)', () => {
         id: 'expedition-1',
         title: 'Floresta Antiga: A trilha se divide',
         expiresInSeconds: 12 * 3600,
+        theme: 'wilds',
       },
     ]);
     expect(currentShape(JSON.parse(JSON.stringify(arrived.state)), '')).toBeNull();
@@ -975,6 +976,11 @@ describe('a encruzilhada (ADR 0018, decisão 11)', () => {
     });
     // A Cautelosa voltou para casa.
     expect(only(late.state)).toMatchObject({ status: 'returning', nodeId: 'home' });
+    // A visão diz a volta; na ida, o campo nem existe.
+    expect(deriveViewState(late.state, decidesAt).guild.expeditions[0]?.returning).toBe(true);
+    expect(deriveViewState(state, state.lastProcessedAt).guild.expeditions[0]).not.toHaveProperty(
+      'returning',
+    );
     // E continua recusada depois de a equipe voltar: o relatório guarda a decisão.
     const home = advanceTo(late.state, decidesAt + HOUR).state;
     expect(home.guild.expeditions).toEqual([]);
@@ -1646,6 +1652,7 @@ describe('a visão das expedições (ADR 0018, decisão 13)', () => {
       ],
       crossroads: {
         title: 'A trilha se divide',
+        theme: 'wilds',
         text: 'A trilha se parte em duas diante de um carvalho tombado. À esquerda, a mata fecha; à direita, ouve-se água.',
         decidesInSeconds: 12 * 3600,
         postureLabel: 'Ousada',
@@ -1854,11 +1861,15 @@ describe('a névoa: o que não sai do servidor (QA-18)', () => {
           // A chave de um nó não é texto de interface (a de uma opção é o que a ordem recebe).
           if (key === 'chapel') {
             // Fase B: o id público da Capela coincide com esta chave de nó.
-            // Só a obra pública pode aparecer: uma segunda ocorrência denunciaria vazamento.
+            // Só a obra pública pode aparecer: em `available` e, desde a V6B-T1, na lista do nível
+            // de todo edifício (`constructions.buildings`). Uma terceira ocorrência denunciaria vazamento.
             expect(
               view.constructions.available.filter((entry) => entry.building === 'chapel'),
             ).toHaveLength(1);
-            expect(text.match(/"chapel"/g)).toHaveLength(1);
+            expect(
+              view.constructions.buildings?.filter((entry) => entry.id === 'chapel'),
+            ).toHaveLength(1);
+            expect(text.match(/"chapel"/g)).toHaveLength(2);
           } else {
             expect(text).not.toContain(`"${key}"`);
           }

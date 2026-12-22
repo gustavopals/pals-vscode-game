@@ -5,6 +5,7 @@ import { OfflineBanner } from '../components/Banners';
 import { CouncilCard } from '../components/CouncilCard';
 import { Header } from '../components/Header';
 import { Icon } from '../components/shared';
+import { useFocusAfterAnswer } from '../components/useFocusAfterAnswer';
 import {
   type CouncilLog,
   councilRecord,
@@ -13,6 +14,7 @@ import {
   pendingCards,
   stockLine,
 } from '../ui/council';
+import { storiesOf } from '../ui/memory';
 
 /**
  * A aba do Conselho (GDD §7 e §13.1): as cartas à espera, uma embaixo da outra, cada uma com as
@@ -39,6 +41,9 @@ export function CouncilTab(props: {
   const { view, elapsed, actions } = props;
   const { council } = view;
   const count = council.pending.length;
+  const stories = storiesOf(view);
+  const open = [...stories, ...council.pending].map((card) => card.instanceId);
+  const heading = useFocusAfterAnswer(open, props.answering);
   const record = councilRecord(props.record.lines);
   const empty = record.length === 0 ? councilRecordEmpty(props.record, props.online) : null;
   const openChronicle = (
@@ -56,7 +61,7 @@ export function CouncilTab(props: {
       />
       <div class="council">
         <section aria-labelledby="council-title">
-          <h2 id="council-title">
+          <h2 id="council-title" ref={heading} tabIndex={-1}>
             Conselho do Feudo{count === 0 ? '' : ` · ${pendingCards(count)}`}
           </h2>
           {props.online ? null : (
@@ -65,6 +70,20 @@ export function CouncilTab(props: {
               do último estado conhecido do feudo. Dá para ler; para responder, é preciso a ligação.
             </p>
           )}
+          {/* O estoque ao lado dos custos: ninguém escolhe sem saber o que tem. */}
+          {open.length === 0 ? null : <p class="muted hint">Em estoque: {stockLine(view)}.</p>}
+          {/* As lembranças vêm antes, sem prazo e fora da conta das cartas pendentes. */}
+          {stories.map((story) => (
+            <CouncilCard
+              key={story.instanceId}
+              card={story}
+              elapsed={elapsed}
+              readOnly={!props.online}
+              answering={props.answering.has(story.instanceId)}
+              actions={actions}
+              season={view.calendar.season}
+            />
+          ))}
           {count === 0 ? (
             <p class="council-empty">
               <Icon name="law" />{' '}
@@ -74,8 +93,6 @@ export function CouncilTab(props: {
             </p>
           ) : (
             <>
-              {/* O estoque ao lado dos custos: ninguém escolhe sem saber o que tem. */}
-              <p class="muted hint">Em estoque: {stockLine(view)}.</p>
               {council.pending.map((card) => (
                 <CouncilCard
                   key={card.instanceId}
@@ -84,6 +101,7 @@ export function CouncilTab(props: {
                   readOnly={!props.online}
                   answering={props.answering.has(card.instanceId)}
                   actions={actions}
+                  season={view.calendar.season}
                 />
               ))}
             </>

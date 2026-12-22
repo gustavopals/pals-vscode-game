@@ -176,7 +176,10 @@ describe('grade axial da Fase E', () => {
     };
 
     const events = patrol(state);
-    expect(events.map((event) => event.type)).toEqual(['mapRevealed']);
+    const [q, r] = key.split(',').map(Number);
+    expect(events.map((event) => event.type)).toEqual(
+      hexDistance(q!, r!) <= 3 ? ['mapRevealed', 'featEarned'] : ['mapRevealed'],
+    );
     expect(events).toEqual(patrol(withoutSite));
     expect(state.map.hexes[key]!.fog).toBe('explored');
     expect(deriveViewState(state, 0)).toEqual(deriveViewState(withoutSite, 0));
@@ -547,8 +550,9 @@ describe('revelação da grade', () => {
             expect(after).toBeGreaterThanOrEqual(before[index]!);
             if (after > before[index]!) changed += 1;
           }
-          expect(events).toHaveLength(changed > 0 ? 1 : 0);
-          if (changed > 0) expect(events[0]?.data.count).toBe(changed);
+          const mapEvents = events.filter((event) => event.type === 'mapRevealed');
+          expect(mapEvents).toHaveLength(changed > 0 ? 1 : 0);
+          if (changed > 0) expect(mapEvents[0]?.data.count).toBe(changed);
           expect(state.rng).toEqual(initialRng);
           expect(state.ids).toEqual(initialIds);
         }

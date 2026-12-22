@@ -1209,7 +1209,7 @@ Crônica (`farm`): "No {dia}º dia {daEstacao}, o senhor de {feudo} mandou o rap
 | `ignore` "Não dar importância" | Moral +5 por 2 dias ("o povo prefere não saber") | "O que o povo não sabe, não o assusta." | as três dificuldades |
 
 Crônica (`raise`): "No {dia}º dia {daEstacao}, os corvos do norte pousaram sobre {feudo}, e o senhor mandou erguer mais um andar na torre. Os pedreiros subiram ao amanhecer, e os corvos desceram um a um."
-Crônica (`ask`): "No {dia}º dia {daEstacao}, o senhor de {feudo} mandou chamar o eremita por causa dos corvos. Ele olhou o céu um bom tempo e disse que vinham muitas feras."
+Crônica (`ask`): "No {dia}º dia {daEstacao}, o senhor de {feudo} mandou chamar o eremita por causa dos corvos. Ele olhou o céu um bom tempo e disse que corvo não pousa à toa."
 Crônica (`ignore`): "No {dia}º dia {daEstacao}, o senhor de {feudo} não deu importância aos corvos. O povo agradeceu o sossego e fechou as janelas mais cedo." Prazo vencido: "No {dia}º dia {daEstacao}, sem palavra do senhor, o conselho de {feudo} não deu importância aos corvos. O povo agradeceu o sossego e fechou as janelas mais cedo."
 
 **O motor precisará (Fase E):** o gatilho `scripted.atSeasonStart` (novo); o **Nv3 da Torre de Vigia** (V4E-T1: hoje a Torre vai só ao Nv2); o efeito `startBuilding { building, level, discount }` (novo: inicia a obra pelo caminho de `startConstruction`, com o desconto sobre o custo); e `omen { wave?, clarity }` (novo, V4E-T3: grava o presságio na lista do Exército; sem `wave`, vale a onda que a Horda tem mais definida na versão atual). A `ask` não funciona sem os presságios. **Troca em relação à lista:** a lista tinha duas opções; a `ask` nasce porque, sem a Torre no Nv2, a primeira não pode existir, e a carta ficaria só com o "ignorar".
@@ -1291,7 +1291,7 @@ Estações: 10.1 sem estação (gatilho do Salão), 10.2 e 10.3 no outono (rotei
 | Opção | Texto e efeitos | Hint | Autoaplica |
 |---|---|---|---|
 | `pay` "Pagar a passagem" | Custo 40 de comida. **A Ameaça cai 10** (o acampamento se aquieta por um tempo); nenhuma incursão a mais | "Um saco de pão compra um pouco de sossego, e o sossego não dura." | |
-| `risk` "Mandá-los embora" | Sem custo. **Uma incursão fraca de saqueadores é marcada** para 6 h de jogo depois (a antecedência de `raidLeadMs`) e vira batalha com a Defesa ativa; moral +5 por 2 dias (o povo gosta de quem não paga) | "Mais uma briga pequena, e a tropa treina com ela." | |
+| `risk` "Mandá-los embora" | Sem custo. **Uma incursão fraca de saqueadores é marcada** para 6 h de jogo depois (a antecedência de `raidLeadMs`) e vira batalha com a Defesa ativa; moral +5 por 2 dias (o povo gosta de quem não paga) | "Mais uma briga pequena, e quem comanda aprende com ela." | |
 | `wait` "Deixá-lo esperar na ponte" | Sem efeito | "O cavaleiro espera, e o feudo pensa." | as três dificuldades |
 
 Crônica (`pay`): "No {dia}º dia {daEstacao}, o senhor de {feudo} pagou a passagem aos saqueadores. A carroça de pão atravessou a ponte e voltou vazia."
@@ -1319,7 +1319,7 @@ Crônica (`wait`): "No {dia}º dia {daEstacao}, o senhor de {feudo} deixou a mur
 
 **O motor precisará (Fase E):** a Muralha de Pedra com vida por ala e o reparo (V4E-T1: vida 60, 100, 200, 320, 500 e 800 do Nv1 ao Nv6; reparo com metade da pedra do nível e ouro igual à pedra, 15 min de jogo por 25% da vida de uma ala; ADR 0020), o requisito `wallDamaged` (novo, na carta) e `repairWall { discount }` e `healWall { fraction }` (efeitos novos, que usam a mesma conta do reparo, sem sorteio). **Troca em relação à lista:** a lista tinha duas opções; a `patch` entra para o jogador sem pedra e ouro para o reparo inteiro ter uma saída que não seja esperar.
 
-### 11.3 Conselho de Guerra (`warCouncil`, avulsa) — entra só com a Fase E
+### 11.3 A mesa dos comandantes (`warCouncil`, avulsa) — entra só com a Fase E
 
 | Campo | Valor |
 |---|---|

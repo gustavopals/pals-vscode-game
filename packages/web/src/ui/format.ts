@@ -848,3 +848,25 @@ export function documentTitle(input: StatusBarInput): string {
   const topic = online ? statusTopic(input.view, input.elapsedSeconds).title : null;
   return `${news}${topic ?? name} · ${APP_TITLE}`;
 }
+
+/**
+ * O texto sem caracteres de controle, quebras de linha nem marcas de direção: o que vem de fora
+ * (um link, um nome) e vai para uma linha só. `lineBreaks` os troca por espaço em vez de cortá-los.
+ */
+export function stripControl(value: string, lineBreaks = false): string {
+  return Array.from(value)
+    .map((char) => {
+      const code = char.codePointAt(0) ?? 0;
+      const control =
+        code <= 0x1f ||
+        (code >= 0x7f && code <= 0x9f) ||
+        code === 0x2028 ||
+        code === 0x2029 ||
+        code === 0x200e ||
+        code === 0x200f ||
+        (code >= 0x202a && code <= 0x202e) ||
+        (code >= 0x2066 && code <= 0x2069);
+      return control ? (lineBreaks ? ' ' : '') : char;
+    })
+    .join('');
+}

@@ -1,6 +1,7 @@
 import { vigilTexts, balance, DIFFICULTY_IDS } from '@lotg/content';
 import { describe, expect, it } from 'vitest';
 
+import { crestView } from './crest';
 import { paceLabel, yearInRealTime } from './pace';
 import { createInitialState } from './state';
 import { accept, command, settings } from './test-helpers';
@@ -70,6 +71,7 @@ describe('ViewState.settlement: dificuldade e ritmo da partida', () => {
       difficulty: 'lord',
       difficultyLabel: 'Senhor',
       paceLabel: 'Normal: um ano em 7 dias',
+      crest: crestView(0),
       vigil: {
         hourLocal: 20,
         timezone: 'America/Sao_Paulo',

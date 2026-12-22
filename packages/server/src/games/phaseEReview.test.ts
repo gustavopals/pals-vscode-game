@@ -52,6 +52,8 @@ it('9. o pacote de produção não leva números, memória, ondas ou textos esco
   expect(carried).toContain('UNIT_IDS');
   // A mesma lista fechada da auditoria do app: nem identificadores secretos podem entrar.
   const allowed = [
+    'ART_THEME_IDS',
+    'BLESSING_IDS',
     'BUILDING_IDS',
     'RELIC_IDS',
     'SCENARIO_IDS',
@@ -60,6 +62,7 @@ it('9. o pacote de produção não leva números, memória, ondas ou textos esco
     'DIFFICULTY_IDS',
     'ENEMY_IDS',
     'EVENT_TYPES',
+    'BOND_KINDS',
     'ITEM_SLOT_IDS',
     'MARKET_RESOURCE_IDS',
     'MORALE_BAND_IDS',

@@ -1,5 +1,6 @@
 import type { BattleFactorId, BattleReport } from './battleReport';
 import type {
+  ArtThemeId,
   VowId,
   TerrainId,
   MapSiteId,
@@ -39,6 +40,7 @@ import type {
 } from '@lotg/content';
 
 export type {
+  ArtThemeId,
   UnitId,
   WingId,
   LineId,
@@ -567,11 +569,43 @@ export type MarketState = {
   caravans: Caravan[];
 };
 
+export type BlessingId = 'seed' | 'road' | 'vigil';
 export type Outpost = {
+  name: string | null;
   id: string;
   hex: `${number},${number}`;
   status: 'building' | 'active' | 'damaged';
   readyAtMs: number | null;
+};
+
+/** Dois heróis que já fizeram uma jornada juntos (`bonds.ts`). */
+export type HeroBond = {
+  heroIds: [string, string];
+  /** Expedições completas, juntos; para de contar quando a história nasce. */
+  journeys: number;
+  /** Como a última correu: decide que história nasce. */
+  mood: 'warm' | 'sour';
+  /** `new` conta jornadas; `open` espera o senhor; `apart` foi decidida sem laço e não volta. */
+  status: 'new' | 'open' | 'companions' | 'rivals' | 'apart';
+  /** Os nomes, na ordem de `heroIds`, só em laço formado: quem parte sai da lista de heróis. */
+  names: [string, string] | null;
+};
+
+/** Uma escolha que o Conselho lembra e o ano em que ela aconteceu. */
+export type CouncilMark = {
+  id: string;
+  year: number;
+  /** De quem a lembrança fala, na ordem de `MARK_SOURCES`; do posto, o identificador. */
+  names: string[];
+};
+
+/** Uma carta de história à espera de resposta, com a escolha que ela cita. */
+export type OpenStory = {
+  instanceId: string;
+  storyId: string;
+  markId: string;
+  markYear: number;
+  arrivedAtMs: number;
 };
 
 /**
@@ -583,7 +617,17 @@ export type Outpost = {
  * estados gravados em produção, e eles só chegam aqui por `migrateState`.
  */
 export type GameState = {
-  schemaVersion: 46;
+  schemaVersion: 49;
+  /** O primeiro ano em que cada regra nova vale: 1 na partida nova, o ano seguinte na migrada. */
+  rules: { renown: number; memory: number; bonds: number };
+  /** A Promessa do Ano: intenção do senhor, sem ponto nem castigo. */
+  promise: { year: number; promiseId: string; fulfilledAtMs: number | null } | null;
+  offering: {
+    year: number;
+    blessingId: BlessingId;
+    activeFromMs: number;
+    previousId: BlessingId | null;
+  } | null;
   /** Ano corrente e escolha seguinte, preservada sem perder os efeitos do rescaldo. */
   vows: { year: number; taken: VowId[]; closesAtMs: number; nextTaken: VowId[] | null };
   seed: string;
@@ -750,6 +794,18 @@ export type GameState = {
     pending: PendingCard[];
     /** Marcadores narrativos gravados pelas cartas. Atravessam os anos e nunca saem na visão. */
     flags: Record<string, true>;
+    /**
+     * As escolhas que o Conselho lembra, com o ano, na ordem em que aconteceram e sem repetição:
+     * a mesma escolha, refeita, fica com o primeiro ano. São segredo: a visão só diz que uma opção
+     * será lembrada.
+     */
+    marks: CouncilMark[];
+    /**
+     * As cartas de história (os Ecos): fora das duas vagas da mesa e sem prazo. `told` guarda
+     * toda história que já chegou, e por isso nenhuma volta; `nextAtMs` é o instante mais cedo da
+     * próxima.
+     */
+    stories: { open: OpenStory[]; told: string[]; nextAtMs: number };
     /** As cartas que já chegaram neste ano de jogo: só as recorrentes saem de novo. Zera na virada do ano. */
     seenThisYear: string[];
     /**
@@ -825,6 +881,17 @@ export type GameState = {
       successes: number;
       alerted: boolean;
     };
+    /**
+     * O Senhor da Guerra, só de história. O nome e o brasão saem da fundação e da geração, na
+     * visão. `slainYear` é o ano em que ele caiu; o sucessor assume na virada seguinte.
+     */
+    warlord: {
+      generation: number;
+      sinceYear: number;
+      encounters: number;
+      last: { year: number; result: 'fall' | 'victory' | 'glorious' } | null;
+      slainYear: number | null;
+    };
   };
   /**
    * Os heróis, o soldo deles e as expedições (GDD §9.1 e §9.2; ADR 0017 e 0018). O edifício da
@@ -833,6 +900,8 @@ export type GameState = {
   guild: {
     /** Os heróis, na ordem em que chegaram; nunca mais do que `balance.heroes.rosterCap`. */
     heroes: Hero[];
+    /** A convivência e os laços, na ordem em que as duplas se formaram; um laço por herói. */
+    bonds: HeroBond[];
     /**
      * Os heróis com nome que uma carta prometeu e que ainda não chegaram, em ordem de instante
      * (ADR 0017, decisão 6): `namedHeroId` é o de `namedHeroes`, no conteúdo, e `atMs`, o
@@ -1117,6 +1186,11 @@ export type VowView = { id: VowId; label: string; description: string; legacyBon
 export type VowsView = { offer: VowView[]; taken: VowView[]; closesInSeconds: number };
 
 export type Command =
+  | { commandId: string; type: 'nameOutpost'; payload: { outpostId: string; name: string | null } }
+  | { commandId: string; type: 'makeOffering'; payload: { year: number; blessingId: BlessingId } }
+  | { commandId: string; type: 'answerStory'; payload: { instanceId: string; optionId: string } }
+  | { commandId: string; type: 'makePromise'; payload: { year: number; promiseId: string } }
+  | { commandId: string; type: 'answerBond'; payload: { bondId: string; optionId: string } }
   | { commandId: string; type: 'claimOutpost'; payload: { hex: string } }
   | { commandId: string; type: 'repairOutpost'; payload: { outpostId: string } }
   | { commandId: string; type: 'takeVows'; payload: { vows: string[] } }
@@ -1289,6 +1363,22 @@ export type CommandType = Command['type'];
 export const REJECTION_CODES = [
   'HEX_NOT_EXPLORED',
   'NOT_CLAIMABLE',
+  'INVALID_OUTPOST_NAME',
+  'OUTPOST_MISSING',
+  'SANCTUARY_HIDDEN',
+  'ALTAR_CLOSED',
+  'OFFERING_YEAR',
+  'ALREADY_OFFERED',
+  'OFFERING_LATE',
+  'BLESSING_REPEATED',
+  'VIGIL_ENDED',
+  'INVALID_BLESSING',
+  'STORY_NOT_OPEN',
+  'PROMISE_YEAR',
+  'PROMISE_CLOSED',
+  'ALREADY_PROMISED',
+  'INVALID_PROMISE',
+  'BOND_NOT_OPEN',
   'OUTPOST_LIMIT',
   'OUTPOST_NOT_DAMAGED',
   'VOWS_CLOSED',
@@ -1682,6 +1772,45 @@ export type CouncilOptionView = {
   effectsText: string;
   /** A pista do que pode vir depois. */
   hint: string;
+  /** "O Conselho vai lembrar desta escolha."; a visão não diz como nem quando. */
+  remembered?: string | undefined;
+};
+
+/** Uma história à espera de resposta (os Ecos): sem prazo, fora das vagas do Conselho. */
+export type StoryView = {
+  /** O que `answerStory` recebe. */
+  instanceId: string;
+  title: string;
+  theme: ArtThemeId;
+  /** "Uma lembrança do Ano 1." */
+  origin: string;
+  text: string;
+  options: CouncilOptionView[];
+};
+
+/** Quem conduz a Horda, pela história dos dois; nunca diz o que vem nas ondas. */
+export type WarlordView = {
+  name: string;
+  slain: boolean;
+  crest: CrestView;
+  text: string;
+};
+
+/** A Promessa do Ano: as opções na primavera, ou a que foi feita e como ela vai. */
+export type PromiseView = {
+  year: number;
+  text: string;
+  options: { id: string; label: string; goal: string; title: string }[];
+  made: {
+    id: string;
+    label: string;
+    goal: string;
+    title: string;
+    fulfilled: boolean;
+    progress?: { current: number; total: number } | undefined;
+  } | null;
+  /** Uma linha para a tela Hoje; `null` quando não há nada a pedir. */
+  reminder: string | null;
 };
 
 /** Uma carta do Conselho à espera de resposta. */
@@ -1696,6 +1825,12 @@ export type CouncilCardView = {
   /** A opção que o conselho aplica se o prazo acabar, na dificuldade desta partida. */
   defaultOptionId: string;
   defaultOptionLabel: string;
+  /**
+   * O tema da cena da carta, um dos oito públicos (`ART_THEME_IDS`), escolhido só pelo que o
+   * texto dela já conta: nunca denuncia continuação, efeito escondido nem carta futura. Ausente
+   * em carta que o conteúdo ainda não tema; a tela cai na moldura simples.
+   */
+  theme?: ArtThemeId | undefined;
   /** "Sem resposta até o fim do prazo, o conselho decide sozinho: conservar as reservas." */
   expiryNote: string;
   /**
@@ -1709,6 +1844,8 @@ export type CouncilCardView = {
 
 /** O Conselho do Feudo na visão (GDD §7). Flags e efeitos escondidos nunca saem daqui. */
 export type CouncilView = {
+  /** As histórias à espera; ausente sem nenhuma. */
+  stories?: StoryView[] | undefined;
   /** As cartas à espera, na ordem em que chegaram. */
   pending: CouncilCardView[];
   /**
@@ -1736,8 +1873,20 @@ export type CouncilView = {
  */
 export type PendingDecisionView =
   | SiegeWaveDecisionView
-  | { kind: 'card'; id: string; title: string; expiresInSeconds: number }
-  | { kind: 'crossroads'; id: string; title: string; expiresInSeconds: number };
+  | {
+      kind: 'card';
+      id: string;
+      title: string;
+      expiresInSeconds: number;
+      theme?: ArtThemeId | undefined;
+    }
+  | {
+      kind: 'crossroads';
+      id: string;
+      title: string;
+      expiresInSeconds: number;
+      theme?: ArtThemeId | undefined;
+    };
 
 /**
  * A Torre de Vigia, como o painel da Ameaça a mostra: o que ela faz hoje e o que o próximo nível
@@ -1956,6 +2105,38 @@ export type ItemView = {
   conditionText: string;
 };
 
+/**
+ * O rosto de um herói em peças, com o texto da mesma informação e um `hash` próprio: os mesmos
+ * oito dígitos em qualquer navegador, para cache e para provar que dois retratos são o mesmo.
+ * Os valores são identificadores de `heroLookParts`, e o app desenha o que não conhece com a peça
+ * de reserva. Nenhuma peça é gênero.
+ */
+export type HeroLookView = {
+  skin: string;
+  face: string;
+  hair: string;
+  hairColor: string;
+  brow: string;
+  beard: string;
+  /** "pele morena, rosto quadrado, cabelo castanho trançado, sobrancelha grossa, barba rala." */
+  description: string;
+  /** Oito dígitos hexadecimais, da conta das peças. */
+  hash: string;
+};
+
+/** O nível de um edifício, de qualquer um, esteja construído, no teto ou em obra. */
+export type BuildingLevelView = {
+  id: BuildingId;
+  label: string;
+  /** O nível de pé agora: 0 enquanto não foi construído; na obra, o nível que ela melhora. */
+  level: number;
+  maxLevel: number;
+  /** Há obra em curso neste edifício. */
+  underConstruction: boolean;
+  /** O nível que a obra em curso entrega; `null` sem obra. */
+  targetLevel: number | null;
+};
+
 /** Um herói na visão (GDD §9.1): a ficha, com o poder explicado e o soldo no relógio de quem joga. */
 export type HeroView = {
   /** O identificador que `dismissHero` recebe. */
@@ -1963,6 +2144,17 @@ export type HeroView = {
   name: string;
   /** "Guerreiro". */
   classLabel: string;
+  /** A classe pelo identificador, para a arte escolher as peças sem ler o texto. */
+  classId?: HeroClassId | undefined;
+  /** Os traços pelo identificador, na mesma ordem de `traits`. */
+  traitIds?: HeroTraitId[] | undefined;
+  /**
+   * A aparência fixa do herói, em peças (`look`): calculada na visão a partir do instante da
+   * fundação do feudo e do identificador do herói, sem sorteio nem estado. Não é regra.
+   */
+  look?: HeroLookView | undefined;
+  /** O laço ou a rixa que ele tem com outro herói. */
+  bond?: { kind: 'companions' | 'rivals'; withId: string; label: string; text: string } | undefined;
   level: number;
   /** Experiência acumulada no nível de agora. */
   xp: number;
@@ -2053,6 +2245,8 @@ export type ArrivingHeroView = {
   name: string;
   /** "Arqueiro". */
   classLabel: string;
+  classId?: HeroClassId | undefined;
+  traitIds?: HeroTraitId[] | undefined;
   traits: Array<{ label: string; text: string }>;
   /** Segundos reais até ele chegar; zero quando o prazo já venceu e ele espera lugar. */
   arrivesInSeconds: number;
@@ -2104,6 +2298,8 @@ export type ExpeditionOfferView = {
    * vista, é o poder da ficha.
    */
   heroFit: Array<{ heroId: string; power: number }>;
+  /** O que cada dupla de companheiros soma a mais quando vai junta; ausente sem nenhuma. */
+  pairFit?: Array<{ heroIds: [string, string]; power: number }> | undefined;
   /** A ordem de envio seria recusada agora para qualquer equipe, pelo destino (não pela equipe). */
   locked: boolean;
   lockedReason: string | null;
@@ -2176,6 +2372,8 @@ export type ExpeditionLogView = {
 /** A encruzilhada em que uma expedição espera: as opções, o prazo real e o que a Postura fará. */
 export type CrossroadsView = {
   title: string;
+  /** O tema da cena: o do destino da expedição, que o jogador já conhece pelo nome. */
+  theme?: ArtThemeId | undefined;
   text: string;
   /** Segundos reais até a Postura decidir. */
   decidesInSeconds: number;
@@ -2210,6 +2408,8 @@ export type ExpeditionView = {
   nodeTitle: string;
   /** Segundos reais até o nó de agora terminar; `null` na encruzilhada. */
   nodeEndsInSeconds: number | null;
+  /** Só existe na volta para casa: o que `statusText` diz, para o desenho do mapa. */
+  returning?: true | undefined;
   log: ExpeditionLogView[];
   crossroads: CrossroadsView | null;
 };
@@ -2237,7 +2437,21 @@ export type ExpeditionReportView = {
 /**
  * Os heróis, o soldo deles e as expedições (GDD §9.1 e §9.2).
  */
+/** A história entre dois heróis que espera a palavra do senhor; sem prazo. */
+export type BondMomentView = {
+  /** O que `answerBond` recebe. */
+  bondId: string;
+  heroIds: [string, string];
+  title: string;
+  theme: ArtThemeId;
+  text: string;
+  note: string;
+  options: CouncilOptionView[];
+};
+
 export type GuildView = {
+  /** Ausente sem nenhuma. */
+  bondMoment?: BondMomentView | undefined;
   /**
    * A situação da equipe em uma frase, para o alto da aba Guilda: sem herói, como o primeiro
    * chega; com herói e sem a Guilda dos Aventureiros, o que a abre; com ela, quantas expedições
@@ -2323,6 +2537,8 @@ export type TavernOfferView = {
   name: string;
   /** "Arqueira". */
   classLabel: string;
+  classId?: HeroClassId | undefined;
+  traitIds?: HeroTraitId[] | undefined;
   level: number;
   traits: Array<{ label: string; text: string }>;
   /** O ouro que a contratação cobra agora, já com o desconto de um Carismático no feudo. */
@@ -2876,6 +3092,9 @@ export type MapHexView =
       outpost?:
         | {
             id: string;
+            name?: string | null | undefined;
+            suggestions?: string[] | undefined;
+            nameHint?: string | undefined;
             status: Outpost['status'];
             readyInSeconds: number | null;
             detail?: string | undefined;
@@ -2886,8 +3105,57 @@ export type MapHexView =
       actions: MapActionView[];
     };
 
+/** O Renome do ano até aqui: só fatos que o jogador já conhece (roadmap da v0.6, §5.2). */
+export type YearProgress = {
+  year: number;
+  score: number;
+  breakdown: { label: string; points: number }[];
+  previousScore: number | null;
+  record: number | null;
+  nextFeat: string | null;
+};
+
+/** As peças do brasão do feudo, por identificador, e a descrição por extenso (`crest.ts`). */
+export type CrestView = {
+  partition: string;
+  figure: string;
+  colors: { field: string; second: string; figure: string };
+  description: string;
+};
+
+/** Um Feito que o jogador já pode conhecer. `scoring`: vale pontos no Renome do ano. */
+export type FeatView = {
+  id: string;
+  label: string;
+  description: string;
+  scoring: boolean;
+  scope: 'year' | 'house';
+  earned: boolean;
+  progress?: { current: number; total: number } | undefined;
+};
+
+/** O altar do Santuário: custo, bênçãos e por que alguma está fechada (`offeringOrders.ts`). */
+export type OfferingView = {
+  hex: string;
+  year: number;
+  text: string;
+  cost: ResourceCostView[];
+  reminder: string | null;
+  options: {
+    id: BlessingId;
+    label: string;
+    effect: string;
+    blockedReason: string | null;
+  }[];
+};
+
 /** Tudo que a interface exibe, já calculado. A UI só formata números (GDD §14.5). */
 export type ViewState = {
+  feats?: { catalog: FeatView[]; highlights: string[] } | undefined;
+  offering?: OfferingView | undefined;
+  warlord?: WarlordView | undefined;
+  promise?: PromiseView | undefined;
+  yearProgress?: YearProgress | undefined;
   map: {
     radius: number;
     scenario?: ScenarioId | undefined;
@@ -2905,8 +3173,11 @@ export type ViewState = {
     difficultyLabel: string;
     /** O ritmo da partida, pronto para exibir: "Rápido: um ano em 56 horas" (GDD §4.2). */
     paceLabel: string;
+    /** O brasão, em peças (`crest.ts`); ausente em visões anteriores a ele. */
+    crest?: CrestView | undefined;
     vigil: { hourLocal: number; timezone: string; text: string; warning: string | null };
   };
+  /** Os Feitos do ano, com nome e regra, iguais para todos; ausente em visões anteriores. */
   calendar: {
     year: number;
     /** Anos já encerrados; ausente em visões anteriores à oferta anual. */
@@ -3114,6 +3385,11 @@ export type ViewState = {
     /** As planejadas, na ordem da lista: é a ordem em que as automáticas são tentadas. */
     planned: PlannedUpgradeView[];
     available: UpgradeView[];
+    /**
+     * O nível de **todo** edifício, na ordem do conteúdo, inclusive o que está no teto ou em
+     * obra (que não aparecem em `available`). É de onde a arte do feudo lê o que está de pé.
+     */
+    buildings?: BuildingLevelView[] | undefined;
   };
   recruitment: {
     cost: ResourceCostView[];

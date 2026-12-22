@@ -1,4 +1,12 @@
-import { GameSeedSchema } from '@lotg/protocol';
+import {
+  type CreateGameRequest,
+  DifficultySchema,
+  GameSeedSchema,
+  PaceTimeScaleSchema,
+  ScenarioSchema,
+} from '@lotg/protocol';
+
+import { stripControl } from '../ui/format';
 
 /** As abas da área central. */
 export const ROUTES = [
@@ -92,17 +100,58 @@ export function formatHash(route: Route): string {
   return `#/${PATHS[route]}`;
 }
 
-/** `#/nova?seed=…`: abre a criação de partida com a semente preenchida. */
-export function formatNewGameHash(seed?: string | null): string {
+/** O que o link do resultado do ano leva além da semente: a prova inteira. */
+export type NewGameLinkChoice = {
+  pace?: NonNullable<CreateGameRequest['timeScale']> | null | undefined;
+  difficulty?: string | null | undefined;
+  scenario?: string | null | undefined;
+};
+
+/**
+ * `#/nova?seed=…&pace=3&difficulty=lord&scenario=standard`: abre a criação de partida com tudo
+ * preenchido. Só a semente, como nos links da v0.5, continua valendo.
+ */
+export function formatNewGameHash(seed?: string | null, choice: NewGameLinkChoice = {}): string {
+  const params: string[] = [];
   const trimmed = seed?.trim();
-  return trimmed ? `#/nova?seed=${encodeURIComponent(trimmed)}` : '#/nova';
+  if (trimmed) {
+    params.push(`seed=${encodeURIComponent(trimmed)}`);
+  }
+  if (choice.pace !== undefined && choice.pace !== null) {
+    params.push(`pace=${choice.pace}`);
+  }
+  if (choice.difficulty !== undefined && choice.difficulty !== null) {
+    params.push(`difficulty=${encodeURIComponent(choice.difficulty)}`);
+  }
+  if (choice.scenario !== undefined && choice.scenario !== null) {
+    params.push(`scenario=${encodeURIComponent(choice.scenario)}`);
+  }
+  return params.length === 0 ? '#/nova' : `#/nova?${params.join('&')}`;
 }
 
-export type ParsedHash = { kind: 'route'; route: Route } | { kind: 'newGame'; seed: string | null };
+export type ParsedHash =
+  | { kind: 'route'; route: Route }
+  | {
+      kind: 'newGame';
+      /** A semente do link; `null` sem ela ou se for inválida. */
+      seed: string | null;
+      pace: number | null;
+      difficulty: NonNullable<CreateGameRequest['difficulty']> | null;
+      scenario: NonNullable<CreateGameRequest['scenario']> | null;
+      /** O que o link trouxe e o app ignorou, em frases para o jogador ler. */
+      warnings: string[];
+    };
+
+/** O pedaço de um valor do link que cabe numa frase: sem controle, até 24 caracteres. */
+function quoted(value: string): string {
+  const clean = stripControl(value);
+  return `“${clean.length > 24 ? `${clean.slice(0, 24)}…` : clean}”`;
+}
 
 /**
  * Lê o endereço da barra (`#/feudo`, `#/nova?seed=…`). Devolve `null` para caminhos
- * desconhecidos. A semente de `#/nova` é validada contra o protocolo: vazia ou inválida vira `null`.
+ * desconhecidos. Em `#/nova` cada parâmetro é validado contra o protocolo: o inválido ou
+ * desconhecido é ignorado e vira um aviso, nunca um erro. Vale a primeira ocorrência de cada um.
  */
 export function parseHashTarget(hash: string): ParsedHash | null {
   const raw = hash.replace(/^#\/?/, '');
@@ -110,9 +159,68 @@ export function parseHashTarget(hash: string): ParsedHash | null {
   const path = (queryIndex === -1 ? raw : raw.slice(0, queryIndex)).replace(/\/+$/, '');
   if (path === 'nova') {
     const query = queryIndex === -1 ? '' : raw.slice(queryIndex + 1);
-    const seedParam = new URLSearchParams(query).get('seed');
-    const parsed = seedParam === null ? null : GameSeedSchema.safeParse(seedParam);
-    return { kind: 'newGame', seed: parsed?.success ? parsed.data : null };
+    const params = new URLSearchParams(query);
+    const warnings: string[] = [];
+    const first = (name: string) => params.get(name);
+
+    const seedParam = first('seed');
+    let seed: string | null = null;
+    if (seedParam !== null && seedParam.trim() !== '') {
+      const parsed = GameSeedSchema.safeParse(seedParam);
+      seed = parsed.success ? parsed.data : null;
+      if (!parsed.success) {
+        warnings.push('A semente do link é inválida e foi ignorada.');
+      }
+    }
+
+    const paceParam = first('pace');
+    let pace: number | null = null;
+    if (paceParam !== null) {
+      const parsed = PaceTimeScaleSchema.safeParse(
+        /^\d+(\.\d+)?$/.test(paceParam) ? Number(paceParam) : Number.NaN,
+      );
+      if (parsed.success && Number.isFinite(parsed.data)) {
+        pace = parsed.data;
+      } else {
+        warnings.push(`O link trouxe um ritmo inválido (${quoted(paceParam)}); ele foi ignorado.`);
+      }
+    }
+
+    const difficultyParam = first('difficulty');
+    let difficulty: NonNullable<CreateGameRequest['difficulty']> | null = null;
+    if (difficultyParam !== null) {
+      const parsed = DifficultySchema.safeParse(difficultyParam);
+      if (parsed.success) {
+        difficulty = parsed.data;
+      } else {
+        warnings.push(
+          `O link trouxe uma dificuldade desconhecida (${quoted(difficultyParam)}); ela foi ignorada.`,
+        );
+      }
+    }
+
+    const scenarioParam = first('scenario');
+    let scenario: NonNullable<CreateGameRequest['scenario']> | null = null;
+    if (scenarioParam !== null) {
+      const parsed = ScenarioSchema.safeParse(scenarioParam);
+      if (parsed.success) {
+        scenario = parsed.data;
+      } else {
+        warnings.push(
+          `O link trouxe um cenário desconhecido (${quoted(scenarioParam)}); ele foi ignorado.`,
+        );
+      }
+    }
+
+    const known = new Set(['seed', 'pace', 'difficulty', 'scenario']);
+    const unknown = [...new Set(params.keys())].filter((name) => !known.has(name));
+    for (const name of unknown.slice(0, 3)) {
+      warnings.push(`O link trouxe um parâmetro desconhecido (${quoted(name)}); ele foi ignorado.`);
+    }
+    if (unknown.length > 3) {
+      warnings.push('O link trouxe outros parâmetros desconhecidos; eles foram ignorados.');
+    }
+    return { kind: 'newGame', seed, pace, difficulty, scenario, warnings };
   }
   if (queryIndex !== -1) {
     return null;

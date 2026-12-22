@@ -71,6 +71,7 @@ describe('Ranking e Crônicas da Temporada (V5G-T2)', () => {
     const firstJoin = await join(first.token, 'Vigia do Norte');
     // Mais um Feito em cada partida. O motor registra o Feito e a pontuação no fecho real.
     await rewriteState(server, firstJoin.game.id, (state) => {
+      for (const hex of Object.values(state.map.hexes)) hex.fog = 'explored';
       state.stats['chronicle:heroesRescued'] = 1;
     });
     clock.set(new Date(Date.parse(MONDAY) + 1_000).toISOString());
@@ -125,6 +126,15 @@ describe('Ranking e Crônicas da Temporada (V5G-T2)', () => {
     );
     const ended = YearEndedDataSchema.parse(rows[0]?.data);
     expect(ended.feats).toContain('rescue');
+    expect(ended.feats).not.toContain('cartographer');
+    expect(
+      (
+        await server.pool.query(
+          "select seq from game_events where game_id = $1 and kind = 'featEarned' and payload -> 'data' ->> 'id' = 'cartographer'",
+          [firstJoin.game.id],
+        )
+      ).rows,
+    ).toHaveLength(1);
     const after = await call<LeaderboardResponse>(server, 'GET', path, { token: first.token });
     expect(after.status).toBe(200);
     expect(after.headers['cache-control']).toBe('private, no-store');
@@ -134,6 +144,18 @@ describe('Ranking e Crônicas da Temporada (V5G-T2)', () => {
       published: true,
       me: { position: 1, listed: true },
     });
+    // O bloco privado do próprio jogador vem do `yearEnded` gravado: nomes, nunca identificadores.
+    expect(board.me.yearResult).toEqual({
+      year: 1,
+      settlementName: 'Vigia do Norte',
+      score: ended.score,
+      siegeOutcome: ended.siegeResult,
+      siegeOutcomeText: expect.any(String) as string,
+      feats: expect.arrayContaining(['Resgate']) as string[],
+      vows: [],
+      scenario: 'standard',
+    });
+    expect(board.me.yearResult?.feats).toHaveLength(ended.feats.split(',').length);
     const result = {
       score: ended.score,
       siegeOutcome: ended.siegeResult,
@@ -165,6 +187,12 @@ describe('Ranking e Crônicas da Temporada (V5G-T2)', () => {
     expect(
       (await call<LeaderboardResponse>(server, 'GET', path, { token: unfinished.token })).body.me,
     ).toEqual({ position: null, listed: true });
+    // O bloco é só de quem fechou o Ano 1 na Temporada.
+    await renew(server, lower);
+    expect(
+      (await call<LeaderboardResponse>(server, 'GET', path, { token: lower.token })).body.me
+        .yearResult,
+    ).toMatchObject({ settlementName: 'Vigia das Colinas', year: 1 });
   });
 
   it('autoriza só participantes, lê o mesmo Markdown anual e aplica a saída na hora', async () => {
@@ -198,7 +226,10 @@ describe('Ranking e Crônicas da Temporada (V5G-T2)', () => {
       settlementName: 'Vigia do Leste',
       position: ownPosition,
       markdown: ownExport.body,
+      portraits: expect.any(Array),
     });
+    // Os quadros do vizinho dizem níveis e estado, sem nome de posto nem de gente (E-11).
+    expect(allowed.body.portraits).toHaveLength(4);
     expect(allowed.body.markdown).toContain('Crônica do Ano 1');
     expect(allowed.body.markdown).not.toContain('Crônica do Ano 2');
     expect(allowed.body.markdown).not.toContain('<!-- expedition-');
@@ -220,7 +251,14 @@ describe('Ranking e Crônicas da Temporada (V5G-T2)', () => {
     const ownOptOut = await call<LeaderboardResponse>(server, 'GET', boardPath, {
       token: owner.token,
     });
-    expect(ownOptOut.body.me).toEqual({ position: ownPosition, listed: false });
+    // Quem saiu da lista continua com o próprio resultado, e só ele.
+    expect(board.body.me.yearResult).toMatchObject({ settlementName: 'Vigia do Leste', year: 1 });
+    expect(outsiderBoard.body.me.yearResult).toBeUndefined();
+    expect(ownOptOut.body.me).toEqual({
+      position: ownPosition,
+      listed: false,
+      yearResult: board.body.me.yearResult,
+    });
     const remaining = board.body.entries.filter((entry) => !entry.mine);
     expect(ownOptOut.body.entries).toEqual(remaining);
     const hidden = await call<ApiError>(server, 'GET', ownPath, { token: member.token });
@@ -263,11 +301,13 @@ describe('Ranking e Crônicas da Temporada (V5G-T2)', () => {
     expect(
       board.body.entries.map(({ position, settlementName }) => [position, settlementName]),
     ).toEqual([[1, 'Vigia da Ana']]);
-    expect(board.body.me).toEqual({ position: 1, listed: true });
+    expect(board.body.me).toMatchObject({ position: 1, listed: true });
+    expect(board.body.me.yearResult?.settlementName).toBe('Vigia da Ana');
 
     const botBoard = await call<LeaderboardResponse>(server, 'GET', path, { token: bot.token });
     expect(botBoard.status).toBe(200);
     expect(botBoard.body.me).toEqual({ position: null, listed: true });
+    expect(botBoard.body.me.yearResult).toBeUndefined();
     expect(botBoard.body.entries).toHaveLength(1);
     expect(botBoard.body.entries[0]).toMatchObject({ position: 1, mine: false });
 

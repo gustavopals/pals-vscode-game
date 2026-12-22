@@ -1,8 +1,15 @@
+import { blessedWage } from './offerings';
 import { crownGoldFactor } from './relics';
 import { relics } from '@lotg/content';
 import { healingDurationMs } from './chapel';
 import {
   balance,
+  storyTexts,
+  councilCardThemes,
+  councilEffectTexts as texts,
+  items,
+  omenTexts,
+  type ArtThemeId,
   type CouncilOption,
   type CouncilEffect,
   expeditionModels,
@@ -10,7 +17,11 @@ import {
   RESOURCE_IDS,
 } from '@lotg/content';
 
+import { markOf, type Memory, MEMORY } from './choiceMarks';
 import { councilHeroWords } from './councilHeroes';
+import { inventoryHasRoom } from './equipment';
+import { ofBuilding } from './construction';
+import { readyMilitiaCount } from './siegeOrders';
 import { councilOptionCost } from './councilWar';
 import { DAY_MS, isYearBoundary } from './clock';
 import { costView } from './costView';
@@ -60,6 +71,9 @@ import { MILLI, positiveEntries, realSecondsCeil, SECOND_MS } from './units';
 
 const { council: rules } = balance;
 
+/** O tema da cena, quando o conteúdo tem um: sem ele a chave nem aparece na visão. */
+const themeOf = (theme: ArtThemeId | undefined) => (theme === undefined ? {} : { theme });
+
 const resourceName = (resource: ResourceId) => balance.resources[resource].label.toLowerCase();
 const signed = (amount: number) =>
   amount > 0 ? `+${thousands(amount)}` : `−${thousands(-amount)}`;
@@ -85,7 +99,12 @@ function gainText(state: GameState, resource: ResourceId, amount: number): strin
  * quando (em dias de jogo e no tempo real do ritmo) e o que ele passa a custar, por hora real.
  * A promessa de um herói não é segredo, e o soldo é o preço que a opção sem custo tem.
  */
-function heroText(namedHeroId: string, afterDays: number | undefined, timeScale: number): string {
+function heroText(
+  state: GameState,
+  namedHeroId: string,
+  afterDays: number | undefined,
+  timeScale: number,
+): string {
   const named = namedHeroOf(namedHeroId);
   if (named === null) {
     return '';
@@ -98,9 +117,19 @@ function heroText(namedHeroId: string, afterDays: number | undefined, timeScale:
       : `chega em ${plural(afterDays, 'dia', 'dias')} de jogo (${durationText(
           realSecondsCeil(afterDays * DAY_MS, timeScale),
         )})`;
-  const wage = `${decimal(wagePerHourAt(named.level) * timeScale)} ${resourceName('gold')}/h`;
+  const wage = `${decimal(
+    (blessedWage(
+      state,
+      wagePerHourAt(named.level) * 1000,
+      state.lastProcessedAt + (afterDays ?? 0) * DAY_MS,
+    ) *
+      timeScale) /
+      1000,
+  )} ${resourceName('gold')}/h`;
   return `${who}, ${when}, com soldo de ${wage}`;
 }
+
+const ratioPercent = ({ num, den }: { num: number; den: number }) => decimal((num * 100) / den);
 
 /**
  * O custo e a consequência conhecida de uma opção, em uma frase: "−40 madeira; +5 de moral por
@@ -117,8 +146,79 @@ function effectsText(
   const parts = positiveEntries(councilOptionCost(state, option)).map(
     ([resource, amount]) => `−${thousands(amount)} ${resourceName(resource)}`,
   );
+  if (option.weaponsCost) {
+    parts.push(fillText(texts.weaponsCost, { armas: plural(option.weaponsCost, 'arma', 'armas') }));
+  }
   for (const effect of option.effects) {
-    if (effect.type === 'tavernExtraOffer') {
+    if (effect.type === 'smithySpeed' || effect.type === 'smithyBatch') {
+      const duration = {
+        dias: plural(effect.durationDays, 'dia', 'dias'),
+        prazo: durationText(realSecondsCeil(effect.durationDays * DAY_MS, timeScale)),
+      };
+      if (effect.type === 'smithySpeed') {
+        const { num, den } = effect.factor;
+        parts.push(
+          fillText(texts.smithySpeed, { ...duration, pct: decimal(((num - den) * 100) / den) }),
+        );
+      } else {
+        parts.push(
+          fillText(texts.smithyBatch, {
+            ...duration,
+            armas: plural(effect.extra, 'arma', 'armas'),
+          }),
+        );
+      }
+    } else if (effect.type === 'addItem') {
+      const item = items[effect.itemId];
+      parts.push(
+        fillText(inventoryHasRoom(state) ? texts.addItem : texts.fullInventory, {
+          quantidade: 1,
+          item: item.label,
+          ouro: thousands(item.value),
+        }),
+      );
+    } else if (effect.type === 'trainBoost') {
+      const { num, den } = effect.factor;
+      parts.push(
+        num * 2 === den
+          ? texts.trainHalf
+          : fillText(texts.trainBoost, { pct: decimal(((den - num) * 100) / den) }),
+      );
+    } else if (effect.type === 'startBuilding') {
+      parts.push(
+        fillText(texts.startBuilding, {
+          edificio: ofBuilding(effect.building),
+          nivel: effect.level,
+          pct: ratioPercent(effect.discount),
+        }),
+      );
+    } else if (effect.type === 'omen') {
+      parts.push(fillText(texts.omen[effect.clarity], { onda: omenTexts.waves[effect.wave ?? 1] }));
+    } else if (effect.type === 'threat') {
+      parts.push(fillText(texts.threat, { delta: signed(effect.delta) }));
+    } else if (effect.type === 'scheduleRaid') {
+      parts.push(texts.scheduleRaid);
+    } else if (effect.type === 'repairWall') {
+      parts.push(fillText(texts.repairWall, { pct: ratioPercent(effect.discount) }));
+    } else if (effect.type === 'healWall') {
+      parts.push(fillText(texts.healWall, { pct: ratioPercent(effect.fraction) }));
+    } else if (effect.type === 'revealRaid') {
+      parts.push(texts.revealRaid);
+    } else if (effect.type === 'repairDiscount') {
+      const { num, den } = balance.siege.aftermathRepairFactor;
+      parts.push(
+        fillText(texts.repairDiscount, {
+          pct: decimal(Math.min(100, ((den - num) * 100) / den + effect.points)),
+        }),
+      );
+    } else if (effect.type === 'militiaReady') {
+      const n = readyMilitiaCount(state);
+      parts.push(
+        n === 0
+          ? texts.militiaReadyNone
+          : fillText(n === 1 ? texts.militiaReadyOne : texts.militiaReady, { n }),
+      );
+    } else if (effect.type === 'tavernExtraOffer') {
       parts.push(
         'um candidato a mais na próxima rotação da Taverna; o limite de contratação não muda',
       );
@@ -162,7 +262,7 @@ function effectsText(
       const describe = (effects: readonly CouncilEffect[]) =>
         effects.length === 0
           ? 'nenhum efeito'
-          : effectsText(state, { ...option, cost: {}, effects }, timeScale, heroes);
+          : effectsText(state, { ...option, cost: {}, weaponsCost: 0, effects }, timeScale, heroes);
       parts.push(
         `Na próxima virada de dia: ${chance.num} em ${chance.den} de ${describe(effect.onHit.effects)}; caso contrário, ${describe(effect.onMiss.effects)}`,
       );
@@ -200,8 +300,14 @@ function effectsText(
             : `revela à Guilda ${label ?? target}`,
         );
       }
+    } else if (effect.type === 'addWeapons') {
+      parts.push(`+${plural(effect.amount, 'arma', 'armas')}`);
     } else if (effect.type === 'addSoldiers') {
-      parts.push(`+${troopText(effect.unit, effect.amount)} no Quartel, já treinado`);
+      parts.push(
+        fillText(effect.amount === 1 ? texts.addSoldiers : texts.addSoldiersPlural, {
+          tropa: troopText(effect.unit, effect.amount),
+        }),
+      );
     } else if (effect.type === 'addMaster') {
       const flags = state.council.flags;
       if (
@@ -213,7 +319,7 @@ function effectsText(
         );
       }
     } else if (effect.type === 'addHero') {
-      const text = heroText(effect.heroId, effect.afterDays, timeScale);
+      const text = heroText(state, effect.heroId, effect.afterDays, timeScale);
       if (text !== '') {
         parts.push(text);
       }
@@ -222,13 +328,15 @@ function effectsText(
   return parts.length === 0 ? 'Sem custo e sem efeito imediato.' : parts.join('; ');
 }
 
-function optionView(
+export function optionView(
   state: GameState,
   option: CouncilOption,
   timeScale: number,
   heroes?: readonly CouncilHero[],
   cardId?: string,
+  memory: Memory = MEMORY,
 ): CouncilOptionView {
+  const mark = cardId === undefined ? null : markOf(cardId, option.id, memory);
   const cost = costView(state, councilOptionCost(state, option));
   const lock = optionLock(state, option);
   return {
@@ -240,6 +348,8 @@ function optionView(
     lockedReason: lock === null ? null : `${sentenceCase(lock)}.`,
     effectsText: effectsText(state, option, timeScale, heroes, cardId),
     hint: option.hint,
+    // Só o conteúdo decide o aviso: se ele sumisse depois da primeira vez, diria o que está marcado.
+    ...(mark === null ? {} : { remembered: storyTexts.remembered }),
   };
 }
 
@@ -303,6 +413,7 @@ export function councilView(
       expiresInSeconds: until(entry.expiresAtMs),
       defaultOptionId: fallback.id,
       defaultOptionLabel: fallback.label,
+      ...themeOf(councilCardThemes[card.id]),
       expiryNote: `Sem resposta até o fim do prazo, o conselho decide sozinho: ${lowerFirst(fallback.label)}.`,
       followsFrom: followsFrom(entry, catalog),
       options: card.options
@@ -344,6 +455,7 @@ export function councilView(
         id: card.instanceId,
         title: card.title,
         expiresInSeconds: card.expiresInSeconds,
+        ...(card.theme === undefined ? {} : { theme: card.theme }),
       }))
       .sort((a, b) => a.expiresInSeconds - b.expiresInSeconds),
   };

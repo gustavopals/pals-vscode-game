@@ -412,6 +412,14 @@ describe('uma partida gravada antes da Ameaça (estado na versão 8)', () => {
       omens: [],
       // Segunda junção, estado 38: a migração não inventa tentativas de sabotagem.
       sabotages: { attempts: 0, successes: 0, alerted: false },
+      // Estado 48: o rival só entra na história no ano seguinte ao da migração.
+      warlord: {
+        generation: 1,
+        sinceYear: row.state.clock.year + 1,
+        encounters: 0,
+        last: null,
+        slainYear: null,
+      },
     });
     expect(row.state.settlement.buildings.watchtower).toBe(0);
     expect(row.state.migratedAtMs).toBe(before.lastProcessedAt);

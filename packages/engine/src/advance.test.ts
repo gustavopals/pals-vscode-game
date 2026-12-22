@@ -53,6 +53,7 @@ describe('advanceTo', () => {
     // Ninguém cuidou do feudo: depois do amanhecer vem a moral, e a fome de 12 h leva um aldeão.
     // A virada do 25º dia é também uma audiência do Conselho, e o sorteio vem depois da moral.
     expect(atBoundary.map((event) => event.type)).toEqual([
+      'seasonPortrait',
       'seasonChanged',
       'dayStarted',
       'villagerDeserted',
@@ -61,8 +62,9 @@ describe('advanceTo', () => {
       'battleFought',
       'raidSuffered',
     ]);
-    expect(atBoundary[0]).toMatchObject({ data: { season: 'summer' } });
-    expect(atBoundary[0]?.text).toBe('Chega o Verão a Pedra Alta.');
+    // O retrato da estação que fecha vem antes da virada (V6D).
+    expect(atBoundary[1]).toMatchObject({ data: { season: 'summer' } });
+    expect(atBoundary[1]?.text).toBe('Chega o Verão a Pedra Alta.');
     expect(eventsOfType(events, 'seasonChanged')).toHaveLength(1);
   });
 
@@ -75,14 +77,16 @@ describe('advanceTo', () => {
     const turn = atBoundary.filter((event) => event.type !== 'villagerRecovered');
     // O fecho anual é explícito desde a V4G-T3, antes do início do ano novo e dos tiles restaurados.
     // O cenário sem cuidado perde o cerco e abre a Reconstrução nesta primavera (V4G-T2).
-    expect(turn.map((event) => event.type).slice(0, 5)).toEqual([
+    // O retrato da estação que fecha (o inverno) vem antes do fecho do ano (V6D).
+    expect(turn.map((event) => event.type).slice(0, 6)).toEqual([
+      'seasonPortrait',
       'yearEnded',
       'yearStarted',
       'reconstructionStarted',
       'seasonChanged',
       'dayStarted',
     ]);
-    expect(turn[1]?.text).toBe('Começa o ano 2 da Casa de Pedra Alta.');
+    expect(turn[2]?.text).toBe('Começa o ano 2 da Casa de Pedra Alta.');
     expect(eventsOfType(events, 'dayStarted')).toHaveLength(84);
     expect(eventsOfType(events, 'seasonChanged')).toHaveLength(4);
   });
@@ -207,6 +211,7 @@ describe('advanceTo', () => {
     expect(events.map((event) => event.type)).toEqual([
       'constructionFinished',
       'recruitmentFinished',
+      'seasonPortrait',
       'yearEnded',
       'yearStarted',
       'seasonChanged',

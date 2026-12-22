@@ -11,5 +11,7 @@ __golden__/
 # Retratos de estado gravados pelo motor de cada versão: congelados, nunca reformatados.
 __fixtures__/
 .vitest/
+# Maquete visual da v0.6: referência de estilo gerada, não é código do app.
+docs/planejamento-v0.6/maquete/
 # Árvores de trabalho de agentes de código: não são do repositório.
 .claude/worktrees/

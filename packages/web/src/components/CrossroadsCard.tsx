@@ -1,3 +1,6 @@
+import { CardCorners, CardScene, CardSeal } from '../art/CardScene';
+import { WithoutArt } from '../art/Portrait';
+import type { PanoramaSeason } from '../art/panorama/types';
 import {
   type Crossroads,
   type CrossroadsOption,
@@ -86,6 +89,8 @@ export function CrossroadsCard(props: {
   /** A escolha desta encruzilhada está a caminho do servidor. */
   choosing: boolean;
   actions: Actions;
+  /** A estação do feudo, que a cena acompanha. */
+  season?: PanoramaSeason;
 }) {
   const { expedition, elapsed } = props;
   const { crossroads } = expedition;
@@ -103,22 +108,33 @@ export function CrossroadsCard(props: {
       aria-labelledby={title}
       aria-busy={props.choosing}
     >
-      <p class="card-kicker">
-        <span>
-          <Icon name={CROSSROADS_ICON} /> Encruzilhada · {expedition.label}
-        </span>
-        <span class={soon || overdue ? 'card-deadline warning' : 'card-deadline'}>
-          <Icon name={soon || overdue ? 'warning' : 'watch'} />{' '}
-          {capitalize(crossroadsDeadline(crossroads, elapsed))}
-        </span>
-      </p>
-      <h3 id={title} class="card-title" tabIndex={-1}>
-        {crossroads.title}
-      </h3>
-      <p class="card-follows muted">
-        <Icon name="person" /> {teamLine(expedition.teamNames)} · Postura {expedition.postureLabel}
-      </p>
-      <p class="card-text">{crossroads.text}</p>
+      <CardCorners />
+      <div class="card-lead">
+        <CardScene theme={crossroads.theme} season={props.season} small />
+        <div class="card-words">
+          <p class="card-kicker">
+            <CardSeal />
+            <span>
+              <WithoutArt>
+                <Icon name={CROSSROADS_ICON} />{' '}
+              </WithoutArt>
+              Encruzilhada · {expedition.label}
+            </span>
+            <span class={soon || overdue ? 'card-deadline warning' : 'card-deadline'}>
+              <Icon name={soon || overdue ? 'warning' : 'watch'} />{' '}
+              {capitalize(crossroadsDeadline(crossroads, elapsed))}
+            </span>
+          </p>
+          <h3 id={title} class="card-title" tabIndex={-1}>
+            {crossroads.title}
+          </h3>
+          <p class="card-follows muted">
+            <Icon name="person" /> {teamLine(expedition.teamNames)} · Postura{' '}
+            {expedition.postureLabel}
+          </p>
+          <p class="card-text">{crossroads.text}</p>
+        </div>
+      </div>
       <ul class="card-options" aria-label={`Caminhos de ${crossroads.title}`}>
         {crossroads.options.map((option) => (
           <Path

@@ -12,6 +12,7 @@ import {
   accept,
   apply,
   AUTUMN,
+  YEAR,
   command,
   dealt,
   gameWith,
@@ -260,7 +261,47 @@ describe('catálogo de recusas', () => {
   const militiaActive = readySiege();
   militiaActive.settlement.militia = { count: 1, untilMs: militiaActive.siege!.atMs };
 
+  const altar = gameWith((s) => {
+    s.map.hexes['0,4']!.fog = 'sighted';
+    s.settlement.resources.food = 100_000;
+    s.settlement.resources.gold = 100_000;
+  });
+  const gift = command('makeOffering', { year: 1, blessingId: 'seed' });
+  const promise = command('makePromise', { year: 1, promiseId: 'warmHearths' });
+  const bought = accept(altar, gift).state;
+  const late = advanceTo(altar, YEAR - DAY).state;
+  const ended = readySiege();
+  ended.map.hexes['0,4']!.fog = 'explored';
+  ended.siege!.result = 'fall';
   const scenarios: Record<(typeof REJECTION_CODES)[number], [typeof rich, Command]> = {
+    INVALID_OUTPOST_NAME: [
+      accept(outpostYard(), command('claimOutpost', { hex: '1,0' })).state,
+      command('nameOutpost', { outpostId: 'outpost-1', name: '*' }),
+    ],
+    OUTPOST_MISSING: [altar, command('nameOutpost', { outpostId: 'outpost-1', name: null })],
+    SANCTUARY_HIDDEN: [newGame(), gift],
+    ALTAR_CLOSED: [{ ...altar, rules: { renown: 2, memory: 1, bonds: 1 } }, gift],
+    OFFERING_YEAR: [late, command('makeOffering', { year: 2, blessingId: 'seed' })],
+    ALREADY_OFFERED: [bought, gift],
+    OFFERING_LATE: [late, gift],
+    BLESSING_REPEATED: [
+      advanceTo(bought, YEAR).state,
+      command('makeOffering', { year: 2, blessingId: 'seed' }),
+    ],
+    VIGIL_ENDED: [ended, command('makeOffering', { year: 1, blessingId: 'vigil' })],
+    INVALID_BLESSING: [altar, command('makeOffering', { year: 1, blessingId: 'bad' as 'seed' })],
+    STORY_NOT_OPEN: [
+      newGame(),
+      command('answerStory', { instanceId: 'story-1', optionId: 'give' }),
+    ],
+    PROMISE_YEAR: [newGame(), command('makePromise', { year: 2, promiseId: 'warmHearths' })],
+    PROMISE_CLOSED: [late, promise],
+    ALREADY_PROMISED: [accept(newGame(), promise).state, promise],
+    BOND_NOT_OPEN: [
+      newGame(),
+      command('answerBond', { bondId: 'hero-1+hero-2', optionId: 'toast' }),
+    ],
+    INVALID_PROMISE: [newGame(), command('makePromise', { year: 1, promiseId: 'nada' })],
     HEX_NOT_EXPLORED: [newGame(), command('claimOutpost', { hex: '0,1' })],
     NOT_CLAIMABLE: [outpostYard(), command('claimOutpost', { hex: '3,-2' })],
     OUTPOST_LIMIT: [

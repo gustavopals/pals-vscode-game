@@ -1419,4 +1419,70 @@ describe('Workbench', () => {
       expect(markup).not.toMatch(/Visual Studio Code|VS ?Code/i);
     }
   });
+
+  it('o lembrete da oferenda em Hoje não gera alarme, respeita modo discreto e não aparece junto da janela de Votos', async () => {
+    const offeringView: ViewState = {
+      ...goldenView,
+      offering: {
+        hex: '0,4',
+        year: 1,
+        text: 'Uma oferenda por ano.',
+        cost: [
+          { resource: 'food', label: 'Comida', amount: 50, missing: 0 },
+          { resource: 'gold', label: 'Ouro', amount: 25, missing: 0 },
+        ],
+        reminder: 'O Santuário aceita uma oferenda neste ano.',
+        options: [
+          {
+            id: 'seed',
+            label: 'Bênção da Semente',
+            effect: 'A Fazenda produz 10% mais comida.',
+            blockedReason: null,
+          },
+        ],
+      },
+    };
+    const made = makeController({ signedIn: true });
+    controllers.push(made.controller);
+    made.api.state.view = offeringView;
+    await made.controller.start();
+    await settle(made.controller);
+    made.controller.navigate('today');
+
+    const markup = render(made.controller);
+    // Sem badge nem alarme na barra de status nem na árvore (o lembrete entra só em Hoje após montar).
+    expect(markup).not.toContain('activity-badge');
+    expect(markup).not.toContain('status-warning');
+    expect(made.controller.claimOfferingReminder(1)).toBe(true);
+    expect(made.controller.claimOfferingReminder(1)).toBe(false);
+
+    // No modo discreto, permanece sem ruído na barra lateral e barra de status.
+    await made.controller.setPreferences({ discreetMode: true });
+    const discreet = render(made.controller);
+    expect(discreet).not.toContain('activity-badge');
+    expect(discreet).not.toContain('status-warning');
+
+    // Com a janela de Votos aberta, nunca exibe o lembrete da oferenda junto.
+    const withVows = makeController({ signedIn: true });
+    controllers.push(withVows.controller);
+    withVows.api.state.view = {
+      ...offeringView,
+      vows: {
+        offer: [
+          {
+            id: 'scarceFood',
+            label: 'Comida escassa',
+            description: 'A produção de comida cai 20%.',
+            legacyBonusPercent: 20,
+          },
+        ],
+        taken: [],
+        closesInSeconds: 3600,
+      },
+    };
+    await withVows.controller.start();
+    await settle(withVows.controller);
+    withVows.controller.navigate('today');
+    expect(panel(render(withVows.controller))).not.toContain('data-testid="offering-reminder"');
+  });
 });

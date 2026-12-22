@@ -91,6 +91,7 @@ const tab = (view: ViewState, online = true) =>
       online={online}
       retryInSeconds={online ? null : 30}
       busy={NONE}
+      answering={NONE}
       actions={actions}
     />,
   );
@@ -127,7 +128,7 @@ describe('painel dos heróis (GDD §9.1 e §13.1)', () => {
     const markup = heroes(initialView);
     // O painel vazio chama-se "Heróis", e quem diz que não há nenhum é a frase do servidor,
     // logo abaixo: "Heróis · nenhum herói" dizia a mesma coisa duas vezes (decisão Q2).
-    expect(markup).toContain('<h2 id="heroes-title">Heróis</h2>');
+    expect(markup).toContain('<h2 id="heroes-title" tabindex="-1">Heróis</h2>');
     expect(text(markup)).not.toContain('nenhum herói');
     expect(markup).toContain(initialView.guild.text);
     expect(markup).toContain('guild-empty');
@@ -212,7 +213,7 @@ describe('painel dos heróis (GDD §9.1 e §13.1)', () => {
   });
 
   it('o herói prometido por uma carta: quem é e em quanto tempo chega; à porta, o que o impede', () => {
-    expect(heroes(heroPromisedView)).toContain('<h2 id="heroes-title">Heróis</h2>');
+    expect(heroes(heroPromisedView)).toContain('<h2 id="heroes-title" tabindex="-1">Heróis</h2>');
     const sheet = text(heroes(heroPromisedView));
     expect(sheet).toContain(heroPromisedView.guild.text);
     expect(sheet).toContain('Rolf · Arqueiro · Prudente');

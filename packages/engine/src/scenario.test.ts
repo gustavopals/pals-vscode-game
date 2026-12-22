@@ -1,3 +1,4 @@
+import { choiceMarks } from '@lotg/content';
 import { describe, expect, it } from 'vitest';
 
 import weekV44 from './__golden__/scenario-7-days.json';
@@ -39,15 +40,134 @@ describe('cenário golden de 7 dias', () => {
       text,
       data: { source: 'watchtower', level, count },
     }));
+    const earnedFeats = [
+      {
+        afterType: 'cardAnswered',
+        afterCardId: 'thawBridgeCrossing',
+        atMs: 48 * HOUR,
+        data: { id: 'wordGiven', label: 'Palavra Dada', section: 'Outros Feitos', year: 1 },
+        text: 'Os escribas de Pedra Alta registram um novo Feito no ano 1: Palavra Dada.',
+      },
+      {
+        afterType: 'raidRepelled',
+        afterCardId: undefined,
+        atMs: 130 * HOUR,
+        data: { id: 'noStepBack', label: 'Nenhum Passo Atrás', section: 'Outros Feitos', year: 1 },
+        text: 'Os escribas de Pedra Alta do Norte registram um novo Feito no ano 1: Nenhum Passo Atrás.',
+      },
+    ];
+    // V6C-T1: o rival fala quando a Vigília é marcada; nada do que ele diz entra nas contas.
+    const warlordSpoke = {
+      type: 'warlordSpoke',
+      atMs: 96 * HOUR,
+      text: 'No 1º dia do Outono, um mensageiro da Horda trouxe a Pedra Alta do Norte as palavras de Vorgan Sem Trono: "Dizem que há fumaça nas suas chaminés. Vim ver de perto."',
+      data: { generation: 1, year: 1 },
+    };
     const eventsWithMap = weekV44.events.flatMap((event) => {
       const revealed = revelations.find(({ atMs }) => atMs === event.atMs);
-      return revealed && event.data.building === 'watchtower' ? [event, revealed] : [event];
+      const earned = earnedFeats.find(
+        ({ afterType, afterCardId, atMs }) =>
+          afterType === event.type &&
+          atMs === event.atMs &&
+          (afterCardId === undefined || event.data.cardId === afterCardId),
+      );
+      const extras = [
+        ...(revealed && event.data.building === 'watchtower' ? [revealed] : []),
+        ...(earned
+          ? [{ type: 'featEarned', atMs: earned.atMs, text: earned.text, data: earned.data }]
+          : []),
+      ];
+      if (event.type === 'siegeScheduled' && event.atMs === warlordSpoke.atMs)
+        extras.push(warlordSpoke as never);
+      return [event, ...extras];
     });
+    // V6D-T3: o quadro do feudo, gravado antes da virada de cada estação (e do fecho do ano).
+    const portrait = (
+      atMs: number,
+      season: string,
+      levels: string,
+      famine: number,
+      name = 'Pedra Alta do Norte',
+    ) => ({
+      type: 'seasonPortrait',
+      atMs,
+      text: `O feudo de ${name} ao fim da estação.`,
+      data: { year: 1, season, levels, famine, outposts: '', garrison: 0 },
+    });
+    const portraits = [
+      portrait(
+        48 * HOUR,
+        'spring',
+        'townHall:2,farm:2,lumberMill:2,quarry:2,goldMine:1,housing:3,warehouse:1,watchtower:1',
+        0,
+        'Pedra Alta',
+      ),
+      portrait(
+        96 * HOUR,
+        'summer',
+        'townHall:3,farm:2,lumberMill:2,quarry:3,goldMine:2,housing:4,granary:1,warehouse:1,watchtower:1,palisade:1',
+        1,
+      ),
+      portrait(
+        144 * HOUR,
+        'autumn',
+        'townHall:3,farm:3,lumberMill:4,quarry:3,goldMine:2,housing:4,granary:2,warehouse:1,watchtower:2,palisade:2',
+        0,
+      ),
+      portrait(
+        168 * HOUR,
+        'winter',
+        'townHall:2,farm:3,lumberMill:4,quarry:4,goldMine:3,housing:3,granary:2,warehouse:1,watchtower:2,palisade:2',
+        0,
+      ),
+    ];
+    const portraitsBy = (atMs: number) => portraits.filter((one) => one.atMs <= atMs).length;
+    const eventsWithPortraits = [...eventsWithMap];
+    for (const one of portraits) {
+      const at = eventsWithPortraits.findIndex(
+        (event) =>
+          event.atMs === one.atMs && (event.type === 'seasonChanged' || event.type === 'yearEnded'),
+      );
+      eventsWithPortraits.splice(at, 0, one as never);
+    }
+    const featStatsByDay: Record<number, Record<string, number>> = {
+      1: {},
+      2: { 'chronicle:cardsAnswered': 2, 'streak:wordGiven': 1 },
+      3: { 'chronicle:cardsAnswered': 4, 'house:wordGiven': 1, 'streak:wordGiven': 3 },
+      4: {
+        'chronicle:cardsAnswered': 4,
+        'chronicle:scarcity': 1,
+        'house:wordGiven': 1,
+        'streak:wordGiven': 3,
+      },
+      5: {
+        'chronicle:cardsAnswered': 5,
+        'chronicle:scarcity': 1,
+        'house:wordGiven': 1,
+        'streak:noStepBack': 1,
+        'streak:wordGiven': 3,
+      },
+      6: {
+        'chronicle:cardsAnswered': 6,
+        'chronicle:scarcity': 1,
+        'house:noStepBack': 1,
+        'house:wordGiven': 1,
+        'streak:noStepBack': 3,
+        'streak:wordGiven': 3,
+      },
+      7: {
+        'house:noStepBack': 1,
+        'house:wordGiven': 1,
+        'streak:noStepBack': 3,
+        'streak:wordGiven': 3,
+      },
+    };
     expect({ orders, days, events }).toEqual({
       ...weekV44,
-      events: eventsWithMap,
+      events: eventsWithPortraits,
       days: weekV44.days.map((day) => {
         const seen = revelations.filter(({ atMs }) => atMs <= day.state.lastProcessedAt);
+        const featsSoFar = earnedFeats.filter(({ atMs }) => atMs < day.state.lastProcessedAt);
         const sightedRadius = 3 + seen.length;
         const dayHexes = Object.fromEntries(
           Object.entries(hexes).map(([key, hex]) => {
@@ -57,10 +177,65 @@ describe('cenário golden de 7 dias', () => {
         );
         return {
           ...day,
-          eventsSoFar: day.eventsSoFar + seen.length,
+          eventsSoFar:
+            day.eventsSoFar +
+            portraitsBy(day.state.lastProcessedAt) +
+            seen.length +
+            featsSoFar.length +
+            (warlordSpoke.atMs <= day.state.lastProcessedAt ? 1 : 0),
           state: {
             ...day.state,
-            schemaVersion: 46,
+            schemaVersion: 49,
+            rules: { renown: 1, memory: 1, bonds: 1 },
+            guild: { ...day.state.guild, bonds: [] },
+            offering: null,
+            promise: null,
+            council: {
+              ...day.state.council,
+              // V6C-T2: as cartas já resolvidas até ali, pela tabela do conteúdo.
+              marks: weekV44.events
+                .filter(
+                  ({ type, atMs }) =>
+                    // O retrato do dia vem depois do que expira naquele instante e antes da ordem dada nele.
+                    (type === 'cardAnswered' && atMs < day.state.lastProcessedAt) ||
+                    (type === 'cardExpired' && atMs <= day.state.lastProcessedAt),
+                )
+                .flatMap(({ data }) =>
+                  choiceMarks
+                    .filter(
+                      ({ cardId, optionId }) =>
+                        cardId === data.cardId && optionId === data.optionId,
+                    )
+                    .map(({ id }) => ({ id, year: 1, names: [] as string[] })),
+                )
+                // V6D-T1: a Queda do Cerco também fica na memória, com o nome do rival.
+                .concat(
+                  weekV44.events.some(
+                    ({ type, atMs }) => type === 'siegeFell' && atMs <= day.state.lastProcessedAt,
+                  )
+                    ? [{ id: 'siegeFell', year: 1, names: ['Vorgan Sem Trono'] }]
+                    : [],
+                ),
+              stories: { open: [], told: [], nextAtMs: 0 },
+            },
+            horde: {
+              ...day.state.horde,
+              // O Cerco do roteiro cai no sétimo dia: é o primeiro encontro com o rival.
+              warlord: {
+                generation: 1,
+                sinceYear: 1,
+                encounters: day.day === 7 ? 1 : 0,
+                last: day.day === 7 ? { year: 1, result: 'fall' } : null,
+                slainYear: null,
+              },
+            },
+            stats: {
+              ...day.state.stats,
+              ...(day.state.stats.yearScore === undefined
+                ? {}
+                : { renownRecord: day.state.stats.yearScore }),
+              ...featStatsByDay[day.day],
+            },
             ids: { ...day.state.ids, outpost: 0 },
             map: { ...day.state.map, outposts: [], radius, scenario, hexes: dayHexes },
           },
@@ -421,6 +596,7 @@ describe('cenário golden de 7 dias', () => {
         },
       ],
       arriving: [],
+      bonds: [],
       wageArrears: null,
       lastWageArrears: null,
       ...NO_TAVERN,

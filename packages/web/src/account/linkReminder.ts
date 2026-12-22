@@ -1,4 +1,4 @@
-import type { AccountState } from './accountService';
+import { type AccountState, canReturn } from './accountService';
 
 /** O lembrete aparece no terceiro dia real: 48 horas depois da primeira vez neste navegador. */
 export const REMIND_AFTER_MS = 48 * 60 * 60 * 1000;
@@ -24,7 +24,7 @@ export function shouldRemindToLink(
   if (record === null || record.shown) {
     return false;
   }
-  if (account.kind !== 'anonymous' || account.hasRecoveryCode) {
+  if (account.kind === 'signedOut' || canReturn(account)) {
     return false;
   }
   return now - record.since >= REMIND_AFTER_MS;

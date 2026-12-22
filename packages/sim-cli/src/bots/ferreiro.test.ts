@@ -26,11 +26,14 @@ describe('o Ferreiro do Explorador (V4B-T2.6)', () => {
       sessionsPerDay: 2,
     });
     expect(result.finalState.settlement.buildings.smithy).toBe(0);
-    // V4H-T3: a arma vem do objetivo 18, sem Ferreiro nem forja. A matriz e o impacto
+    // V4H-T3: uma arma vem do objetivo 18 e, da v0.6 em diante, dez de uma história que voltou:
+    // nenhuma da forja. A matriz e o impacto
     // estão em docs/balance-v0.4.md, seção 16 (junção com a Vigília e a Fortaleza sem Ameaça).
     expect(result.finalState.objectives.completed).toContain('trainTenSoldiers');
-    expect(result.finalState.settlement.weapons).toBe(1);
-    expect(result.rows.every((row) => row.weapons === 0 || row.weapons === 1)).toBe(true);
+    expect(result.finalState.settlement.weapons).toBe(11);
+    // Ninguém forja nem gasta: a conta só sobe.
+    const weapons = result.rows.map((row) => row.weapons);
+    expect(weapons).toEqual([...weapons].sort((a, b) => a - b));
     expect(result.events.filter((event) => event.type === 'weaponsForged')).toEqual([]);
     const header = toCsv(result.rows).split('\n')[0]?.split(',') ?? [];
     expect(header).toContain('weapons');

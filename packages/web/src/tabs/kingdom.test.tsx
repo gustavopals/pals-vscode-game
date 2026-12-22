@@ -1,3 +1,4 @@
+import { Today } from '../components/Today';
 import type { StatsResponse } from '@lotg/protocol';
 import type { ComponentChild } from 'preact';
 import { renderToString } from 'preact-render-to-string';
@@ -6,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Controller, Loadable } from '../app/controller';
 import type { Actions } from '../components/actions';
 import { DEFAULT_PREFERENCES } from '../services/preferences';
-import { makeController, statsFixture } from '../test-helpers';
+import { initialView, makeController, statsFixture } from '../test-helpers';
 import {
   fiefFacts,
   gapBefore,
@@ -276,4 +277,93 @@ describe('quando o app lê /stats', () => {
     expect(made.controller.rankingListed).toBe(true);
     expect(made.controller.toasts.at(-1)?.kind).toBe('error');
   });
+});
+
+it('Hoje mostra uma linha e Reino traz as parcelas recolhidas, mesmo enquanto carrega', () => {
+  const yearProgress = {
+    year: 2,
+    score: 87,
+    previousScore: 214,
+    record: 310,
+    nextFeat: 'Falta uma sabotagem para o Feito Sabotador.',
+    breakdown: [{ label: 'Registro do escriba', points: 87 }],
+  };
+  const today = html(
+    <Today view={{ ...initialView, yearProgress }} actions={actions} report={null} />,
+  );
+  expect(today.match(/Renome do Ano 2/g)).toHaveLength(1);
+  expect(today).toContain('87 até aqui. O ano passado fechou em 214.');
+  expect(today).toContain(yearProgress.nextFeat);
+  expect(today).not.toContain('Registro do escriba');
+  expect(
+    html(
+      <Today view={{ ...initialView, yearProgress: undefined }} actions={actions} report={null} />,
+    ),
+  ).not.toContain('Renome do Ano');
+  const kingdom = html(
+    <KingdomTab
+      feats={initialView.feats}
+      yearProgress={yearProgress}
+      signedIn
+      stats={{ status: 'loading' }}
+      actions={actions}
+    />,
+  );
+  expect(kingdom).not.toMatch(/\sstyle=/i);
+  expect(kingdom).toContain('Cartógrafo');
+  expect(kingdom).toContain('Por conquistar');
+  expect(kingdom).not.toContain('Por Um Fio');
+  expect(kingdom).toMatch(
+    /<details(?![^>]*open)[^>]*>.*Registro do escriba.*87.*Recorde da partida: 310.*<\/details>/s,
+  );
+
+  // Recibo antigo sem `feats` omite o painel sem quebrar; Feito conquistado entra na seção própria.
+  const withoutFeats = html(
+    <KingdomTab
+      yearProgress={yearProgress}
+      signedIn
+      stats={{ status: 'loading' }}
+      actions={actions}
+    />,
+  );
+  expect(withoutFeats).not.toContain('class="feats-panel"');
+  const withEarned = html(
+    <KingdomTab
+      feats={{
+        catalog: [
+          {
+            id: 'cartographer',
+            label: 'Cartógrafo',
+            description: 'Explore todas as terras do raio 3.',
+            scoring: false,
+            scope: 'house',
+            earned: true,
+            progress: { current: 37, total: 37 },
+          },
+          {
+            id: 'wordGiven',
+            label: 'Palavra Dada',
+            description: 'Responda a 3 cartas seguidas.',
+            scoring: false,
+            scope: 'house',
+            earned: false,
+            progress: { current: 2, total: 3 },
+          },
+        ],
+        highlights: ['wordGiven'],
+      }}
+      yearProgress={yearProgress}
+      signedIn
+      stats={{ status: 'loading' }}
+      actions={actions}
+    />,
+  );
+  expect(withEarned).toContain('Feitos: 1 de 2');
+  expect(withEarned).toMatch(
+    /Mais perto de conquistar.*Palavra Dada.*Todos os que se conhecem.*Cartógrafo/s,
+  );
+  expect(withEarned).toContain('Conquistado');
+  expect(withEarned).toContain('Por conquistar');
+  expect(withEarned).toContain('37 de 37');
+  expect(withEarned).toContain('2 de 3');
 });

@@ -95,7 +95,12 @@ it('v46 danifica o posto ativo mais distante na incursão e permite repairOutpos
       new URL('../../engine/src/__fixtures__/state-v46-fresh.json', import.meta.url),
       'utf8',
     ),
-  ) as StoredState & Pick<GameState, 'ids' | 'map' | 'horde' | 'settlement'>;
+  ) as StoredState &
+    Pick<GameState, 'ids' | 'horde' | 'settlement'> & {
+      map: Omit<GameState['map'], 'outposts'> & {
+        outposts: Omit<GameState['map']['outposts'][number], 'name'>[];
+      };
+    };
   const near = '1,0';
   const far = '-3,0';
   before.map.hexes[near]!.fog = 'claimed';
@@ -338,6 +343,10 @@ function beforeSecondJoin<T>(state: T): T {
   const copy = JSON.parse(JSON.stringify(state)) as {
     siege?: unknown;
     vows?: unknown;
+    rules?: unknown;
+    offering?: unknown;
+    promise?: unknown;
+    stats?: Record<string, unknown>;
     army?: Record<string, unknown>;
     settlement?: Record<string, unknown> & {
       forge?: Record<string, unknown> | null;
@@ -345,10 +354,12 @@ function beforeSecondJoin<T>(state: T): T {
     };
     map?: Record<string, unknown>;
     market?: Record<string, unknown>;
-    guild?: { tavern?: Record<string, unknown> };
+    guild?: { tavern?: Record<string, unknown>; bonds?: unknown };
     council?: {
       pending?: Array<Record<string, unknown>>;
       delayed?: Array<Record<string, unknown>>;
+      marks?: unknown;
+      stories?: unknown;
     };
     horde?: Record<string, unknown>;
   };
@@ -358,6 +369,15 @@ function beforeSecondJoin<T>(state: T): T {
   // Fase C: os retratos históricos continuam sem memória entre anos.
   delete copy.horde?.previousYearFormation;
   delete copy.vows;
+  delete copy.rules;
+  delete copy.offering;
+  // Fase C da v0.6: nem memória do Conselho, nem rival, nem Promessa.
+  delete copy.promise;
+  delete copy.council?.marks;
+  delete copy.council?.stories;
+  delete copy.horde?.warlord;
+  delete copy.guild?.bonds;
+  delete copy.stats?.renownRecord;
   delete copy.map?.expeditionUnlocks;
   expect(copy.map?.outposts).toEqual([]);
   delete copy.map?.outposts;
@@ -2216,6 +2236,8 @@ describe('recibos da versão anterior', () => {
     expect(replay.status).toBe(200);
     expect(replay.headers[REPLAYED]).toBe('true');
     expect(replay.body).toEqual(v1Receipt.responseBody);
+    expect(replay.body).not.toHaveProperty('view.yearProgress');
+    expect(replay.body).not.toHaveProperty('view.feats');
 
     const conflict = await send<ApiError>(
       server,

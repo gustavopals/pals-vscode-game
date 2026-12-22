@@ -13,9 +13,11 @@ import {
   type CommandType,
   type CurrentSeasonResponse,
   type GameEvent,
+  type GameSummary,
   type LeaderboardResponse,
   type ReturnReport,
   type SeasonChronicleResponse,
+  type YearPortrait,
   type StatsResponse,
   type VersionResponse,
   type ViewState,
@@ -84,6 +86,7 @@ import {
   EMPTY_COUNCIL_LOG,
   isCouncilEvent,
 } from '../ui/council';
+import { isFirstDay } from '../ui/memory';
 import { waitingExpeditions } from '../ui/expeditions';
 import { cardDecisions, documentTitle, formatAway, type StatusBarInput } from '../ui/format';
 import { isObjectiveCompleted, OBJECTIVES_SECTION, objectivesCompleted } from '../ui/objectives';
@@ -102,9 +105,25 @@ const CHRONICLE_LINES = 20;
  */
 const CHRONICLE_LOOKBACK = 200;
 
+/** O que um link `#/nova` pediu além da semente. */
+export type PendingLink = {
+  pace: number | null;
+  difficulty: string | null;
+  scenario: string | null;
+  warnings: string[];
+};
+
+/** O link trouxe algo além da semente (uma escolha ou um aviso). */
+export const hasLinkContent = (link: PendingLink | null): link is PendingLink =>
+  link !== null &&
+  (link.pace !== null ||
+    link.difficulty !== null ||
+    link.scenario !== null ||
+    link.warnings.length > 0);
+
 /** Os eventos anuais preservados fora da janela de 20 linhas da Crônica recente (V5C-T4). */
 const isYearRecordEvent = (event: GameEvent): boolean =>
-  event.type === 'yearEnded' || event.type === 'vowsTaken';
+  event.type === 'featEarned' || event.type === 'yearEnded' || event.type === 'vowsTaken';
 
 /** Junta duas listas de eventos sem repetir nenhum, na ordem da Crônica. */
 function mergeBySeq(...lists: GameEvent[][]): GameEvent[] {
@@ -115,13 +134,19 @@ function mergeBySeq(...lists: GameEvent[][]): GameEvent[] {
   return [...bySeq.values()].sort((a, b) => a.seq - b.seq);
 }
 /** O lembrete do dia 3 é um por conta: outra conta no mesmo navegador recebe o seu. */
-const reminderKey = (accountId: string) => `lords.linkReminder:${accountId}`;
+// Chave própria da 0.6.1: quem dispensou o lembrete antigo, sem nome e senha, vê este uma vez.
+const reminderKey = (accountId: string) => `lords.loginReminder:${accountId}`;
 /** No navegador o servidor é sempre a própria origem: uma chave só. */
 const SERVER_KEY = 'self';
 
 export type FiefChoice = 'personal' | 'season';
 const fiefChoiceKey = (accountId: string) => `lords.activeFief:${accountId}`;
 const seasonHistoryKey = (accountId: string) => `lords.seasonHistory:${accountId}`;
+/** A cena da fundação já apareceu para esta partida neste navegador (V6C-T5). */
+const foundingPrefix = (accountId: string) => `lords.founding:${accountId}:`;
+const offeringReminderPrefix = (accountId: string) => `lords.offering:${accountId}:`;
+const offeringReminderKey = (accountId: string, gameId: string) =>
+  `${offeringReminderPrefix(accountId)}${gameId}`;
 type SeasonReference = { id: string; at: string };
 type SeasonHistory = {
   latest: SeasonReference;
@@ -276,6 +301,10 @@ export class Controller {
   /** O que o conselho registrou na Crônica, para a aba do Conselho (`CouncilLog`). */
   councilLog: CouncilLog = EMPTY_COUNCIL_LOG;
   report: ReturnReport | null = null;
+  /** O que aconteceu em uma ausência curta, para a linha da aba Hoje (V6C-T5). */
+  missed: readonly GameEvent[] = [];
+  /** A partida cuja cena da fundação está à vista nesta página. */
+  private foundingGame: string | null = null;
   /** Novidades ainda não vistas: destaques do Relatório de Retorno e avisos que viraram badge. */
   unseen = 0;
   busy = false;
@@ -286,6 +315,8 @@ export class Controller {
   selectedChronicleYear: number | null = null;
   yearChronicleDocument: Loadable<string> = { status: 'idle' };
   private yearChronicleRequest = 0;
+  /** Os quatro quadros de cada ano encerrado já lido; vazio para o ano que não os tem. */
+  yearPortraits: ReadonlyMap<number, readonly YearPortrait[]> = new Map();
   server: Loadable<VersionResponse> = { status: 'idle' };
   /** A aba Reino: os totais, o ranking de ouro e o jogador (`GET /stats`, ADR 0021). */
   stats: Loadable<StatsResponse> = { status: 'idle' };
@@ -305,6 +336,8 @@ export class Controller {
   catalog: Loadable<NewGameOptions> = { status: 'idle' };
   /** Semente pedida pelo endereço (`#/nova?seed=…`) para preencher a tela de boas-vindas. */
   pendingSeed: string | null = null;
+  /** O que o mesmo link trouxe além da semente: ritmo, dificuldade, cenário e o que foi ignorado. */
+  pendingLink: PendingLink | null = null;
   /** Campo de semente aberto nas boas-vindas (ex.: ao chegar por `#/nova`). */
   openSeedField = false;
   /** A aba do navegador está à vista. */
@@ -414,6 +447,10 @@ export class Controller {
       this.session.onConnection((connection) => this.connectionChanged(connection)),
       this.session.onReturnReport((report) => this.reportArrived(report)),
       this.session.onReturnWhileOpen((report) => this.reportArrivedWhileOpen(report)),
+      this.session.onShortReturn((events) => {
+        this.missed = events;
+        this.changes.emit();
+      }),
       this.session.onProblem((error) => this.problemArrived(error)),
       this.session.onCycle(() => {
         this.refreshStatsIfShown();
@@ -447,8 +484,9 @@ export class Controller {
   }
 
   /** Define a semente pré-preenchida para a tela de boas-vindas (`#/nova?seed=…`). */
-  setPendingSeed(seed: string | null, open = seed !== null): void {
+  setPendingSeed(seed: string | null, open = seed !== null, link: PendingLink | null = null): void {
     this.pendingSeed = seed;
+    this.pendingLink = hasLinkContent(link) ? link : null;
     this.openSeedField = open;
     this.changes.emit();
   }
@@ -457,11 +495,15 @@ export class Controller {
    * Ao abrir a página: retoma a conta guardada e, se houver partida, abre a sessão. `requested`
    * é a aba pedida pelo endereço (`#/feudo`); depois de uma ausência longa vale a aba Hoje.
    */
-  async start(requested: Route | null = null, newGame?: { seed: string | null }): Promise<void> {
+  async start(
+    requested: Route | null = null,
+    newGame?: { seed: string | null; link?: PendingLink | null },
+  ): Promise<void> {
     this.previousAccount = this.account.restore();
     this.fiefChoice = this.restoreFiefChoice(this.previousAccount);
     if (newGame !== undefined && !this.hasGame) {
       this.pendingSeed = newGame.seed;
+      this.pendingLink = hasLinkContent(newGame.link ?? null) ? (newGame.link ?? null) : null;
       this.openSeedField = true;
       requested = 'welcome';
     }
@@ -470,7 +512,7 @@ export class Controller {
     if (this.options.persistentStorage === false) {
       this.toast({
         kind: 'warning',
-        text: 'Este navegador não deixa o site guardar dados. Dá para jogar, mas ao fechar a aba a conta se perde, a menos que você gere um Código do Reino.',
+        text: 'Este navegador não deixa o site guardar dados. Dá para jogar, mas ao fechar a aba a conta se perde, a menos que você escolha um nome e uma senha em Conta.',
         actions: [{ label: 'Entendi', run: () => {} }],
       });
     }
@@ -782,8 +824,11 @@ export class Controller {
     this.selectedChronicleYear = null;
     this.yearChronicleDocument = { status: 'idle' };
     this.yearChronicleRequest += 1;
+    this.yearPortraits = new Map();
     this.seasonChronicle = null;
     this.report = null;
+    this.missed = [];
+    this.foundingGame = null;
     this.unseen = 0;
     this.viewReceivedAt = 0;
     this.seasonChanges.clear();
@@ -825,8 +870,16 @@ export class Controller {
         // Sair, excluir, perder sessão ou trocar de conta também apaga os caches arquivados.
         await clearAccountCaches(this.options.store, SERVER_KEY, beforeId);
         await this.options.store.update(reminderKey(beforeId), undefined);
+        // A chave de antes da 0.6.1, que ninguém mais lê.
+        await this.options.store.update(`lords.linkReminder:${beforeId}`, undefined);
         await this.options.store.update(fiefChoiceKey(beforeId), undefined);
         await this.options.store.update(seasonHistoryKey(beforeId), undefined);
+        const marks = [offeringReminderPrefix(beforeId), foundingPrefix(beforeId)];
+        for (const key of this.options.store
+          .keys()
+          .filter((entry) => marks.some((prefix) => entry.startsWith(prefix)))) {
+          await this.options.store.update(key, undefined);
+        }
         await this.newsRead.forget(beforeId);
       }
       await this.openGame(target);
@@ -844,6 +897,11 @@ export class Controller {
         accountId: before.accountId,
         gameId: before.gameId,
       });
+      await this.options.store.update(
+        offeringReminderKey(before.accountId, before.gameId),
+        undefined,
+      );
+      await this.options.store.update(foundingPrefix(before.accountId) + before.gameId, undefined);
     }
     if (state.kind === 'signedOut') {
       this.opened = this.opened.filter((route) => route !== 'chronicle');
@@ -939,6 +997,7 @@ export class Controller {
       for (const entry of [...vows.offer, ...vows.taken]) {
         this.vowLabels.set(entry.id, entry.label);
       }
+      this.noticeFounding(view);
       const { id, changes } = view.calendar.nextSeason;
       this.seasonChanges.set(id, changes);
       // A carta que já não espera resposta leva embora o aviso que a anunciou.
@@ -961,6 +1020,38 @@ export class Controller {
     this.changes.emit();
     this.warnOfSeasonAhead();
     void this.maybeRemindToLink();
+  }
+
+  /** Um feudo no primeiro dia, visto pela primeira vez neste navegador: a cena da fundação. */
+  private noticeFounding(view: ViewState): void {
+    const account = this.account.state;
+    const { gameId } = this.session;
+    if (account.kind === 'signedOut' || gameId === null || !isFirstDay(view)) {
+      return;
+    }
+    const key = foundingPrefix(account.accountId) + gameId;
+    if (this.options.store.get(key) === undefined) {
+      void this.options.store.update(key, true);
+      this.foundingGame = gameId;
+    }
+  }
+
+  /** A cena da fundação está à vista: até ser dispensada, a página fechar ou o dia virar. */
+  get foundingScene(): boolean {
+    const { view } = this;
+    return (
+      this.foundingGame !== null &&
+      this.foundingGame === this.session.gameId &&
+      view !== null &&
+      isFirstDay(view)
+    );
+  }
+
+  dismissFounding(): void {
+    if (this.foundingGame !== null) {
+      this.foundingGame = null;
+      this.changes.emit();
+    }
   }
 
   /**
@@ -1116,7 +1207,12 @@ export class Controller {
       return;
     }
     for (const event of events) {
-      if (event.type === 'cardAnswered' && this.answering.has(String(event.data.instanceId))) {
+      if (
+        (event.type === 'cardAnswered' ||
+          event.type === 'storyAnswered' ||
+          event.type === 'bondDecided') &&
+        this.answering.has(String(event.data.instanceId ?? event.data.bondId))
+      ) {
         this.toast({ kind: 'info', icon: eventIcon(event), text: event.text });
       }
     }
@@ -1244,17 +1340,19 @@ export class Controller {
         : {
             label: 'Ver',
             route:
-              event.type === 'yearEnded'
-                ? 'chronicle'
-                : isGuildEvent(event)
-                  ? 'guild'
-                  : isMarketEvent(event)
-                    ? 'market'
-                    : isArmyEvent(event)
-                      ? 'army'
-                      : isMapEvent(event)
-                        ? 'map'
-                        : 'fief',
+              event.type === 'featEarned'
+                ? 'kingdom'
+                : event.type === 'yearEnded'
+                  ? 'chronicle'
+                  : isGuildEvent(event)
+                    ? 'guild'
+                    : isMarketEvent(event)
+                      ? 'market'
+                      : isArmyEvent(event)
+                        ? 'army'
+                        : isMapEvent(event)
+                          ? 'map'
+                          : 'fief',
             ...(isWatchReport(event) || isRaidOutcome(event) || isWallEvent(event)
               ? { section: THREAT_SECTION }
               : {}),
@@ -1428,7 +1526,16 @@ export class Controller {
      */
     action: {
       label: string;
-      route: 'today' | 'fief' | 'council' | 'guild' | 'market' | 'army' | 'map' | 'chronicle';
+      route:
+        | 'today'
+        | 'fief'
+        | 'council'
+        | 'guild'
+        | 'market'
+        | 'army'
+        | 'map'
+        | 'kingdom'
+        | 'chronicle';
       section?: string;
       /**
        * Em vez de só navegar, o botão executa este comando do app (que leva à aba e abre o que
@@ -1537,6 +1644,7 @@ export class Controller {
 
   private reportArrived(report: ReturnReport): void {
     this.report = report;
+    this.missed = [];
     this.unseen += report.highlights.length;
     // No Reino, o relatório espera em Hoje sem tirar a leitura da Temporada da tela.
     if (this.hasGame && this.route !== 'kingdom') {
@@ -1554,6 +1662,7 @@ export class Controller {
    */
   private reportArrivedWhileOpen(report: ReturnReport): void {
     this.report = report;
+    this.missed = [];
     // Os avisos que viraram contador com a aba fora de vista falam dos mesmos acontecimentos.
     this.unseen = Math.max(this.unseen, report.highlights.length);
     if (this.hasGame && this.route !== 'today' && !this.preferences.discreetMode) {
@@ -1626,12 +1735,12 @@ export class Controller {
       actions.push({ label: 'Vincular ao GitHub', run: () => this.runCommand('lords.linkGithub') });
     }
     actions.push(
-      { label: 'Gerar Código do Reino', run: () => this.runCommand('lords.generateRecoveryCode') },
+      { label: 'Guardar meu feudo', run: () => this.runCommand('lords.setLogin') },
       { label: 'Não lembrar mais', run: () => {} },
     );
     this.toast({
       kind: 'info',
-      text: 'Proteja seu reino: esta conta só existe neste navegador, e limpar os dados de navegação apaga o acesso a ela. Vincule-a para continuar de outro lugar.',
+      text: 'Proteja seu reino: esta conta só existe neste navegador, e limpar os dados de navegação apaga o acesso a ela. Um nome e uma senha bastam para voltar de qualquer lugar.',
       actions,
     });
   }
@@ -1815,6 +1924,7 @@ export class Controller {
         ...(trimmedSeed ? { seed: trimmedSeed } : {}),
       });
       this.pendingSeed = null;
+      this.pendingLink = null;
       this.openSeedField = false;
       return result;
     });
@@ -1831,6 +1941,7 @@ export class Controller {
         ...(trimmedSeed ? { seed: trimmedSeed } : {}),
       });
       this.pendingSeed = null;
+      this.pendingLink = null;
       this.openSeedField = false;
       if (this.fiefChoice === 'season') {
         this.fiefChoice = 'personal';
@@ -1936,11 +2047,30 @@ export class Controller {
    * outra aba, opção trancada, falta de recursos) vira aviso com a frase dele, e a visão que
    * veio na recusa toma a tela: a carta que saiu da mesa some.
    */
-  async answerCard(instanceId: string, optionId: string): Promise<boolean> {
-    const send = this.prepare('answerCard', { instanceId, optionId });
+  answerCard(instanceId: string, optionId: string): Promise<boolean> {
+    return this.answer('answerCard', instanceId, { instanceId, optionId });
+  }
+
+  /** Responde a uma história do Conselho (V6C-T3), pelo mesmo caminho e com a mesma trava. */
+  answerStory(instanceId: string, optionId: string): Promise<boolean> {
+    return this.answer('answerStory', instanceId, { instanceId, optionId });
+  }
+
+  /** Decide a história entre dois heróis (V6D-T1): o mesmo caminho, com o laço no lugar da carta. */
+  answerBond(bondId: string, optionId: string): Promise<boolean> {
+    return this.answer('answerBond', bondId, { bondId, optionId });
+  }
+
+  private async answer<T extends 'answerCard' | 'answerStory' | 'answerBond'>(
+    type: T,
+    instanceId: string,
+    payload: Extract<Command, { type: T }>['payload'],
+  ): Promise<boolean> {
+    // O TypeScript não relaciona `T` entre duas funções genéricas; os tipos são os mesmos.
+    const send = this.prepare(type, payload as never);
     let answered = false;
     const options: AttemptOptions = {
-      intents: intentsOf('answerCard', { instanceId, optionId }),
+      intents: intentsOf(type, payload),
       busy: () => this.answering.has(instanceId),
     };
     const attempted = await this.attempt(async () => {
@@ -1958,7 +2088,10 @@ export class Controller {
         // terminou; aqui se diz o que foi feito da ordem, que nunca some em silêncio.
         this.toast({
           kind: 'warning',
-          text: 'A sessão terminou antes de a resposta chegar ao conselho. A carta continua à espera: entre de novo para decidir.',
+          text:
+            type === 'answerBond'
+              ? 'A sessão terminou antes de a resposta chegar à Guilda. A história continua à espera: entre de novo para decidir.'
+              : 'A sessão terminou antes de a resposta chegar ao conselho. A carta continua à espera: entre de novo para decidir.',
         });
       } finally {
         if (this.gameOpening === opening) this.setAnswering(instanceId, false);
@@ -2103,6 +2236,37 @@ export class Controller {
   /** Reivindica um posto avançado no hexágono explorado (`claimOutpost`, V5F-T3). */
   claimOutpost(hex: string): Promise<boolean> {
     return this.guildOrder(`claimOutpost:${hex}`, 'claimOutpost', { hex }, 'ao Mapa');
+  }
+
+  /** Faz a oferenda anual no Santuário (`makeOffering`, V6A-T5). */
+  makeOffering(
+    year: number,
+    blessingId: NonNullable<ViewState['offering']>['options'][number]['id'],
+  ): Promise<boolean> {
+    return this.guildOrder('makeOffering', 'makeOffering', { year, blessingId }, 'ao Santuário');
+  }
+
+  /** Faz a Promessa do Ano (`makePromise`, V6C-T4). */
+  makePromise(year: number, promiseId: string): Promise<boolean> {
+    return this.guildOrder('makePromise', 'makePromise', { year, promiseId }, 'ao povo');
+  }
+
+  /**
+   * Reserva o único lembrete anual da Oferenda em Hoje para esta partida e ano.
+   * Só retorna `true` na primeira visita elegível daquele ano.
+   */
+  claimOfferingReminder(year: number): boolean {
+    const account = this.account.state;
+    const gameId = this.session.gameId;
+    if (account.kind === 'signedOut' || gameId === null) {
+      return false;
+    }
+    const key = offeringReminderKey(account.accountId, gameId);
+    if ((this.options.store.get<number>(key) ?? 0) >= year) {
+      return false;
+    }
+    void this.options.store.update(key, year);
+    return true;
   }
 
   /** Repara um posto avançado danificado (`repairOutpost`, V5F-T3). */
@@ -2469,7 +2633,29 @@ export class Controller {
     this.yearChronicleRequest += 1;
     this.yearChronicleDocument = { status: 'idle' };
     this.changes.emit();
+    void this.loadYearPortraits();
     if (year !== null) await this.loadYearChronicle(year);
+  }
+
+  /**
+   * Os quatro quadros do ano que a Crônica do Ano mostra: o escolhido ou o último encerrado. Um ano
+   * encerrado não muda, então cada um é lido uma vez. Sem ligação a seção só não aparece.
+   */
+  private async loadYearPortraits(): Promise<void> {
+    const { gameId } = this.session;
+    const opening = this.gameOpening;
+    const ended = this.view?.calendar.completedYears ?? [];
+    const year = this.selectedChronicleYear ?? ended.at(-1);
+    if (gameId === null || year === undefined || this.yearPortraits.has(year)) return;
+    if (!ended.includes(year)) return;
+    try {
+      const { portraits = [] } = await this.client.getChronicle(gameId, { year, limit: 1 });
+      if (this.gameOpening !== opening || this.session.gameId !== gameId) return;
+      this.yearPortraits = new Map(this.yearPortraits).set(year, portraits);
+      this.changes.emit();
+    } catch (error) {
+      this.log(`Quadros do Ano ${year} indisponíveis: ${describeError(error).message}`);
+    }
   }
 
   async loadYearChronicle(year: number): Promise<string | null> {
@@ -2501,6 +2687,74 @@ export class Controller {
   }
 
   /**
+   * Os registros anuais (encerramento, Feitos, Votos) de um ano, quando a janela recente da
+   * Crônica não os trouxe. Só vale se o feudo aberto for o mesmo ao fim da leitura.
+   */
+  async loadYearRecords(year: number): Promise<void> {
+    const gameId = this.session.gameId;
+    const opening = this.gameOpening;
+    if (gameId === null) return;
+    try {
+      const { entries } = await this.client.getChronicle(gameId, { year, limit: 500 });
+      if (this.gameOpening !== opening || this.session.gameId !== gameId) return;
+      const records = entries.filter(isYearRecordEvent);
+      if (records.length > 0) {
+        this.yearEvents = mergeBySeq(records, this.yearEvents);
+        this.changes.emit();
+      }
+    } catch (error) {
+      this.log(`Registros do Ano ${year} indisponíveis: ${describeError(error).message}`);
+    }
+  }
+
+  /**
+   * O texto da Crônica do Ano de uma partida, sem mexer no ano escolhido na aba. `null` se não
+   * veio; quem chama decide o que dizer.
+   */
+  async readYearChronicleText(gameId: string, year: number): Promise<string | null> {
+    if (
+      this.session.gameId === gameId &&
+      this.selectedChronicleYear === year &&
+      this.yearChronicleDocument.status === 'ready'
+    ) {
+      return this.yearChronicleDocument.value;
+    }
+    try {
+      return await this.client.getYearChronicleMarkdown(gameId, year);
+    } catch (error) {
+      this.log(`Crônica do Ano ${year} indisponível: ${describeError(error).message}`);
+      return null;
+    }
+  }
+
+  /** A partida como o servidor a guarda (ritmo exato, dificuldade); `null` se não veio. */
+  async readGameSummary(gameId: string): Promise<GameSummary | null> {
+    try {
+      return (await this.client.listGames()).find((game) => game.id === gameId) ?? null;
+    } catch (error) {
+      this.log(`Partidas indisponíveis: ${describeError(error).message}`);
+      return null;
+    }
+  }
+
+  /** A Temporada a que uma partida da conta pertence; `null` para o feudo pessoal. */
+  seasonIdOfGame(gameId: string): string | null {
+    const state = this.account.state;
+    if (state.kind === 'signedOut') return null;
+    return state.seasonGames?.find((game) => game.id === gameId)?.seasonId ?? null;
+  }
+
+  /** O ranking e o resumo de uma Temporada (a semente só vem depois do fecho, D-27). */
+  async readSeasonBoard(seasonId: string): Promise<LeaderboardResponse | null> {
+    try {
+      return await this.client.getLeaderboard(seasonId);
+    } catch (error) {
+      this.log(`Temporada indisponível: ${describeError(error).message}`);
+      return null;
+    }
+  }
+
+  /**
    * Lê a Crônica inteira em Markdown, para a aba Crônica e para o download. O documento vem com
    * a marca de expedição em cada linha que tem uma (`links`): é por ela que a aba liga a linha
    * ao relatório. Quem baixa o arquivo tira as marcas antes (`stripChronicleLinks`).
@@ -2512,6 +2766,7 @@ export class Controller {
       this.chronicleDocument = { status: 'idle' };
       return null;
     }
+    void this.loadYearPortraits();
     if (this.chronicleDocument.status !== 'ready') {
       this.chronicleDocument = { status: 'loading' };
       this.changes.emit();

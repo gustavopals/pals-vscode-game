@@ -242,6 +242,14 @@ function stripComposition(copy: Draft): void {
   delete copy.settlement?.relics;
   delete copy.horde?.previousYearFormation;
   delete copy.vows;
+  delete copy.rules;
+  delete copy.offering;
+  delete copy.promise;
+  delete copy.council?.marks;
+  delete copy.council?.stories;
+  delete copy.horde?.warlord;
+  delete copy.guild?.bonds;
+  delete copy.stats?.renownRecord;
   // Terceira junção: comparações com formas anteriores removem só os campos posteriores.
   delete copy.army?.campaign;
   delete copy.council?.bonuses;
@@ -257,7 +265,7 @@ function stripComposition(copy: Draft): void {
   delete copy.guild?.tavern?.extraOffer;
   delete copy.horde?.sabotages;
   delete copy.map?.expeditionUnlocks;
-  if (copy.schemaVersion === 46 && copy.map && Object.hasOwn(copy.map, 'outposts')) {
+  if (copy.schemaVersion >= 46 && copy.map && Object.hasOwn(copy.map, 'outposts')) {
     expect(copy.map.outposts).toEqual([]);
     expect(copy.ids.outpost).toBe(0);
   }
@@ -734,6 +742,77 @@ function fingerprint(text: string): string {
 // Segunda junção: v35 conserva os bytes do main; v36/v37 foram regravados após integrar
 // cartas, objetivos e Vigília (docs/balance-v0.4.md, seção "Segunda junção").
 const FROZEN: Record<string, string> = {
+  'state-v46-campaign-defeated.json': '25ada4ee',
+  'state-v46-campaign-marching.json': '01aaa72f',
+  'state-v46-campaign-returning.json': '46907742',
+  'state-v46-caravan-escort.json': '607f39c2',
+  'state-v46-caravan.json': 'c8d19deb',
+  'state-v46-chapel.json': 'c6e5deee',
+  'state-v46-cold.json': '0a715a58',
+  'state-v46-construction.json': '538e725d',
+  'state-v46-council-encounters.json': '7ae555d7',
+  'state-v46-council-hidden.json': '7b095d51',
+  'state-v46-council-risk.json': '626eaf94',
+  'state-v46-council.json': '2406dba5',
+  'state-v46-crafts.json': '499520b0',
+  'state-v46-den-cleared.json': 'abcb5464',
+  'state-v46-expedition-crossroads.json': 'fdcca486',
+  'state-v46-expedition-returning.json': '18ef1e7c',
+  'state-v46-expedition.json': 'f60537e5',
+  'state-v46-famine-3x.json': '3b6eb03a',
+  'state-v46-famine-ended.json': '87672027',
+  'state-v46-famine-half.json': '9a9b2e81',
+  'state-v46-famine-resumed.json': '5c91dcde',
+  'state-v46-famine-smithy.json': 'f70c36ad',
+  'state-v46-famine.json': '2d756887',
+  'state-v46-fresh.json': '71a13ffd',
+  'state-v46-guild.json': 'c6121618',
+  'state-v46-hero-captured.json': 'ff02fa70',
+  'state-v46-hero-injured.json': '99c5ed09',
+  'state-v46-hero-promised.json': '58535b5a',
+  'state-v46-horde-omens-exact.json': '7fd89029',
+  'state-v46-horde-omens-partial.json': '717f33b9',
+  'state-v46-horde-omens-vague.json': 'a4996147',
+  'state-v46-horde-previous-year.json': '687ce456',
+  'state-v46-housing-full.json': '7ec9d742',
+  'state-v46-iron-king-half.json': 'e5617f23',
+  'state-v46-iron-ridge.json': 'c26fab3f',
+  'state-v46-market-council-effects.json': '3018c50b',
+  'state-v46-market-opening.json': '42c8fcc1',
+  'state-v46-market.json': '3377e654',
+  'state-v46-master-waiting.json': '52634059',
+  'state-v46-masters.json': '69fab543',
+  'state-v46-migrated-3x.json': 'a24cb6f9',
+  'state-v46-migrated-iron-king-caravan.json': '4831817d',
+  'state-v46-migrated-iron-king-half.json': 'f2c7e96e',
+  'state-v46-migrated-peasant-3x.json': 'e2847067',
+  'state-v46-morale.json': 'a1d3538c',
+  'state-v46-objectives.json': '8820b28f',
+  'state-v46-outposts.json': '9d740cf1',
+  'state-v46-palisade.json': '3a141e6a',
+  'state-v46-peasant-3x.json': 'dd7f3f3a',
+  'state-v46-queues.json': 'eccd3697',
+  'state-v46-raid-announced.json': '5d3770fa',
+  'state-v46-raid.json': 'c372530f',
+  'state-v46-relics.json': 'd509d3c8',
+  'state-v46-siege-between-waves.json': '111bfd74',
+  'state-v46-siege-ended.json': 'd5dd2817',
+  'state-v46-siege-scheduled.json': '1e1189f8',
+  'state-v46-smithy-forging.json': '13375a55',
+  'state-v46-storage.json': 'a6f1d730',
+  'state-v46-tavern-busy.json': '08bd1acf',
+  'state-v46-tavern.json': '2a9fe1a0',
+  'state-v46-threat.json': 'b1313f38',
+  'state-v46-trolls.json': 'f111d140',
+  'state-v46-vigil-fixed-offset.json': '589ab418',
+  'state-v46-vows-active.json': '682afaa7',
+  'state-v46-vows-next-year.json': 'dc292aee',
+  'state-v46-wage-arrears-ended.json': '917de535',
+  'state-v46-wage-arrears-resumed.json': '48ef92f1',
+  'state-v46-wage-arrears.json': '54da80f4',
+  'state-v46-warehouse-full.json': '7b8afc59',
+  'state-v46-week-scripted.json': 'bd8e918d',
+  'state-v46-white-wolf-window.json': '25f9d11c',
   'state-v45-campaign-defeated.json': '80675120',
   'state-v45-campaign-marching.json': '8a0f34ad',
   'state-v45-campaign-returning.json': 'f291e274',
@@ -2497,6 +2576,148 @@ const FROZEN: Record<string, string> = {
   'state-v32-wage-arrears.json': 'db39b4f7',
   'state-v32-warehouse-full.json': 'ee8555c4',
   'state-v32-week-scripted.json': 'dcb57b8d',
+  'state-v47-campaign-defeated.json': '2cdfcfcb',
+  'state-v47-campaign-marching.json': 'ac2774de',
+  'state-v47-campaign-returning.json': '62bfacf1',
+  'state-v47-caravan-escort.json': '08763df1',
+  'state-v47-caravan.json': '3d91ea18',
+  'state-v47-chapel.json': '40c431df',
+  'state-v47-cold.json': 'd1babd9b',
+  'state-v47-construction.json': '5156f2ec',
+  'state-v47-council-encounters.json': '402d634b',
+  'state-v47-council-hidden.json': '2f451d04',
+  'state-v47-council-risk.json': '4f2772e5',
+  'state-v47-council.json': '727b0a82',
+  'state-v47-crafts.json': '9c5d221b',
+  'state-v47-den-cleared.json': '8e48b601',
+  'state-v47-expedition-crossroads.json': '7fdba9c9',
+  'state-v47-expedition-returning.json': 'd8de0c93',
+  'state-v47-expedition.json': '96eeebfc',
+  'state-v47-famine-3x.json': '7b4baa5d',
+  'state-v47-famine-ended.json': 'c4c3c5e4',
+  'state-v47-famine-half.json': 'a8e8873c',
+  'state-v47-famine-resumed.json': '82cefadf',
+  'state-v47-famine-smithy.json': 'a7cce448',
+  'state-v47-famine.json': '28d62ba6',
+  'state-v47-fresh.json': '503d1d82',
+  'state-v47-guild.json': '88c8baad',
+  'state-v47-hero-captured.json': 'b2b7509d',
+  'state-v47-hero-injured.json': '378d0a8e',
+  'state-v47-hero-promised.json': '4481f183',
+  'state-v47-horde-omens-exact.json': 'e12ff990',
+  'state-v47-horde-omens-partial.json': 'f8b00e22',
+  'state-v47-horde-omens-vague.json': '5c398c92',
+  'state-v47-horde-previous-year.json': '084a424b',
+  'state-v47-housing-full.json': '3ea55c85',
+  'state-v47-iron-king-half.json': '23753e5c',
+  'state-v47-iron-ridge.json': 'ab1f2194',
+  'state-v47-market-council-effects.json': '9ec0f24c',
+  'state-v47-market-opening.json': '0d77f084',
+  'state-v47-market.json': '7218b4e1',
+  'state-v47-master-waiting.json': 'c33c3b0a',
+  'state-v47-masters.json': '3a0b0800',
+  'state-v47-migrated-3x.json': 'caa54918',
+  'state-v47-migrated-iron-king-caravan.json': 'e6192e33',
+  'state-v47-migrated-iron-king-half.json': 'e6f7b974',
+  'state-v47-migrated-peasant-3x.json': '51b8e641',
+  'state-v47-morale.json': '0c3d3464',
+  'state-v47-objectives.json': 'd8baa26c',
+  'state-v47-outposts.json': '246472ea',
+  'state-v47-palisade.json': '25d01ec4',
+  'state-v47-peasant-3x.json': '5b25da08',
+  'state-v47-queues.json': 'ceb2377a',
+  'state-v47-raid-announced.json': '7f1e7851',
+  'state-v47-raid.json': 'cfeaf10a',
+  'state-v47-relics.json': '72169b0b',
+  'state-v47-siege-between-waves.json': 'a1c2ff71',
+  'state-v47-siege-ended.json': 'bafb8bbc',
+  'state-v47-siege-scheduled.json': '83604919',
+  'state-v47-smithy-forging.json': 'f2f07a22',
+  'state-v47-storage.json': 'e27cd5cb',
+  'state-v47-tavern-busy.json': 'f1f43bc8',
+  'state-v47-tavern.json': '6f891bcd',
+  'state-v47-threat.json': 'c5fbd149',
+  'state-v47-trolls.json': 'aa3b43a7',
+  'state-v47-vigil-fixed-offset.json': '1b5ff689',
+  'state-v47-vows-active.json': '4a6ac724',
+  'state-v47-vows-next-year.json': '68c1a547',
+  'state-v47-wage-arrears-ended.json': 'e8a5f522',
+  'state-v47-wage-arrears-resumed.json': '94935e54',
+  'state-v47-wage-arrears.json': '683d16f9',
+  'state-v47-warehouse-full.json': 'c7f5397c',
+  'state-v47-week-scripted.json': '886c2437',
+  'state-v47-white-wolf-window.json': 'a45476cd',
+  'state-v48-campaign-defeated.json': '2e9a832e',
+  'state-v48-campaign-marching.json': '16e47eef',
+  'state-v48-campaign-returning.json': '1032753e',
+  'state-v48-caravan-escort.json': 'cc562370',
+  'state-v48-caravan.json': '89a1d337',
+  'state-v48-chapel.json': 'e55bf5fe',
+  'state-v48-cold.json': '409cea30',
+  'state-v48-construction.json': '3211cc75',
+  'state-v48-council-encounters.json': 'aa5e855b',
+  'state-v48-council-hidden.json': '0007c44f',
+  'state-v48-council-risk.json': 'f9f9ec34',
+  'state-v48-council.json': '75deaae0',
+  'state-v48-crafts.json': 'daeb61dc',
+  'state-v48-den-cleared.json': '507b5e48',
+  'state-v48-expedition-crossroads.json': 'bafcb9ae',
+  'state-v48-expedition-returning.json': 'e3565d9c',
+  'state-v48-expedition.json': '09ed5e69',
+  'state-v48-famine-3x.json': '2e3cf010',
+  'state-v48-famine-ended.json': 'be7220f7',
+  'state-v48-famine-half.json': 'f40239a3',
+  'state-v48-famine-resumed.json': '650f6f2e',
+  'state-v48-famine-smithy.json': 'eae29d77',
+  'state-v48-famine.json': 'a3de7263',
+  'state-v48-fresh.json': 'b5a6d3c3',
+  'state-v48-guild.json': '0126cb14',
+  'state-v48-hero-captured.json': '07b98182',
+  'state-v48-hero-injured.json': '920d14d1',
+  'state-v48-hero-promised.json': '53e228b3',
+  'state-v48-horde-omens-exact.json': 'e330bf4b',
+  'state-v48-horde-omens-partial.json': 'd36ba385',
+  'state-v48-horde-omens-vague.json': '4ddbf4bd',
+  'state-v48-horde-previous-year.json': 'c89ac29e',
+  'state-v48-housing-full.json': 'f732acd6',
+  'state-v48-iron-king-half.json': '55959b2b',
+  'state-v48-iron-ridge.json': '8236eeed',
+  'state-v48-market-council-effects.json': 'a2f8b655',
+  'state-v48-market-opening.json': 'bacfc497',
+  'state-v48-market.json': '156f4654',
+  'state-v48-master-waiting.json': '436fb7b5',
+  'state-v48-masters.json': 'f4bfaa97',
+  'state-v48-migrated-3x.json': 'a05c018d',
+  'state-v48-migrated-iron-king-caravan.json': 'b080aef2',
+  'state-v48-migrated-iron-king-half.json': '707ae9b1',
+  'state-v48-migrated-peasant-3x.json': '37a8cf18',
+  'state-v48-morale.json': 'a79ae55b',
+  'state-v48-objectives.json': 'eba8b529',
+  'state-v48-outposts.json': 'de090979',
+  'state-v48-palisade.json': '86ad798e',
+  'state-v48-peasant-3x.json': 'd9f3f2b8',
+  'state-v48-queues.json': '385dcdbf',
+  'state-v48-raid-announced.json': '72ee303a',
+  'state-v48-raid.json': '15b1f035',
+  'state-v48-relics.json': 'be5a8f34',
+  'state-v48-siege-between-waves.json': '77288d24',
+  'state-v48-siege-ended.json': '59c5d14e',
+  'state-v48-siege-scheduled.json': '254bea6e',
+  'state-v48-smithy-forging.json': '577a8ab5',
+  'state-v48-storage.json': '8f38329f',
+  'state-v48-tavern-busy.json': 'cd6ffe23',
+  'state-v48-tavern.json': 'bcce9f18',
+  'state-v48-threat.json': '11074774',
+  'state-v48-trolls.json': '04213d3a',
+  'state-v48-vigil-fixed-offset.json': 'ad013c24',
+  'state-v48-vows-active.json': '3c8d41cb',
+  'state-v48-vows-next-year.json': '7492238e',
+  'state-v48-wage-arrears-ended.json': '7f48549f',
+  'state-v48-wage-arrears-resumed.json': 'f66ec347',
+  'state-v48-wage-arrears.json': '0867bd62',
+  'state-v48-warehouse-full.json': 'b6997935',
+  'state-v48-week-scripted.json': '3c977d3b',
+  'state-v48-white-wolf-window.json': 'c6eb3ae4',
 };
 
 /** Um herói como o motor o grava: o ponto de partida dos estados estragados de propósito. */
@@ -4536,7 +4757,7 @@ describe('versão 8 → 9', () => {
   it('o que o passo escreve é o que uma partida nova tem', () => {
     const fresh = migrated(named('state-v8-fresh.json'));
     expect(fresh.map).toEqual(newGame(fresh.seed).map);
-    expect(fresh.horde).toEqual(newGame().horde);
+    expect(fresh.horde).toEqual(asMigrated(newGame()).horde);
     expect(fresh.settlement.buildings).toEqual(newGame().settlement.buildings);
     expect(Object.keys(fresh.settlement.buildings)).toEqual([...BUILDING_IDS]);
   });
@@ -4760,6 +4981,8 @@ describe('versão 9 → 10', () => {
           repairDiscount: null,
           revealedRaidId: null,
         },
+        marks: [],
+        stories: { open: [], told: [], nextAtMs: 0 },
       });
       expect(Object.keys(state.council.flags).join()).not.toContain('palisadePromise');
     }
@@ -4811,7 +5034,7 @@ describe('versão 10 → 11', () => {
 
   it('o que o passo escreve é o que uma partida nova tem, e a incursão dele é a do conteúdo', () => {
     const fresh = migrated(named('state-v10-fresh.json'));
-    expect(fresh.horde).toEqual(newGame().horde);
+    expect(fresh.horde).toEqual(asMigrated(newGame()).horde);
     expect(fresh.settlement.injured).toEqual(newGame().settlement.injured);
     expect(fresh.horde.scheduledRaids).toEqual([WOLVES_NOW]);
     // O número escrito no passo coincide com o do conteúdo de hoje.
@@ -5269,6 +5492,23 @@ describe('versão 11 → 12', () => {
   });
 });
 
+/**
+ * A única diferença permitida entre a partida migrada e a nova (roadmap da v0.6, §5.3): a regra do
+ * Renome e a da Memória valem já no Ano 1 da nova e só no ano seguinte da migrada.
+ */
+const asMigrated = (state: GameState): GameState => ({
+  ...state,
+  rules: {
+    renown: state.clock.year + 1,
+    memory: state.clock.year + 1,
+    bonds: state.clock.year + 1,
+  },
+  horde: {
+    ...state.horde,
+    warlord: { ...state.horde.warlord, sinceYear: state.clock.year + 1 },
+  },
+});
+
 describe('versão 12 → 13', () => {
   const version12 = fixtures.filter((fixture) => fixture.version === 12);
 
@@ -5276,7 +5516,7 @@ describe('versão 12 → 13', () => {
     const fresh = migrated(named('state-v12-fresh.json'));
     expect(fresh.ids).toEqual({ outpost: 0 });
     expect(newGame().ids).toEqual({ outpost: 0 });
-    expect({ ...fresh, migratedAtMs: null }).toEqual(newGame('fixture-fresh'));
+    expect({ ...fresh, migratedAtMs: null }).toEqual(asMigrated(newGame('fixture-fresh')));
   });
 
   it.each(version12)('$name: só acrescenta os contadores de identidade, vazios', (fixture) => {
@@ -5309,7 +5549,12 @@ describe('versão 12 → 13', () => {
       // quem chegou até ele), e o gerador só tem os fluxos fixos.
       const month = Math.round(30 * DAY_REAL * state.settings.timeScale);
       const later = advanceTo(state, state.lastProcessedAt + month).state;
-      expect(besidesPrizes(later.ids, {})).toEqual({ outpost: 0, hero: 1 });
+      // As histórias que voltam (`story`) só contam lembranças contadas, sem sorteio.
+      expect({ ...besidesPrizes(later.ids, {}), story: undefined }).toEqual({
+        outpost: 0,
+        hero: 1,
+        story: undefined,
+      });
       for (const stream of Object.keys(later.rng)) {
         expect(RNG_STREAMS).toContain(stream);
       }
@@ -5373,7 +5618,7 @@ describe('versão 13 → 14', () => {
     const fresh = migrated(named('state-v13-fresh.json'));
     expect(withoutTavern(fresh).guild).toEqual(EMPTY_GUILD);
     expect(withoutTavern(newGame()).guild).toEqual(EMPTY_GUILD);
-    expect({ ...fresh, migratedAtMs: null }).toEqual(newGame('fixture-fresh'));
+    expect({ ...fresh, migratedAtMs: null }).toEqual(asMigrated(newGame('fixture-fresh')));
   });
 
   it.each(version13)('$name: só acrescenta a guilda, vazia', (fixture) => {
@@ -5472,7 +5717,7 @@ describe('versão 14 → 15', () => {
       wageArrears: null,
       lastWageArrears: null,
     });
-    expect({ ...fresh, migratedAtMs: null }).toEqual(newGame('fixture-fresh'));
+    expect({ ...fresh, migratedAtMs: null }).toEqual(asMigrated(newGame('fixture-fresh')));
   });
 
   it('há retratos da versão 14 com heróis, com o soldo em dia e em atraso', () => {
@@ -5568,7 +5813,7 @@ describe('versão 15 → 16', () => {
     expect(fresh.guild.tavernOffers).toEqual([]);
     expect(tavernBeforeExtraOffer(fresh)).toEqual(NO_TAVERN);
     expect(tavernBeforeExtraOffer(newGame())).toEqual(NO_TAVERN);
-    expect({ ...fresh, migratedAtMs: null }).toEqual(newGame('fixture-fresh'));
+    expect({ ...fresh, migratedAtMs: null }).toEqual(asMigrated(newGame('fixture-fresh')));
   });
 
   it.each(version15)(
@@ -5711,7 +5956,7 @@ describe('versão 16 → 17', () => {
     expect(fresh.guild.reports).toEqual([]);
     expect(newGame().guild.expeditions).toEqual([]);
     expect(newGame().guild.reports).toEqual([]);
-    expect({ ...fresh, migratedAtMs: null }).toEqual(newGame('fixture-fresh'));
+    expect({ ...fresh, migratedAtMs: null }).toEqual(asMigrated(newGame('fixture-fresh')));
   });
 
   it.each(version16)(
@@ -6189,7 +6434,7 @@ describe('versão 17 → 18', () => {
     expect(fresh.map.discovered).toEqual([]);
     expect(newGame().guild.inventory).toEqual([]);
     expect(newGame().map.discovered).toEqual([]);
-    expect({ ...fresh, migratedAtMs: null }).toEqual(newGame('fixture-fresh'));
+    expect({ ...fresh, migratedAtMs: null }).toEqual(asMigrated(newGame('fixture-fresh')));
   });
 
   it.each(version17)(
@@ -6298,7 +6543,7 @@ describe('versão 17 → 18', () => {
     expect(slow.guild.heroes).toMatchObject([
       { name: 'Brann', status: 'idle', injury: null, captivity: null },
     ]);
-    expect(slow).toEqual({ ...start, migratedAtMs: 20 * HOUR });
+    expect(slow).toEqual({ ...asMigrated(start), migratedAtMs: 20 * HOUR });
   });
 
   it('um estado da versão 17 que já traz os campos da 18 é recusado: não é da versão que diz', () => {
@@ -6353,7 +6598,7 @@ describe('versão 18 → 19', () => {
 
   it('o que o passo escreve é o que uma partida nova tem', () => {
     const fresh = migrated(named('state-v18-fresh.json'));
-    expect({ ...fresh, migratedAtMs: null }).toEqual(newGame('fixture-fresh'));
+    expect({ ...fresh, migratedAtMs: null }).toEqual(asMigrated(newGame('fixture-fresh')));
   });
 
   it.each(version18)(
@@ -6434,7 +6679,7 @@ describe('versão 18 → 19', () => {
     expect(old).toEqual(copy);
     expect(slow).toEqual(fast);
     expect(slow.migratedAtMs).toBe(20 * HOUR);
-    expect(slow).toEqual({ ...start, migratedAtMs: 20 * HOUR });
+    expect(slow).toEqual({ ...asMigrated(start), migratedAtMs: 20 * HOUR });
   });
 
   it('um estado da versão 18 que já traz os campos da 19 é recusado, e a 19 recusa o destaque fora de uma prova e a lição fora de um desfecho ruim', () => {
@@ -6493,7 +6738,7 @@ describe('versão 19 → 20', () => {
 
   it('o que o passo escreve é o que uma partida nova tem', () => {
     const fresh = migrated(named('state-v19-fresh.json'));
-    expect({ ...fresh, migratedAtMs: null }).toEqual(newGame('fixture-fresh'));
+    expect({ ...fresh, migratedAtMs: null }).toEqual(asMigrated(newGame('fixture-fresh')));
   });
 
   it.each(version19)('$name: só acrescenta a cada herói a volta do cativeiro, vazia', (fixture) => {
@@ -6537,7 +6782,7 @@ describe('versão 19 → 20', () => {
     expect(old).toEqual(copy);
     expect(slow).toEqual(fast);
     expect(slow.migratedAtMs).toBe(20 * HOUR);
-    expect(slow).toEqual({ ...start, migratedAtMs: 20 * HOUR });
+    expect(slow).toEqual({ ...asMigrated(start), migratedAtMs: 20 * HOUR });
   });
 
   it('os tipos de lição da forma são os do motor, e só a versão 20 aceita a lição da equipe completa', () => {
@@ -6621,7 +6866,7 @@ describe('versão 20 → 21', () => {
 
   it('o que o passo escreve é o que uma partida nova tem', () => {
     const fresh = migrated(named('state-v20-fresh.json'));
-    expect({ ...fresh, migratedAtMs: null }).toEqual(newGame('fixture-fresh'));
+    expect({ ...fresh, migratedAtMs: null }).toEqual(asMigrated(newGame('fixture-fresh')));
   });
 
   it.each(version20)(
@@ -6724,7 +6969,7 @@ describe('versão 20 → 21', () => {
     expect(old).toEqual(copy);
     expect(slow).toEqual(fast);
     expect(slow.migratedAtMs).toBe(20 * HOUR);
-    expect(slow).toEqual({ ...start, migratedAtMs: 20 * HOUR });
+    expect(slow).toEqual({ ...asMigrated(start), migratedAtMs: 20 * HOUR });
   });
 
   it('um estado da versão 20 que já traz o Mercado é recusado, e a 21 recusa o Mercado fora da forma', () => {
@@ -6820,7 +7065,7 @@ describe('versão 21 → 22', () => {
   it('o que o passo escreve é o que uma partida nova tem', () => {
     const fresh = migrated(named('state-v21-fresh.json'));
     expect(fresh.market.caravans).toEqual([]);
-    expect({ ...fresh, migratedAtMs: null }).toEqual(newGame('fixture-fresh'));
+    expect({ ...fresh, migratedAtMs: null }).toEqual(asMigrated(newGame('fixture-fresh')));
   });
 
   it.each(version21)(
@@ -6901,7 +7146,7 @@ describe('versão 21 → 22', () => {
     const fast = migrateState(old, { timeScale: 3 });
     expect(old).toEqual(copy);
     expect(slow).toEqual(fast);
-    expect(slow).toEqual({ ...start, migratedAtMs: 20 * HOUR });
+    expect(slow).toEqual({ ...asMigrated(start), migratedAtMs: 20 * HOUR });
   });
 
   it('um estado da versão 21 que já traz caravanas ou um herói em escolta é recusado', () => {
@@ -7026,7 +7271,7 @@ describe('versão 22 → 23', () => {
     const fresh = migrated(named('state-v22-fresh.json'));
     expect(fresh.settlement.masters).toEqual([]);
     expect(fresh.settlement.mastersWaiting).toEqual([]);
-    expect({ ...fresh, migratedAtMs: null }).toEqual(newGame('fixture-fresh'));
+    expect({ ...fresh, migratedAtMs: null }).toEqual(asMigrated(newGame('fixture-fresh')));
   });
 
   it.each(version22)(
@@ -7084,7 +7329,7 @@ describe('versão 22 → 23', () => {
     const fast = migrateState(old, { timeScale: 3 });
     expect(old).toEqual(copy);
     expect(slow).toEqual(fast);
-    expect(slow).toEqual({ ...start, migratedAtMs: 20 * HOUR });
+    expect(slow).toEqual({ ...asMigrated(start), migratedAtMs: 20 * HOUR });
   });
 
   it('um estado da versão 22 que já traz Mestres, ou um registro com Mestre, é recusado', () => {
@@ -7276,7 +7521,7 @@ describe('versão 23 → 24', () => {
   it('o que o passo escreve é o que uma partida nova tem', () => {
     const fresh = migrated(named('state-v23-fresh.json'));
     expect(fresh.settlement.masters).toEqual([]);
-    expect({ ...fresh, migratedAtMs: null }).toEqual(newGame('fixture-fresh'));
+    expect({ ...fresh, migratedAtMs: null }).toEqual(asMigrated(newGame('fixture-fresh')));
   });
 
   it.each(version23)(
@@ -7348,7 +7593,7 @@ describe('versão 23 → 24', () => {
     const expected = JSON.parse(JSON.stringify(start)) as GameState;
     delete expected.map.tiles.raiderCamp;
     delete expected.map.tiles.hordeFortress;
-    expect(slow).toEqual({ ...expected, migratedAtMs: start.lastProcessedAt });
+    expect(slow).toEqual({ ...asMigrated(expected), migratedAtMs: start.lastProcessedAt });
   });
 
   it('um estado da versão 23 que já traz `worked` é recusado, e a 24 recusa o Mestre sem ele, com ele fora da forma e com edifício sem nunca ter trabalhado', () => {
@@ -7494,7 +7739,7 @@ describe('versão 24 → 25 (V4B-T1: o ferro)', () => {
     const fresh = migrated(named('state-v24-fresh.json'));
     expect(fresh.settlement.resources.iron).toBe(0);
     expect(fresh.market.prices.iron).toBe(8000);
-    expect({ ...fresh, migratedAtMs: null }).toEqual(newGame('fixture-fresh'));
+    expect({ ...fresh, migratedAtMs: null }).toEqual(asMigrated(newGame('fixture-fresh')));
   });
 
   it.each(version24)(
@@ -7598,7 +7843,7 @@ describe('versão 25 → 26 (V4B-T2: o Ferreiro e as armas)', () => {
     expect(fresh.settlement.buildings.smithy).toBe(0);
     expect(fresh.settlement.weapons).toBe(0);
     expect(fresh.settlement.forge).toBeNull();
-    expect({ ...fresh, migratedAtMs: null }).toEqual(newGame('fixture-fresh'));
+    expect({ ...fresh, migratedAtMs: null }).toEqual(asMigrated(newGame('fixture-fresh')));
   });
 
   it.each(version25)(
@@ -7909,7 +8154,7 @@ describe('versão 27 → 28 (V4C-T1: o Quartel e os soldados)', () => {
       preview: null,
       campaign: null,
     });
-    expect({ ...fresh, migratedAtMs: null }).toEqual(newGame('fixture-fresh'));
+    expect({ ...fresh, migratedAtMs: null }).toEqual(asMigrated(newGame('fixture-fresh')));
   });
 
   it.each(version27)(
@@ -8055,7 +8300,7 @@ describe('versão 28 → 29 (V4C-T2: as formações salvas e a Defesa ativa)', (
     const fresh = migrated(named('state-v28-fresh.json'));
     expect(fresh.army.formations).toEqual([]);
     expect(fresh.army.activeFormationId).toBeNull();
-    expect({ ...fresh, migratedAtMs: null }).toEqual(newGame('fixture-fresh'));
+    expect({ ...fresh, migratedAtMs: null }).toEqual(asMigrated(newGame('fixture-fresh')));
   });
 
   it.each(version28)(
@@ -8221,7 +8466,7 @@ describe('versão 29 → 30 (V4D-T1.6: os relatórios de batalha)', () => {
   it('o que o passo escreve é o que uma partida nova tem', () => {
     const fresh = migrated(named('state-v29-fresh.json'));
     expect(fresh.army.reports).toEqual([]);
-    expect({ ...fresh, migratedAtMs: null }).toEqual(newGame('fixture-fresh'));
+    expect({ ...fresh, migratedAtMs: null }).toEqual(asMigrated(newGame('fixture-fresh')));
   });
 
   it.each(version29)(
@@ -8313,7 +8558,7 @@ describe('versão 30 → 31 (V4D-T2.2: a prévia do Conselho de Guerra)', () => 
   it('o que o passo escreve é o que uma partida nova tem', () => {
     const fresh = migrated(named('state-v30-fresh.json'));
     expect(fresh.army.preview).toBeNull();
-    expect({ ...fresh, migratedAtMs: null }).toEqual(newGame('fixture-fresh'));
+    expect({ ...fresh, migratedAtMs: null }).toEqual(asMigrated(newGame('fixture-fresh')));
   });
 
   it.each(version30)(
@@ -8399,7 +8644,7 @@ describe('versão 31 → 32 (V4E-T1.2: a muralha)', () => {
     const fresh = migrated(named('state-v31-fresh.json'));
     expect(fresh.settlement.wall.hp).toEqual({ left: 0, center: 0, right: 0 });
     expect(fresh.settlement.wallRepair).toBeNull();
-    expect({ ...fresh, migratedAtMs: null }).toEqual(newGame('fixture-fresh'));
+    expect({ ...fresh, migratedAtMs: null }).toEqual(asMigrated(newGame('fixture-fresh')));
   });
 
   it.each(version31)(
@@ -8453,5 +8698,18 @@ describe('versão 31 → 32 (V4E-T1.2: a muralha)', () => {
     expect(repairing((repair) => (repair.toHp.left = 30))).not.toBeNull();
     expect(repairing((repair) => (repair.toHp.right = 120))).not.toBeNull();
     expect(repairing((repair) => (repair.untilMs = 0))).not.toBeNull();
+  });
+});
+
+describe('versão 46 → 47', () => {
+  it('v47 mantém todos os retratos v46 válidos sem inventar um ano encerrado', () => {
+    for (const fixture of fixtures.filter((f) => f.version === 46)) {
+      const before = read(fixture) as Draft;
+      const after = migrateState(before, { timeScale: 1 });
+      expect(after.rules.renown).toBe(before.clock.year + 1);
+      expect(after.stats.renownRecord).toBe(before.stats.yearScore);
+      expect(after.rng).toEqual(before.rng);
+      expect(after.ids).toEqual(before.ids);
+    }
   });
 });

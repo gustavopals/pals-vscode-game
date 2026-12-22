@@ -577,6 +577,7 @@ describe('toda ação da interface tem um comando', () => {
       'lords.master',
       'lords.threatBuild',
       'lords.threatUpgrade',
+      'lords.loginReminder',
       'lords.linkReminder',
       'lords.relicAvailable',
       'lords.relicPlaced',
@@ -647,6 +648,8 @@ describe('toda ação da interface tem um comando', () => {
       ['lords.signInGithub', /entrar com GitHub/i],
       ['lords.generateRecoveryCode', /gerar Código do Reino/i],
       ['lords.signInRecoveryCode', /entrar com Código do Reino/i],
+      ['lords.setLogin', /guardar meu feudo com nome e senha/i],
+      ['lords.signIn', /entrar com nome e senha/i],
       ['lords.signOut', /sair desta máquina/i],
       ['lords.deleteAccount', /excluir conta/i],
       ['lords.privacy', /^Privacidade/],
@@ -2308,6 +2311,81 @@ describe('recrutar, renomear e nova partida', () => {
     });
   });
 
+  it('link do resultado do ano com partida ativa: avisa do arquivamento primeiro e traz tudo preenchido (V6A-T2)', async () => {
+    const { run, answers, shown, api } = await setup();
+    answers.push(true, 'Vila do Link');
+    await run('lords.newGame', {
+      seed: 'semente-do-link',
+      askSeed: true,
+      link: { pace: 0.5, difficulty: 'ironKing', scenario: 'standard', warnings: [] },
+    });
+    // Sem as listas de escolha: uma confirmação com a prova inteira e o nome do feudo.
+    expect(shown.map((entry) => entry.kind)).toEqual(['confirm', 'input']);
+    const confirm = shownAs(shown, 0, 'confirm');
+    expect(confirm.title).toBe('Começar uma nova partida?');
+    expect(confirm.detail?.[0]).toContain('Aceitar arquiva o feudo atual');
+    expect(confirm.detail?.join(' ')).toContain('Rei de Ferro');
+    expect(confirm.detail?.join(' ')).toContain('Tranquilo');
+    expect(confirm.detail?.join(' ')).toContain('Terras do Feudo');
+    expect(confirm.detail).toContain('Semente: semente-do-link.');
+    expect(api.state.gameRequests.at(-1)).toMatchObject({
+      settlementName: 'Vila do Link',
+      seed: 'semente-do-link',
+      difficulty: 'ironKing',
+      timeScale: 0.5,
+      scenario: 'standard',
+      replaceActive: true,
+    });
+  });
+
+  it('link com Serra do Ferro sem Legado: explica por quê e cai no cenário padrão; parâmetros ignorados aparecem como aviso', async () => {
+    const { run, answers, shown, api } = await setup();
+    api.state.stats.me.legacy = 40;
+    answers.push(true, 'Vila do Ferro');
+    await run('lords.newGame', {
+      seed: 'x',
+      askSeed: true,
+      link: {
+        pace: null,
+        difficulty: null,
+        scenario: 'ironRidge',
+        warnings: ['O link trouxe um parâmetro desconhecido (“extra”); ele foi ignorado.'],
+      },
+    });
+    const detail = shownAs(shown, 0, 'confirm').detail?.join(' ') ?? '';
+    expect(detail).toContain('Serra do Ferro está trancado');
+    expect(detail).toContain('Requer 200 pontos de Legado');
+    expect(detail).toContain('parâmetro desconhecido');
+    expect(api.state.gameRequests.at(-1)).toMatchObject({ scenario: 'standard' });
+  });
+
+  it('desistir na confirmação do link não funda nem arquiva nada', async () => {
+    const { run, answers, shown, api } = await setup();
+    const before = api.state.gameRequests.length;
+    answers.push(false);
+    await run('lords.newGame', {
+      seed: 'x',
+      askSeed: true,
+      link: { pace: 3, difficulty: null, scenario: null, warnings: [] },
+    });
+    expect(shown.map((entry) => entry.kind)).toEqual(['confirm']);
+    expect(api.state.gameRequests).toHaveLength(before);
+  });
+
+  it('sem as opções do servidor, o link com prova não funda outra em silêncio', async () => {
+    const { run, shown, api, controller } = await setup();
+    const before = api.state.gameRequests.length;
+    api.state.catalog = null;
+    await run('lords.newGame', {
+      seed: 'x',
+      askSeed: true,
+      link: { pace: 0.5, difficulty: 'ironKing', scenario: null, warnings: [] },
+    });
+    expect(shown).toEqual([]);
+    expect(api.state.gameRequests).toHaveLength(before);
+    expect(controller.toasts.at(-1)?.text).toContain('não chegaram do servidor');
+  });
+
   it('aceitar os padrões nas listas manda exatamente o que estava marcado', async () => {
     const { run, answers, shown, api } = await setup();
     // Uma primeira passada só para ver as listas; desiste na terceira.
@@ -2645,6 +2723,37 @@ describe('conta: Código do Reino', () => {
     expect(controller.toasts.some((toast) => toast.text.includes('PEDR'))).toBe(false);
   });
 
+  it('guardar com nome e senha: nome ocupado fica no diálogo, e a senha nunca vai para aviso nem log', async () => {
+    const { run, answers, refusals, controller, logs, store, requested } = await setup();
+    answers.push(
+      { loginName: 'ocupado', password: 'senha-certa' },
+      { loginName: 'gustavo', password: 'senha-certa' },
+    );
+    await run('lords.setLogin');
+    expect(refusals).toEqual(['Este nome já está em uso. Escolha outro.']);
+    expect(requested('PUT /auth/login')).toBe(2);
+    expect(controller.account.state).toMatchObject({ loginName: 'gustavo' });
+    const said = controller.toasts.map((toast) => toast.text).join(' ');
+    expect(said).toContain('entre como gustavo');
+    expect(said).toContain('Se esquecer a senha');
+    for (const place of [
+      said,
+      logs.join(' '),
+      JSON.stringify(store.keys().map((key) => store.get(key))),
+    ]) {
+      expect(place).not.toContain('senha-certa');
+    }
+  });
+
+  it('guardar com nome e senha: desistir não muda nada', async () => {
+    const { run, answers, controller, requested } = await setup();
+    const toasts = controller.toasts.length;
+    answers.push(undefined);
+    await run('lords.setLogin');
+    expect(requested('PUT /auth/login')).toBe(0);
+    expect(controller.toasts).toHaveLength(toasts);
+  });
+
   it('gerar: mostra o código uma vez, em um diálogo, e não em avisos nem no log', async () => {
     const { run, shown, requested, controller, logs } = await setup();
     await run('lords.generateRecoveryCode');
@@ -2698,7 +2807,7 @@ describe('conta: sair e excluir', () => {
     answers.push(false);
     await run('lords.signOut');
     const confirm = shownAs(shown, 0, 'confirm');
-    expect(confirm.detail?.join(' ')).toMatch(/anônima/);
+    expect(confirm.detail?.join(' ')).toMatch(/só existe neste navegador/);
     expect(confirm.detail?.join(' ')).toMatch(/não poderá mais voltar/);
     // Sem confirmar, continua dentro.
     expect(controller.account.state.kind).toBe('anonymous');
@@ -3072,7 +3181,9 @@ describe('privacidade', () => {
     expect(text).toMatch(/último estado do feudo/);
     expect(text).toMatch(/Limpar os dados de navegação os apaga/);
     // E o que isso custa a uma conta sem vínculo.
-    expect(text).toMatch(/sem GitHub nem Código do Reino, isso também apaga o acesso à conta/);
+    expect(text).toMatch(
+      /sem nome e senha, GitHub ou Código do Reino, isso também apaga o acesso à conta/,
+    );
   });
 
   it('diz que o token do GitHub passa pelo servidor e não é guardado', () => {
@@ -3389,5 +3500,145 @@ describe('postos avançados na paleta e na árvore (V5F-T3)', () => {
     const blockedNode = everyNode(blockedTree).find((node) => node.id === 'outpost:outpost-1');
     expect(blockedNode?.tooltip).toContain(reason);
     expect(blockedNode !== undefined ? rowActions(blockedNode) : []).toEqual([]);
+  });
+
+  it('mostra o nome batizado do posto na árvore e na paleta de reparo (V6A-T4)', async () => {
+    const namedView: ViewState = {
+      ...outpostsView,
+      map: {
+        ...outpostsView.map,
+        hexes: outpostsView.map.hexes.map((hex) =>
+          hex.q === -3 && hex.r === 0 && 'outpost' in hex && hex.outpost !== undefined
+            ? {
+                ...hex,
+                label: 'Vigia do Corvo',
+                outpost: {
+                  ...hex.outpost,
+                  name: 'Vigia do Corvo',
+                  suggestions: ['Vigia do Corvo', 'Marco do Norte', 'Pedra Clara'],
+                },
+              }
+            : hex,
+        ),
+      },
+    };
+    const { run, shown, answers, orders, controller } = await setup({
+      before: ({ api, store }) => {
+        delete store.data[`lords.cache:${ACCOUNT_ID}`];
+        api.state.view = namedView;
+      },
+    });
+    const tree = buildTree({
+      view: controller.view,
+      account: controller.account.state,
+      connection: controller.connection,
+      unseen: controller.unseen,
+      elapsedSeconds: 0,
+      chronicle: controller.chronicle,
+    });
+    const node = everyNode(tree).find((entry) => entry.id === 'outpost:outpost-1');
+    expect(node?.label).toBe('Vigia do Corvo (-3, 0)');
+    expect(node !== undefined ? rowActions(node)[0]?.label : null).toBe(
+      'Reparar posto: Vigia do Corvo (-3, 0)',
+    );
+
+    answers.push(0);
+    await run('lords.repairOutpost');
+    expect(shownAs(shown, 0, 'pick').items[0]?.label).toBe('Vigia do Corvo (-3, 0)');
+    expect(orders()).toEqual([{ type: 'repairOutpost', payload: { outpostId: 'outpost-1' } }]);
+  });
+
+  it('lords.makeOffering confirma em duas etapas, confere visão fresca e reserva o lembrete anual uma vez por ano (V6A-T5)', async () => {
+    const offeringView: ViewState = {
+      ...goldenView,
+      offering: {
+        hex: '0,4',
+        year: 2,
+        text: 'Uma oferenda por ano.',
+        cost: [
+          { resource: 'food', label: 'Comida', amount: 100, missing: 0 },
+          { resource: 'gold', label: 'Ouro', amount: 50, missing: 0 },
+        ],
+        reminder: 'O Santuário aceita uma oferenda neste ano.',
+        options: [
+          {
+            id: 'seed',
+            label: 'Bênção da Semente',
+            effect: 'A Fazenda produz 10% mais comida.',
+            blockedReason: null,
+          },
+          {
+            id: 'road',
+            label: 'Bênção da Estrada',
+            effect: 'O soldo dos heróis cai 20%.',
+            blockedReason: 'Escolha uma bênção diferente da do ano passado.',
+          },
+          {
+            id: 'vigil',
+            label: 'Bênção da Vigília',
+            effect: 'O exército ganha 5 de moral apenas nas batalhas do Cerco.',
+            blockedReason: null,
+          },
+        ],
+      },
+    };
+
+    // 1. Pela paleta: escolhe opção + confirma em segunda etapa → envia makeOffering.
+    const confirmed = await setup({
+      before: ({ api, store }) => {
+        delete store.data[`lords.cache:${ACCOUNT_ID}`];
+        api.state.view = offeringView;
+      },
+    });
+    confirmed.answers.push(0, true);
+    await confirmed.run('lords.makeOffering');
+    expect(confirmed.shown.map((entry) => entry.kind)).toEqual(['pick', 'confirm']);
+    expect(confirmed.orders()).toEqual([
+      { type: 'makeOffering', payload: { year: 2, blessingId: 'seed' } },
+    ]);
+
+    // 2. Direto do botão na ficha do mapa com cancelamento: abre só a confirmação e não envia.
+    const cancelled = await setup({
+      before: ({ api, store }) => {
+        delete store.data[`lords.cache:${ACCOUNT_ID}`];
+        api.state.view = offeringView;
+      },
+    });
+    cancelled.answers.push(false);
+    await cancelled.run('lords.makeOffering', 'vigil');
+    expect(cancelled.shown.map((entry) => entry.kind)).toEqual(['confirm']);
+    expect(cancelled.orders()).toEqual([]);
+
+    // 3. Opção bloqueada na paleta: avisa sem confirmar nem enviar.
+    const blockedPick = await setup({
+      before: ({ api, store }) => {
+        delete store.data[`lords.cache:${ACCOUNT_ID}`];
+        api.state.view = offeringView;
+      },
+    });
+    blockedPick.answers.push(1);
+    await blockedPick.run('lords.makeOffering');
+    expect(blockedPick.orders()).toEqual([]);
+    expect(blockedPick.controller.toasts).toMatchObject([
+      { kind: 'info', text: 'Escolha uma bênção diferente da do ano passado.' },
+    ]);
+
+    // 4. Sem Santuário à vista: informa sem abrir diálogo.
+    const hidden = await setup();
+    await hidden.run('lords.makeOffering');
+    expect(hidden.shown).toEqual([]);
+    expect(hidden.orders()).toEqual([]);
+    expect(hidden.controller.toasts).toMatchObject([
+      { kind: 'info', text: 'O Santuário ainda não está à vista.' },
+    ]);
+
+    // 5. Lembrete anual em Hoje: reservado no máximo uma vez por ano e limpo ao sair da conta.
+    expect(confirmed.controller.claimOfferingReminder(2)).toBe(true);
+    expect(confirmed.controller.claimOfferingReminder(2)).toBe(false);
+    expect(confirmed.controller.claimOfferingReminder(3)).toBe(true);
+    await confirmed.controller.signOut();
+    expect(confirmed.store.keys().filter((entry) => entry.startsWith('lords.offering:'))).toEqual(
+      [],
+    );
   });
 });

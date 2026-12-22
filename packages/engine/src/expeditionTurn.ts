@@ -11,6 +11,7 @@ import {
   type ResourceId,
 } from '@lotg/content';
 
+import { bondPower, bondXp, recordJourney } from './bonds';
 import { emit } from './chronicle';
 import { deliverContinuations, lowerFirst } from './council';
 import { stowItem, wearTeam } from './equipment';
@@ -182,7 +183,11 @@ function resolveStage(
       expedition.modelId,
       draft.horde.sabotages.attempts,
     );
-    const result = outcomeOf(powerAgainst(team, trial, expedition.posture), luck, difficulty);
+    const result = outcomeOf(
+      powerAgainst(team, trial, expedition.posture, (hero) => bondPower(draft, team, hero.id)),
+      luck,
+      difficulty,
+    );
     entry.outcome = result;
     share = rules.lootShare[result];
     if (result === 'disaster' && trial.alertsHorde) {
@@ -365,7 +370,10 @@ function resolveStage(
   if (trial !== undefined) {
     const ratio = rules.xpShare[entry.outcome as ExpeditionOutcomeId];
     entry.xp = Math.floor((trial.xp * ratio.num) / ratio.den);
-    entry.leveled = grantXp(draft, standing, entry.xp, atMs, events);
+    // Um por um: rivais na mesma equipe aprendem mais do que os outros.
+    entry.leveled = standing.flatMap((hero) =>
+      grantXp(draft, [hero], bondXp(draft, standing, hero.id, entry.xp), atMs, events),
+    );
   }
   expedition.log.push(entry);
   if (standing.length === 0) {
@@ -544,6 +552,11 @@ function returnHome(
   if (completed) {
     revealExpedition(draft, atMs, events, expedition, label, hasTracker(team));
     wearTeam(draft, team, atMs, events);
+    recordJourney(
+      draft,
+      team,
+      expedition.log.some(({ outcome }) => outcome === 'setback' || outcome === 'disaster'),
+    );
   }
   // Depois da linha da volta: o item que não cabe no arsenal vira ouro, com a linha dele.
   const sold = carried.filter((item) => !stowItem(draft, item, atMs, events));

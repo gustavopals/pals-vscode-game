@@ -1,6 +1,9 @@
 import { z } from 'zod';
 
+import { ART_THEME_IDS } from './art';
+import { bondMoments } from './bonds';
 import { caravanTexts } from './caravans';
+import { councilCards } from './cards';
 import { masterTexts } from './masters';
 import {
   caravanTemplates,
@@ -59,6 +62,7 @@ import {
 import { ARCHETYPES, hordeUnits } from './enemies';
 import { mapTexts, terrains } from './map';
 import { OBJECTIVE_CONDITION_TYPES } from './objectives';
+import { MARK_SOURCES } from './stories';
 
 const positiveInt = z.number().int().positive();
 const nonNegInt = z.number().int().nonnegative();
@@ -850,6 +854,7 @@ const balanceFields = z.strictObject({
     populationMax: nonNegInt,
     battlesWon: nonNegInt,
     expeditions: nonNegInt,
+    expeditionLimit: positiveInt,
     cards: nonNegInt,
     siegeVictory: nonNegInt,
     siegeGlorious: nonNegInt,
@@ -1722,6 +1727,10 @@ const sentenceCount = (text: string) => text.split(/[.!?]+(?:\s+|$)/u).filter(Bo
 const givesHero = (list: ReadonlyArray<{ type: string }>) =>
   list.filter((effect) => effect.type === 'addHero').length;
 
+/** Verbo no infinitivo, sem números: o rótulo de uma opção, em carta ou em história. */
+const INFINITIVE_LABEL =
+  /^\p{Lu}\p{Ll}*(?:(?:ar|er|ir|or|ôr)(?:-lhe)?|[áêíô]-(?:lo|la|los|las))(?:\s[^\d.]*)?$/u;
+
 export const CouncilOptionSchema = z
   .strictObject({
     id: identifier,
@@ -1731,9 +1740,7 @@ export const CouncilOptionSchema = z
       (value) =>
         value === 'Erguer a Torre de Vigia ao Nv3' ||
         value === 'Não dar importância' ||
-        /^\p{Lu}\p{Ll}*(?:(?:ar|er|ir|or|ôr)(?:-lhe)?|[áêíô]-(?:lo|la|los|las))(?:\s[^\d.]*)?$/u.test(
-          value,
-        ),
+        INFINITIVE_LABEL.test(value),
       'verbo no infinitivo, sem números',
     ),
     requires: z
@@ -2588,3 +2595,189 @@ export const SanctuaryRewardSchema = z.strictObject({
 export const MapTextsSchema = z.strictObject(
   Object.fromEntries(Object.keys(mapTexts).map((key) => [key, label.regex(/^[^0-9]*$/)])),
 );
+
+/** As opções que deixam marca fora das cartas e das histórias, por fonte (`MARK_SOURCES`). */
+const MARK_SOURCE_OPTIONS: Record<keyof typeof MARK_SOURCES, readonly string[]> = {
+  'bond:warm': bondMoments.warm.options.map((option) => option.id),
+  'bond:sour': bondMoments.sour.options.map((option) => option.id),
+  siege: ['fall', 'victory', 'glorious', 'slain'],
+  outpost: ['claimed'],
+};
+const markSource = (cardId: string | undefined) =>
+  cardId !== undefined && Object.hasOwn(MARK_SOURCES, cardId)
+    ? (cardId as keyof typeof MARK_SOURCES)
+    : null;
+
+/**
+ * Os nomes que uma lembrança pode citar; quais, depende da fonte da marca, e quem confere é o
+ * catálogo. O do posto só o dono vê: cabe no texto e nunca na Crônica (E-11).
+ */
+const STORY_TEXT_NAMES: readonly string[] = Object.values(MARK_SOURCES).flat();
+const STORY_CHRONICLE_NAMES = STORY_TEXT_NAMES.filter((name) => name !== 'posto');
+const placeholdersOf = (phrase: string) =>
+  [...phrase.matchAll(placeholderPattern)].map((match) => match[1] ?? '');
+
+/** O que o motor preenche na chegada e na resposta de uma história, além dos nomes da marca. */
+const STORY_PLACEHOLDERS: readonly string[] = ['dia', 'daEstacao', 'feudo', 'ano'];
+const storyChronicle = label.refine(
+  (phrase) =>
+    phrase.startsWith('No {dia}º dia {daEstacao}, ') &&
+    phrase.includes('{feudo}') &&
+    phrase.endsWith('.') &&
+    placeholdersOf(phrase).every(
+      (name) => STORY_PLACEHOLDERS.includes(name) || STORY_CHRONICLE_NAMES.includes(name),
+    ),
+  'frase da Crônica fora do padrão ou com marcador desconhecido',
+);
+const plainSentence = sentence.regex(/^[^{}\d]*$/, 'texto com lacuna ou número');
+const storyText = sentence.refine(
+  (text) =>
+    placeholdersOf(text).every((name) => STORY_TEXT_NAMES.includes(name)) &&
+    /^[^{}\d]*$/.test(text.replace(placeholderPattern, '')),
+  'texto com lacuna desconhecida ou número',
+);
+
+/** Só ganho: um eco nunca tira nada além do custo à vista. */
+const StoryEffectSchema = z.discriminatedUnion('type', [
+  z.strictObject({
+    type: z.literal('resources'),
+    amounts: z
+      .partialRecord(resourceId, positiveInt)
+      .refine((amounts) => Object.keys(amounts).length > 0, 'ao menos um recurso'),
+  }),
+  z.strictObject({ type: z.literal('morale'), amount: positiveInt, durationDays: positiveInt }),
+  z.strictObject({ type: z.literal('addWeapons'), amount: positiveInt }),
+  z.strictObject({
+    type: z.literal('revealDestination'),
+    modelId: z.enum(EXPEDITION_MODEL_IDS).optional(),
+  }),
+]);
+
+const uniqueBy = <T>(list: readonly T[], key: (entry: T) => string) =>
+  new Set(list.map(key)).size === list.length;
+
+const StoryOptionSchema = z.strictObject({
+  id: identifier,
+  label: label
+    .regex(INFINITIVE_LABEL, 'verbo no infinitivo, sem números')
+    .regex(/^[^{}]*$/, 'rótulo com lacuna'),
+  cost: resourceAmounts.optional(),
+  effects: z
+    .array(StoryEffectSchema)
+    .min(1)
+    .refine((list) => uniqueBy(list, (effect) => effect.type), 'efeito repetido')
+    // Quem já conhece todos os destinos não pode escolher (nem pagar) por nada.
+    .refine(
+      (list) => list.some((effect) => effect.type !== 'revealDestination'),
+      'destino revelado sem outro ganho junto',
+    ),
+  hint: plainSentence,
+  chronicle: storyChronicle,
+});
+
+export const StorySchema = z.strictObject({
+  id: identifier,
+  title: label.regex(/^\p{Lu}[^{}\d]*[^.{}\d]$/u),
+  theme: z.enum(ART_THEME_IDS),
+  afterYears: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+  readings: z
+    .array(
+      z.strictObject({
+        mark: identifier,
+        text: storyText.refine((text) => {
+          const count = sentenceCount(text);
+          return count >= 2 && count <= 4;
+        }, 'a situação tem de 2 a 4 frases'),
+        arrival: storyChronicle,
+        options: z
+          .array(StoryOptionSchema)
+          .min(2)
+          .max(3)
+          .refine((list) => uniqueBy(list, (option) => option.id), 'opções com o mesmo id')
+          .refine(
+            (list) => list.some((option) => option.cost === undefined),
+            'nenhuma opção sem custo',
+          ),
+      }),
+    )
+    .min(1)
+    .refine((list) => uniqueBy(list, (reading) => reading.mark), 'duas leituras da mesma marca'),
+});
+
+/**
+ * A memória inteira: além de cada história, o que só se vê olhando tudo. A marca aponta para uma
+ * opção que existe, de carta, de história (e então de uma leitura só, para a cadeia saber de onde
+ * vem) ou de `MARK_SOURCES`, e alguma leitura a usa; a leitura só cita os nomes que a fonte da marca
+ * dá; nenhuma história depende de si mesma.
+ */
+export const StoryCatalogSchema = z
+  .strictObject({
+    choiceMarks: z.array(
+      z.strictObject({
+        id: identifier,
+        cardId: identifier.or(
+          z.custom<string>((id) => typeof id === 'string' && markSource(id) !== null),
+        ),
+        optionId: identifier,
+      }),
+    ),
+    stories: z.array(StorySchema),
+  })
+  .superRefine(({ choiceMarks: marks, stories }, context) => {
+    const fail = (message: string) => context.addIssue({ code: 'custom', message });
+    if (!uniqueBy(marks, (mark) => mark.id)) fail('marca repetida');
+    if (!uniqueBy(marks, (mark) => `${mark.cardId}/${mark.optionId}`)) {
+      fail('duas marcas para a mesma opção');
+    }
+    if (!uniqueBy([...councilCards, ...stories], (entry) => entry.id)) fail('id repetido');
+    if (!uniqueBy([...councilCards, ...stories], (entry) => entry.title)) fail('título repetido');
+    const used = new Set(stories.flatMap((story) => story.readings.map((entry) => entry.mark)));
+    for (const mark of marks) {
+      const card = councilCards.find((entry) => entry.id === mark.cardId);
+      const story = stories.find((entry) => entry.id === mark.cardId);
+      const source = markSource(mark.cardId);
+      const options =
+        source !== null
+          ? MARK_SOURCE_OPTIONS[source]
+          : (card?.options ?? story?.readings.flatMap((entry) => entry.options) ?? []).map(
+              (option: { id: string }) => option.id,
+            );
+      const count = options.filter((id) => id === mark.optionId).length;
+      if (count === 0) fail(`marca de opção que não existe: ${mark.id}`);
+      if (count > 1) fail(`marca de opção em mais de uma leitura: ${mark.id}`);
+      if (!used.has(mark.id)) fail(`marca que nenhuma leitura usa: ${mark.id}`);
+    }
+    for (const id of used) {
+      if (!marks.some((mark) => mark.id === id)) fail(`leitura de marca que não existe: ${id}`);
+    }
+    // Sem isto a lacuna sairia crua: o motor só preenche os nomes que a fonte da marca guarda.
+    for (const story of stories) {
+      for (const reading of story.readings) {
+        const source = markSource(marks.find((mark) => mark.id === reading.mark)?.cardId);
+        const names: readonly string[] = source === null ? [] : MARK_SOURCES[source];
+        const phrases = [
+          reading.text,
+          reading.arrival,
+          ...reading.options.map((option) => option.chronicle),
+        ];
+        for (const name of new Set(phrases.flatMap(placeholdersOf))) {
+          if (!STORY_PLACEHOLDERS.includes(name) && !names.includes(name)) {
+            fail(`nome que a marca ${reading.mark} não guarda: ${name}`);
+          }
+        }
+      }
+    }
+    // De que histórias esta depende, direta ou indiretamente.
+    const reaches = (from: string, target: string, seen: Set<string>): boolean => {
+      const story = stories.find((entry) => entry.id === from);
+      return (story?.readings ?? []).some((reading) => {
+        const origin = marks.find((mark) => mark.id === reading.mark)?.cardId;
+        if (origin === undefined || seen.has(origin)) return false;
+        seen.add(origin);
+        return origin === target || reaches(origin, target, seen);
+      });
+    };
+    for (const story of stories) {
+      if (reaches(story.id, story.id, new Set())) fail(`cadeia em círculo: ${story.id}`);
+    }
+  });

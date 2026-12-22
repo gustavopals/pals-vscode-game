@@ -85,7 +85,8 @@ describe('os bots na guerra (V4C-T1.8)', () => {
     expect(names).toContain('fintar a Horda');
     expect(names).toHaveLength(economicoPolicies.length + 2);
     const result = await simulate({
-      seed: 'pedra-alta-001',
+      // A 002 termina a semana com um herói ocioso para o centro (na 001, da v0.6 em diante, não).
+      seed: 'pedra-alta-002',
       days: 7,
       timeScale: 3,
       strategy: 'militar',

@@ -44,6 +44,7 @@ import { deliverMaster, masterCanArrive } from './masterTurn';
 import { addMoraleEffect } from './morale';
 import { recoverHeroes, nextHiddenDestination, revealDestination } from './outcomes';
 import { reject } from './rejections';
+import { recordMark } from './choiceMarks';
 import { storeResource } from './storage';
 import type {
   CouncilHero,
@@ -706,6 +707,7 @@ function resolveCard(
   outcome: Outcome,
 ): void {
   const { instanceId } = pending;
+  recordMark(draft, card.id, option.id, atMs);
   applyEffects(
     draft,
     option.effects,

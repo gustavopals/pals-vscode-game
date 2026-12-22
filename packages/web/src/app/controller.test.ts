@@ -34,7 +34,7 @@ const OTHER_GAME_ID = '33333333-3333-4333-8333-333333333333';
 const OTHER_ACCOUNT_ID = '44444444-4444-4444-8444-444444444444';
 
 const ACCOUNT_KEY = 'lords.account:self';
-const REMINDER_KEY = `lords.linkReminder:${ACCOUNT_ID}`;
+const REMINDER_KEY = `lords.loginReminder:${ACCOUNT_ID}`;
 const target = { serverKey: 'self', accountId: ACCOUNT_ID, gameId: GAME_ID };
 const VIEW_REQUEST = `GET /games/${GAME_ID}/view`;
 const COMMANDS_REQUEST = `POST /games/${GAME_ID}/commands`;
@@ -2947,7 +2947,7 @@ describe('lembrete "Proteja seu reino" (48 horas reais)', () => {
   const REMINDER = 'Proteja seu reino';
   const DAY = 24 * HOUR;
   const REMIND_AFTER = 48 * HOUR;
-  const OTHER_REMINDER_KEY = `lords.linkReminder:${OTHER_ACCOUNT_ID}`;
+  const OTHER_REMINDER_KEY = `lords.loginReminder:${OTHER_ACCOUNT_ID}`;
 
   /** O relógio do navegador, que o teste adianta. */
   let clock = NOON;
@@ -3001,7 +3001,7 @@ describe('lembrete "Proteja seu reino" (48 horas reais)', () => {
     // O texto avisa do risco próprio do navegador.
     expect(toast?.text).toContain('limpar os dados de navegação apaga o acesso');
     expect(toast?.actions.map((entry) => entry.label)).toContain('Não lembrar mais');
-    expect(toast?.actions.map((entry) => entry.label)).toContain('Gerar Código do Reino');
+    expect(toast?.actions.map((entry) => entry.label)).toContain('Guardar meu feudo');
     expect(store.get(REMINDER_KEY)).toEqual({ since: NOON, shown: true });
   });
 
@@ -3079,7 +3079,7 @@ describe('lembrete "Proteja seu reino" (48 horas reais)', () => {
     expect(toastWith(made.controller, REMINDER)).toBeDefined();
   });
 
-  it('os botões levam aos comandos de vincular e de gerar o código', async () => {
+  it('os botões levam aos comandos de vincular e de guardar o feudo', async () => {
     const made = await firstOpen();
     const { controller } = made;
     const ran: string[] = [];
@@ -3088,9 +3088,9 @@ describe('lembrete "Proteja seu reino" (48 horas reais)', () => {
     };
     await later(made, REMIND_AFTER);
     const toast = toastWith(controller, REMINDER);
-    await actionOf(toast, 'Gerar Código do Reino').run();
+    await actionOf(toast, 'Guardar meu feudo').run();
     await actionOf(toast, 'Vincular ao GitHub').run();
-    expect(ran).toEqual(['lords.generateRecoveryCode', 'lords.linkGithub']);
+    expect(ran).toEqual(['lords.setLogin', 'lords.linkGithub']);
   });
 
   it('sem o vínculo com o GitHub no servidor, não oferece o que não existe', async () => {
@@ -3099,7 +3099,7 @@ describe('lembrete "Proteja seu reino" (48 horas reais)', () => {
     const made = await firstOpen({ api });
     await later(made, REMIND_AFTER);
     const labels = toastWith(made.controller, REMINDER)?.actions.map((entry) => entry.label);
-    expect(labels).toEqual(['Gerar Código do Reino', 'Não lembrar mais']);
+    expect(labels).toEqual(['Guardar meu feudo', 'Não lembrar mais']);
   });
 
   it('não aparece no modo discreto; fica para quando o jogador sair dele', async () => {
@@ -3199,7 +3199,7 @@ describe('lembrete "Proteja seu reino" (48 horas reais)', () => {
     const { controller, store } = make({ now });
     await controller.start();
     await settle(controller);
-    expect(store.keys().filter((key) => key.startsWith('lords.linkReminder'))).toEqual([]);
+    expect(store.keys().filter((key) => key.startsWith('lords.loginReminder'))).toEqual([]);
   });
 });
 
@@ -3313,7 +3313,7 @@ describe('achados da revisão independente', () => {
     expect(store.get(REMINDER_KEY)).toEqual({ since: NOON, shown: false });
     await controller.signOut();
     await settle(controller);
-    expect(store.keys().filter((key) => key.startsWith('lords.linkReminder'))).toEqual([]);
+    expect(store.keys().filter((key) => key.startsWith('lords.loginReminder'))).toEqual([]);
     controller.dispose();
   });
 });
@@ -3493,11 +3493,62 @@ describe('cursor, cache e prazos (achados da revisão do ritmo)', () => {
   it('lembrete com o registro no futuro (relógio do aparelho estava adiantado) é reancorado', async () => {
     const now = Date.now();
     const { controller, store } = makeController({ signedIn: true, now: () => now });
-    const key = `lords.linkReminder:${ACCOUNT_ID}`;
+    const key = `lords.loginReminder:${ACCOUNT_ID}`;
     await store.update(key, { since: now + 365 * 24 * 3600 * 1000, shown: false });
     await controller.start();
     await settle(controller);
     expect(store.get(key)).toEqual({ since: now, shown: false });
+    controller.dispose();
+  });
+
+  it('featEarned avisa com ícone próprio, leva à aba Reino e silencia no modo discreto', async () => {
+    const { controller, api } = makeController({ signedIn: true });
+    await controller.setPreferences({ notifications: 'all' });
+    await controller.start();
+    await settle(controller);
+
+    api.state.events = [
+      {
+        ...gameEvent(
+          1,
+          'featEarned',
+          'Os escribas de Pedra Alta registram um novo Feito no ano 1: Cartógrafo.',
+        ),
+        data: {
+          year: 1,
+          id: 'cartographer',
+          label: 'Cartógrafo',
+          section: 'Outros Feitos',
+        },
+      },
+    ];
+    await controller.session.syncNow();
+    await settle(controller);
+    expect(controller.toasts).toHaveLength(1);
+    expect(controller.toasts[0]?.icon).toBe('star-full');
+    await controller.toasts[0]?.actions[0]?.run();
+    expect(controller.route).toBe('kingdom');
+
+    await controller.setPreferences({ discreetMode: true });
+    api.state.events = [
+      ...api.state.events,
+      {
+        ...gameEvent(
+          2,
+          'featEarned',
+          'Os escribas de Pedra Alta registram um novo Feito no ano 1: Palavra Dada.',
+        ),
+        data: {
+          year: 1,
+          id: 'wordGiven',
+          label: 'Palavra Dada',
+          section: 'Outros Feitos',
+        },
+      },
+    ];
+    await controller.session.syncNow();
+    await settle(controller);
+    expect(controller.toasts).toEqual([]);
     controller.dispose();
   });
 });

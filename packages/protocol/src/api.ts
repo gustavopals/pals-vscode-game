@@ -1,4 +1,4 @@
-import { DIFFICULTY_IDS, SCENARIO_IDS } from '@lotg/content';
+import { DIFFICULTY_IDS, SCENARIO_IDS, SEASON_IDS } from '@lotg/content';
 import { z } from 'zod';
 
 import { CommandSchema } from './commands';
@@ -45,6 +45,8 @@ export const AccountSchema = z.strictObject({
   displayName: z.string(),
   linked: z.strictObject({ github: z.boolean() }),
   hasRecoveryCode: z.boolean(),
+  /** O nome de entrada, se a conta tem nome e senha. Nunca é mostrado a outros jogadores. */
+  loginName: z.string().nullable(),
   createdAt: isoDate,
 });
 export type Account = z.infer<typeof AccountSchema>;
@@ -85,6 +87,39 @@ export const RecoverRequestSchema = z.strictObject({
   deviceLabel: DeviceLabelSchema.optional(),
 });
 export type RecoverRequest = z.infer<typeof RecoverRequestSchema>;
+
+/**
+ * O nome de entrada como ele é comparado: sem espaços nas pontas, sem acentos e em minúsculas.
+ * "José" e "jose" são o mesmo nome, para ninguém ficar de fora por causa do teclado do celular.
+ */
+export const normalizeLoginName = (input: string): string =>
+  input
+    .trim()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+
+/** De 3 a 24: letras, números, ponto, hífen e sublinhado. Sem `@`: o jogo não pede e-mail. */
+export const LoginNameSchema = z
+  .string()
+  .max(100)
+  .transform(normalizeLoginName)
+  .pipe(z.string().regex(/^[a-z0-9._-]{3,24}$/));
+export const PasswordSchema = z.string().min(8).max(128);
+
+export const SetLoginRequestSchema = z.strictObject({
+  loginName: LoginNameSchema,
+  password: PasswordSchema,
+});
+export type SetLoginRequest = z.input<typeof SetLoginRequestSchema>;
+
+/** Na entrada a forma é frouxa de propósito: nome impossível e senha errada têm a mesma resposta. */
+export const LoginRequestSchema = z.strictObject({
+  loginName: z.string().max(100),
+  password: z.string().max(128),
+  deviceLabel: DeviceLabelSchema.optional(),
+});
+export type LoginRequest = z.infer<typeof LoginRequestSchema>;
 
 export const GithubAuthRequestSchema = z.strictObject({
   githubAccessToken: z.string().min(1).max(4096),
@@ -262,8 +297,28 @@ export const YearChronicleParamsSchema = z.strictObject({
 });
 export type YearChronicleParams = z.infer<typeof YearChronicleParamsSchema>;
 
+/**
+ * O feudo no fim de uma estação, para os quatro quadros da Crônica do Ano. Só traz o que se via de
+ * fora: níveis, fome, o estado dos postos (nunca o nome, E-11) e se havia soldados. `text` é a
+ * legenda pronta.
+ */
+export const YearPortraitSchema = z.strictObject({
+  season: z.enum(SEASON_IDS),
+  seasonLabel: z.string(),
+  text: z.string(),
+  levels: z.record(z.string(), z.number().int().positive()),
+  famine: z.boolean(),
+  outposts: z.array(z.enum(['building', 'active', 'damaged'])),
+  garrison: z.boolean(),
+});
+export type YearPortrait = z.infer<typeof YearPortraitSchema>;
+
 /** As últimas linhas da Crônica, da mais antiga para a mais recente. */
-export const ChronicleResponseSchema = z.strictObject({ entries: z.array(GameEventSchema) });
+export const ChronicleResponseSchema = z.strictObject({
+  entries: z.array(GameEventSchema),
+  /** Só com `year`, e só quando o ano tem os quatro quadros. */
+  portraits: z.array(YearPortraitSchema).optional(),
+});
 export type ChronicleResponse = z.infer<typeof ChronicleResponseSchema>;
 
 // --- Catálogo ---------------------------------------------------------------
@@ -512,6 +567,26 @@ export const LeaderboardEntrySchema = z.strictObject({
 });
 export type LeaderboardEntry = z.infer<typeof LeaderboardEntrySchema>;
 
+/**
+ * O resultado do Ano 1 do próprio jogador na Temporada, derivado do `yearEnded` gravado, com os
+ * nomes já escritos (o app não importa o conteúdo). Privado: só o leitor o recebe, esteja ou não
+ * na listagem. Opcional por adição no protocolo 4.
+ */
+export const SeasonYearResultSchema = z.strictObject({
+  year: z.number().int().positive(),
+  settlementName: z.string(),
+  score: count,
+  siegeOutcome: z.string(),
+  siegeOutcomeText: z.string(),
+  /** Nomes dos Feitos que pontuaram, na ordem do catálogo. */
+  feats: z.array(z.string()),
+  /** Nomes dos Votos firmados no ano. */
+  vows: z.array(z.string()),
+  /** O cenário da Temporada, para o link do resultado. */
+  scenario: ScenarioSchema,
+});
+export type SeasonYearResult = z.infer<typeof SeasonYearResultSchema>;
+
 export const LeaderboardResponseSchema = z.strictObject({
   season: SeasonSummarySchema,
   published: z.boolean(),
@@ -519,6 +594,7 @@ export const LeaderboardResponseSchema = z.strictObject({
   me: z.strictObject({
     position: LeaderboardEntrySchema.shape.position.nullable(),
     listed: z.boolean(),
+    yearResult: SeasonYearResultSchema.optional(),
   }),
 });
 export type LeaderboardResponse = z.infer<typeof LeaderboardResponseSchema>;
@@ -533,5 +609,6 @@ export const SeasonChronicleResponseSchema = z.strictObject({
   settlementName: z.string(),
   position: LeaderboardEntrySchema.shape.position,
   markdown: z.string(),
+  portraits: z.array(YearPortraitSchema).optional(),
 });
 export type SeasonChronicleResponse = z.infer<typeof SeasonChronicleResponseSchema>;

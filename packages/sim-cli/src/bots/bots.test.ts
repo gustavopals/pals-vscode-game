@@ -34,6 +34,7 @@ import {
   mandarCaravana,
   contratar,
   darFestival,
+  decidirLacos,
   enviarExpedicoes,
   enviarExpedicoesOusado,
   equiparMelhor,
@@ -59,7 +60,9 @@ import {
   planejarAutomaticas,
   recrutar,
   responderCartas,
+  fazerPromessa,
   responderCartasSemGastar,
+  responderHistorias,
   responderCerco,
   seguirObjetivos,
 } from './policies';
@@ -209,6 +212,9 @@ describe('um bot é uma lista de políticas', () => {
       planejarAutomaticas,
       recrutar,
       responderCartas,
+      // A Memória (V6C): as histórias sem prazo e a Promessa, que não custam nada.
+      responderHistorias,
+      fazerPromessa,
       // O Mercado (V3E-T1): vende o que enche depois de as obras, os recrutas e as cartas
       // levarem o que queriam e de a alocação dizer quanto cada ofício vai render na ausência;
       // ergue o Mercado ou o melhora; e compra lenha antes de mandar braços à Serraria.
@@ -255,7 +261,7 @@ describe('um bot é uma lista de políticas', () => {
       ...strategyPolicies.economico.flatMap((policy) => {
         if (policy === responderCartas) return [policy, erguerGuilda];
         if (policy === alocarPorDemanda)
-          return [contratar, darFestival, choose, equiparMelhor, send, policy];
+          return [contratar, darFestival, choose, decidirLacos, equiparMelhor, send, policy];
         if (policy === votosEconomicos) return [vows];
         if (policy === reliquiasDoFeudo) return [reliquiasDaGuilda];
         return [policy];
@@ -2428,8 +2434,11 @@ describe('os bots jogando contra o motor', () => {
         // ofícios que só encheriam o depósito, e a experiência deles cai: aí já não conta.
         if (!nothingLeftToBuild(feudo.view())) {
           for (const row of feudo.view().workers.filter((entry) => entry.resource !== 'food')) {
+            // Um ofício já dominado pode ser esvaziado de propósito: a madeira que uma história traz
+            // (V6C) enche o depósito, e o bot tira os braços que produziriam para o chão.
+            const mastered = learned[row.building] === 100;
             learned[row.building] = Math.max(learned[row.building] ?? 0, row.experience);
-            if (row.experienceTrend === 'falling') {
+            if (row.experienceTrend === 'falling' && !mastered) {
               emptied.push(`${row.building} na visita ${visit}`);
             }
           }
@@ -2497,10 +2506,11 @@ describe('os bots jogando contra o motor', () => {
       // Com o feudo crescido, a comida guardada vale o bônus quase sempre.
       const late = morales.slice(-90);
       expect(late.filter((value) => value >= 60).length).toBeGreaterThan(80);
-      // População civil medida com a fila da Capela e as escolhas anuais da v0.5.
+      // População civil medida com as escolhas da v0.6: as histórias e a Promessa mudam o caminho
+      // desta semente (em 14 sementes, as Quedas ficaram iguais: 22 contra 21 em 42 anos).
       expect(firstYearPopulation).toBe(strategy === 'economico' ? 27 : 28);
       expect(feudo.view().calendar.year).toBe(4);
-      expect(feudo.view().population.villagers).toBe(strategy === 'economico' ? 26 : 43);
+      expect(feudo.view().population.villagers).toBe(strategy === 'economico' ? 11 : 43);
     },
   );
 

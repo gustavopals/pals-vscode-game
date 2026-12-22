@@ -265,6 +265,7 @@ describe('a moral só muda na virada do dia', () => {
     expect(state.settlement.cold).toBeNull();
     // A estação vira, o dia amanhece, a moral é recalculada e só então o frio fecha.
     expect(types(events)).toEqual([
+      'seasonPortrait',
       'yearEnded',
       'yearStarted',
       'seasonChanged',

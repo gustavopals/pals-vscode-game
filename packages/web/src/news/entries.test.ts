@@ -5,6 +5,8 @@ import { compareNewsVersions, latestPublishedNews, NEWS_ENTRIES, newsForVersion 
 describe('crônicas das versões', () => {
   it('traz uma entrada por versão, em ordem decrescente, com data válida', () => {
     expect(NEWS_ENTRIES.map((entry) => entry.version)).toEqual([
+      '0.6.1',
+      '0.6.0',
       '0.5.0',
       '0.4.0',
       '0.3.0',
@@ -20,13 +22,21 @@ describe('crônicas das versões', () => {
     }
   });
 
-  it('publica Mundo e Legado e mantém Guerra e Cerco no histórico', () => {
+  it('publica O feudo guardado, Histórias que voltam e mantém as anteriores no histórico', () => {
     expect(NEWS_ENTRIES[0]).toMatchObject({
-      version: '0.5.0',
-      title: 'Mundo e Legado',
-      date: '2026-12-14',
+      version: '0.6.1',
+      title: 'O feudo guardado',
+      date: '2026-12-22',
       status: 'published',
     });
+    expect(latestPublishedNews('0.6.1')?.version).toBe('0.6.1');
+    expect(NEWS_ENTRIES[1]).toMatchObject({
+      version: '0.6.0',
+      title: 'Histórias que voltam',
+      date: '2026-12-22',
+      status: 'published',
+    });
+    expect(latestPublishedNews('0.6.0')?.version).toBe('0.6.0');
     expect(latestPublishedNews('0.5.0')).toMatchObject({
       version: '0.5.0',
       date: '2026-12-14',
@@ -52,10 +62,12 @@ describe('crônicas das versões', () => {
     expect(compareNewsVersions('0.10.0', '0.3.0')).toBeGreaterThan(0);
     expect(compareNewsVersions('0.3.0+reino', '0.3.0')).toBe(0);
     expect(compareNewsVersions('inválida', '0.3.0')).toBeNull();
-    expect(latestPublishedNews('1.0.0')?.version).toBe('0.5.0');
+    expect(latestPublishedNews('1.0.0')?.version).toBe('0.6.1');
   });
 
   it('filtra pela versão do reino e mantém o histórico offline', () => {
+    // Um servidor que ainda não subiu não anuncia a versão seguinte.
+    expect(newsForVersion('0.5.0')[0]?.version).toBe('0.5.0');
     expect(newsForVersion('0.2.0').map((entry) => entry.version)).toEqual(['0.2.0', '0.1.0']);
     expect(newsForVersion(null)).toEqual(NEWS_ENTRIES);
   });

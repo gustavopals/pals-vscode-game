@@ -1,5 +1,11 @@
 import {
   balance,
+  offerings,
+  artThemes,
+  councilCardThemes,
+  expeditionModelThemes,
+  heroLookParts,
+  postNames,
   vows,
   mapRules,
   mapScenarios,
@@ -23,6 +29,7 @@ import {
   chronicleTemplates,
   coldReliefs,
   councilCards,
+  councilEffectTexts,
   craftGuilds,
   DIFFICULTY_IDS,
   enemies,
@@ -45,6 +52,21 @@ import {
   caravanTemplates,
   masters,
   masterTemplates,
+  crestFields,
+  crestFigures,
+  choiceMarks,
+  stories,
+  storyRules,
+  storyTexts,
+  promises,
+  promiseRules,
+  promiseTexts,
+  warlords,
+  bondMoments,
+  bondRules,
+  bondTexts,
+  crestMetals,
+  crestPartitions,
   moraleBandTemplates,
   namedHeroes,
   objectives,
@@ -92,6 +114,7 @@ import {
   GithubDeviceStartResponseSchema,
   JoinSeasonRequestSchema,
   JoinSeasonResponseSchema,
+  LeaderboardResponseSchema,
   ReturnReportSchema,
   SeasonSummarySchema,
   type GameEvent,
@@ -132,6 +155,8 @@ describe('equivalência de tipos com o motor', () => {
 describe('CommandSchema', () => {
   const valid: Command[] = [
     { commandId: uuid, type: 'claimOutpost', payload: { hex: '-3,0' } },
+    { commandId: uuid, type: 'nameOutpost', payload: { outpostId: 'outpost-1', name: null } },
+    { commandId: uuid, type: 'makeOffering', payload: { year: 1, blessingId: 'seed' } },
     { commandId: uuid, type: 'repairOutpost', payload: { outpostId: 'outpost-1' } },
     { commandId: uuid, type: 'setWorkers', payload: { building: 'farm', count: 2 } },
     { commandId: uuid, type: 'startConstruction', payload: { building: 'townHall' } },
@@ -2311,7 +2336,7 @@ describe('ViewStateSchema', () => {
       false,
     );
     expect(parse({ ...view.guild, heroes: [{ ...hero, joinedAtMs: 0 }] })).toBe(false);
-    expect(parse({ ...view.guild, heroes: [{ ...hero, classId: 'warrior' }] })).toBe(false);
+    expect(parse({ ...view.guild, heroes: [{ ...hero, gender: 'f' }] })).toBe(false);
     expect(parse({ ...view.guild, wage: { ...view.guild.wage, debt: 12 } })).toBe(false);
     const withoutGuild = Object.fromEntries(
       Object.entries(view).filter(([key]) => key !== 'guild'),
@@ -2321,6 +2346,7 @@ describe('ViewStateSchema', () => {
 
   it('os eventos que ficam fora da Crônica são a virada de dia, o fecho do desperdício e o nó de expedição que deu certo', () => {
     expect(CHRONICLE_HIDDEN_EVENT_TYPES).toEqual([
+      'seasonPortrait',
       'dayStarted',
       'storageWasted',
       'expeditionNodeResolved',
@@ -2530,7 +2556,9 @@ describe('contratos da API', () => {
         .map((name) => name.trim())
         .filter((name) => name !== '' && !name.startsWith('type '));
       expect(
-        imported.filter((name) => !/^[A-Z_]+_IDS$/.test(name) && name !== 'EVENT_TYPES'),
+        imported.filter(
+          (name) => !/^[A-Z_]+_IDS$/.test(name) && name !== 'EVENT_TYPES' && name !== 'BOND_KINDS',
+        ),
         file,
       ).toEqual([]);
       expect(source, file).not.toMatch(/import\s+\*\s+as\s+\w+\s+from\s+'@lotg\/content'/);
@@ -2625,6 +2653,7 @@ describe('contratos da API', () => {
       displayName: 'Gustavo',
       linked: { github: true },
       hasRecoveryCode: false,
+      loginName: null,
       createdAt: '2026-10-01T12:00:00.000Z',
     };
     expect(GithubAuthResponseSchema.safeParse({ account }).success).toBe(true);
@@ -2846,6 +2875,12 @@ describe('contentHash', () => {
     expect(hash).toBe('0123456789abcdef');
     expect(hashed).toEqual([
       canonicalJson({
+        offerings,
+        artThemes,
+        councilCardThemes,
+        expeditionModelThemes,
+        heroLookParts,
+        postNames,
         balance,
         vows,
         mapRules,
@@ -2875,6 +2910,7 @@ describe('contentHash', () => {
         moraleBandTemplates,
         idleVillager,
         councilCards,
+        councilEffectTexts,
         tileTypes,
         prowlingTileOrder,
         startingTiles,
@@ -2903,6 +2939,21 @@ describe('contentHash', () => {
         caravanTemplates,
         masters,
         masterTemplates,
+        crestFields,
+        crestMetals,
+        crestPartitions,
+        crestFigures,
+        choiceMarks,
+        stories,
+        storyRules,
+        storyTexts,
+        promises,
+        promiseRules,
+        promiseTexts,
+        warlords,
+        bondMoments,
+        bondRules,
+        bondTexts,
       }),
     ]);
   });
@@ -2915,15 +2966,27 @@ describe('contentHash', () => {
     });
     const parsed = JSON.parse(hashed) as Record<string, unknown>;
     expect(Object.keys(parsed)).toEqual([
+      'artThemes',
       'balance',
+      'bondMoments',
+      'bondRules',
+      'bondTexts',
       'buildings',
       'caravanTemplates',
+      'choiceMarks',
       'chronicleTemplates',
       'coldReliefs',
+      'councilCardThemes',
       'councilCards',
+      'councilEffectTexts',
       'craftGuilds',
+      'crestFields',
+      'crestFigures',
+      'crestMetals',
+      'crestPartitions',
       'enemies',
       'expeditionMapTemplate',
+      'expeditionModelThemes',
       'expeditionModels',
       'expeditionTexts',
       'featRules',
@@ -2932,6 +2995,7 @@ describe('contentHash', () => {
       'foundingTemplates',
       'heroAttributes',
       'heroClasses',
+      'heroLookParts',
       'heroNames',
       'heroStatuses',
       'heroTraits',
@@ -2950,7 +3014,12 @@ describe('contentHash', () => {
       'moraleBandTemplates',
       'namedHeroes',
       'objectives',
+      'offerings',
       'omenTexts',
+      'postNames',
+      'promiseRules',
+      'promiseTexts',
+      'promises',
       'prowlingTileOrder',
       'raidSizes',
       'raidTemplates',
@@ -2960,6 +3029,9 @@ describe('contentHash', () => {
       'sanctuaryReward',
       'siegeTexts',
       'startingTiles',
+      'stories',
+      'storyRules',
+      'storyTexts',
       'tavernCandidates',
       'terrains',
       'threatMarkTemplates',
@@ -2971,6 +3043,7 @@ describe('contentHash', () => {
       'vows',
       'wageArrearsReliefs',
       'warRaids',
+      'warlords',
       'yearChronicleTexts',
     ]);
     // V5B-T3: mudar o prêmio fixo ou um modelo lendário também muda o hash.
@@ -3229,6 +3302,41 @@ describe('contratos da Temporada (V5G-T1, protocolo 4 por adição)', () => {
     }
   });
 
+  it('LeaderboardResponseSchema: `me.yearResult` é adição opcional, privada e estrita (V6A-T2)', () => {
+    const board = {
+      season: openSeason,
+      published: true,
+      entries: [],
+      me: { position: 2, listed: false },
+    };
+    // Resposta anterior à adição, sem o bloco: continua valendo.
+    expect(LeaderboardResponseSchema.safeParse(board).error).toBeUndefined();
+    const yearResult = {
+      year: 1,
+      settlementName: 'Vigia do Norte',
+      score: 120,
+      siegeOutcome: 'victory',
+      siegeOutcomeText: 'Vitória',
+      feats: ['Resgate'],
+      vows: [],
+      scenario: 'standard',
+    };
+    expect(
+      LeaderboardResponseSchema.safeParse({ ...board, me: { ...board.me, yearResult } }).error,
+    ).toBeUndefined();
+    for (const bad of [
+      { ...yearResult, scenario: 'lua' },
+      { ...yearResult, year: 0 },
+      { ...yearResult, accountId: 'x' },
+      { ...yearResult, feats: 'Resgate' },
+    ]) {
+      expect(
+        LeaderboardResponseSchema.safeParse({ ...board, me: { ...board.me, yearResult: bad } })
+          .success,
+      ).toBe(false);
+    }
+  });
+
   it('JoinSeasonRequestSchema aceita só nome, fuso e Vigília, recusando seed/ritmo/dificuldade/cenário', () => {
     const valid = {
       settlementName: 'Vigia do Sul',
@@ -3248,5 +3356,140 @@ describe('contratos da Temporada (V5G-T1, protocolo 4 por adição)', () => {
     ]) {
       expect(JoinSeasonRequestSchema.safeParse(bad).success).toBe(false);
     }
+  });
+});
+
+describe('V6A-T4/T5: nameOutpost, makeOffering e retrocompatibilidade do protocolo 4', () => {
+  it('valida nameOutpost e makeOffering e recusa formas inválidas', () => {
+    expect(
+      CommandSchema.safeParse({
+        commandId: uuid,
+        type: 'nameOutpost',
+        payload: { outpostId: 'outpost-1', name: "São D'Oeste-2" },
+      }).error,
+    ).toBeUndefined();
+    expect(
+      CommandSchema.safeParse({
+        commandId: uuid,
+        type: 'nameOutpost',
+        payload: { outpostId: 'outpost-1', name: null },
+      }).error,
+    ).toBeUndefined();
+    expect(
+      CommandSchema.safeParse({
+        commandId: uuid,
+        type: 'makeOffering',
+        payload: { year: 2, blessingId: 'vigil' },
+      }).error,
+    ).toBeUndefined();
+
+    for (const bad of [
+      { commandId: uuid, type: 'nameOutpost', payload: { outpostId: '', name: 'Vigia' } },
+      {
+        commandId: uuid,
+        type: 'nameOutpost',
+        payload: { outpostId: 'outpost-1', name: 'a'.repeat(201) },
+      },
+      {
+        commandId: uuid,
+        type: 'nameOutpost',
+        payload: { outpostId: 'outpost-1', name: 'Vigia\u0000' },
+      },
+      { commandId: uuid, type: 'makeOffering', payload: { year: 1.5, blessingId: 'seed' } },
+      { commandId: uuid, type: 'makeOffering', payload: { year: 1, blessingId: 'other' } },
+      { commandId: uuid, type: 'makeOffering', payload: { year: 1, blessingId: 'seed', extra: 1 } },
+    ]) {
+      expect(CommandSchema.safeParse(bad).success).toBe(false);
+    }
+  });
+
+  it('ViewStateSchema aceita recibo antigo sem os campos da arte (V6B-T1) e valida os novos', () => {
+    const state = createInitialState('recibo-arte', {
+      settlementName: 'Pedra Alta',
+      timezone: 'America/Sao_Paulo',
+      vigilHourLocal: 20,
+      difficulty: 'lord',
+      timeScale: 1,
+    });
+    state.guild.heroes.push({
+      id: 'hero-1',
+      name: 'Edda',
+      gender: 'f',
+      classId: 'archer',
+      level: 1,
+      xp: 0,
+      traits: ['brave'],
+      status: 'idle',
+      injury: null,
+      captivity: null,
+      equipment: { weapon: null, armor: null, accessory: null },
+      joinedAtMs: 0,
+      freedAtMs: null,
+      discontent: false,
+    });
+    state.council.pending.push({
+      instanceId: 'tavernBard-1',
+      cardId: 'tavernBard',
+      drawnAtMs: 0,
+      expiresAtMs: 10_000_000,
+      origin: null,
+    });
+    const view = deriveViewState(state, 0);
+    type Loose = {
+      constructions: { buildings?: unknown[] };
+      guild: {
+        heroes: Array<{ look?: { hash: string; gender?: string }; [key: string]: unknown }>;
+      };
+      council: { pending: Array<{ theme?: string }> };
+      pendingDecisions: Array<{ theme?: string }>;
+    };
+    const copy = () => JSON.parse(JSON.stringify(view)) as Loose;
+    const current = copy();
+    expect(current.constructions.buildings).toHaveLength(16);
+    expect(current.guild.heroes[0]!.look!.hash).toMatch(/^[0-9a-f]{8}$/);
+    expect(current.council.pending[0]!.theme).toBe('hearth');
+    expect(current.pendingDecisions[0]).toMatchObject({ kind: 'card', theme: 'hearth' });
+    expect(ViewStateSchema.safeParse(current).error).toBeUndefined();
+
+    // O recibo gravado antes da fase não tem nenhum deles, e continua válido.
+    const old = copy();
+    delete old.constructions.buildings;
+    for (const hero of old.guild.heroes) {
+      delete hero.look;
+      delete hero.classId;
+      delete hero.traitIds;
+    }
+    for (const card of old.council.pending) delete card.theme;
+    for (const decision of old.pendingDecisions) delete decision.theme;
+    expect(ViewStateSchema.safeParse(old).error).toBeUndefined();
+
+    // Valor fora da lista e chave desconhecida continuam recusados.
+    const badTheme = copy();
+    badTheme.council.pending[0]!.theme = 'inventado';
+    expect(ViewStateSchema.safeParse(badTheme).success).toBe(false);
+    const extra = copy();
+    extra.guild.heroes[0]!.look!.gender = 'f';
+    expect(ViewStateSchema.safeParse(extra).success).toBe(false);
+  });
+
+  it('ViewStateSchema aceita recibo antigo sem offering nem campos de nome de posto', () => {
+    const base = deriveViewState(
+      createInitialState('recibo-v46', {
+        settlementName: 'Pedra Alta',
+        timezone: 'America/Sao_Paulo',
+        vigilHourLocal: 20,
+        difficulty: 'lord',
+        timeScale: 1,
+      }),
+      0,
+    );
+    const oldReceipt = JSON.parse(JSON.stringify(base)) as Record<string, unknown>;
+    delete oldReceipt.offering;
+    const hexes = (oldReceipt.map as { hexes: Record<string, unknown>[] }).hexes;
+    const explored = hexes.find((h) => h.fog === 'explored');
+    if (explored) {
+      explored.outpost = { id: 'outpost-1', status: 'active', readyInSeconds: null };
+    }
+    expect(ViewStateSchema.safeParse(oldReceipt).error).toBeUndefined();
   });
 });

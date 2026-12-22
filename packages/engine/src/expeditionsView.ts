@@ -1,6 +1,7 @@
 import { relicIsActive } from './relics';
-import { relics } from '@lotg/content';
+import { bondRules, relics } from '@lotg/content';
 import {
+  expeditionModelThemes,
   balance,
   type ExpeditionModelDef,
   expeditionModels,
@@ -43,7 +44,7 @@ import {
 import { lessonText, trialTemplate } from './expeditionReport';
 import { durationText, fillText, joinList, sentenceCase } from './format';
 import { canDepartNow } from './formations';
-import { heroPowerRatio, powerWeights } from './heroes';
+import { heroPowerRatio, powerWeights, teamPower } from './heroes';
 import { isMasterId, masterLabel } from './masters';
 import { tileWithArticle } from './outcomes';
 import { describeLoss } from './storage';
@@ -237,6 +238,17 @@ function offersView(state: GameState, timeScale: number): ExpeditionOfferView[] 
       return Math.floor(num / den);
     };
     const outlook = teamOutlook(state, model, against);
+    // Os companheiros que podem ir juntos, e o que o laço soma: a equipe vale a soma dos dois.
+    const pairFit = state.guild.bonds
+      .filter(({ status }) => status === 'companions')
+      .flatMap(({ heroIds }) => {
+        const pair = heroesOf(state, heroIds).filter((hero) => canDepartNow(state, hero));
+        // A soma exata dos dois com o laço, menos o que a tela já soma de cada um: a mesma conta da
+        // prova, com um arredondamento só.
+        const joint = teamPower(pair, trial?.weights, null, () => bondRules.companionsPower);
+        const shown = pair.reduce((total, hero) => total + against(hero), 0);
+        return pair.length < 2 ? [] : [{ heroIds, power: (joint - shown) / MILLI }];
+      });
     views.push({
       ...(expiresInSeconds === undefined ? {} : { expiresInSeconds }),
       modelId: model.id,
@@ -263,6 +275,7 @@ function offersView(state: GameState, timeScale: number): ExpeditionOfferView[] 
       heroFit: state.guild.heroes
         .filter((hero) => canDepartNow(state, hero))
         .map((hero) => ({ heroId: hero.id, power: against(hero) / MILLI })),
+      ...(pairFit.length === 0 ? {} : { pairFit }),
       locked: blocked !== null,
       lockedReason: blocked?.message ?? null,
       eligibleHeroIds: outlook.eligible.map((hero) => hero.id),
@@ -579,6 +592,10 @@ function crossroadsView(
   const postureLabel = expeditionPostures[expedition.posture].label;
   return {
     title: node.title,
+    // O destino que o conteúdo já não tem fica sem tema: a tela cai na moldura simples.
+    ...(Object.hasOwn(expeditionModelThemes, expedition.modelId)
+      ? { theme: expeditionModelThemes[expedition.modelId as keyof typeof expeditionModelThemes] }
+      : {}),
     text: node.text,
     decidesInSeconds: realSecondsCeil(
       expedition.crossroads.decidesAtMs - state.lastProcessedAt,
@@ -635,6 +652,7 @@ function expeditionView(
       expedition.nodeEndsAtMs === null
         ? null
         : realSecondsCeil(expedition.nodeEndsAtMs - state.lastProcessedAt, timeScale),
+    ...(expedition.status === 'returning' ? { returning: true as const } : {}),
     log: logView(state, expedition, expedition.log),
     crossroads: crossroadsView(state, expedition, timeScale),
   };
@@ -747,6 +765,9 @@ export function expeditionsView(state: GameState, timeScale: number): Expedition
               id: expedition.id,
               title: `${expedition.label}: ${expedition.crossroads.title}`,
               expiresInSeconds: expedition.crossroads.decidesInSeconds,
+              ...(expedition.crossroads.theme === undefined
+                ? {}
+                : { theme: expedition.crossroads.theme }),
             },
           ],
     ),

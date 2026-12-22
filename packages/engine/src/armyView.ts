@@ -1,3 +1,5 @@
+import { offerings } from '@lotg/content';
+import { blessed } from './offerings';
 import { relicIsActive } from './relics';
 import { relics } from '@lotg/content';
 import {
@@ -174,6 +176,10 @@ export function armyView(state: GameState, timeScale: number): ArmyView {
       ...(['ancestralHorn', 'wolfBone', 'watchersEye'] as const)
         .filter((id) => relicIsActive(state, id))
         .map((id) => `${relics[id].label}: ${relics[id].effectText}`),
+      ...(blessed(state, 'vigil') &&
+      !(state.siege?.year === state.clock.year && state.siege.result !== null)
+        ? [`${offerings.vigil.label}: ${offerings.vigil.effect}`]
+        : []),
     ].join(' '),
     total,
     cap: armyCap(state),

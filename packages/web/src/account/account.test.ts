@@ -3,7 +3,7 @@ import { type Account, CreateGameRequestSchema } from '@lotg/protocol';
 import { describe, expect, it } from 'vitest';
 
 import { memoryStore } from '../services/store';
-import { type AccountState, AccountService, gameRequest } from './accountService';
+import { type AccountState, AccountService, canReturn, gameRequest } from './accountService';
 import { conflictOptions } from './githubLink';
 import { normalizeRecoveryCode, validateRecoveryCode } from './recoveryCode';
 
@@ -12,6 +12,7 @@ const account = (overrides: Partial<Account> = {}): Account => ({
   displayName: 'Gustavo',
   linked: { github: false },
   hasRecoveryCode: false,
+  loginName: null,
   createdAt: '2026-10-01T12:00:00.000Z',
   ...overrides,
 });
@@ -37,6 +38,7 @@ function setup(overrides: Partial<Record<keyof Client, unknown>> = {}, stored?: 
     createGame: game,
     listGames: [game],
     recover: { account: account({ hasRecoveryCode: true }), ...tokens },
+    login: { account: account({ loginName: 'jose' }), ...tokens },
     github: { account: account({ linked: { github: true } }) },
     createRecoveryCode: 'PEDR-7F3A-K9QD-M2XW-4HTB',
     getMe: account(),
@@ -94,6 +96,7 @@ describe('máquina de estados da conta', () => {
       accountId: 'conta-1',
       displayName: 'Gustavo',
       hasRecoveryCode: false,
+      loginName: null,
       gameId: 'partida-1',
     });
     expect(calls).toEqual([
@@ -127,6 +130,24 @@ describe('máquina de estados da conta', () => {
       { code: 'PEDR7F3AK9QDM2XW4HTB', deviceLabel: 'VS Code em teste' },
     ]);
     expect(state).toMatchObject({ kind: 'anonymous', hasRecoveryCode: true, gameId: 'partida-1' });
+  });
+
+  it('entrar com nome e senha acha a partida, e a conta passa a ter como voltar', async () => {
+    const { service, calls } = setup();
+    const state = await service.signInWithPassword({ loginName: 'José', password: 'segredo 1' });
+    expect(calls[0]).toEqual([
+      'login',
+      { loginName: 'José', password: 'segredo 1', deviceLabel: 'VS Code em teste' },
+    ]);
+    expect(state).toMatchObject({ loginName: 'jose', gameId: 'partida-1' });
+    expect(canReturn(state)).toBe(true);
+    expect(canReturn({ ...state, loginName: null })).toBe(false);
+    // O que um navegador guardou antes da 0.6.1 não tem o campo.
+    const { loginName: _gone, ...older } = state;
+    void _gone;
+    expect(canReturn(older)).toBe(false);
+    expect(canReturn({ ...older, hasRecoveryCode: true })).toBe(true);
+    expect(canReturn({ ...older, kind: 'linked' })).toBe(true);
   });
 
   it('conta sem partida ativa fica com gameId nulo', async () => {

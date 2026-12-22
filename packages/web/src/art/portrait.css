@@ -1,0 +1,99 @@
+/*
+ * Onde os retratos entram (V6B-T4): a caixa e a grade da ficha. Vai com o app, e não com o desenho,
+ * para a caixa ter o tamanho final antes de ele chegar.
+ */
+
+.portrait-box {
+  display: block;
+  flex: none;
+  width: 72px;
+  height: 90px;
+  /* O arco: meia volta no alto, base reta. */
+  border-radius: 50% 50% 3px 3px / 40% 40% 3px 3px;
+  overflow: hidden;
+  background: var(--vscode-editorWidget-background);
+}
+
+.portrait-box-crop {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+
+/*
+ * Na ficha, o retrato tem coluna própria à esquerda e o botão continua onde estava. O retrato
+ * ocupa as linhas do texto, que quase sempre são mais altas do que ele: a ficha não cresce.
+ */
+.hero:has(> .portrait-box) {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.hero > .portrait-box {
+  grid-column: 1;
+  grid-row: 1 / span 6;
+  align-self: start;
+}
+
+.hero:has(> .portrait-box) > :not(.portrait-box, .hero-actions, .hero-gear) {
+  grid-column: 2;
+}
+
+.hero:has(> .portrait-box) > .hero-actions {
+  grid-column: 3;
+}
+
+.hero:has(> .portrait-box) > :is(.hero-bond, .hero-gear) {
+  grid-column: 2 / -1;
+}
+
+/* A linha que sobra do retrato fica no fim, e não espalhada entre as linhas do texto. */
+.hero:has(> .portrait-box) {
+  grid-template-rows: repeat(5, auto) 1fr;
+}
+
+/* Quem está na estrada: os rostos lado a lado, à direita do nome da expedição. */
+.expedition-faces {
+  float: right;
+  display: flex;
+  margin-left: 12px;
+}
+
+.expedition-faces > .portrait-box + .portrait-box {
+  margin-left: -8px;
+}
+
+.expedition-faces > .portrait-box {
+  border: 2px solid var(--vscode-editor-background);
+}
+
+/* Na montagem, o rosto entre a caixa de marcar e o nome. */
+.send-form .choice-option:has(> .portrait-box) {
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+}
+
+.send-form .choice-option > .portrait-box {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+}
+
+.send-form .choice-option:has(> .portrait-box) > span:not(.portrait-box) {
+  grid-column: 3;
+}
+
+/* No celular, o retrato fica só ao lado do nome e da ficha: o resto usa a largura toda. */
+@media (max-width: 599px) {
+  .hero > .portrait-box {
+    grid-row: 1 / span 2;
+    width: 56px;
+    height: 70px;
+  }
+
+  .hero:has(> .portrait-box) > :not(.portrait-box, .hero-name, .hero-sheet, .hero-actions) {
+    grid-column: 1 / -1;
+  }
+
+  .hero:has(> .portrait-box) {
+    grid-template-rows: auto 1fr;
+  }
+}

@@ -1,5 +1,6 @@
 import { balance, terrains } from '@lotg/content';
 
+import { recordMark } from './choiceMarks';
 import { emit } from './chronicle';
 import { hexDistance } from './hexmap';
 import type { GameEvent, GameState, Outpost, ResourceId } from './types';
@@ -16,6 +17,11 @@ function hexKeyDistance(hex: Outpost['hex']): number {
 /** "Veio de Ferro (-3,0)": o terreno e a coordenada de um posto avançado. */
 export function outpostPlace(state: GameState, hex: Outpost['hex']): string {
   return `${terrains[state.map.hexes[hex]!.terrain].label} (${hex})`;
+}
+
+export function privateOutpostPlace(state: GameState, hex: Outpost['hex']): string {
+  const name = state.map.outposts.find((p) => p.hex === hex)?.name;
+  return name ? `${name} (${hex})` : outpostPlace(state, hex);
 }
 
 export function activeOutpostsFor(state: GameState, resource: ResourceId): Outpost[] {
@@ -100,6 +106,7 @@ export function finishOutposts(draft: GameState, atMs: number, events: GameEvent
     const hex = draft.map.hexes[post.hex]!;
     hex.fog = 'claimed';
     post.status = 'active';
+    recordMark(draft, 'outpost', 'claimed', atMs, undefined, [post.id]);
     post.readyAtMs = null;
     emit(
       events,

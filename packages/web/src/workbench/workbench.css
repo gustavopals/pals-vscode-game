@@ -337,6 +337,8 @@ body,
 }
 
 .editor-content {
+  /* O texto só para leitor de tela é absoluto: preso aqui, não estica a página nem a faz rolar. */
+  position: relative;
   flex: 1;
   min-height: 0;
   padding: 0 16px 40px;
@@ -479,6 +481,22 @@ body,
   letter-spacing: 0.04em;
   overflow-wrap: anywhere;
   user-select: all;
+}
+
+.dialog-text {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 10px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--vscode-input-border, var(--vscode-editorWidget-border));
+  border-radius: 2px;
+  background: var(--vscode-input-background);
+  color: var(--vscode-input-foreground);
+  font-family: var(--vscode-editor-font-family, monospace);
+  font-size: 0.95em;
+  line-height: 1.4;
+  resize: vertical;
 }
 
 .validation {
@@ -666,4 +684,38 @@ input::placeholder {
 .statusbar .status-fief {
   border-inline: 1px solid var(--vscode-statusBarItem-hoverBackground);
   font-weight: 600;
+}
+
+/* Nome e senha: um campo por linha, do tamanho do dedo no celular. */
+.login-form label:not(.login-show) {
+  display: grid;
+  gap: 4px;
+  margin-top: 12px;
+}
+
+.login-form label:not(.login-show) input {
+  width: 100%;
+  min-height: 36px;
+  box-sizing: border-box;
+}
+
+.login-form .login-show {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  margin-top: 6px;
+}
+
+@media (width <= 600px) {
+  .login-form label:not(.login-show) input,
+  .login-form .login-show,
+  .login-form .dialog-actions button {
+    min-height: 44px;
+  }
+
+  /* Abaixo de 16px o iOS aproxima a tela ao tocar no campo. */
+  .login-form label:not(.login-show) input {
+    font-size: 16px;
+  }
 }

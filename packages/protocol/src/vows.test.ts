@@ -29,6 +29,12 @@ describe('Votos no protocolo 4 por adição', () => {
       timeScale: 3,
     });
     const view = deriveViewState(state, 0);
+    expect(view.yearProgress?.year).toBe(1);
+    const receipt = { ...view };
+    expect(view.feats?.catalog).toHaveLength(12);
+    delete receipt.feats;
+    delete receipt.yearProgress;
+    expect(ViewStateSchema.parse(receipt)).toEqual(receipt);
     expect(ViewStateSchema.parse(view)).toEqual(view);
     expect(view.vows.offer).toHaveLength(4);
     const oldView = Object.fromEntries(Object.entries(view).filter(([key]) => key !== 'vows'));

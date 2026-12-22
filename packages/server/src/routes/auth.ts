@@ -2,25 +2,33 @@ import {
   AnonymousRequestSchema,
   GithubAuthRequestSchema,
   GithubDevicePollRequestSchema,
+  LoginRequestSchema,
   type RecoveryCodeResponse,
   RecoverRequestSchema,
   RefreshRequestSchema,
+  SetLoginRequestSchema,
 } from '@lotg/protocol';
 import type { FastifyInstance } from 'fastify';
 
 import { fetchGithubId } from '../auth/github';
 import { pollGithubDevice, startGithubDevice } from '../auth/githubDevice';
+import { LoginAttempts } from '../auth/loginAttempts';
 import {
   createAnonymousAccount,
   linkOrSignInWithGithub,
+  login,
   recoverAccount,
   revokeSession,
   rotateRecoveryCode,
   rotateRefreshToken,
+  setLogin,
 } from '../auth/service';
 import type { AppContext } from '../context';
 import { optionalIdentity, requireIdentity } from '../plugins/auth';
 import { perIpLimit } from '../plugins/ratelimit';
+
+/** Folga para uma casa ou uma escola atrás do mesmo endereço; o freio por nome cuida do resto. */
+const LOGIN_PER_HOUR_PER_IP = 30;
 
 export function registerAuthRoutes(app: FastifyInstance, ctx: AppContext): void {
   // Respostas com credenciais nunca podem ser guardadas por caches.
@@ -63,6 +71,22 @@ export function registerAuthRoutes(app: FastifyInstance, ctx: AppContext): void 
       const body = RecoverRequestSchema.parse(request.body);
       return recoverAccount(ctx, body);
     },
+  );
+
+  app.put(
+    '/auth/login',
+    { config: perIpLimit('set-login', LOGIN_PER_HOUR_PER_IP, '1 hour') },
+    async (request) => {
+      const identity = await requireIdentity(ctx, request);
+      return setLogin(ctx, identity.accountId, SetLoginRequestSchema.parse(request.body));
+    },
+  );
+
+  const attempts = new LoginAttempts();
+  app.post(
+    '/auth/login',
+    { config: perIpLimit('login', LOGIN_PER_HOUR_PER_IP, '1 hour') },
+    async (request) => login(ctx, attempts, LoginRequestSchema.parse(request.body)),
   );
 
   // Device flow do GitHub: o servidor só repassa as chamadas (GDD §14.7).

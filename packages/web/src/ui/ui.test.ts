@@ -1241,10 +1241,11 @@ describe('árvore', () => {
     );
   });
 
-  it('a conta oferece vincular, Código do Reino, sair e excluir', () => {
+  it('a conta oferece guardar o feudo, vincular, Código do Reino, sair e excluir', () => {
     const anonymous = find(buildTree(input), 'account');
-    expect(anonymous).toMatchObject({ label: 'Conta: Gustavo', description: 'anônima' });
+    expect(anonymous).toMatchObject({ label: 'Conta: Gustavo', description: 'só neste navegador' });
     expect(anonymous?.children?.map((node) => node.command?.id)).toEqual([
+      'lords.setLogin',
       'lords.linkGithub',
       'lords.generateRecoveryCode',
       'lords.openKingdom',
@@ -1260,6 +1261,7 @@ describe('árvore', () => {
     );
     expect(linked?.description).toBe('GitHub');
     expect(linked?.children?.map((node) => node.label)).toEqual([
+      'Guardar meu feudo: nome e senha',
       'Trocar o Código do Reino',
       'Reino: estatísticas e ranking',
       'Privacidade',
@@ -1268,6 +1270,12 @@ describe('árvore', () => {
       'Sair desta máquina',
       'Excluir conta…',
     ]);
+    const saved = find(
+      buildTree({ ...input, account: { ...account, loginName: 'gustavo' } }),
+      'account',
+    );
+    expect(saved?.description).toBe('entra como gustavo');
+    expect(saved?.children?.[0]?.label).toBe('Trocar nome ou senha');
   });
 
   it('sela Novidades por ler no menu Conta, sem confundir com o retorno do feudo', () => {

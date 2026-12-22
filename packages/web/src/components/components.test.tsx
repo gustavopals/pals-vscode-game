@@ -97,6 +97,12 @@ const welcome = (
     options: NewGameOptions | null;
     legacy: number | null;
     initialSeed: string | null;
+    initialLink: {
+      pace: number | null;
+      difficulty: string | null;
+      scenario: string | null;
+      warnings: string[];
+    } | null;
     openSeed: boolean;
   }> = {},
 ) =>
@@ -154,7 +160,12 @@ describe('boas-vindas', () => {
     expect(page).toContain('Entrar com GitHub');
     expect(page).toContain('Usar Código do Reino');
     // Sem as opções do servidor a tela é a da v0.1: nada de dificuldade nem de ritmo.
-    expect(page).not.toMatch(/Dificuldade|Ritmo|e-mail|senha/i);
+    expect(page).not.toMatch(/Dificuldade|Ritmo|e-mail/i);
+    // Nome e senha só aparecem para quem quer voltar: nada a preencher para começar.
+    expect(page).toContain('Entrar com nome e senha');
+    // Quem volta acha a entrada antes do formulário, sem rolar a página.
+    expect(page.indexOf('Já tem um feudo?')).toBeLessThan(page.indexOf('<form'));
+    expect(page).not.toContain('type="password"');
     expect(page).not.toContain('type="radio"');
   });
 
@@ -190,6 +201,70 @@ describe('boas-vindas', () => {
     expect(page).toContain('name="seed"');
     expect(page).toContain('value="semente-do-link"');
     expect(page).not.toContain('Escolher semente…');
+  });
+});
+
+describe('boas-vindas: link do resultado do ano (V6A-T2)', () => {
+  const options = catalogFixture().newGame;
+  const checked = (page: string, name: string) =>
+    (page.match(/<input[^>]*type="radio"[^>]*>/g) ?? [])
+      .filter(
+        (tag) => new RegExp(`\\sname="${name}"`).test(tag) && /\schecked(=|\s|>|\/)/.test(tag),
+      )
+      .map((tag) => /\svalue="([^"]*)"/.exec(tag)?.[1]);
+
+  it('vem tudo preenchido: dificuldade, ritmo e cenário do link, e a semente', () => {
+    const page = welcome({
+      options,
+      legacy: 500,
+      initialSeed: 'pedra-alta-42',
+      initialLink: { pace: 0.5, difficulty: 'ironKing', scenario: 'ironRidge', warnings: [] },
+    });
+    expect(page).toContain('data-testid="welcome-link"');
+    expect(page).toContain('Você chegou por um link');
+    expect(checked(page, 'difficulty')).toEqual(['ironKing']);
+    expect(checked(page, 'pace')).toEqual(['0.5']);
+    expect(checked(page, 'scenario')).toEqual(['ironRidge']);
+    expect(page).toContain('value="pedra-alta-42"');
+    expect(page).not.toContain('welcome-link-notes');
+  });
+
+  it('Serra do Ferro sem Legado suficiente explica por quê e fica no cenário padrão', () => {
+    const page = welcome({
+      options,
+      legacy: 10,
+      initialLink: { pace: null, difficulty: null, scenario: 'ironRidge', warnings: [] },
+    });
+    expect(checked(page, 'scenario')).toEqual(['standard']);
+    expect(page).toContain('welcome-link-notes');
+    expect(page).toContain('Serra do Ferro está trancado');
+    expect(page).toContain('Requer 200 pontos de Legado na conta.');
+  });
+
+  it('o aviso de parâmetro ignorado aparece, escapado, e não quebra a tela', () => {
+    const page = welcome({
+      options,
+      initialLink: {
+        pace: null,
+        difficulty: null,
+        scenario: null,
+        warnings: ['O link trouxe um parâmetro desconhecido (“<b>x</b>”); ele foi ignorado.'],
+      },
+    });
+    expect(page).toContain('&lt;b');
+    expect(page).not.toContain('<b>x</b>');
+    expect(checked(page, 'difficulty')).toEqual(['lord']);
+  });
+
+  it('sem as opções do servidor, a prova do link espera em vez de abrir outra', () => {
+    const initialLink = { pace: 0.5, difficulty: 'ironKing', scenario: null, warnings: [] };
+    const waiting = welcome({ options: null, initialLink });
+    expect(waiting).toContain('Esperando as opções da prova');
+    expect(waiting).not.toContain('Confira a prova abaixo');
+  });
+
+  it('sem link, nada muda', () => {
+    expect(welcome({ options })).not.toContain('welcome-link');
   });
 });
 
@@ -2719,12 +2794,30 @@ describe('cores', () => {
 
   it('nenhuma cor fixa fora de theme/themes.css: só variáveis --vscode-*', () => {
     expect(names).toContain(THEMES_FILE);
-    expect(component.sort()).toEqual(['../styles.css', '../workbench/workbench.css']);
+    expect(component.sort()).toEqual([
+      '../art/art.css',
+      '../art/cards.css',
+      '../art/map/map.css',
+      '../art/panorama/panorama.css',
+      '../art/portrait.css',
+      '../art/portraitArt.css',
+      '../styles.css',
+      '../workbench/workbench.css',
+    ]);
     for (const name of component) {
       const styles = sheets[name] ?? '';
       expect(styles.length, name).toBeGreaterThan(1000);
       expect(styles, name).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
-      expect(styles, name).not.toMatch(/\b(rgb|rgba|hsl|hsla|oklch|color-mix)\(/);
+      expect(styles, name).not.toMatch(/\b(rgb|rgba|hsl|hsla|oklch)\(/);
+      // O panorama e a carta do mapa misturam variáveis dos temas (pigmento, luz da hora, bruma): com as variáveis
+      // e as misturas trocadas por um sinal, nenhuma cor sobra. As outras folhas nem misturam.
+      const mixing = /\/(panorama|map)\.css$/.test(name);
+      let mixed = styles.replace(/var\(--[\w-]+(, 0%)?\)/g, '@');
+      const mix = /color-mix\(\s*in srgb,\s*@(?: @| \d+%)?,\s*@(?: @| \d+%)?\s*\)/g;
+      for (let depth = 0; mixing && depth < 3; depth += 1) {
+        mixed = mixed.replace(mix, '@');
+      }
+      expect(mixed, name).not.toContain('color-mix(');
       const named = /:\s*(white|black|red|green|blue|gray|grey|yellow|orange)\s*[;!]/i;
       expect(styles, name).not.toMatch(named);
     }
@@ -2751,7 +2844,7 @@ describe('cores', () => {
     const used = new Set<string>();
     for (const name of component) {
       // Uma variável com valor reserva (`var(--x, …)`) também precisa existir nos temas.
-      for (const match of (sheets[name] ?? '').matchAll(/var\((--vscode-[A-Za-z-]+)/g)) {
+      for (const match of (sheets[name] ?? '').matchAll(/var\((--vscode-[A-Za-z0-9-]+)/g)) {
         used.add(match[1] ?? '');
       }
     }

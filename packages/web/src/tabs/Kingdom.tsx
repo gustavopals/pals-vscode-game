@@ -1,6 +1,11 @@
-import type { StatsResponse } from '@lotg/protocol';
+import type { StatsResponse, ViewState } from '@lotg/protocol';
 
 import type { Loadable } from '../app/controller';
+import { PromisePanel } from '../components/PromisePanel';
+import { FeatSeals } from '../components/FeatSeals';
+import { kingdomFeats } from '../ui/feats';
+import { CrestNiche, type CrestPieces } from '../art/Crest';
+import { useArt } from '../art/mode';
 import type { Actions } from '../components/actions';
 import { Icon } from '../components/shared';
 import { SeasonCard, type SeasonCardProps } from '../components/SeasonCard';
@@ -85,7 +90,20 @@ function Totals(props: { stats: StatsResponse }) {
   );
 }
 
-function Mine(props: { stats: StatsResponse; actions: Actions }) {
+/** O feudo do jogador pelo nome e pelo brasão, que a visão traz em peças. */
+function FiefCrest(props: { name: string; crest: CrestPieces }) {
+  return (
+    <div class="kingdom-crest" data-testid="kingdom-crest">
+      {useArt() ? <CrestNiche crest={props.crest} /> : null}
+      <div>
+        <p class="kingdom-fief-name">{props.name}</p>
+        <p class="muted">Brasão: {props.crest.description}</p>
+      </div>
+    </div>
+  );
+}
+
+function Mine(props: { stats: StatsResponse; crest: CrestPieces | undefined; actions: Actions }) {
   const { stats, actions } = props;
   const fief = stats.me.fief;
   return (
@@ -104,7 +122,11 @@ function Mine(props: { stats: StatsResponse; actions: Actions }) {
       </p>
       {fief === null ? null : (
         <>
-          <p class="kingdom-fief-name">{fief.settlementName}</p>
+          {props.crest === undefined ? (
+            <p class="kingdom-fief-name">{fief.settlementName}</p>
+          ) : (
+            <FiefCrest name={fief.settlementName} crest={props.crest} />
+          )}
           <dl class="kingdom-facts">
             {fiefFacts(fief).map((fact) => (
               <div key={fact.id} class="kingdom-fact">
@@ -133,21 +155,72 @@ function Mine(props: { stats: StatsResponse; actions: Actions }) {
 
 /**
  * A aba Reino (ADR 0021): os totais de todo o reino, o ranking de ouro pelo nome do feudo e as
- * estatísticas do próprio jogador, com a posição dele. Só mostra o que `GET /v1/stats` trouxe.
+ * estatísticas do próprio jogador, com a posição dele. O Renome vem da visão do feudo ativo.
  */
 export function KingdomTab(props: {
+  feats?: ViewState['feats'];
+  yearProgress?: ViewState['yearProgress'];
+  promise?: ViewState['promise'];
+  /** Sem ligação, ou com a promessa a caminho do servidor. */
+  promiseDisabled?: boolean;
   stats: Loadable<StatsResponse>;
   signedIn: boolean;
   season?: Omit<SeasonCardProps, 'actions'>;
+  /** O brasão do feudo pessoal; ausente com a Temporada aberta, que é outro feudo. */
+  crest?: CrestPieces | undefined;
   actions: Actions;
 }) {
-  const { stats, actions } = props;
+  const { stats, actions, yearProgress } = props;
   return (
     <div class="document kingdom">
       <h1>
         <Icon name="graph" /> Reino
       </h1>
       <p class="lead">Os feudos de todo o reino, lado a lado.</p>
+      {props.signedIn && props.feats && (
+        <details class="feats-panel">
+          <summary>
+            Feitos: {props.feats.catalog.filter((feat) => feat.earned).length} de{' '}
+            {props.feats.catalog.length}
+          </summary>
+          <FeatSeals
+            name="kingdom-highlights"
+            title="Mais perto de conquistar"
+            feats={kingdomFeats(props.feats).filter((feat) =>
+              props.feats!.highlights.includes(feat.id),
+            )}
+          />
+          <FeatSeals
+            name="kingdom-feats"
+            title="Todos os que se conhecem"
+            feats={kingdomFeats(props.feats).filter(
+              (feat) => !props.feats!.highlights.includes(feat.id),
+            )}
+          />
+        </details>
+      )}
+      {props.signedIn && yearProgress && (
+        <details class="renown">
+          <summary>
+            Renome do Ano {yearProgress.year}: {yearProgress.score} até aqui
+          </summary>
+          <ul>
+            {yearProgress.breakdown.map((row) => (
+              <li key={row.label}>
+                <span>{row.label}</span>: {row.points}
+              </li>
+            ))}
+          </ul>
+          {yearProgress.record !== null && <p>Recorde da partida: {yearProgress.record}.</p>}
+        </details>
+      )}
+      {props.signedIn ? (
+        <PromisePanel
+          promise={props.promise}
+          disabled={props.promiseDisabled ?? false}
+          actions={actions}
+        />
+      ) : null}
       {props.signedIn && props.season !== undefined ? (
         <SeasonCard {...props.season} actions={actions} />
       ) : null}
@@ -167,7 +240,7 @@ export function KingdomTab(props: {
             </h2>
             <Ranking stats={stats.value} />
           </section>
-          <Mine stats={stats.value} actions={actions} />
+          <Mine stats={stats.value} crest={props.crest} actions={actions} />
           <p class="muted hint kingdom-note">
             <Icon name="info" /> O ouro de cada feudo é o da última vez que ele foi atualizado, até
             1 hora atrás. {updatedText(stats.value.generatedAt)}{' '}

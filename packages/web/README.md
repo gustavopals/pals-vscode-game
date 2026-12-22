@@ -57,6 +57,7 @@ O `ViewState` de exemplo dos testes é o golden do motor, importado por caminho 
 | `src/tabs/` | Conteúdo das abas: Feudo, Hoje, Conselho, Guilda, Mercado, Exército, Mapa, Crônica, Reino, Preferências (com a dificuldade, o ritmo e a semente da partida pessoal, só para leitura), Novidades, Sobre |
 | `src/components/` | Os painéis do feudo (recursos com os avisos de depósito, trabalhadores com a troca de ofício, a experiência e os feridos, moral termo a termo, construções com as filas e as planejadas, a Ameaça com a incursão à vista, a Paliçada e a Torre de Vigia ao lado, recrutamento, objetivos com o que falta e o botão que leva até lá), a carta do Conselho (`CouncilCard.tsx`), os heróis com o soldo e o equipamento e a Taverna com os candidatos e o festival (`HeroesPanel.tsx`, `TavernPanel.tsx`), as expedições (`ExpeditionsPanel.tsx`: equipes fora do feudo, destinos com o envio, relatórios; `CrossroadsCard.tsx`: a folha da encruzilhada; `ExpeditionReport.tsx`: o relatório nó a nó; `ArsenalPanel.tsx`: os itens sem dono; `RelicsPanel.tsx`: as relíquias na Capela), a escolha dos Votos do ano (`VowsPanel.tsx`) e a Crônica do Ano (`YearChronicle.tsx`), a grade hexagonal em SVG (`HexMap.tsx`), os avisos do painel (`Banners.tsx`: sem ligação, fome com o que ela faz ao povo, frio e a conta da lenha) e as boas-vindas, com os grupos de opções de nova partida (dificuldade, ritmo, cenário e semente opcional) |
 | `src/ui/` | Árvore e barra de status como dados (`treeModel.ts`, `format.ts`); a troca de ofício e a experiência como texto (`workers.ts`); a moral como texto e ícone (`morale.ts`); o Conselho como texto (`council.ts`); a Guilda, a Taverna e as relíquias como texto (`guild.ts`, `relics.ts`); as expedições, a encruzilhada, o relatório e o arsenal como texto e ícone (`expeditions.ts`); os Votos como texto (`vows.ts`); a Ameaça como texto e ícone (`threat.ts`); os objetivos como texto e o comando de cada um (`objectives.ts`); o mapa hexagonal e os postos avançados como geometria, texto e ícone (`hexmap.ts`) |
+| `src/art/` | A arte das abas em SVG (V6A-T6): o molde do arco (`Arch.tsx`), o brasão (`Crest.tsx`, figuras em `crestFigures.ts`), os selos dos Feitos (`Seal.tsx`, relevos em `featShapes.ts`), as peças comuns (`shapes.tsx`), o modo sem arte (`mode.ts`) e as classes de cor (`art.css`); o panorama do feudo (`Panorama.tsx`, desenho em `panorama/`, V6B-T2). Os retratos (V6B-T4): `Portrait.tsx` reserva a caixa e baixa o desenho (`PortraitArt.tsx`, `portraitFace.ts`, `portraitWear.ts`, `portraitArt.css`) só quando há um na tela; `portrait.css` é o encaixe na ficha. O mapa (V6B-T3): a carta ilustrada (`MapArt.tsx`, desenho em `map/`) e o carregamento sob demanda (`drawing.ts`) |
 | `src/theme/` | `themes.css`: o **único** arquivo com cores. Os três temas são valores para as variáveis `--vscode-*` que o resto do CSS usa |
 
 ## Novidades
@@ -101,6 +102,15 @@ Toda ordem nasce em `controller.prepare(tipo, payload)`, que fixa o `commandId`,
 - **"Jogar agora" continua a um clique.** As opções já vêm marcadas e escolher é opcional; o botão não espera o catálogo. Cada grupo é um `radiogroup` de botões de rádio nativos: uma parada do `Tab`, setas para trocar. O nome de cada opção é a linha curta; a frase é a descrição (`aria-describedby`), sempre à vista.
 - **"Nova partida"** pergunta os dois em listas de escolha com o padrão já marcado (`Enter`, `Enter`), antes da confirmação, que repete a escolha ao lado do aviso de que o feudo atual é arquivado.
 - **Nas Preferências**, "Dificuldade: … · Ritmo: … (não mudam durante o ano)" vem de `settlement.difficultyLabel` e `settlement.paceLabel` do `ViewState`; a frase do que a dificuldade muda vem do catálogo, pelo `settlement.difficulty`. Nas partidas pessoais (`view.seed` presente), as Preferências também exibem a **semente** do feudo, o link `#/nova?seed=…` e o botão **"Nova partida com esta semente"** (`19-semente.spec.ts`); na criação (`Welcome.tsx` e `lords.newGame`), o jogador pode informar uma semente opcional e escolher o cenário de mapa de `catalog.newGame.scenarios` (`Terras do Feudo` ou `Serra do Ferro`, trancado com `lockedReason` enquanto `stats.me.legacy` não alcança o custo).
+
+## Copiar o resultado do ano e o link da prova (V6A-T2)
+
+- **O botão e o comando.** Na Crônica do Ano, "Copiar o resultado do ano" (também `lords.copyYearResult`, na paleta quando há ano encerrado) copia o texto do ano escolhido, ou do último. O texto é montado por `ui/shareResult.ts`: nome do feudo, ano, Renome, Cerco, Feitos que pontuaram, Votos, dificuldade, ritmo, cenário e o link, sem nome de conta nem identificador. Os nomes vêm da visão (`feats.catalog`, `settlement`, `map`), dos eventos `yearEnded`/`vowsTaken` e da Crônica do Ano (o resultado do Cerco é a primeira frase da seção do Cerco, até o travessão); o app não escreve nome de Feito, de Voto nem de resultado. A Queda tem texto próprio ("caiu no inverno e ainda está de pé"). A paleta e o botão não mexem na aba Hoje.
+- **Presa à partida.** `copyYearResult` guarda a partida, a abertura do feudo (`gameOpening`) e a Temporada; depois das leituras (registros do ano, Crônica, `GET /games` para o ritmo exato, ranking da Temporada) confere de novo e, se o feudo mudou, não copia nada. Dados de dois feudos nunca se misturam. Um ano cujo evento não chegou à janela recente é lido de `GET /games/:id/chronicle?year=`.
+- **O link.** `formatNewGameHash(seed, { pace, difficulty, scenario })` escreve `#/nova?seed=…&pace=3&difficulty=lord&scenario=standard`; o link só com a semente continua valendo. `parseHashTarget` valida cada parâmetro com os schemas do protocolo e devolve `warnings` para o inválido ou desconhecido (primeira ocorrência vale; valores sem controle e com até 24 caracteres). Quem abre sem feudo vê `Welcome.tsx` preenchido, com o aviso e as notas de `applyLink` (`game/newGame.ts`); quem já tem feudo recebe uma confirmação única (`startFromLink`, em `palette/commands.ts`) que diz primeiro que aceitar arquiva o atual e depois mostra a prova inteira. Serra do Ferro sem Legado suficiente explica o motivo e cai no cenário padrão.
+- **Temporada (D-27).** A visão nunca traz a semente da Temporada. Antes do fecho o texto sai sem link e diz que a semente sai com o ranking; depois, a semente, o ritmo e a dificuldade vêm do `SeasonSummary` de `GET /leaderboard`. Com o ranking publicado, "Copiar o resultado do ano" no próprio ranking (`lords.copySeasonResult`) usa `me.yearResult` (privado, adição ao protocolo 4), que vale mesmo para quem saiu da lista ou já não tem o feudo arquivado à mão.
+- **Área de transferência negada.** `CommandEnv.copy` rejeita (sem contexto seguro, permissão negada) e o app abre um diálogo com um campo de leitura selecionado e com o foco (`InfoOptions.selectableText`).
+- **Testes.** `ui/shareResult.test.ts`, `palette/shareResult.test.ts`, `app/router.test.ts`, `game/newGame.test.ts`, e2e `24-resultado-do-ano.spec.ts` (o link copiado reproduz a prova, o aviso do arquivamento e a área de transferência negada) e `22-temporada.spec.ts` (antes e depois do fecho).
 
 ## Estações, lenha e frio (GDD §4.1)
 
@@ -574,6 +584,98 @@ capturas da landing não foram executados nesta revisão; o playtest continua co
 
 
 
+## A arte das abas (roadmap da v0.6, §5.4; V6A-T6)
+
+- **Só enfeite.** Todo SVG tem `aria-hidden`, e a mesma informação está em texto ao lado: a descrição
+  do brasão (`settlement.crest.description`), o nome, a regra e a situação de cada Feito.
+- **Sem `style` e sem cor no desenho.** Cada forma diz só o tom (`Shape`: claro, médio, escuro) e
+  `art.css` o liga às variáveis `--vscode-art-*` dos três temas. O mesmo relevo serve em metal, em
+  sombra e a seco.
+- **Modo discreto:** a bancada desliga `ArtMode`, e nenhum desenho entra na página (não é escondido
+  por CSS). Quem desenha chama `useArt()` e escolhe entre a arte e o texto.
+- **O que vem do servidor:** o brasão em peças, nunca calculado aqui; a lista dos
+  Feitos (`view.feats`) e quem foi ganho (`yearEnded.data.feats`). Uma peça ou um Feito que o app
+  ainda não conhece usa o desenho de reserva. Feito novo: um relevo em `FEAT_ART`, com o mesmo id
+  do conteúdo; o teste acusa o que faltar.
+- **Temporada:** o brasão sai do instante da fundação, não da semente: cada feudo tem o seu e nada do
+  segredo da prova passa por ele.
+
+`tests/e2e/23-arte.spec.ts` confere os dois modos nos três temas, a 1280 e 390 px.
+`LOTG_ART_CAPTURE_DIR=<diretório>` grava as capturas.
+
+## O panorama do feudo (roadmap da v0.6, §5.4; V6B-T2)
+
+- **Três partes.** `ui/panorama.ts` traduz a visão em props; `art/Panorama.tsx` e `art/panorama/`
+  desenham, sem conhecer a visão; `components/FiefPanorama.tsx` põe a cena na aba, com o mesmo
+  conteúdo em texto (`sr-only`), e baixa o desenho só quando ele vai aparecer.
+- **De onde vem o nível de cada edifício:** só de `standingBuildings(view)`. Hoje ela junta as obras
+  disponíveis e as filas; edifício fora das duas está no teto. Quando a visão trouxer o nível de
+  todos (V6B-T1), troque apenas essa função.
+- **Não é refeita no tique do relógio:** `panoramaKey` reúne estação, hora, situação, níveis, obras,
+  muralha, postos, guarnição, bandeira e tamanho. Prop nova entra na chave e no teste.
+- **Cor:** o desenho diz o pigmento (`p-*`) e o tom; `panorama.css` mistura as variáveis
+  `--vscode-pan-*` com a luz da hora, a bruma e a estação. Só ela e a da carta (`map.css`) usam `color-mix`.
+- **Hora do dia:** a do relógio do navegador. É só luz, sem regra de jogo.
+- **Escolhas do jogador** (`lords.preferences`): `panorama` (aberto) e `panoramaMotion` (movimento
+  leve). `prefers-reduced-motion` para tudo; o modo discreto tira a cena e não a baixa.
+- **Edifício novo no conteúdo:** desenhe-o em `buildings.ts` e acrescente-o a `DRAWN_BUILDINGS`; o
+  teste acusa a falta.
+
+`tests/e2e/26-panorama.spec.ts` confere a cena nas duas abas; `LOTG_ART_CAPTURE_DIR` grava as capturas.
+
+## As cartas com cena (roadmap da v0.6, §5.4; V6B-T5)
+
+- **Uma cena por tema, não por carta.** `art/scenes/<tema>.ts` desenha com o material do panorama
+  (`SceneKit`: tintas, casas, árvores, fogo), e `CardScene` baixa só o tema da carta à vista. A cena
+  vale para todas as cartas do tema: leia os textos delas antes de mudar o desenho, para ele não
+  contradizer nem antecipar nenhuma.
+- **Estação:** a cena acompanha a do feudo (neve só no inverno); a hora é fixa, porque dá o clima.
+- **Moldura:** pergaminho, cantos e lacre em `art/cards.css`, ligados pela presença do lacre. Tema
+  ausente ou desconhecido fica só com a moldura; no modo discreto a folha é a de `styles.css`.
+- **As opções ficam fora da cena,** na largura toda da folha. Em folha estreita o texto contorna a
+  cena pequena, que é também a da encruzilhada.
+- **Miniaturas das obras:** `scenes/miniature.ts` recorta um edifício do panorama. O desenho é fixo
+  por edifício (o nível está escrito) e some em coluna com menos de 420 px, onde apertaria os custos.
+- **Sem movimento,** e cada desenho é feito uma vez por visita (`lazyScene.ts`).
+
+`tests/e2e/28-cartas.spec.ts` confere as cartas, a encruzilhada e as obras nos dois modos.
+
+## A memória do feudo (roadmap da v0.6, §5.2 e §5.5; V6C-T3 a T5)
+
+- **Lembranças** (`council.stories`): a mesma folha de `CouncilCard`, com papel frio, cera azul e fita
+  (`.council-story`, `CardRibbon`). Não têm prazo nem entram em `pendingDecisions`: a árvore as lista
+  depois das cartas, e nenhum contador as soma. `lords.answerStory` segue o caminho de
+  `lords.answerCard` no controlador: mesma trava, mesmo UUID em "Tentar de novo". Respondida a folha,
+  o foco que ficaria sem dono vai ao título da aba.
+- **`remembered`** traz a frase pronta da visão; o app só a mostra na opção.
+- **Pedidos de Hoje** (`todayRequests`, em `ui/memory.ts`): no máximo dois, na ordem do §5.2. O que não
+  cabe espera na sua aba. O lembrete da Oferenda só é gasto quando cabe.
+- **O rival** (`WarlordPanel`, `art/WarBanner.tsx`) é história: sem número, prazo ou botão.
+- **A promessa** (`PromisePanel` no Reino, `lords.makePromise`): escolha e confirmação relendo a visão. O
+  lacre só aparece quando ela se cumpre.
+- **Volta curta:** a sessão junta os eventos de uma ausência menor que a do relatório
+  (`onShortReturn`); `topEvent` escolhe um e `nextAhead` diz o prazo mais próximo da visão.
+- **A fundação** (`Founding`, no Feudo e em Hoje): no primeiro dia, uma vez por partida e navegador
+  (`lords.founding:<conta>:<partida>`). Está no fluxo da página, não toma o foco e sai com Esc.
+
+`tests/e2e/29-memoria.spec.ts` usa `/__test/memory`, que dá ao servidor de teste duas histórias só dele.
+
+## Os laços e o ano em quadros (roadmap da v0.6, §5.6; V6D-T1 e T3)
+
+- **A história entre dois heróis** (`guild.bondMoment`) é a folha da lembrança no alto da aba Guilda:
+  `bondStoryOf` a põe na forma que `CouncilCard` desenha, com `BondPair` (`art/Bond.tsx`) no lugar da
+  cena. `lords.answerBond` usa a mesma trava e o mesmo UUID; o foco vai ao título dos heróis
+  (`useFocusAfterAnswer`). A visão não diz se é amizade ou rixa: o desenho decide pelo tema.
+- **Em Hoje** ela conta como história no limite de dois pedidos e nunca é decisão pendente.
+- **O laço** (`heroes[].bond`) é um selo na ficha. Na montagem da equipe, `teamFit` soma `pairFit` e
+  `pairLines` diz de onde vem; rivais só têm a frase.
+- **O ano em quatro quadros** (`YearPortraits`): `portraits`, opcional em `GET /chronicle?year=` e na
+  Crônica da Temporada, só com os quatro. O controlador lê uma vez por ano encerrado. São panoramas
+  `low`, parados e todos **à luz do dia**: os gradientes têm o mesmo id nos quatro e só podem se
+  repetir porque a hora é a mesma. A legenda vem do servidor; no modo discreto a seção some.
+
+`tests/e2e/30-lacos.spec.ts` usa `/__test/bond`, que dá a história ou o laço a uma dupla.
+
 ## Retorno com a guerra (V4H-T4)
 
 O Retorno continua montado apenas com a visão e os eventos, sem importar motor ou
@@ -607,6 +709,26 @@ com forja e duas ondas resolvidas, fatores vindos da visão, terceira onda pende
 sem progresso duplicado, nos três temas e em 720 px. **Cenários escritos, sem
 execução nesta trilha**; inspeção visual real e navegador ficam para o coordenador.
 
+## A carta ilustrada (roadmap da v0.6, §5.4; V6B-T3)
+
+- **Três partes.** `ui/mapArt.ts` traduz a visão em props; `art/MapArt.tsx` e `art/map/` desenham,
+  sem conhecer a visão; `components/HexMap.tsx` põe a carta por baixo dos hexágonos, que continuam
+  donos do nome, do foco, do teclado e do toque. Sem o desenho (modo discreto, sem rede, ainda
+  baixando), vale a grade com ícones.
+- **Névoa:** o desconhecido chega ao desenho só com `q` e `r`; o avistado, só com o terreno. Cada
+  hexágono é função do que ele mesmo mostra e da posição, nunca dos vizinhos nem da ordem.
+  `art/map.test.tsx` prova que o DOM é o mesmo para qualquer terreno encoberto. O acaso sai de
+  `luckOf(q, r)`: não use um gerador comum à carta inteira.
+- **Três situações sem depender da cor:** pintado (explorado), traço a tinta com borda tracejada
+  (avistado) e nuvem com borda em gomos (desconhecido).
+- **Não é refeita no tique do relógio:** `mapArtKey` é o conteúdo das props; nenhum prazo entra nelas.
+- **Equipe na estrada:** a campanha traz o destino; a expedição, só o nome, que `mapJourneys` casa com
+  um lugar explorado. Sem par, nada é desenhado. A visão não diz se a expedição já está voltando. O
+  mesmo aparece em texto ("Na estrada: …"), também no modo discreto.
+- **Cor:** `--vscode-carta-*` (papel, tinta, névoa, terras), mais os pigmentos do panorama.
+
+`tests/e2e/20-mapa.spec.ts` confere a carta; `LOTG_ART_CAPTURE_DIR` grava as capturas.
+
 ## O Mapa e os postos avançados (GDD §8.1 e §8.3; roadmap da v0.5, V5E-T3 e V5F-T3)
 
 A aba Mapa (`tabs/Map.tsx`, `#/mapa`, comando `lords.openMap`) desenha a grade hexagonal de raio 5 (`components/HexMap.tsx`, `ui/hexmap.ts`) em SVG puro sem nenhum atributo `style` (CSP), com foco itinerante por setas, `Home` e `Enter` (`workbench/hexNav.ts`), ficha do hexágono ao lado (abaixo em celular) e legenda dos estados de névoa, postos e terrenos visíveis.
@@ -616,5 +738,14 @@ A aba Mapa (`tabs/Map.tsx`, `#/mapa`, comando `lords.openMap`) desenha a grade h
 - **Incursão à vista e relatório de batalha:** quando a visão traz `threat.incoming.outpostRiskText`, o aviso aparece no painel Ameaça (`ThreatPanel.tsx`), em `"Antes de partir"` na aba Hoje (`game/beforeLeaving.ts`), nos detalhes do aviso de incursão (`notifications/policy.ts`), na explicação da árvore (`ui/threat.ts`) e na barra de status (`ui/format.ts`). Quando um relatório de batalha traz `damagedOutpost`, `BattleReport.tsx` exibe `damagedOutpost.text`.
 - **Paleta e controlador:** `lords.claimOutpost` ("Reivindicar posto avançado…") e `lords.repairOutpost` ("Reparar posto avançado…") em `palette/commands.ts` passam por `controller.claimOutpost` / `controller.repairOutpost` (`guildOrder`, travas e intenções `claimOutpost:<hex>` e `repairOutpost:<id>` em `game/intent.ts`). Acionados sem argumento, abrem lista dos hexágonos/postos elegíveis (com custo de reparo e detalhe) e releem a visão antes de enviar; quando há posto danificado bloqueado por falta de recursos, informam `repairBlockedReason`.
 - **Árvore, avisos e Relatório de Retorno:** `mapNode` (`ui/treeModel.ts`) resume os hexágonos e postos e lista cada posto como filho (`outpost:<id>`) com seu estado, explicação (incluindo `repairBlockedReason`) e ação embutida **"Reparar"** quando `repairOutpost` está disponível na visão. Em `notifications/policy.ts`, `outpostDamaged` é alarme essencial (`warning`) e `outpostClaimed` (`flag`) / `outpostRepaired` (`tools`) são informativos em `"Todas"`, levando `"Ver"` à aba Mapa (`isMapEvent`). Em `game/returnReport.ts`, `outpostClaimed` e `outpostRepaired` entram em `"O feudo prosperou"` (`topic: 'outpost'`) e `outpostDamaged` entra em `"O que exigiu um preço"` (`topic: 'outpost'`, com `costAction` oferecendo `lords.repairOutpost` quando reparável ou `"Ver o mapa"`).
-- **Testes:** `ui/hexmap.test.ts`, `ui/threat.test.ts`, `tabs/map.test.tsx`, `components/threat.test.tsx`, `components/army.test.tsx`, `theme/theme.test.ts`, `game/intent.test.ts`, `game/beforeLeaving.test.ts`, `game/returnReport.test.ts`, `notifications/policy.test.ts`, `palette/palette.test.ts`, `bundle.test.ts` e, em navegador, `tests/e2e/20-mapa.spec.ts` e `tests/e2e/21-postos.spec.ts` (reivindicar pela ficha e pela paleta, conclusão da obra, incursão real que rompe a defesa com `outpostRiskText` em Ameaça/Hoje e `damagedOutpost.text` no relatório de batalha, recusa por falta de recursos, reparo pela ficha e pela paleta, três temas, celular e capturas via `LOTG_CAPTURE_DIR`).
+- **Postos com nome e Oferenda no Santuário (V6A-T4 e V6A-T5):** na ficha de qualquer posto (`tabs/Map.tsx`), `PostName` (`data-testid="outpost-name-form"`) oferece campo de texto livre, os três botões de `outpost.suggestions` vindos da visão e **"Usar nome do terreno"** (`nameOutpost` com `null`). Na ficha do Santuário (`0,4`, quando `view.offering` existe), a seção **Oferenda** (`data-testid="sanctuary-offering"`) exibe custo (`<Cost>`), as opções disponíveis com efeito e motivo de bloqueio, e aciona `lords.makeOffering` (confirmação em duas etapas na ficha e escolha + confirmação na paleta, trava `makeOffering` em `game/intent.ts`). Em Hoje (`components/Today.tsx`, `workbench/Workbench.tsx`), o lembrete calmo (`data-testid="offering-reminder"`) entra dentro de `"Antes de partir"`, sem badge nem alarme, no máximo uma vez por ano por conta e partida (`lords.offering:<accountId>:<gameId>`, limpo ao sair/excluir/trocar conta em `app/controller.ts`), e nunca junto da janela de Votos aberta.
+- **Testes:** `ui/hexmap.test.ts`, `ui/threat.test.ts`, `tabs/map.test.tsx`, `components/threat.test.tsx`, `components/army.test.tsx`, `theme/theme.test.ts`, `game/intent.test.ts`, `game/beforeLeaving.test.ts`, `game/returnReport.test.ts`, `notifications/policy.test.ts`, `palette/palette.test.ts`, `workbench/workbench.test.tsx`, `bundle.test.ts` e, em navegador, `tests/e2e/20-mapa.spec.ts`, `tests/e2e/21-postos.spec.ts` e `tests/e2e/25-postos-oferenda.spec.ts` (reivindicar, batizar e reparar posto; Oferenda no Santuário na ficha, na paleta, lembrete único em Hoje, três temas, 390 px, teclado e modo discreto).
+
+## Feitos à vista (V6A-T3)
+
+- **Reino (`tabs/Kingdom.tsx`):** `<details class="feats-panel">` exibe o catálogo de `view.feats` dividido em **Conquistados** e **Por conquistar** (âmbito, progresso e descrição vindos da visão, sem arte e com CSS mínimo via `--vscode-*`); ausente em recibos antigos.
+- **Mapa (`tabs/Map.tsx`):** exibe `Terras conhecidas: X de Y` a partir do progresso de `cartographer` em `view.feats` (omitido se ausente).
+- **Hoje (`components/Today.tsx`):** mantém uma única linha para o Renome; `yearProgress.nextFeat` passa a vir de `feats.highlights[0]`.
+- **Crônica do Ano (`components/YearChronicle.tsx`):** lista os eventos `featEarned` do ano encerrado em seção própria (sem alterar Crônicas antigas sem esses eventos) e exibe a seção correspondente do Markdown anual.
+- **Avisos (`notifications/policy.ts`, `app/controller.ts`):** `featEarned` é informativo em `"Todas"` (ícone `star-full`, respeita a cota de 3/h, o silêncio e o modo discreto), e o botão `"Ver"` abre a aba Reino.
 

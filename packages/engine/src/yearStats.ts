@@ -19,12 +19,12 @@ function increment(state: GameState, key: string): void {
 }
 
 /** Mesma população habitante da visão: aldeões, Mestres e soldados; heróis não ocupam casa. */
+export function yearPopulationMax(state: GameState): number {
+  return Math.max(yearStat(state, 'populationMax'), inhabitants(state));
+}
+
 export function recordYearPopulation(state: GameState): void {
-  const population = inhabitants(state);
-  state.stats[`${YEAR_STAT_PREFIX}populationMax`] = Math.max(
-    yearStat(state, 'populationMax'),
-    population,
-  );
+  state.stats[`${YEAR_STAT_PREFIX}populationMax`] = yearPopulationMax(state);
 }
 
 /** Cada ocorrência conta uma vez, na emissão real; prévias e nós intermediários não contam. */
@@ -46,6 +46,14 @@ export function recordYearEvent(
     case 'cardAnswered':
     case 'cardExpired':
       increment(state, 'cards');
+      // As duas contas da Promessa do Ano nascem com a regra dela.
+      if (type === 'cardAnswered' && state.clock.year >= state.rules.memory)
+        increment(state, 'cardsAnswered');
+      break;
+    case 'soldiersTrained':
+      if (state.clock.year >= state.rules.memory)
+        state.stats[`${YEAR_STAT_PREFIX}trained`] =
+          yearStat(state, 'trained') + Number(data.amount);
       break;
     case 'warlordSlain':
       increment(state, 'warlordsSlain');

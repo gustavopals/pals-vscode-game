@@ -39,6 +39,10 @@ export const accounts = pgTable(
     githubId: text('github_id').unique('accounts_github_id_key'),
     /** HMAC-SHA256 hexadecimal do Código do Reino normalizado; nunca o código em claro. */
     recoveryCodeHash: text('recovery_code_hash').unique('accounts_recovery_code_hash_key'),
+    /** Nome de entrada já normalizado; `null` em conta sem nome e senha. */
+    loginName: text('login_name').unique('accounts_login_name_key'),
+    /** `scrypt$…`: ver `auth/password.ts`. Nunca a senha. */
+    passwordHash: text('password_hash'),
     createdAt: instant('created_at').notNull(),
     lastSeenAt: instant('last_seen_at').notNull(),
     deletedAt: instant('deleted_at'),
@@ -74,6 +78,11 @@ export const refreshTokens = pgTable(
       .references(() => sessions.id, { onDelete: 'cascade' }),
     createdAt: instant('created_at').notNull(),
     usedAt: instant('used_at'),
+    /**
+     * O token que foi trocado por este. Se a resposta da troca se perdeu, quem reapresentar o
+     * antecessor recebe outro sucessor; qualquer outro token usado é reuso (ADR 0024).
+     */
+    predecessorHash: text('predecessor_hash'),
   },
   (table) => [
     index('refresh_tokens_session_id_idx').on(table.sessionId),

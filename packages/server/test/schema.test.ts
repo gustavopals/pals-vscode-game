@@ -14,7 +14,7 @@ import { createTestPool, resetTestDb, truncateAll } from './helpers/db';
  * As migrações de `deploy/migrations`: 0000_init, 0001_ranking_listed, 0002_legacy_ledger e
  * 0003_seasons.
  */
-const MIGRATIONS = 4;
+const MIGRATIONS = 5;
 
 const TABLES = [
   'accounts',

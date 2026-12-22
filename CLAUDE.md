@@ -6,11 +6,11 @@
 motor determinístico TypeScript, servidor Fastify/PostgreSQL autoritativo, app web.
 
 - [GDD](GAME_DESIGN.md): arquitetura (§14), aceite (§16.2), escopo (§18).
-- [Roadmap v0.5](docs/roadmap-v0.5.md): regime (§2), decisões (§4), contratos (§5), tarefas (§6), registro (§11).
+- [Roadmap v0.6](docs/roadmap-v0.6.md): decisões (§4), contratos (§5), tarefas (§6), registro (§10). O regime rápido é o do [roadmap v0.5](docs/roadmap-v0.5.md) (§2).
 - [Arquitetura](docs/architecture.md), [ADRs](docs/decisions/README.md), [histórico/conferência](docs/historico.md). Planos anteriores são históricos; leia as seções da tarefa.
 
 A versão em produção está em `/v1/version` (confira `server`, `protocol` e `builtAt`). O estado do trabalho está no
-roadmap §11 e no CHANGELOG; não repita versão ou fase aqui, porque muda a cada publicação.
+registro do roadmap da versão em curso (`docs/roadmap-v*.md`) e no CHANGELOG; não repita versão ou fase aqui, porque muda a cada publicação.
 
 Coolify e domínio próprio: ADRs 0009/0012 e [deploy/README.md](deploy/README.md).
 GitHub permanece desligado, testado só com simulado: não ligar nem remover sem pedido; produção usa Código do Reino.
@@ -83,7 +83,7 @@ Servidor orquestra, motor decide, app exibe.
 4. Ação do jogador: comando validado, idempotente por `commandId`.
 5. Bibliotecas permitidas: TypeScript, esbuild, Vitest, fast-check, zod, Preact, Fastify e plugins oficiais `@fastify/*`, `pg`, Drizzle, `jose`, `pino`, `tsx`, Vite, `@preact/preset-vite`, `@vscode/codicons`, `@playwright/test`, ESLint e Prettier (ADR 0008). Hash/HMAC com `node:crypto` só no servidor; não instalar `argon2`. Qualquer outra dependência exige ADR aprovado.
 6. Não antecipe mecânica nem estrutura vazia: implemente só a fase da tarefa, sem bloquear a evolução do GDD. O que
-   a base ainda não tem está no README do motor, "O que ainda não existe", e o plano por fase no roadmap v0.5. Fora de
+   a base ainda não tem está no README do motor, "O que ainda não existe", e o plano por fase no roadmap da versão em curso. Fora de
    Rei de Ferro, morte de herói só com o Voto Heróis mortais (Fase C).
 7. Desvio do GDD: ADR em `docs/decisions/`, aprovação do autor. D-1 aprovada; D-2…D-31 valem com recomendação (§4), sem nova espera ou escolha inventada. Hospedagem/OAuth App/nome/ícone/privacidade são do autor. Resposta datada prevalece; hipótese não é aprovação.
 8. Mudança de regra atualiza golden e GDD. Mecânica nova traz dados em `content`, recusa legível, evento na Crônica, explicação na visão e teste.
@@ -119,7 +119,7 @@ persistência, sem timer por partida.
 
 - Estado inteiro JSONB, sem patches; `schemaVersion` espelhado na coluna. Replay = estado inicial + semente + comandos; migrado exige também cada fronteira. Estado não é SQL. Motor emite; tabelas guardam eventos/Crônica.
 - Polling 30 s à vista/2 min oculto, `/view` e `/events?after=`. ETag fraco SHA-256 de `{ view, stateVersion }`, muda sem escrita. Versão decimal string, cabeçalho só aviso, sem `If-Match`. Replay busca atuais sem repetir eventos; sem fila local.
-- Sessão/família por máquina, 30 dias absolutos, histórico em `refresh_tokens`; reuso revoga com commit antes do 401. Auth sem cache positivo. Recuperação HMAC-SHA256 com segredo independente (ADRs 0003/0005).
+- Sessão/família por máquina, um ano sem uso (cada renovação recomeça), histórico em `refresh_tokens`; o antecessor direto é aceito se o sucessor não foi usado, qualquer outro reuso revoga com commit antes do 401. Nome e senha opcionais, scrypt (ADR 0024). Auth sem cache positivo. Recuperação HMAC-SHA256 com segredo independente (ADRs 0003/0005/0024).
 - Exclusão transacional: bloqueio/revogação/limpeza do código/arquivamento; 202 com `deletedAt`/`purgeAfter`; job a partir de sete dias expurga estado/eventos/dependentes. Backup: 14 dias desde geração. Não prometer remoção física imediata nem desfazer.
 - Crônica: API/Markdown/app usam `CHRONICLE_HIDDEN_EVENT_TYPES` (`dayStarted`, `storageWasted`, `expeditionNodeResolved`); falha de nó aparece. `/events` conserva tudo.
 
@@ -135,7 +135,7 @@ avulsos; só visão/eventos); “Cache e versões” (schema/marca/`VIEW_FORMAT`
 
 - Conta por `enqueue`; comandos/diálogos em `palette/commands.ts`, entradas por `runCommand`. Abas com `Actions` (`order`, `run`, `playNow`), sem rede. Árvore navega/`rowActions` age. Conselho por `answerCard`/`prepare`.
 - Prazo que muda tela antecipa polling em `nextPollMs`; zero duradouro é estado. Única conta de regra no app: quantidade × preço de hoje (`ui/market.ts`); demais números/textos vêm da visão, completada no motor.
-- Lembrete: 48 h reais desde primeira visão da conta no navegador; `{ since, shown }` em `lords.linkReminder:<accountId>` por `maybeRemindToLink`; sem ritmo/calendário.
+- Lembrete: 48 h reais desde primeira visão da conta no navegador; `{ since, shown }` em `lords.loginReminder:<accountId>` por `maybeRemindToLink`; sem ritmo/calendário.
 - `localStorage`: prefixo `lords.`. Sair/excluir/perder sessão limpa tokens/cache em todas as abas. Refresh sob `navigator.locks.request('lords.refresh')`: token vale uma vez.
 - CSP `default-src 'self'`: sem estilo/script embutido; indentação por classe. Cores só em `theme/themes.css`; demais CSS só `--vscode-*`. Três temas completos, contraste ≥4,5:1.
 
@@ -208,8 +208,8 @@ verde.
 
 ## Nunca
 
-Duas destas regras também são deny rules no `.claude/settings.json` (`docker compose down -v`, push no `main`), mas o
-porquê continua valendo para quem roda fora do Claude.
+A primeira regra também é uma deny rule no `.claude/settings.json`, mas o porquê continua valendo para quem roda fora do
+Claude.
 
 - Rodar `docker compose down -v` fora de dev: apaga os volumes do banco.
 - Commitar `.env`/segredos ou regenerar `RECOVERY_CODE_SECRET` de ambiente que emitiu códigos: os códigos já emitidos

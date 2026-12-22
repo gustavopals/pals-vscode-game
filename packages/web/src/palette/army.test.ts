@@ -193,10 +193,11 @@ describe('treinar', () => {
     expect(orders()).toHaveLength(1);
   });
 
-  it('com lote no pátio ou sem Quartel: um aviso e nenhum diálogo', async () => {
+  it('com lote em treino ou sem Quartel: um aviso e nenhum diálogo', async () => {
     const busy = await setup(armyTrainingView);
     await busy.run('lords.trainSoldiers');
     expect(busy.shown).toEqual([]);
+    expect(busy.toasts().join(' ')).toContain('O Quartel já tem um lote em treino');
     expect(busy.toasts().join(' ')).toContain('É um lote por vez');
     expect(busy.orders()).toEqual([]);
     const none = await setup({ ...armyIdleView, army: { ...armyIdleView.army, built: false } });
@@ -248,7 +249,7 @@ describe('cancelar o treino', () => {
     });
     await made.run('lords.cancelTraining');
     expect(made.orders()).toEqual([]);
-    expect(made.toasts().join(' ')).toContain('O lote do pátio mudou');
+    expect(made.toasts().join(' ')).toContain('O lote em treino mudou');
   });
 
   it('manter o lote não envia nada', async () => {

@@ -263,6 +263,7 @@ describe('criação e listagem de partidas (F2-T6.1)', () => {
       name: 'Pedra Alta',
       townHallLevel: 1,
       difficulty: 'lord',
+      crest: expect.any(Object) as unknown,
       difficultyLabel: 'Senhor',
       paceLabel: 'Normal: um ano em 7 dias',
     });
@@ -337,6 +338,7 @@ describe('criação e listagem de partidas (F2-T6.1)', () => {
         name: 'Vale Fundo',
         townHallLevel: 1,
         difficulty,
+        crest: expect.any(Object) as unknown,
         difficultyLabel,
         paceLabel,
       });

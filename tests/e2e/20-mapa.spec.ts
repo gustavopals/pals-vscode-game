@@ -1,6 +1,10 @@
 import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+
+import type { Page } from '@playwright/test';
 
 import {
+  applyTheme,
   expect,
   lowContrast,
   MINUTE,
@@ -14,6 +18,42 @@ import {
 
 // Capturas para revisão visual: LOTG_CAPTURE_DIR=<pasta> pnpm test:e2e 20-mapa
 const CAPTURE_DIR = process.env.LOTG_CAPTURE_DIR;
+
+// Capturas da carta ilustrada, para quem revisa a tela: LOTG_ART_CAPTURE_DIR=<pasta>
+const SHOTS = process.env.LOTG_ART_CAPTURE_DIR?.trim() ?? '';
+
+const chart = (page: Page) => page.locator('.hex-map-svg .map-art');
+
+/** Abre uma aba pelo endereço, tentando de novo enquanto o app ainda corrige o endereço. */
+async function go(page: Page, hash: string, tab: string): Promise<void> {
+  await expect(async () => {
+    await page.goto(`/#/${hash}`);
+    await expect(page.getByRole('tabpanel', { name: tab })).toBeVisible({ timeout: 1_000 });
+  }).toPass();
+}
+
+/** Confere o Mapa em duas larguras e três temas; com `SHOTS`, guarda a aba inteira de cada uma. */
+async function inspect(page: Page, name: string, hex: string): Promise<void> {
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 800 });
+    for (const theme of THEMES) {
+      await applyTheme(page, theme);
+      await go(page, 'mapa', 'Mapa');
+      await expect(chart(page)).toBeVisible();
+      await page.locator(`g[data-hex="${hex}"]`).click();
+      const where = `${name}, ${theme}, ${width} px`;
+      expect(await lowContrast(page), `contraste: ${where}`).toEqual([]);
+      expect(await overflow(page), `transbordo: ${where}`).toEqual({ page: 0, content: 0 });
+      if (SHOTS !== '') {
+        mkdirSync(SHOTS, { recursive: true });
+        await page.setViewportSize({ width, height: width === 390 ? 1500 : 1150 });
+        await page.locator('.editor-content').evaluate((el) => el.scrollTo(0, 0));
+        await page.screenshot({ path: join(SHOTS, `${name}-${theme}-${width}.png`) });
+        await page.setViewportSize({ width, height: width === 390 ? 844 : 800 });
+      }
+    }
+  }
+}
 
 test.describe('20 · Aba Mapa (V5E-T3)', () => {
   test('abre pela árvore e por #/mapa, navega pelas setas, abre a ficha, envia expedição pelo mapa, passa contraste nos três temas e funciona no celular', async ({
@@ -45,6 +85,7 @@ test.describe('20 · Aba Mapa (V5E-T3)', () => {
 
     const mapSvg = page.locator('svg.hex-map-svg');
     await expect(mapSvg).toBeVisible();
+    await expect(page.locator('.map-known-lands')).toContainText('Terras conhecidas: 4 de 37');
     await expect(mapSvg.locator('g[data-hex]')).toHaveCount(91);
     // CSP: nenhum atributo style dentro do SVG.
     await expect(mapSvg.locator('[style]')).toHaveCount(0);
@@ -178,5 +219,159 @@ test.describe('20 · Aba Mapa (V5E-T3)', () => {
     expect(afterView.guild.expeditions[0]?.label).toBe('Patrulha dos Arredores');
     await expect(sendButton).toHaveCount(0);
     expect(world.problems).toEqual([]);
+  });
+
+  test('a carta ilustrada pinta o explorado, não é refeita com o relógio e some no modo discreto', async ({
+    context,
+    world,
+  }) => {
+    test.setTimeout(180_000);
+    world.seed('mapa-v6b-t3');
+    const page = await world.open(context);
+    const asked: string[] = [];
+    page.on('request', (request) => {
+      if (/\/assets\/MapArt-/.test(request.url())) {
+        asked.push(request.url());
+      }
+    });
+    await playNow(page);
+    // Só quem abre o Mapa baixa a carta.
+    await go(page, 'feudo', 'Feudo');
+    expect(asked).toEqual([]);
+    await go(page, 'mapa', 'Mapa');
+    await expect(chart(page)).toHaveAttribute('aria-hidden', 'true');
+    expect(asked.length).toBeGreaterThan(0);
+    const cells = page.locator('g[data-hex]');
+    await expect(cells).toHaveCount(91);
+    await expect(page.locator('.hex-icon-box, .hex-action-dot')).toHaveCount(0);
+    await inspect(page, 'novo', '0,0');
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await applyTheme(page, 'dark');
+
+    // O relógio anda no cabeçalho, e nenhuma peça da carta é tocada, nem ao mudar a seleção.
+    await go(page, 'mapa', 'Mapa');
+    await expect(chart(page)).toBeVisible();
+    const countdown = page.locator('.header .subtitle .muted');
+    const before = await countdown.textContent();
+    await chart(page).evaluate((root) => {
+      const touched = window as unknown as { touched: number };
+      touched.touched = 0;
+      new MutationObserver((changes) => {
+        touched.touched += changes.length;
+      }).observe(root, { subtree: true, childList: true, attributes: true, characterData: true });
+    });
+    await page.locator('g[data-hex="0,0"]').focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('g[data-hex="1,0"]')).toBeFocused();
+    await expect(countdown).not.toHaveText(before ?? '');
+    await page.waitForTimeout(2_500);
+    expect(await page.evaluate(() => (window as unknown as { touched: number }).touched)).toBe(0);
+
+    // Modo discreto: a grade de sempre, com ícones, e a carta nem é baixada.
+    await go(page, 'preferencias', 'Preferências');
+    await page.getByLabel(/sem desenhos\s+nas abas/).check();
+    asked.length = 0;
+    await page.reload();
+    await go(page, 'mapa', 'Mapa');
+    await expect(page.locator('g[data-hex="0,0"] .codicon-home')).toHaveCount(1);
+    await expect(page.locator('.editor-content .art')).toHaveCount(0);
+    expect(asked).toEqual([]);
+    if (SHOTS !== '') {
+      await page.screenshot({ path: join(SHOTS, 'discreto-dark-1280.png') });
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.screenshot({ path: join(SHOTS, 'discreto-dark-390.png') });
+    }
+  });
+
+  test('a carta mostra postos de pé, em obra e danificado, e a equipe na estrada, nos três temas e no celular', async ({
+    context,
+    request,
+    world,
+  }) => {
+    test.setTimeout(240_000);
+    world.seed('mapa-postos-v6b-t3');
+    const page = await world.open(context);
+    await playNow(page);
+    for (const [building, level] of [
+      ['townHall', 5],
+      ['warehouse', 3],
+      ['watchtower', 2],
+      ['barracks', 1],
+      ['guild', 2],
+    ] as const) {
+      await world.control('raise', { building, level });
+    }
+    await world.hero('Alda', { classId: 'warrior', level: 3 });
+    const refill = async () => {
+      await world.stock('wood', 900);
+      await world.stock('stone', 900);
+      await world.stock('gold', 900);
+      await world.stock('food', 900);
+    };
+    await refill();
+    await world.mapFog({
+      ...Object.fromEntries(
+        ['0,-1', '1,-1', '-1,0', '-1,1', '0,1', '-1,-1', '1,1'].map((key) => [key, 'explored']),
+      ),
+      '1,0': 'explored',
+      '-2,1': 'explored',
+      '-3,0': 'explored',
+    });
+    await world.reveal('abandonedMine');
+    await world.passTime(MINUTE, page);
+    await go(page, 'mapa', 'Mapa');
+    const sheet = page.getByTestId('hex-sheet');
+    const cell = (hex: string) => page.locator(`g[data-hex="${hex}"]`);
+    const claim = async (hex: string) => {
+      await cell(hex).click();
+      await sheet.locator('[data-map-action="claimOutpost"]').click();
+      await expect(cell(hex)).toHaveAttribute('data-outpost', 'building');
+    };
+    await claim('-3,0');
+    await cell('1,0').click();
+    await sheet.locator('[data-map-action="sendExpedition:patrol"]').click();
+    await expect(page.getByRole('dialog')).toContainText('Alda');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('dialog')).toContainText('Equilibrada');
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('map-journeys')).toContainText('Patrulha dos Arredores');
+    await expect(chart(page).locator('.m-road').first()).toBeAttached();
+    await inspect(page, 'meio', '-1,0');
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await world.passTime(45 * MINUTE, page);
+    await expect(cell('-3,0')).toHaveAttribute('data-outpost', 'active');
+    // Uma incursão rompe a defesa e quebra o posto mais distante.
+    await world.control('raid-in', { inSeconds: 60 });
+    await world.passTime(2 * MINUTE, page);
+    await expect(cell('-3,0')).toHaveAttribute('data-outpost', 'damaged');
+    await refill();
+    await world.passTime(MINUTE, page);
+    const { hexes } = (await serverView(page, request)).map;
+    const within = (q: number, r: number, reach: number) =>
+      Math.max(Math.abs(q), Math.abs(r), Math.abs(q + r)) <= reach;
+    await world.mapFog({
+      ...Object.fromEntries(
+        hexes.flatMap(({ q, r }) =>
+          within(q, r, 5) && !(q === -3 && r === 0)
+            ? [[`${q},${r}`, within(q, r, 3) || r < -3 ? 'explored' : 'sighted']]
+            : [],
+        ),
+      ),
+      '0,4': 'explored',
+      '5,0': 'unknown',
+      '5,-1': 'unknown',
+      '-5,0': 'unknown',
+      '-5,1': 'unknown',
+    });
+    await world.passTime(MINUTE, page);
+    await claim('0,-1');
+    await world.passTime(45 * MINUTE, page);
+    await expect(cell('0,-1')).toHaveAttribute('data-outpost', 'active');
+    await refill();
+    await world.passTime(MINUTE, page);
+    await claim('1,1');
+    await inspect(page, 'explorado', '-3,0');
+    await expect(cell('-3,0')).toHaveAccessibleName(/Posto avançado \(danificado\)/);
   });
 });

@@ -9,6 +9,7 @@ import { CampaignPanel } from '../components/CampaignPanel';
 import { FormationEditor } from '../components/FormationEditor';
 import { FormationList } from '../components/FormationList';
 import { Header } from '../components/Header';
+import { WarlordPanel } from '../components/WarlordPanel';
 import { WarCouncilPanel } from '../components/WarCouncilPanel';
 import { OmensPanel } from '../components/OmensPanel';
 import { Icon } from '../components/shared';
@@ -142,6 +143,7 @@ export function ArmyTab(props: {
         busy={props.busy}
         actions={actions}
       />
+      <WarlordPanel warlord={view.warlord} />
       {(view.siege === null || view.siege.result === null) &&
       (hasVowOffer(view) || vowsOf(view).taken.length > 0 || view.calendar.year > 1) ? (
         <VowsPanel

@@ -1,5 +1,7 @@
 import type { ViewState } from '@lotg/protocol';
 
+import { Crest } from '../art/Crest';
+import { useArt } from '../art/mode';
 import { firewoodRunsOutIn } from '../ui/format';
 import {
   moraleEffect,
@@ -133,8 +135,11 @@ function Heroes(props: { view: ViewState; elapsed: number }) {
 export function Header(props: { view: ViewState; elapsed: number }) {
   const { view, elapsed } = props;
   const { calendar, population, settlement } = view;
+  const { crest } = settlement;
+  const art = useArt() && crest !== undefined;
   return (
-    <header class="header">
+    <header class={art ? 'header header-crest' : 'header'}>
+      {art ? <Crest crest={crest} /> : null}
       <div class="title-row">
         <h1>{settlement.name}</h1>
         <p class="subtitle">
@@ -148,6 +153,10 @@ export function Header(props: { view: ViewState; elapsed: number }) {
       </div>
       {/* O que a estação muda fica à vista, por extenso: é o porquê das taxas e dos prazos. */}
       <p class="season muted">{calendar.seasonEffects}</p>
+      {crest === undefined ? null : (
+        // Com o desenho à vista, a descrição é só para o leitor de tela.
+        <p class={art ? 'sr-only' : 'season muted'}>Brasão: {crest.description}</p>
+      )}
       <Hearth view={view} />
       <p class="population">
         Aldeões {population.villagers} ·{' '}

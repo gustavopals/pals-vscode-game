@@ -38,6 +38,13 @@ describe('V4G-T5.1 · milícia e persistência da Queda com três aldeões', () 
       const old = cloneState(fallen.state) as unknown as Record<string, unknown>;
       old.schemaVersion = 39;
       delete old.vows;
+      delete old.rules;
+      delete old.offering;
+      delete old.promise;
+      delete (old.horde as Record<string, unknown>).warlord;
+      delete (old.guild as Record<string, unknown>).bonds;
+      delete (old.council as Record<string, unknown>).marks;
+      delete (old.council as Record<string, unknown>).stories;
       delete (old.horde as Record<string, unknown>).previousYearFormation;
       delete old.siege;
       const settlement = old.settlement as Record<string, unknown>;

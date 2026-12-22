@@ -450,6 +450,11 @@ progress::-webkit-progress-value {
   grid-column: 1 / -1;
 }
 
+/* Um custo comprido quebra em duas linhas; nunca passa por baixo do botão. */
+.upgrade > .chips > .chip {
+  white-space: normal;
+}
+
 /*
  * Uma planejada: a marca "iniciar quando houver recursos" e o que a obra espera ocupam a largura
  * toda, abaixo do custo. O texto da espera pode ser longo e quebra de linha.
@@ -849,6 +854,24 @@ progress::-webkit-progress-value {
   margin-top: 12px;
 }
 
+.welcome .welcome-link {
+  margin: 0 0 14px;
+  padding: 8px 12px;
+  border: 1px solid var(--vscode-inputValidation-infoBorder, var(--vscode-panel-border));
+  background: var(--vscode-inputValidation-infoBackground, var(--vscode-editor-background));
+  overflow-wrap: anywhere;
+}
+
+.welcome .welcome-link p {
+  margin: 0;
+}
+
+.welcome .welcome-link-notes {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  color: var(--vscode-editorWarning-foreground, var(--vscode-foreground));
+}
+
 .welcome .welcome-actions {
   margin-top: 8px;
 }
@@ -935,6 +958,31 @@ progress::-webkit-progress-value {
 
 .today {
   max-width: 640px;
+}
+
+.renown {
+  margin-block: 12px;
+  overflow-wrap: anywhere;
+}
+.renown summary {
+  cursor: pointer;
+  color: var(--vscode-textLink-foreground);
+}
+
+.feats-panel {
+  margin-block: 12px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.feats-panel summary {
+  cursor: pointer;
+  color: var(--vscode-textLink-foreground);
+}
+
+.feats-panel summary:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 2px;
 }
 
 .today .primary {
@@ -1170,8 +1218,11 @@ progress::-webkit-progress-value {
   border-bottom: 1px solid var(--vscode-panel-border);
 }
 
+/* Tudo o que é texto fica na primeira coluna: sem o botão, uma linha solta iria para a dele. */
 .hero-name,
 .hero-sheet,
+.hero-commander-text,
+.hero-commanding,
 .hero > .blocked {
   grid-column: 1;
   min-width: 0;
@@ -2469,6 +2520,16 @@ table.ranking tr.ranking-mine td:first-child {
   font-size: 0.92em;
 }
 
+.map-known-lands {
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+
+.map-journeys {
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+
 .map-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(260px, 1fr);
@@ -2685,6 +2746,66 @@ table.ranking tr.ranking-mine td:first-child {
   overflow-wrap: anywhere;
 }
 
+.map-choice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--vscode-panel-border);
+  overflow-wrap: anywhere;
+  color: var(--vscode-foreground);
+}
+
+.map-choice h3,
+.map-choice p {
+  margin: 0;
+}
+
+.map-choice label {
+  display: grid;
+  gap: 4px;
+  font-weight: 600;
+}
+
+.map-choice input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 5px 8px;
+  border: 1px solid var(--vscode-input-border);
+  border-radius: 2px;
+  background: var(--vscode-input-background);
+  color: var(--vscode-input-foreground);
+  font: inherit;
+}
+
+.map-choice input:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 1px;
+}
+
+.map-name-options,
+.map-choice-actions,
+.map-offering-cost {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.map-offering-option {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--vscode-panel-border);
+  border-radius: 4px;
+}
+
+.map-offering-option > button {
+  justify-self: start;
+}
 .map-sheet-head {
   display: flex;
   flex-direction: column;
@@ -3038,6 +3159,14 @@ table.ranking tr.ranking-mine td:first-child {
 .season-ranking h3,
 .season-position {
   margin: 0 0 8px;
+}
+
+.season-ranking .season-copy {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 4px 0 10px;
 }
 
 .season-ranking-scroll {

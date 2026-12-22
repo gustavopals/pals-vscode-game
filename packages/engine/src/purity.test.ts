@@ -72,7 +72,7 @@ describe('pureza do motor', () => {
     // sorteio mora em `caravanTurn.ts` (a emboscada, na chegada); `caravans.ts` (as contas),
     // `caravanOrders.ts` (enviar) e `caravansView.ts` não sorteiam.
     const neverDraw =
-      /^\.\/(view|seasonView|moraleView|morale|council|councilView|craftProjection|commands|rejections|timeline|state|migrations|units|clock|chronicle|threat|threatView|raids|heroes|wages|arrivals|tavern|tavernOrders|tavernView|expeditions|expeditionOrders|expeditionsView|equipment|outcomes|guildView|hexmap|mapTurn|mapView|outposts|outpostOrders|hash|market|marketOrders|marketView|caravans|caravanOrders|caravansView|masters|masterOrders|masterTurn|mastersView)(\.ts|\/)/;
+      /^\.\/(view|seasonView|moraleView|morale|council|councilView|craftProjection|commands|rejections|timeline|state|migrations|units|clock|chronicle|threat|threatView|raids|heroes|wages|arrivals|tavern|tavernOrders|tavernView|expeditions|expeditionOrders|expeditionsView|equipment|outcomes|guildView|hexmap|mapTurn|mapView|outposts|outpostOrders|hash|crest|market|marketOrders|marketView|caravans|caravanOrders|caravansView|masters|masterOrders|masterTurn|mastersView|offerings|offeringOrders)(\.ts|\/)/;
     const guarded = sources.filter(([path]) => neverDraw.test(path));
     expect(guarded.map(([path]) => path)).toEqual(
       expect.arrayContaining([
@@ -83,7 +83,10 @@ describe('pureza do motor', () => {
         './migrations/v45.ts',
         './outpostOrders.ts',
         './migrations/v46.ts',
+        './migrations/v47.ts',
         './outposts.ts',
+        './offerings.ts',
+        './offeringOrders.ts',
         './seasonView.ts',
         './moraleView.ts',
         './morale.ts',
@@ -162,7 +165,7 @@ describe('pureza do motor', () => {
     // `advanceTo` em uma cópia): isso este teste de texto não vê, e quem prova é o teste de
     // comportamento de `ids.test.ts` ("quem não cria identidades"), sobre todos os retratos.
     const neverCreate =
-      /^\.\/(view|[A-Za-z]+View|craftProjection|rejections|timeline|state|migrations|units|clock|chronicle|format|random|morale|threat|economy|storage|pace|heroes|wages|tavern|expeditions|equipment|outcomes|hexmap|mapTurn|outposts|hash|market|marketOrders|marketTurn|caravans|caravanTurn|masters|masterOrders)(\.ts|\/)/;
+      /^\.\/(view|[A-Za-z]+View|craftProjection|rejections|timeline|state|migrations|units|clock|chronicle|format|random|morale|threat|economy|storage|pace|heroes|wages|tavern|expeditions|equipment|outcomes|hexmap|mapTurn|outposts|offerings|offeringOrders|hash|market|marketOrders|marketTurn|caravans|caravanTurn|masters|masterOrders)(\.ts|\/)/;
     const guarded = sources.filter(([path]) => neverCreate.test(path));
     expect(guarded.map(([path]) => path)).toEqual(
       expect.arrayContaining([
@@ -172,7 +175,10 @@ describe('pureza do motor', () => {
         './mapView.ts',
         './migrations/v45.ts',
         './migrations/v46.ts',
+        './migrations/v47.ts',
         './outposts.ts',
+        './offerings.ts',
+        './offeringOrders.ts',
         './seasonView.ts',
         './moraleView.ts',
         './councilView.ts',
@@ -252,6 +258,8 @@ describe('pureza do motor', () => {
       './masterTurn.ts',
       './objectives.ts',
       './outpostOrders.ts',
+      // V6C-T1: a história que chega numa virada de dia nasce com `story-<n>`.
+      './stories.ts',
       './tavernTurn.ts',
     ]);
     for (const allowed of [

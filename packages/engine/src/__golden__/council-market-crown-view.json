@@ -7,6 +7,7 @@
    "expiresInSeconds": 86400,
    "defaultOptionId": "pray",
    "defaultOptionLabel": "Rezar e esperar",
+   "theme": "harvest",
    "expiryNote": "Sem resposta até o fim do prazo, o conselho decide sozinho: rezar e esperar.",
    "followsFrom": null,
    "options": [
@@ -56,6 +57,7 @@
    "expiresInSeconds": 86400,
    "defaultOptionId": "refuse",
    "defaultOptionLabel": "Mandar o homem embora",
+   "theme": "market",
    "expiryNote": "Sem resposta até o fim do prazo, o conselho decide sozinho: mandar o homem embora.",
    "followsFrom": null,
    "options": [
@@ -105,6 +107,7 @@
    "expiresInSeconds": 86400,
    "defaultOptionId": "drop",
    "defaultOptionLabel": "Deixar o assunto de lado",
+   "theme": "market",
    "expiryNote": "Sem resposta até o fim do prazo, o conselho decide sozinho: deixar o assunto de lado.",
    "followsFrom": null,
    "options": [
@@ -154,6 +157,7 @@
    "expiresInSeconds": 86400,
    "defaultOptionId": "profit",
    "defaultOptionLabel": "Fechar com lucro",
+   "theme": "market",
    "expiryNote": "Sem resposta até o fim do prazo, o conselho decide sozinho: fechar com lucro.",
    "followsFrom": null,
    "options": [
@@ -210,6 +214,7 @@
    "expiresInSeconds": 86400,
    "defaultOptionId": "resist",
    "defaultOptionLabel": "Resistir ao boicote",
+   "theme": "market",
    "expiryNote": "Sem resposta até o fim do prazo, o conselho decide sozinho: resistir ao boicote.",
    "followsFrom": null,
    "options": [
@@ -266,6 +271,7 @@
    "expiresInSeconds": 86400,
    "defaultOptionId": "winter",
    "defaultOptionLabel": "Guardar o excedente para o inverno",
+   "theme": "market",
    "expiryNote": "Sem resposta até o fim do prazo, o conselho decide sozinho: guardar o excedente para o inverno.",
    "followsFrom": null,
    "options": [
@@ -315,6 +321,7 @@
    "expiresInSeconds": 86400,
    "defaultOptionId": "pay",
    "defaultOptionLabel": "Pagar o imposto",
+   "theme": "court",
    "expiryNote": "Sem resposta até o fim do prazo, o conselho decide sozinho: pagar o imposto.",
    "followsFrom": null,
    "options": [
@@ -326,7 +333,8 @@
      "locked": false,
      "lockedReason": null,
      "effectsText": "−15% do estoque de ouro na resolução",
-     "hint": "O ouro sai inteiro, e o arauto vai embora satisfeito."
+     "hint": "O ouro sai inteiro, e o arauto vai embora satisfeito.",
+     "remembered": "O Conselho vai lembrar desta escolha."
     },
     {
      "id": "negotiate",
@@ -346,7 +354,8 @@
      "locked": false,
      "lockedReason": null,
      "effectsText": "+10 de moral por 3 dias de jogo (6 h)",
-     "hint": "O povo gosta da altivez. O rei não gosta de nada."
+     "hint": "O povo gosta da altivez. O rei não gosta de nada.",
+     "remembered": "O Conselho vai lembrar desta escolha."
     }
    ]
   },
@@ -357,6 +366,7 @@
    "expiresInSeconds": 86400,
    "defaultOptionId": "fine",
    "defaultOptionLabel": "Pagar a multa dobrada",
+   "theme": "court",
    "expiryNote": "Sem resposta até o fim do prazo, o conselho decide sozinho: pagar a multa dobrada.",
    "followsFrom": null,
    "options": [
@@ -399,6 +409,7 @@
    "expiresInSeconds": 86400,
    "defaultOptionId": "tribute",
    "defaultOptionLabel": "Pagar o tributo atrasado",
+   "theme": "court",
    "expiryNote": "Sem resposta até o fim do prazo, o conselho decide sozinho: pagar o tributo atrasado.",
    "followsFrom": null,
    "options": [

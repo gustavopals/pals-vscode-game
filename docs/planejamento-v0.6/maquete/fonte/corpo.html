@@ -1,0 +1,29 @@
+<div class="maquete" role="group" aria-label="Controles da maquete">
+  <strong>Maquete. Nomes, números e textos são de exemplo.</strong>
+  <label>Tema<select id="c-theme"><option value="dark">Escuro</option><option value="light">Claro</option></select></label>
+  <label>Estação<select id="c-season"><option value="spring">Primavera</option><option value="summer">Verão</option><option value="autumn">Outono</option><option value="winter">Inverno</option></select></label>
+  <label>Hora do dia<select id="c-hour"><option value="amanhecer">Amanhecer</option><option value="dia">Dia</option><option value="entardecer">Entardecer</option><option value="noite">Noite</option></select></label>
+  <label>Situação<select id="c-mood"><option value="peace">Paz</option><option value="famine">Fome</option><option value="siege">Cerco</option></select></label>
+  <label>Porte do feudo<select id="c-size"><option value="1">Dia 1</option><option value="2">Dia 8</option><option value="3">Dia 20</option></select></label>
+  <label>Modo<select id="c-mode"><option value="normal">Normal</option><option value="discreto">Discreto</option></select></label>
+  <label>Movimento<select id="c-motion"><option value="on">Ligado</option><option value="off">Desligado</option></select></label>
+</div>
+<div class="janela">
+  <nav class="atividade" aria-hidden="true"><span class="on">@shield@</span><span>@book@</span><span>@graph@</span><span>@account@</span></nav>
+  <aside class="lateral"><h2>Feudo</h2><ul id="arvore"></ul></aside>
+  <main class="principal">
+    <div class="abas" role="tablist" aria-label="Abas">
+      <button role="tab" id="t-feudo" aria-controls="p-feudo">@shield@ Feudo</button>
+      <button role="tab" id="t-mapa" aria-controls="p-mapa">@map@ Mapa</button>
+      <button role="tab" id="t-conselho" aria-controls="p-conselho">@law@ Conselho</button>
+      <button role="tab" id="t-guilda" aria-controls="p-guilda">@compass@ Guilda</button>
+      <button role="tab" id="t-cronica" aria-controls="p-cronica">@book@ Crônica</button>
+    </div>
+    <section class="painel" id="p-feudo" role="tabpanel" aria-labelledby="t-feudo"></section>
+    <section class="painel" id="p-mapa" role="tabpanel" aria-labelledby="t-mapa" hidden></section>
+    <section class="painel" id="p-conselho" role="tabpanel" aria-labelledby="t-conselho" hidden></section>
+    <section class="painel" id="p-guilda" role="tabpanel" aria-labelledby="t-guilda" hidden></section>
+    <section class="painel" id="p-cronica" role="tabpanel" aria-labelledby="t-cronica" hidden></section>
+  </main>
+</div>
+<footer class="estado"><span id="st"></span><span class="so-normal">@search@ Comandos</span></footer>

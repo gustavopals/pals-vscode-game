@@ -1,0 +1,62 @@
+import type { ViewState } from '@lotg/protocol';
+
+import { lazyDrawing } from '../art/drawing';
+import { useArt } from '../art/mode';
+import { panoramaDetails, panoramaHeadline, panoramaHour, panoramaProps } from '../ui/panorama';
+import { Icon } from './shared';
+
+/** A escolha guardada do jogador e como mudá-la. */
+export type PanoramaChoice = {
+  open: boolean;
+  motion: boolean;
+  onToggle(open: boolean): void;
+};
+
+/** O desenho só é baixado quando vai aparecer. Sem rede, fica o texto e o jogo segue. */
+const useDrawing = lazyDrawing(() => import('../art/Panorama'));
+
+/**
+ * O panorama no alto do Feudo e, baixo, em Hoje. A cena é enfeite: o que ela mostra está sempre em
+ * texto para o leitor de tela. Recolhido ou no modo discreto, o desenho nem é baixado.
+ */
+export function FiefPanorama(props: {
+  view: ViewState;
+  size: 'full' | 'low';
+  choice: PanoramaChoice | undefined;
+}) {
+  const { view, size, choice } = props;
+  const art = useArt();
+  const open = art && choice !== undefined && choice.open;
+  const drawing = useDrawing(open);
+  if (choice === undefined) {
+    return null;
+  }
+  const text = (
+    <p class="sr-only">
+      {panoramaHeadline(view)} {panoramaDetails(view)}
+    </p>
+  );
+  if (!art) {
+    return text;
+  }
+  const scene = panoramaProps(view, panoramaHour(new Date().getHours()), size);
+  return (
+    <div
+      class={`panorama panorama-${open ? size : 'closed'}${choice.motion ? '' : ' still'}`}
+      data-testid="panorama"
+    >
+      {open && drawing !== null ? <drawing.Panorama {...scene} /> : null}
+      {text}
+      <button
+        type="button"
+        class="secondary panorama-toggle"
+        aria-expanded={open}
+        title={open ? 'Recolher o panorama' : undefined}
+        onClick={() => choice.onToggle(!open)}
+      >
+        <Icon name={open ? 'chevron-up' : 'chevron-down'} />{' '}
+        <span class={open ? 'sr-only' : undefined}>Panorama do feudo</span>
+      </button>
+    </div>
+  );
+}

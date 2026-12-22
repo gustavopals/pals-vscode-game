@@ -6,6 +6,7 @@ import { applyBattleOutcome } from './battleOutcome';
 import { buildBattleReport } from './battleReport';
 import { fightBattle } from './battleTurn';
 import { emit } from './chronicle';
+import { warlordSpeaks } from './warlord';
 import { seasonAt, yearOf, YEAR_MS } from './clock';
 import { nominationReason } from './formations';
 import { observeFormation } from './hordePlan';
@@ -66,6 +67,7 @@ export function scheduleSiege(draft: GameState, atMs: number, events: GameEvent[
     {},
     watchtowerLevel(draft) === 0 ? siegeTexts.scheduledWithoutTower : undefined,
   );
+  warlordSpeaks(draft, year, atMs, events);
 }
 
 /** Uma onda por instante; o intervalo real nasce no fim da anterior. */
@@ -101,14 +103,18 @@ export function settleSiege(draft: GameState, atMs: number, events: GameEvent[])
     draft.settlement.militia?.count ?? 0,
   );
   if (number === 1) recordYearFeint(draft, defender.posts);
-  const { id, resolution } = fightBattle(draft, {
-    mode: 'defense',
-    player: defender,
-    horde: { posts: toHordePosts(wave.composition) },
-    wall: wallForBattle(draft),
-    watchtowerLevel: watchtowerLevel(draft),
-    heroCapture: heroCaptureRule(draft),
-  });
+  const { id, resolution } = fightBattle(
+    draft,
+    {
+      mode: 'defense',
+      player: defender,
+      horde: { posts: toHordePosts(wave.composition) },
+      wall: wallForBattle(draft),
+      watchtowerLevel: watchtowerLevel(draft),
+      heroCapture: heroCaptureRule(draft),
+    },
+    true,
+  );
   const report = buildBattleReport(id, atMs, resolution, formation?.id ?? null);
   applyWallDamage(draft, report, atMs, events);
   for (const casualty of report.casualties) {
@@ -139,6 +145,7 @@ export function settleSiege(draft: GameState, atMs: number, events: GameEvent[])
   const frontBreached = report.casualties.some(
     (c) => c.owner === 'player' && c.line === 'front' && c.lost >= c.start,
   );
+  if (wingFellInBattle) draft.stats['chronicle:wingLost'] = 1;
   siege.breached ||= frontMissing || frontBreached || wingFellInBattle;
   applyBattleOutcome(draft, report, atMs, events);
   draft.army.reports = [...draft.army.reports, report].slice(-balance.army.reportsKept);

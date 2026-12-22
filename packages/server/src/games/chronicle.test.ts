@@ -203,6 +203,58 @@ describe('Crônica do Ano em Markdown (V4G-T3.2 e T3.4)', () => {
     // Cerco glorioso e Feitos
     expect(markdownYear2).toContain('Vitória Gloriosa — nenhuma ala foi rompida.');
     expect(markdownYear2).toContain('Muralha Intacta');
+    expect(markdownYear2).not.toContain(`## ${yearChronicleTexts.collection}`);
+  });
+
+  it('cita os Feitos novos do ano em seção própria no Markdown sem misturar anos nem alterar Crônica antiga', () => {
+    const rows: YearChronicleRow[] = [
+      row('yearStarted', 'Começa o ano 1 da Casa de Pedra Alta.', { year: 1 }, 0),
+      row(
+        'featEarned',
+        'Os escribas de Pedra Alta registram um novo Feito no ano 1: Cartógrafo.',
+        {
+          year: 1,
+          id: 'cartographer',
+          label: 'Cartógrafo',
+          section: yearChronicleTexts.collection,
+        },
+        10 * DAY_MS,
+      ),
+      row(
+        'featEarned',
+        'Os escribas de Pedra Alta registram um novo Feito no ano 1: Celeiro Cheio.',
+        {
+          year: 1,
+          id: 'fullGranary',
+          label: 'Celeiro Cheio',
+          section: yearChronicleTexts.collection,
+        },
+        YEAR_MS,
+      ),
+      row(
+        'featEarned',
+        'Os escribas de Pedra Alta registram um novo Feito no ano 2: Palavra Dada.',
+        { year: 2, id: 'wordGiven', label: 'Palavra Dada', section: yearChronicleTexts.collection },
+        YEAR_MS,
+      ),
+    ];
+    const yearEnded: YearEndedData = {
+      year: 1,
+      populationMax: 20,
+      battles: 0,
+      battlesWon: 0,
+      expeditions: 12,
+      cards: 3,
+      siegeResult: 'none',
+      score: 83,
+      feats: '',
+    };
+
+    const markdown = buildYearChronicleMarkdown('Pedra Alta', 1, rows, yearEnded);
+    expect(markdown).toContain(`## ${yearChronicleTexts.collection}\n\n`);
+    expect(markdown).toContain('Cartógrafo.');
+    expect(markdown).toContain('Celeiro Cheio.');
+    expect(markdown).not.toContain('Palavra Dada');
   });
 
   it('continuação de cartas e links de expedição', () => {
@@ -322,4 +374,73 @@ describe('Crônica do Ano em Markdown (V4G-T3.2 e T3.4)', () => {
       }
     },
   );
+
+  it('mostra o nome do posto só ao dono e apenas o terreno a terceiros na Temporada, inclusive em citações (V6A-T4)', () => {
+    const secret = 'Posto Privado [x](https://evil.example)';
+    const rows: YearChronicleRow[] = [
+      row(
+        'outpostNamed',
+        'No 2º dia da Primavera, mudou o nome do posto em Veio de Ferro (-3,0).',
+        { outpostId: 'outpost-1', hex: '-3,0', outpostName: secret },
+        2 * DAY_MS,
+      ),
+      row(
+        'cardAnswered',
+        'No 4º dia da Primavera, o senhor enviou suprimentos ao posto em Veio de Ferro (-3,0).',
+        {
+          cardId: 'c-post',
+          instanceId: 'inst-post',
+          outpostId: 'outpost-1',
+          outpostName: secret,
+        },
+        4 * DAY_MS,
+      ),
+      row(
+        'cardDrawn',
+        'No 8º dia da Primavera, o conselho lembrou o envio ao posto.',
+        {
+          cardId: 'c-post-2',
+          instanceId: 'inst-post-2',
+          source: 'continuation',
+          previousInstanceId: 'inst-post',
+        },
+        8 * DAY_MS,
+      ),
+      row(
+        'outpostDamaged',
+        'No 10º dia da Primavera, o posto em Veio de Ferro (-3,0) foi danificado.',
+        { outpostId: 'outpost-1', hex: '-3,0', outpostName: 'Marco Antigo' },
+        10 * DAY_MS,
+      ),
+    ];
+    const yearEnded: YearEndedData = {
+      year: 1,
+      populationMax: 25,
+      battles: 1,
+      battlesWon: 0,
+      expeditions: 1,
+      cards: 1,
+      siegeResult: 'none',
+      score: 31,
+      feats: '',
+    };
+
+    // Terceiro (rota da Temporada, owner ausente/false): só o terreno, nunca o nome, inclusive na citação.
+    const thirdParty = buildYearChronicleMarkdown('Pedra Alta', 1, rows, yearEnded);
+    expect(thirdParty).toContain('Veio de Ferro (-3,0)');
+    expect(thirdParty).not.toContain('Posto Privado');
+    expect(thirdParty).not.toContain('Marco Antigo');
+    expect(thirdParty).not.toContain('evil.example');
+    expect(thirdParty).toContain(
+      'Sua escolha voltou: “No 4º dia da Primavera, o senhor enviou suprimentos ao posto em Veio de Ferro (-3,0).”',
+    );
+
+    // Dono (owner: true): mostra o nome da época de cada evento, com Markdown escapado.
+    const owner = buildYearChronicleMarkdown('Pedra Alta', 1, rows, yearEnded, { owner: true });
+    expect(owner).toContain('Posto Privado \\[x\\]\\(https://evil\\.example\\)');
+    expect(owner).toContain('(Marco Antigo)');
+    expect(owner).not.toContain('[x](https://evil.example)');
+    const echo = owner.split('\n').find((l) => l.includes('Sua escolha voltou:'));
+    expect(echo).toContain('Posto Privado \\[x\\]');
+  });
 });

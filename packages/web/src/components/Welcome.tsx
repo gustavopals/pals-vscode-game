@@ -2,6 +2,7 @@ import { DisplayNameSchema, GameSeedSchema } from '@lotg/protocol';
 import { useEffect, useState } from 'preact/hooks';
 
 import {
+  applyLink,
   difficultyLine,
   isScenarioLocked,
   type NewGameChoice,
@@ -88,7 +89,8 @@ function ChoiceGroup<T extends string | number>(props: {
 }
 
 /**
- * Primeira abertura (GDD §13.9): dois campos e um clique. Sem e-mail, sem senha, sem formulário.
+ * Primeira abertura (GDD §13.9): dois campos e um clique. Sem e-mail e sem cadastro; nome e senha só
+ * servem para voltar, e quem quiser os cria depois.
  * Quem já tem conta mas ainda não tem feudo só precisa do nome do feudo. A dificuldade e o ritmo
  * já vêm marcados com o padrão do servidor: escolher é opcional, e "Jogar agora" não espera.
  */
@@ -108,6 +110,13 @@ export function Welcome(props: {
   legacy?: number | null;
   /** Semente preenchida pelo endereço (`#/nova?seed=…`); `null` sem pedido. */
   initialSeed?: string | null;
+  /** O que o mesmo link trouxe além da semente: a prova inteira, para conferir e confirmar. */
+  initialLink?: {
+    pace: number | null;
+    difficulty: string | null;
+    scenario: string | null;
+    warnings: string[];
+  } | null;
   /** Abre o campo de semente já na primeira exibição (ex.: ao chegar por `#/nova`). */
   openSeed?: boolean;
   actions: Actions;
@@ -134,9 +143,22 @@ export function Welcome(props: {
   const ruler = account?.displayName ?? displayName;
   const trimmedSeed = seed.trim();
   const seedValid = trimmedSeed === '' || GameSeedSchema.safeParse(trimmedSeed).success;
-  const ready = validName(ruler) && validName(settlementName) && seedValid;
+  // O link pediu uma prova e as opções ainda não chegaram: fundar agora abriria outra, em silêncio.
+  const link = props.initialLink ?? null;
+  const proofPending =
+    options === null &&
+    link !== null &&
+    (link.pace !== null || link.difficulty !== null || link.scenario !== null);
+  const ready = validName(ruler) && validName(settlementName) && seedValid && !proofPending;
   const legacy = props.legacy === undefined ? (account === null ? 0 : null) : props.legacy;
-  const choice = options === null ? undefined : resolveChoice(options, picked, legacy);
+  // O link vale até o jogador escolher outra coisa; o que ele pediu e não vale vira nota.
+  const linked =
+    options === null || props.initialLink == null
+      ? { picked: {} as Partial<NewGameChoice>, notes: [] as string[] }
+      : applyLink(options, props.initialLink, legacy);
+  const choice =
+    options === null ? undefined : resolveChoice(options, { ...linked.picked, ...picked }, legacy);
+  const linkNotes = [...(props.initialLink?.warnings ?? []), ...linked.notes];
   const scenarios = options?.scenarios;
   const hasScenarios = scenarios !== undefined && scenarios.length > 0;
 
@@ -159,7 +181,37 @@ export function Welcome(props: {
         Um feudo que você governa nas pausas do café. As estações passam, as obras terminam e o
         mundo continua andando com a aba fechada.
       </p>
+      {account === null ? (
+        <p>
+          Já tem um feudo?{' '}
+          <button
+            type="button"
+            class="link"
+            disabled={busy}
+            onClick={() => actions.run('lords.signIn')}
+          >
+            Entrar
+          </button>
+        </p>
+      ) : null}
       <form onSubmit={submit}>
+        {props.initialLink == null ? null : (
+          <div class="welcome-link" role="status" data-testid="welcome-link">
+            <p>
+              <Icon name="link" /> Você chegou por um link do resultado de um feudo.{' '}
+              {proofPending
+                ? 'Esperando as opções da prova. Se demorar, recarregue a página.'
+                : 'Confira a prova abaixo e confirme.'}
+            </p>
+            {linkNotes.length === 0 ? null : (
+              <ul class="welcome-link-notes">
+                {linkNotes.map((note) => (
+                  <li key={note}>{note}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
         {account === null ? (
           <label>
             Como devemos chamar quem governa?
@@ -297,6 +349,14 @@ export function Welcome(props: {
                 Entrar com GitHub
               </button>
             ) : null}
+            <button
+              type="button"
+              class="secondary"
+              disabled={busy}
+              onClick={() => actions.run('lords.signIn')}
+            >
+              Entrar com nome e senha
+            </button>
             <button
               type="button"
               class="secondary"

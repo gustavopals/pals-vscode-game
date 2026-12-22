@@ -59,6 +59,7 @@ export type PreviewInput = {
   readonly season: SeasonId;
   readonly armyMoraleBonus?: number;
   readonly wolfAttackFactor?: Ratio;
+  readonly armyAttackFactor?: Ratio;
   readonly mode: 'defense' | 'attack';
   readonly player: {
     readonly posts: BattlePosts<UnitId>;
@@ -205,6 +206,7 @@ function runOnce(input: PreviewInput, words: StreamWords, sampled: Map<string, H
   const battleInput: BattleInput = {
     ...(input.armyMoraleBonus === undefined ? {} : { armyMoraleBonus: input.armyMoraleBonus }),
     ...(input.wolfAttackFactor === undefined ? {} : { wolfAttackFactor: input.wolfAttackFactor }),
+    ...(input.armyAttackFactor === undefined ? {} : { armyAttackFactor: input.armyAttackFactor }),
     mode: input.mode,
     player: input.player,
     horde: { posts: horde },

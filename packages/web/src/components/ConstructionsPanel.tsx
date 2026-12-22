@@ -1,5 +1,6 @@
 import type { ViewState } from '@lotg/protocol';
 
+import { BuildingMiniature } from '../art/BuildingMiniature';
 import { capitalize, isNewBuilding, planWaiting, refundSentence, upgradeName } from '../ui/format';
 import { CONSTRUCTIONS_ANCHOR } from '../ui/objectives';
 import type { Actions } from './actions';
@@ -38,6 +39,7 @@ function UpgradeItem(props: { upgrade: Upgrade; disabled: boolean; actions: Acti
   const verb = fresh ? 'Construir' : 'Melhorar';
   return (
     <li class="upgrade">
+      <BuildingMiniature building={upgrade.building} />
       <span class="upgrade-name">
         {fresh ? upgrade.label : upgradeName(upgrade)}
         <span class="muted"> · {formatDuration(upgrade.durationSeconds)}</span>
@@ -146,6 +148,7 @@ function PlannedItem(props: { plan: Plan; elapsed: number; disabled: boolean; ac
   const ready = plan.waiting === null;
   return (
     <li class="upgrade plan">
+      <BuildingMiniature building={plan.building} />
       <span class="upgrade-name">
         {upgradeName(plan)}
         <span class="muted"> · {formatDuration(plan.durationSeconds)}</span>

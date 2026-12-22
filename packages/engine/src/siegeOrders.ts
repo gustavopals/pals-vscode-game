@@ -257,6 +257,14 @@ export function callMilitia(
   draft.settlement.militia = { count: amount, untilMs: check.untilMs! };
   releaseExcessWorkers(draft);
   draft.stats.militiaCalled = (draft.stats.militiaCalled ?? 0) + amount;
-  emit(events, draft, nowMs, 'militiaCalled', { count: amount }, { quantidade: amount });
+  emit(
+    events,
+    draft,
+    nowMs,
+    'militiaCalled',
+    { count: amount },
+    { quantidade: amount },
+    amount === 1 ? siegeTexts.militiaCalledOne : undefined,
+  );
   return null;
 }

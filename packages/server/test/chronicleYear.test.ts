@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { balance } from '@lotg/content';
+import { type ChronicleResponse, ChronicleResponseSchema } from '@lotg/protocol';
 
 import {
   call,
@@ -43,6 +44,7 @@ describe('GET /games/:id/years/:year/chronicle.md', () => {
     ).toBe(200);
     await rewriteState(server, who.game.id, (state) => {
       state.map.tiles.wolfDen!.threatActive = false;
+      for (const hex of Object.values(state.map.hexes)) hex.fog = 'explored';
     });
     server.clock.advance(1);
     await renew(server, who);
@@ -63,7 +65,31 @@ describe('GET /games/:id/years/:year/chronicle.md', () => {
       token: who.token,
     });
     expect([first.status, second.status]).toEqual([200, 200]);
+    // Os quatro quadros vêm só na Crônica do ano pedido, fora das linhas e do Markdown.
+    const drawn = await call<ChronicleResponse>(
+      server,
+      'GET',
+      `/games/${who.game.id}/chronicle?year=1&limit=500`,
+      { token: who.token },
+    );
+    const portraits = ChronicleResponseSchema.parse(drawn.body).portraits!;
+    expect(portraits.map(({ season }) => season)).toEqual(['spring', 'summer', 'autumn', 'winter']);
+    expect(portraits[0]!.levels.townHall).toBe(1);
+    expect(portraits[0]!.text).toMatch(/^Salão do Senhor Nv1 e mais \d+ edifícios\./);
+    expect(drawn.body.entries.map(({ type }) => type)).not.toContain('seasonPortrait');
+    expect(first.body).not.toContain('ao fim da estação');
+    for (const query of ['', '?year=3']) {
+      const reply = await call<ChronicleResponse>(
+        server,
+        'GET',
+        `/games/${who.game.id}/chronicle${query}`,
+        { token: who.token },
+      );
+      expect(reply.body.portraits).toBeUndefined();
+    }
     const opening = 'Começa o ano 2 da Casa de Pedra Alta.';
+    expect(first.body).toMatch(/## Outros Feitos[\s\S]*Cartógrafo/);
+    expect(second.body).not.toContain('Cartógrafo');
     expect(first.body).not.toContain(opening);
     expect(first.body).not.toContain(restored.rows[0]!.text);
     expect(second.body).toContain(opening);

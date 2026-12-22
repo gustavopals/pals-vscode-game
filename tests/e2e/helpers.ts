@@ -10,7 +10,7 @@ import {
 
 import type { ViewState } from '../../packages/protocol/src/view';
 
-export const API = 'http://127.0.0.1:3100';
+export const API = `http://127.0.0.1:${process.env.E2E_API_PORT ?? 3100}`;
 /** A semente dos feudos fundados com o conselho convocado: as mesmas cartas a cada execução. */
 const COUNCIL_SEED = 'conselho-e2e';
 export const HOUR = 3_600_000;

@@ -426,7 +426,7 @@
      }
     ],
     "hint": "Pouco se sabe, mas é mais do que antes.",
-    "chronicle": "No {dia}º dia {daEstacao}, o senhor de {feudo} mandou chamar o eremita por causa dos corvos. Ele olhou o céu um bom tempo e disse que vinham muitas feras."
+    "chronicle": "No {dia}º dia {daEstacao}, o senhor de {feudo} mandou chamar o eremita por causa dos corvos. Ele olhou o céu um bom tempo e disse que corvo não pousa à toa."
    },
    {
     "id": "ignore",
@@ -627,7 +627,7 @@
       "durationDays": 2
      }
     ],
-    "hint": "Mais uma briga pequena, e a tropa treina com ela.",
+    "hint": "Mais uma briga pequena, e quem comanda aprende com ela.",
     "chronicle": "No {dia}º dia {daEstacao}, o senhor de {feudo} mandou os saqueadores embora. O cavaleiro pegou a espada do chão e disse que voltariam, e que não viriam de mãos abertas."
    },
    {
@@ -702,7 +702,7 @@
  },
  {
   "id": "warCouncil",
-  "title": "Conselho de Guerra",
+  "title": "A mesa dos comandantes",
   "text": "Os comandantes de ala pediram a mesa grande do Salão e espalharam sobre ela pedras, pinhas e pedaços de pão: cada coisa, um esquadrão. Brigam baixo sobre quem fica à frente e quem fica no flanco. O que fala menos, de braços cruzados, pede só um momento para escutar o que vem, antes de qualquer um mexer numa pinha. Falta saber a quem o senhor dá ouvidos.",
   "weight": 2,
   "requires": {

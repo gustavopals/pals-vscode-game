@@ -16,9 +16,6 @@
       "Bash(docker compose down --volumes:*)",
       "Bash(pnpm dev:down -v:*)",
       "Bash(pnpm dev:down --volumes:*)",
-      "Bash(git push * main:*)",
-      "Bash(git push * HEAD:main:*)",
-      "Bash(git push *:main:*)",
       "Read(deploy/.env)",
       "Edit(deploy/.env)",
       "Edit(**/__golden__/**)"

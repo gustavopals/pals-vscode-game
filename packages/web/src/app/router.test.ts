@@ -75,23 +75,91 @@ describe('endereço da aba (hash)', () => {
     expect(formatNewGameHash('')).toBe('#/nova');
     expect(formatNewGameHash()).toBe('#/nova');
 
+    const bare = { pace: null, difficulty: null, scenario: null, warnings: [] };
     expect(parseHashTarget('#/nova?seed=pedra-alta-42')).toEqual({
       kind: 'newGame',
       seed: 'pedra-alta-42',
+      ...bare,
     });
     expect(parseHashTarget('#/nova?seed=com%20espa%C3%A7o%20%26%20sinal')).toEqual({
       kind: 'newGame',
       seed: 'com espaço & sinal',
+      ...bare,
     });
-    expect(parseHashTarget('#/nova')).toEqual({ kind: 'newGame', seed: null });
-    expect(parseHashTarget('#/nova?seed=   ')).toEqual({ kind: 'newGame', seed: null });
-    expect(parseHashTarget(`#/nova?seed=${'x'.repeat(65)}`)).toEqual({
+    expect(parseHashTarget('#/nova')).toEqual({ kind: 'newGame', seed: null, ...bare });
+    expect(parseHashTarget('#/nova?seed=   ')).toEqual({ kind: 'newGame', seed: null, ...bare });
+    expect(parseHashTarget(`#/nova?seed=${'x'.repeat(65)}`)).toMatchObject({
       kind: 'newGame',
       seed: null,
+      warnings: ['A semente do link é inválida e foi ignorada.'],
     });
     expect(parseHashTarget('#/feudo')).toEqual({ kind: 'route', route: 'fief' });
     expect(parseHashTarget('#/feudo?seed=abc')).toBeNull();
     expect(parseHash('#/nova?seed=pedra-alta-42')).toBeNull();
+  });
+});
+
+describe('link do resultado do ano (V6A-T2)', () => {
+  it('leva semente, ritmo, dificuldade e cenário, e o link só com a semente continua valendo', () => {
+    expect(
+      formatNewGameHash('pedra-alta-42', { pace: 3, difficulty: 'lord', scenario: 'ironRidge' }),
+    ).toBe('#/nova?seed=pedra-alta-42&pace=3&difficulty=lord&scenario=ironRidge');
+    expect(formatNewGameHash('x', { pace: 0.5 })).toBe('#/nova?seed=x&pace=0.5');
+    expect(formatNewGameHash('x', {})).toBe('#/nova?seed=x');
+    expect(
+      parseHashTarget('#/nova?seed=pedra-alta-42&pace=3&difficulty=lord&scenario=ironRidge'),
+    ).toEqual({
+      kind: 'newGame',
+      seed: 'pedra-alta-42',
+      pace: 3,
+      difficulty: 'lord',
+      scenario: 'ironRidge',
+      warnings: [],
+    });
+    // Ida e volta: o que o app escreve, o app lê igual.
+    const hash = formatNewGameHash('com espaço & sinal', {
+      pace: 7.5,
+      difficulty: 'lord',
+      scenario: 'standard',
+    });
+    expect(parseHashTarget(hash)).toMatchObject({
+      seed: 'com espaço & sinal',
+      pace: 7.5,
+      difficulty: 'lord',
+      scenario: 'standard',
+      warnings: [],
+    });
+  });
+
+  it('valor inválido ou parâmetro desconhecido é ignorado com aviso legível, sem quebrar', () => {
+    const parsed = parseHashTarget(
+      '#/nova?seed=abc&pace=rapido&difficulty=impossivel&scenario=lua&extra=1&pace=3',
+    );
+    expect(parsed).toMatchObject({
+      kind: 'newGame',
+      seed: 'abc',
+      pace: null,
+      difficulty: null,
+      scenario: null,
+    });
+    const { warnings } = parsed as { warnings: string[] };
+    expect(warnings).toEqual([
+      'O link trouxe um ritmo inválido (“rapido”); ele foi ignorado.',
+      'O link trouxe uma dificuldade desconhecida (“impossivel”); ela foi ignorada.',
+      'O link trouxe um cenário desconhecido (“lua”); ele foi ignorado.',
+      'O link trouxe um parâmetro desconhecido (“extra”); ele foi ignorado.',
+    ]);
+    const flood = Array.from({ length: 500 }, (_, index) => `p${index}=1`).join('&');
+    expect((parseHashTarget(`#/nova?${flood}`) as { warnings: string[] }).warnings).toHaveLength(4);
+    expect(parseHashTarget('#/nova?pace=0')).toMatchObject({
+      pace: null,
+      warnings: ['O link trouxe um ritmo inválido (“0”); ele foi ignorado.'],
+    });
+    expect(parseHashTarget('#/nova?pace=-2&pace=Infinity')).toMatchObject({ pace: null });
+    // Texto comprido ou com controle não vai inteiro para a tela.
+    const long = parseHashTarget(`#/nova?scenario=${'z'.repeat(80)}%07`) as { warnings: string[] };
+    expect(long.warnings[0]!.length).toBeLessThan(90);
+    expect(long.warnings[0]).not.toContain('\u0007');
   });
 });
 

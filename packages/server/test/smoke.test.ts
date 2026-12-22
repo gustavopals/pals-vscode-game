@@ -45,7 +45,7 @@ describe('fluxo completo: conta → partida → comandos → view → eventos', 
     expect(health.status).toBe(200);
     expect(health.body).toEqual({ status: 'ok', db: 'ok' });
     const version = await call<VersionResponse>(server, 'GET', '/version');
-    expect(version.body).toMatchObject({ server: '0.5.0', protocol: 4 });
+    expect(version.body).toMatchObject({ server: '0.6.1', protocol: 4 });
     expect(version.body.contentHash).toMatch(/^[0-9a-f]{16}$/);
   });
 
@@ -144,7 +144,10 @@ describe('fluxo completo: conta → partida → comandos → view → eventos', 
     expect(days).toHaveLength(85);
     // A Crônica não traz nenhuma (ADR 0007): ficam as viradas de estação e de ano.
     expect(all.body.entries).toEqual(
-      events.body.events.filter((event) => event.type !== 'dayStarted'),
+      // Os quadros do fim de estação (V6D) também ficam só em /events e nos quatro do ano.
+      events.body.events.filter(
+        (event) => event.type !== 'dayStarted' && event.type !== 'seasonPortrait',
+      ),
     );
     const story = all.body.entries.map((entry) => [entry.type, entry.text]);
     // O Conselho pede audiência a cada 4 dias de jogo, e ninguém responde: a mesa enche com
@@ -179,6 +182,8 @@ describe('fluxo completo: conta → partida → comandos → view → eventos', 
       ['seasonChanged', 'Chega o Outono a Pedra Alta.'],
       // V4G: o Cerco do Inverno marcado no outono, lutado sem exército e perdido.
       ['siegeScheduled', 'No 1º dia do Outono, Pedra Alta marcou a Vigília do Cerco do Inverno.'],
+      // O rival (V6C): o nome sai da fundação, que muda a cada partida.
+      ['warlordSpoke', expect.stringContaining('um mensageiro da Horda trouxe a Pedra Alta')],
       ['seasonChanged', 'Chega o Inverno a Pedra Alta.'],
       [
         'battleFought',

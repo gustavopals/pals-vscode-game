@@ -341,6 +341,7 @@ describe('enviar uma expedição e reenviar a ordem', () => {
         id: 'expedition-1',
         title: expect.stringContaining('Floresta Antiga: ') as string,
         expiresInSeconds: 12 * 3600 - 60,
+        theme: 'wilds',
       },
     ]);
     // A dificuldade só aparece do primeiro trecho, na lista de destinos.

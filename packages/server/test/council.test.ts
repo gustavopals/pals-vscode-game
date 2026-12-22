@@ -161,7 +161,13 @@ describe('a carta chega na cadência, em tempo real', () => {
       const fallback = card?.options.find((option) => option.id === card.defaultOptionId);
       expect(fallback).toMatchObject({ label: card?.defaultOptionLabel, cost: [], locked: false });
       expect(view.pendingDecisions).toEqual([
-        { kind: 'card', id: card?.instanceId, title: card?.title, expiresInSeconds: 24 * 3600 },
+        {
+          kind: 'card',
+          id: card?.instanceId,
+          title: card?.title,
+          expiresInSeconds: 24 * 3600,
+          theme: card?.theme,
+        },
       ]);
       expect(view.council.nextAudienceInSeconds).toBe(audienceSeconds);
 
@@ -560,8 +566,14 @@ describe('a carta da estrangeira entrega o primeiro herói (roadmap da v0.3, V3C
     const answer = order('answerCard', { instanceId: card.instanceId, optionId: 'shelter' });
     const first = await send<CommandAccepted>(normal, who.token, who.game.id, answer);
     expect(first.status, JSON.stringify(first.body)).toBe(200);
-    expect(first.body.events.map((event) => event.type)).toEqual(['cardAnswered', 'heroJoined']);
-    expect(first.body.events[1]).toMatchObject({
+    // É a terceira carta respondida em seguida: o Feito Palavra Dada sai junto.
+    expect(first.body.events.map((event) => event.type)).toEqual([
+      'cardAnswered',
+      'featEarned',
+      'heroJoined',
+    ]);
+    expect(first.body.events[1]).toMatchObject({ data: { id: 'wordGiven' } });
+    expect(first.body.events[2]).toMatchObject({
       text: 'No 13º dia da Primavera, Edda, guerreira, passou a servir a Pedra Alta.',
       data: { heroId: 'hero-1', namedHeroId: 'edda' },
     });

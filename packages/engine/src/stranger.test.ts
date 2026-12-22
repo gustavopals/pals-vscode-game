@@ -103,6 +103,7 @@ describe('a carta chega pelo roteiro, na audiência do 13º dia de jogo', () => 
       expect(at.state.guild).toEqual({
         heroes: [],
         arriving: [],
+        bonds: [],
         wageArrears: null,
         lastWageArrears: null,
         ...NO_TAVERN,
@@ -155,6 +156,7 @@ describe('a visão da carta: quem cada opção traz, quando e o que passa a cust
       id: card?.instanceId,
       title: 'Estrangeira ferida',
       expiresInSeconds: DAY_REAL / 1000,
+      theme: 'road',
     });
   });
 
@@ -180,7 +182,12 @@ describe.each(DIFFICULTY_IDS)('responder à carta, em %s', (difficulty) => {
 
   it('"Acolher": Edda entra na hora, sem custo, e o soldo conta desde a chegada', () => {
     const { state, events } = accept(table, answer(table, 'shelter'));
-    expect(events.map((event) => event.type).slice(0, 2)).toEqual(['cardAnswered', 'heroJoined']);
+    // É a terceira carta respondida seguida desde a abertura da mesa: Palavra Dada sai junto.
+    expect(events.map((event) => event.type).slice(0, 3)).toEqual([
+      'cardAnswered',
+      'featEarned',
+      'heroJoined',
+    ]);
     expect(events[0]).toMatchObject({
       atMs: DAY_13 + 7 * MINUTE,
       text: 'No 13º dia da Primavera, o senhor de Pedra Alta deu teto à estrangeira ferida. Edda jurou a espada ao feudo que a acolheu.',
@@ -189,7 +196,7 @@ describe.each(DIFFICULTY_IDS)('responder à carta, em %s', (difficulty) => {
     expect(
       Object.keys(events[0]?.data ?? {}).filter((key) => /^(spent|gained|lost)/.test(key)),
     ).toEqual([]);
-    expect(events[1]).toMatchObject({
+    expect(events[2]).toMatchObject({
       atMs: DAY_13 + 7 * MINUTE,
       text: 'No 13º dia da Primavera, Edda, guerreira, passou a servir a Pedra Alta.',
       data: { heroId: 'hero-1', namedHeroId: 'edda', classId: 'warrior' },
@@ -265,7 +272,9 @@ describe.each(DIFFICULTY_IDS)('responder à carta, em %s', (difficulty) => {
     expect(deriveViewState(state, now).guild.arriving).toEqual([
       {
         name: 'Rolf',
+        classId: 'archer',
         classLabel: 'Arqueiro',
+        traitIds: ['prudent'],
         traits: [{ label: 'Prudente', text: expect.stringContaining('cautela') as string }],
         arrivesInSeconds: DAY / 1000,
         blockedReason: null,
@@ -525,7 +534,11 @@ describe('partidas que já passaram do 13º dia (ADR 0017, decisão 6: "Sim, a t
     expect(scriptedCard(years.state, years.state.lastProcessedAt, CATALOG)).toBeNull();
     // A virada do ano zera a lista das cartas vistas, e a estrangeira não depende dela.
     expect(years.state.council.seenThisYear).not.toContain(STRANGER);
-    expect({ ...years.state.ids, battle: undefined }).toEqual({ outpost: 0, hero: 1 });
+    // As histórias que voltam (`story`) contam só as lembranças contadas, não os heróis.
+    expect({ ...years.state.ids, battle: undefined, story: undefined }).toEqual({
+      outpost: 0,
+      hero: 1,
+    });
   });
 });
 
@@ -564,7 +577,9 @@ describe('o teto da lista de heróis não tira a recompensa de ninguém (ADR 001
     expect(deriveViewState(answered.state, now).guild.arriving).toEqual([
       {
         name: 'Edda',
+        classId: 'warrior',
         classLabel: 'Guerreira',
+        traitIds: ['loyal'],
         traits: [{ label: 'Leal', text: expect.any(String) as string }],
         arrivesInSeconds: 0,
         blockedReason:

@@ -598,7 +598,7 @@ describe('jobs de avanço e exclusão definitiva (F2-T7)', () => {
         expect(remaining[table], table).toBe(controlBefore[table].length);
       }
 
-      // E continua utilizável: a sessão de 30 dias ainda vale.
+      // E continua utilizável: a sessão ainda vale.
       const token = await renew(server, control);
       const view = await call<ViewResponse>(server, 'GET', `/games/${control.game.id}/view`, {
         token,
@@ -661,7 +661,7 @@ describe('jobs de avanço e exclusão definitiva (F2-T7)', () => {
       const mine = ownedBy(player.accountId).refresh_tokens;
       expect(await countRows(server.pool, 'refresh_tokens', mine)).toBe(rotations + 1);
 
-      // Vários dias de jobs, sempre dentro dos 30 dias da sessão.
+      // Vários dias de jobs, sempre dentro do prazo da sessão.
       for (const elapsed of [HOUR, DAY, 8 * DAY, 20 * DAY]) {
         clock.advance(elapsed);
         expect(await runJobsOnce(server.ctx)).toMatchObject({ ran: true, expiredSessions: 0 });
@@ -685,13 +685,13 @@ describe('jobs de avanço e exclusão definitiva (F2-T7)', () => {
       expect(reused.body.code).toBe('SESSION_REVOKED');
     });
 
-    it('sessão com a validade absoluta vencida pode ter o histórico limpo; a válida, não', async () => {
+    it('sessão vencida por falta de uso pode ter o histórico limpo; a válida, não', async () => {
       const old = await newPlayer(server, 'Sessão antiga');
       for (let index = 0; index < 3; index += 1) {
         clock.advance(20 * MINUTE);
         await renew(server, old);
       }
-      clock.advance(29 * DAY);
+      clock.advance(364 * DAY);
       const fresh = await newPlayer(server, 'Sessão nova');
       for (let index = 0; index < 3; index += 1) {
         clock.advance(20 * MINUTE);
@@ -700,12 +700,12 @@ describe('jobs de avanço e exclusão definitiva (F2-T7)', () => {
       const oldTokens = ownedBy(old.accountId).refresh_tokens;
       const freshTokens = ownedBy(fresh.accountId).refresh_tokens;
 
-      // Aos 29 dias e pouco a sessão antiga ainda vale: o job não apaga nenhum antecessor.
+      // Aos 364 dias e pouco a sessão antiga ainda vale: o job não apaga nenhum antecessor.
       expect(await runJobsOnce(server.ctx)).toMatchObject({ ran: true, expiredSessions: 0 });
       expect(await countRows(server.pool, 'refresh_tokens', oldTokens)).toBe(4);
       expect(await countRows(server.pool, 'refresh_tokens', freshTokens)).toBe(4);
 
-      // Passados os 30 dias da sessão antiga, o histórico dela pode ir embora.
+      // Passado um ano sem uso da sessão antiga, o histórico dela pode ir embora.
       clock.advance(DAY);
       const report = await runJobsOnce(server.ctx);
       expect(report).toMatchObject({ ran: true, expiredSessions: 1, purgedAccounts: 0 });

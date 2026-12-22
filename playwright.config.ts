@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const API_PORT = 3100;
-const WEB_PORT = 4173;
+const API_PORT = Number(process.env.E2E_API_PORT ?? 3100);
+const WEB_PORT = Number(process.env.E2E_WEB_PORT ?? 4173);
 
 /**
  * Testes em navegador real (MVP-ROADMAP.md F3W-T10): o app compilado, servido como em

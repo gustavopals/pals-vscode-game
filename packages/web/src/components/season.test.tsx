@@ -104,6 +104,32 @@ describe('Cartão da Temporada no Reino', () => {
     expect(html).not.toContain('O ranking sai no fim da semana');
   });
 
+  it('oferece copiar o resultado só a quem tem o bloco privado, mesmo fora da lista (V6A-T2)', () => {
+    const result = {
+      year: 1,
+      settlementName: 'Forte do Vale',
+      score: 120,
+      siegeOutcome: 'glorious',
+      siegeOutcomeText: 'Vitória Gloriosa',
+      feats: ['Resgate'],
+      vows: [],
+      scenario: 'standard' as const,
+    };
+    const withResult = render(
+      <SeasonCard
+        {...props}
+        ranking={{
+          status: 'ready',
+          value: { ...board, me: { position: 2, listed: false, yearResult: result } },
+        }}
+      />,
+    );
+    expect(withResult).toContain('Copiar o resultado do ano');
+    expect(withResult).toContain('fora do ranking');
+    const without = render(<SeasonCard {...props} ranking={{ status: 'ready', value: board }} />);
+    expect(without).not.toContain('Copiar o resultado do ano');
+  });
+
   it('mantém o ranking conhecido da semana anterior e respeita a saída do ranking', () => {
     const prior = { ...closed, id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', code: '2026-W47' };
     const html = render(

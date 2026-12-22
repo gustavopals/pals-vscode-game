@@ -104,9 +104,9 @@ export function formationSignature(
       ),
       WING_IDS.map((wing) => formation.commanders[wing]),
       used.map((unit) => [unit, availableUnits(state)[unit]]),
-      ...(Object.keys(battleRelicModifiers(state)).length === 0
+      ...(Object.keys(battleRelicModifiers(state, siegeWave !== undefined)).length === 0
         ? []
-        : [battleRelicModifiers(state)]),
+        : [battleRelicModifiers(state, siegeWave !== undefined)]),
       watchtowerLevel(state),
       WING_IDS.map((wing) => state.settlement.wall.hp[wing]),
       siegeWave === undefined
@@ -256,7 +256,7 @@ export function previewInputFor(
         : { heroId: hero.id, heroClass: hero.classId };
   }
   return {
-    ...battleRelicModifiers(state),
+    ...battleRelicModifiers(state, siegeWave !== undefined),
     seed: state.seed,
     formationId: formation.id,
     season: seasonAt(state.lastProcessedAt).id,

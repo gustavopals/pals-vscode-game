@@ -16,12 +16,16 @@ import * as content from '../../content/src/index';
  */
 const ALLOWED_CONTENT_EXPORTS: readonly string[] = [
   'BUILDING_IDS',
+  'BLESSING_IDS',
+  'BOND_KINDS',
   'RELIC_IDS',
   'TERRAIN_IDS',
   'VOW_IDS',
   'DIFFICULTY_IDS',
   'ENEMY_IDS',
   'EVENT_TYPES',
+  // Os oito temas públicos das cenas (V6B-T1): o schema da visão os usa.
+  'ART_THEME_IDS',
   // Os espaços de equipamento (V3D-T2): o schema da visão os usa, como usa os recursos.
   'ITEM_SLOT_IDS',
   // O que o Mercado negocia e os dois sentidos (V3E-T1): os schemas da ordem e da visão os usam.
@@ -198,11 +202,11 @@ describe('o pacote do app', () => {
     const traitEffects = Object.values(content.heroTraits)
       .filter((trait) => Object.keys(trait.effects).length > 0)
       .map((trait) => asJavaScript(trait.effects).slice(1, -1));
-    expect(
-      [...traitKeys.filter((key) => key !== 'morale'), ...traitEffects].filter((secret) =>
-        code.includes(secret),
-      ),
-    ).toEqual([]);
+    // A chave inteira: o identificador público do traço (`greedy`, que o retrato desenha) começa
+    // como a chave escondida do efeito (`greed`).
+    const wholeKey = (key: string) => new RegExp(`\\b${key}\\b`).test(code);
+    expect(traitKeys.filter((key) => key !== 'morale' && wholeKey(key))).toEqual([]);
+    expect(traitEffects.filter((secret) => code.includes(secret))).toEqual([]);
     const classes = Object.values(content.heroClasses).map((entry) =>
       asJavaScript(entry.attributes),
     );
@@ -502,5 +506,33 @@ describe('o pacote do app', () => {
     expect(leaked).toContain('ironPerHour:');
     expect(leaked).toContain('productionFactor:{');
     expect(markers.filter((marker) => code.includes(marker))).toEqual([]);
+  });
+
+  it('não leva custos, fatores nem textos de regra das oferendas nem sugestões de nome de posto (V6A-T4/T5)', () => {
+    const markers = [
+      'costPerLevel:{',
+      'siegeAttack:',
+      content.offerings.description,
+      content.offerings.reminder,
+      content.offerings.seed.effect,
+      content.offerings.road.effect,
+      content.offerings.vigil.effect,
+      content.offerings.errors.SANCTUARY_HIDDEN,
+      content.offerings.errors.BLESSING_REPEATED,
+      content.offerings.errors.VIGIL_ENDED,
+      content.postNames.hint,
+      asJavaScript(content.offerings.costPerLevel),
+      asJavaScript(content.offerings.seed.production),
+      asJavaScript(content.offerings.road.wage),
+    ];
+    const leaked = asJavaScript({ offerings: content.offerings, postNames: content.postNames });
+    expect(leaked).toContain('costPerLevel:{');
+    expect(leaked).toContain('siegeAttack:');
+    expect(markers.filter((marker) => code.includes(marker))).toEqual([]);
+    for (const group of content.postNames.suggestions) {
+      for (const name of group) {
+        expect(code.includes(name), name).toBe(false);
+      }
+    }
   });
 });

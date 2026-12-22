@@ -1,3 +1,4 @@
+import { blessedWage } from './offerings';
 import { balance, buildings, heroTraits } from '@lotg/content';
 
 import { nextDayBoundary } from './clock';
@@ -50,6 +51,8 @@ function offerView(state: GameState, offer: TavernOffer, timeScale: number): Tav
       offerId: offer.offerId,
       name: offer.name,
       classLabel: classLabel({ classId: template.classId, gender: offer.gender }),
+      classId: template.classId,
+      traitIds: [...template.traits],
       level: template.level,
       traits: template.traits.map((trait) => ({
         label: traitLabel(trait, offer.gender),
@@ -57,7 +60,7 @@ function offerView(state: GameState, offer: TavernOffer, timeScale: number): Tav
       })),
       price: hirePrice(state, offer).price,
       priceText: priceText(state, offer),
-      wagePerHour: wagePerHourAt(template.level) * timeScale,
+      wagePerHour: (blessedWage(state, wagePerHourAt(template.level) * 1000) * timeScale) / 1000,
       affordable: canAffordHire(state, offer),
       blockedReason: hireBlock(state, offer)?.message ?? null,
     },

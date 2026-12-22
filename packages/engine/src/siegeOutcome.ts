@@ -6,6 +6,7 @@ import { emit } from './chronicle';
 import { DAY_MS } from './clock';
 import { addMoraleEffect } from './morale';
 import { releaseExcessWorkers } from './population';
+import { recordWarlordSiege } from './warlord';
 import type { GameEvent, GameState } from './types';
 import { MILLI } from './units';
 
@@ -72,6 +73,7 @@ export function finishSiege(draft: GameState, atMs: number, events: GameEvent[])
   }
   data.deaths = siege.deaths;
   delete draft.map.tiles.hordeFortress;
+  recordWarlordSiege(draft, atMs);
   if (result === 'glorious') {
     addMoraleEffect(draft, {
       id: 'siegeFeast',

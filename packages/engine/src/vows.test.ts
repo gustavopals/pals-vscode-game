@@ -179,12 +179,13 @@ describe('Votos — efeitos limitados ao desafio escolhido', () => {
     emit([], base, 1, 'warlordSlain');
     const normalEvents: GameEvent[] = [];
     endYear(cloneState(base), YEAR, normalEvents);
-    expect(normalEvents[0]!.data).toMatchObject({
+    const normalEnded = normalEvents.find((event) => event.type === 'yearEnded')!;
+    expect(normalEnded.data).toMatchObject({
       score: 230,
       feats: 'firstWinter,intactWall,hordeKingslayer',
     });
-    expect(normalEvents[0]!.data).not.toHaveProperty('vows');
-    expect(normalEvents[0]!.data).not.toHaveProperty('legacy');
+    expect(normalEnded.data).not.toHaveProperty('vows');
+    expect(normalEnded.data).not.toHaveProperty('legacy');
     for (const [id, expected] of [
       ['noWalls', 322],
       ['cunningHorde', 287],
@@ -194,14 +195,19 @@ describe('Votos — efeitos limitados ao desafio escolhido', () => {
       const state = choose(base, [id]);
       const events: GameEvent[] = [];
       endYear(state, YEAR, events);
-      expect(events[0]!.data).toMatchObject({ score: 230, vows: id, legacy: expected });
-      expect(YearEndedDataSchema.parse(events[0]!.data).legacy).toBe(expected);
+      const ended = events.find((event) => event.type === 'yearEnded')!;
+      expect(ended.data).toMatchObject({ score: 230, vows: id, legacy: expected });
+      expect(YearEndedDataSchema.parse(ended.data).legacy).toBe(expected);
     }
     expect(legacyPoints(230, VOW_IDS)).toBe(506);
     const voted = choose(base, [...VOW_IDS].reverse());
     const events: GameEvent[] = [];
     endYear(voted, YEAR, events);
-    expect(events[0]!.data).toMatchObject({ score: 230, vows: VOW_IDS.join(','), legacy: 506 });
+    expect(events.find((event) => event.type === 'yearEnded')!.data).toMatchObject({
+      score: 230,
+      vows: VOW_IDS.join(','),
+      legacy: 506,
+    });
   });
 });
 

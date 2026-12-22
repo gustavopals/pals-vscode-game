@@ -4,9 +4,49 @@ Todas as mudanças relevantes de Lords of the Guild ficam registradas aqui. O fo
 
 ## [Não lançado]
 
-### 0.5.0 — Mundo e Legado (candidata, sem data de publicação)
+## [0.6.1] — 2026-12-22
 
-**v0.5 "Mundo e Legado"** (GDD §8.1, §11.5, §11.6 e §16.2; plano em [roadmap-v0.5.md](docs/roadmap-v0.5.md)): o feudo ergue a Capela e guarda relíquias, atravessa o Ano 2 com Trolls e Votos, escolhe e compartilha sementes, soma Legado na conta, explora o mapa hexagonal com postos avançados e disputa a Temporada semanal. As Fases A a G foram publicadas por fase até o estado **46** e protocolo **4** (`96d8f7b2`), e as correções da revisão independente de risco foram integradas em `d412a37b`. Esta nota é candidata: a versão `0.5.0` ainda não recebeu data, tag nem SHA de release, a entrada de Novidades continua em rascunho e o aceite humano permanece aberto. Entregas e limites em [relatorio-v0.5.md](docs/relatorio-v0.5.md); provas por critério em [acceptance-v0.5.md](docs/acceptance-v0.5.md).
+O feudo guardado. Estado 49, protocolo 4 por adição. Migração do banco `0004`.
+
+- **Nome e senha, opcionais e sem e-mail**, para abrir o mesmo feudo em qualquer aparelho. "Jogar agora" continua sem cadastro. Lembrete único para quem não tem como voltar (ADR 0024).
+- **A sessão não vence mais em 30 dias:** vale um ano sem uso e recomeça a cada renovação. As sessões abertas foram estendidas.
+- **Uma renovação perdida na rede não derruba mais a conta.** Antes, a tentativa seguinte era tratada como roubo.
+- **As cartas do Conselho dizem tudo o que a opção faz** na guerra, com o custo em armas; "Conselho de Guerra" virou "A mesa dos comandantes".
+
+## [0.6.0] — 2026-12-22
+
+Histórias que voltam. Estados 47 a 49, protocolo 4 por adição.
+
+**v0.6 "Histórias que voltam", Fase A (Renome), estado 47, protocolo 4:**
+- **Renome do ano** ao vivo em Hoje, com as parcelas e o recorde no Reino. Só as 12 primeiras expedições do ano pontuam; partida em andamento termina o ano na regra antiga.
+- **Oito Feitos novos**, de coleção, sem pontos, com progresso; **brasão** do feudo e **selos** dos Feitos. O modo discreto esconde toda a arte.
+- **Copiar o resultado do ano**, com um link que abre a mesma prova.
+- **Postos avançados com nome** e **Oferenda no Santuário**, uma por ano, com três bênçãos.
+
+**v0.6 "Histórias que voltam", Fase B (Rosto do feudo), sem mudança de estado:**
+- **Panorama do feudo** em Hoje e no Feudo: quatro estações, quatro horas, paz, fome e Cerco, com o porte de cada edifício. Recolhível, com movimento opcional.
+- **Mapa ilustrado:** explorado pintado, avistado a tinta, desconhecido em névoa.
+- **Retratos dos heróis** e **cartas do Conselho com cena**, também nas encruzilhadas.
+- O modo discreto esconde os desenhos. Um custo comprido não passa mais por baixo do botão nas obras.
+
+**v0.6 "Histórias que voltam", Fase C (Memória), estado 48:**
+- **Ecos:** doze histórias que citam uma decisão antiga e mudam conforme ela. Sem prazo e fora das vagas do Conselho. Chegam a partir do ano seguinte à escolha.
+- **O rival tem nome:** quem conduz a Horda ganha nome, brasão e fala, e lembra do último Cerco. Só história.
+- **Promessa do Ano:** na primavera, uma de três ambições. Cumprida, dá título e linha na Crônica; não cumprir não custa nada.
+- **Volta curta** e **cena da fundação** em Hoje e no Feudo.
+- Os sorteios de uma Temporada nova já não podem ser recuperados pelo mapa. O Mestre à porta entra assim que uma casa vaga.
+
+**v0.6 "Histórias que voltam", Fase D (Laços), estado 49:**
+- **Laços e rixas:** heróis que completam três expedições juntos acabam com uma história, e o senhor decide. Companheiros somam 5% ao poder na mesma equipe; rivais ganham 25% mais experiência.
+- **Mais doze Ecos**, com os heróis, o rival e os postos avançados. No máximo um por estação.
+- **O ano em quatro quadros** na Crônica do Ano.
+
+**Corrigido**
+- O monitor de saúde deixou de avisar queda quando só uma máquina do GitHub não alcança o servidor (`7c1d3e08`), e o deploy da CI passa para outra máquina no mesmo caso.
+
+## [0.5.0] — 2026-12-14
+
+**v0.5 "Mundo e Legado"** (GDD §8.1, §11.5, §11.6 e §16.2; plano em [roadmap-v0.5.md](docs/roadmap-v0.5.md)): o feudo ergue a Capela e guarda relíquias, atravessa o Ano 2 com Trolls e Votos, escolhe e compartilha sementes, soma Legado na conta, explora o mapa hexagonal com postos avançados e disputa a Temporada semanal. As Fases A a G foram publicadas por fase até o estado **46** e protocolo **4** (`96d8f7b2`), e as correções da revisão independente de risco foram integradas em `d412a37b`. A 0.5.0 foi publicada em 2026-12-14 (`5df547c8`, estado 46, protocolo 4), com backup manual antes; o job de deploy precisou ser refeito porque o servidor reiniciou no meio. O aceite humano permanece aberto. Entregas e limites em [relatorio-v0.5.md](docs/relatorio-v0.5.md); provas por critério em [acceptance-v0.5.md](docs/acceptance-v0.5.md).
 
 **Decisões do autor ([ADR 0022](docs/decisions/0022-regras-da-v0.5.md), 2026-11-17):** D-1 aprovada (regime rápido e "sem resposta vale a recomendada") e D-2 a D-31 valendo com a recomendação da tabela (uma versão do estado por fase publicada: B = 43, C = 44, E = 45, F = 46; D e G sem versão de estado; ideias da §8 fora do escopo até escolha explícita na D-31).
 
@@ -27,7 +67,7 @@ Todas as mudanças relevantes de Lords of the Guild ficam registradas aqui. O fo
 
 **Balanceamento e desvios da matriz:** ver [docs/balance-v0.5.md](docs/balance-v0.5.md#2026-12-02--remedição-das-políticas-de-votos-e-postos-v5h-t1c) (seção de 2026-12-02); após a remedição dos bots, o autor aceitou em 2026-12-02 os desvios medidos de soldo, Taverna, escassez, objetivos, Ameaça, desperdício e cobertura da carta `hordeSpy`.
 
-#### O que muda nas partidas em andamento
+### O que muda nas partidas em andamento
 
 - Partidas da v0.4 (estado 42) e das fases intermediárias migram em até **quatro passos (42 → 43 → 44 → 45 → 46)** sob a trava da partida, sem sortear no `rng`, sem criar identificadores e sem emitir eventos retroativos: a grade hexagonal nasce de `state.seed` com o gerador congelado no passo 44 → 45, marcando como `Explorado` o que já consta em `map.discovered` e avistando os anéis da Torre concluída.
 - O protocolo permanece em **4** (todas as mudanças entram por adição na visão, nos comandos e nas rotas `/v1`); clientes na v0.4 não recebem `426`.

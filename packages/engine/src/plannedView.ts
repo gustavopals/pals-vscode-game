@@ -50,7 +50,10 @@ function waitGate(
   wait: Extract<PlanWait, { reason: 'gate' }>,
 ): Waiting {
   if (wait.requirement === null) {
-    return { text: `${buildingWithArticle(plan.building)} já está no nível máximo`, etaMs: null };
+    return {
+      text: `${buildingWithArticle(plan.building)} já ${buildings[plan.building].article.endsWith('s') ? 'estão' : 'está'} no nível máximo`,
+      etaMs: null,
+    };
   }
   const { building, level } = wait.requirement;
   const goal = `espera ${buildingWithArticle(building)} chegar ao nível ${level}`;

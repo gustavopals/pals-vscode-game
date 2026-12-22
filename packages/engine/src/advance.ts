@@ -1,3 +1,5 @@
+import { settleCartographer } from './feats';
+import { offerings } from '@lotg/content';
 import { turnVowsYear } from './vows';
 import { activateRelics } from './relics';
 import { expireExpeditionUnlocks } from './expeditionUnlocks';
@@ -29,11 +31,16 @@ import { recallStranded, settleExpeditions } from './expeditionTurn';
 import { turnHorde } from './hordeTurn';
 import { resetHordeYear } from './hordePlan';
 import { turnMarket } from './marketTurn';
-import { settleMasterArrivals } from './masterTurn';
+import { settleMasterArrivals, settleMasterVacancy } from './masterTurn';
 import { turnMorale } from './moraleTurn';
 import { hasUnsettledObjectives } from './objectives';
 import { recoverHeroes, restoreTiles } from './outcomes';
 import { hasStartablePlan, settlePlanned } from './planned';
+import { settleBonds } from './bonds';
+import { recordSeasonPortrait } from './portrait';
+import { settlePromise } from './promises';
+import { turnStories } from './stories';
+import { turnWarlordYear } from './warlord';
 import { finishRecruitments, releaseExcessWorkers } from './population';
 import { announceRaids, recoverInjured, settleRaids } from './raids';
 import { settleSiege } from './siegeTurn';
@@ -61,7 +68,26 @@ function processCalendar(
   reportWaste(draft, atMs, events);
   const date = calendarAt(atMs);
   if (isYearBoundary(atMs)) {
-    // Fecha o ano anterior antes de emitir qualquer linha da nova crônica anual.
+    // O trecho contínuo já pagou o soldo antigo. Uma última onda na fronteira
+    // ainda pertence ao Cerco velho e precede tanto o fim da bênção quanto o fecho.
+    if (draft.siege?.year === draft.clock.year && draft.siege.nextWaveAtMs === atMs) {
+      settleSiege(draft, atMs, events);
+    }
+    const gift = draft.offering;
+    if (gift?.year === draft.clock.year) {
+      emit(
+        events,
+        draft,
+        atMs,
+        'blessingEnded',
+        { year: gift.year, blessingId: gift.blessingId },
+        { recompensa: offerings[gift.blessingId].label },
+      );
+    } else {
+      draft.offering = null;
+    }
+    // Antes do fecho: a Crônica do ano termina no evento dele, e o inverno tem de caber nela.
+    recordSeasonPortrait(draft, atMs, events);
     endYear(draft, atMs, events);
     turnVowsYear(draft, atMs);
     draft.clock.year = yearOf(atMs);
@@ -70,6 +96,8 @@ function processCalendar(
     // O Conselho esquece as cartas vistas no ano que acabou; o resto da história continua.
     turnCouncilYear(draft, atMs);
     resetHordeYear(draft);
+    // Quem caiu no Cerco do ano que acabou ganha sucessor. Só história.
+    turnWarlordYear(draft, atMs, events);
     // Os lobos voltam ao Covil que uma expedição limpou (ADR 0018, decisão 14): antes de a
     // Ameaça subir nesta virada, que já conta o tile.
     restoreTiles(draft, atMs, events);
@@ -83,6 +111,8 @@ function processCalendar(
     }
   }
   if (isSeasonBoundary(atMs)) {
+    // O quadro da estação que acabou, com o feudo como ela o deixou; o do inverno já saiu no fecho.
+    if (!isYearBoundary(atMs)) recordSeasonPortrait(draft, atMs, events);
     // A estação que acabou entra na conta das atravessadas sem frio, e a nova começa a dela.
     turnSeasonWatch(draft, atMs);
     emit(
@@ -112,6 +142,8 @@ function processCalendar(
   turnMarket(draft, atMs, events);
   // E, com a moral do dia já calculada (ela é um dos requisitos das cartas), o sorteio do Conselho.
   drawCard(draft, atMs, events, catalog);
+  // E, no máximo, uma história: não disputa lugar com a carta sorteada nem muda o sorteio.
+  turnStories(draft, atMs, events);
   // Por último a Ameaça: sobe com os tiles ativos e com a estação do dia que acabou e, já
   // somada, pode marcar uma incursão. Os uivos do roteiro soam aqui, no dia deles.
   turnHorde(draft, atMs, events);
@@ -123,7 +155,7 @@ export type EventProcessor = (draft: GameState, atMs: number, events: GameEvent[
 /**
  * Eventos discretos cujo instante é exatamente `atMs`, em ordem fixa: reparo da muralha, obras do feudo, postos avançados, forja, aldeões
  * que chegam (os recrutas e os feridos que saram), os Mestres que esperavam à porta e agora têm
- * vaga (`settleMasterArrivals`, que roda de novo logo depois da virada do dia, para a vaga que
+ * vaga (`settleMasterArrivals`, que roda de novo logo depois da virada do dia e da campanha, para a vaga que
  * um aldeão deixou ao partir nela), heróis feridos que saram (`recoverHeroes`),
  * virada do dia (o desperdício do dia que
  * acabou, o ano, a estação, o dia, a experiência do ofício, a moral: recálculo, sorteios e
@@ -221,6 +253,9 @@ export function processEventsAt(
   settleExpeditions(draft, atMs, events);
   // O exército chega e volta após as expedições; a incursão deste instante já foi resolvida.
   settleCampaign(draft, atMs, events);
+  // Os Mestres à porta uma terceira vez (M-1): a carta, a incursão, o Cerco ou a campanha que
+  // levou aldeões ou soldados abriu a vaga agora, e não quando alguém olhar o feudo.
+  settleMasterVacancy(draft, atMs, events);
   // As caravanas que chegam, na ordem do identificador, com a emboscada de quem foi sem escolta
   // sorteada no fluxo de cada uma. Depois das obras (a Torre de Vigia que fica pronta neste
   // instante já baixa o risco) e da virada do dia (o preço que andou agora não muda o da
@@ -230,6 +265,10 @@ export function processEventsAt(
   // obra que esperava recurso e o soldo, e o atraso que abriria neste instante nem abre.
   settleCaravans(draft, atMs, events);
   settlePlanned(draft, atMs, events);
+  // A Promessa do Ano só lê as contas do ano: depois de tudo o que elas somam neste instante.
+  settlePromise(draft, atMs, events);
+  // Os laços, depois de tudo o que pode levar um herói do feudo ou trazer uma equipe de volta.
+  settleBonds(draft, atMs, events);
   settleScarcity(draft, atMs, events);
 }
 
@@ -346,7 +385,10 @@ export function advanceWith(
   // E para as expedições: a equipe cujo destino, trecho ou encruzilhada o conteúdo deixou de
   // ter (o catálogo mudou entre duas publicações) volta para casa aqui, com o que juntou, antes
   // das planejadas e da conta do ouro, que já contam com o saque (`recallStranded`).
+  settleCartographer(draft, draft.lastProcessedAt, events);
   announceRaids(draft, draft.lastProcessedAt, events);
+  // E para o Mestre à porta com a vaga já aberta, que uma versão anterior deixava esperar (M-1).
+  settleMasterVacancy(draft, draft.lastProcessedAt, events);
   settleTavern(draft, draft.lastProcessedAt, events);
   expireExpeditionUnlocks(draft, draft.lastProcessedAt);
   recallStranded(draft, draft.lastProcessedAt, events);

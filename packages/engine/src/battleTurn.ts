@@ -21,12 +21,13 @@ import type { GameState } from './types';
 export function fightBattle(
   draft: GameState,
   input: BattleInput,
+  siege = false,
 ): { id: string; resolution: BattleResolution } {
   const id = nextId(draft, 'battle');
   const stream = entityStream('battle', id);
   const { min, max } = balance.battle.luck;
   const resolution = resolveBattle(
-    { ...input, ...battleRelicModifiers(draft) },
+    { ...input, ...battleRelicModifiers(draft, siege) },
     () => min + nextInt(draft, stream, max - min + 1),
   );
   dropStream(draft, stream);

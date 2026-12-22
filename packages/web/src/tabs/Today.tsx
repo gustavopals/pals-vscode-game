@@ -1,7 +1,9 @@
-import type { ReturnReport, ViewState } from '@lotg/protocol';
+import type { GameEvent, ReturnReport, ViewState } from '@lotg/protocol';
 
 import type { Actions } from '../components/actions';
 import { ColdBanner, FamineBanner, OfflineBanner } from '../components/Banners';
+import { FiefPanorama, type PanoramaChoice } from '../components/FiefPanorama';
+import { Founding } from '../components/Founding';
 import { Header } from '../components/Header';
 import { Today } from '../components/Today';
 
@@ -10,16 +12,23 @@ import { Today } from '../components/Today';
  * aberto (GDD §2.3 e §12.2).
  */
 export function TodayTab(props: {
+  showOffering?: boolean;
   view: ViewState;
   elapsed: number;
   online: boolean;
   retryInSeconds: number | null;
   report: ReturnReport | null;
+  missed?: readonly GameEvent[];
   busy?: ReadonlySet<string> | undefined;
+  panorama?: PanoramaChoice | undefined;
+  /** A cena do feudo recém-fundado (`controller.foundingScene`). */
+  founding?: boolean;
   actions: Actions;
 }) {
   return (
     <div class="panel">
+      <FiefPanorama view={props.view} size="low" choice={props.panorama} />
+      {props.founding ? <Founding view={props.view} actions={props.actions} /> : null}
       <Header view={props.view} elapsed={props.elapsed} />
       <OfflineBanner
         online={props.online}
@@ -29,7 +38,9 @@ export function TodayTab(props: {
       <FamineBanner famine={props.view.famine} notes={props.view.morale.notes} />
       <ColdBanner winter={props.view.winter} />
       <Today
+        showOffering={props.showOffering ?? false}
         report={props.report}
+        missed={props.missed}
         view={props.view}
         online={props.online}
         elapsed={props.elapsed}

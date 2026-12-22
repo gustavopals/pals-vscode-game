@@ -106,6 +106,8 @@ describe('estado inicial do Conselho', () => {
       scheduled: [],
       delayed: [],
       expired: [],
+      marks: [],
+      stories: { open: [], told: [], nextAtMs: 0 },
     });
     expect(DRAW_INTERVAL_MS).toBe(balance.council.drawIntervalDays * balance.calendar.dayMs);
   });
@@ -1197,6 +1199,7 @@ describe('o Conselho na visão', () => {
         expiresInSeconds: 24 * 3600,
         defaultOptionId: 'dig',
         defaultOptionLabel: 'Mandar o povo cavar',
+        theme: 'works',
         expiryNote:
           'Sem resposta até o fim do prazo, o conselho decide sozinho: mandar o povo cavar.',
         followsFrom: null,
@@ -1235,7 +1238,13 @@ describe('o Conselho na visão', () => {
       },
     ]);
     expect(view.pendingDecisions).toEqual([
-      { kind: 'card', id: instanceId, title: 'O poço entulhado', expiresInSeconds: 24 * 3600 },
+      {
+        kind: 'card',
+        id: instanceId,
+        title: 'O poço entulhado',
+        expiresInSeconds: 24 * 3600,
+        theme: 'works',
+      },
     ]);
     // Em Rei de Ferro o conselho, sozinho, deixa para depois.
     const iron = cloneState(state);

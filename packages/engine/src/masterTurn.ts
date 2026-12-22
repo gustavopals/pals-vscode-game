@@ -61,14 +61,26 @@ export function masterCanArrive(state: GameState, masterId: unknown): masterId i
 }
 
 /**
+ * A vaga que abre fora dos dois pontos antigos (cartas, batalhas, ordens): quem espera entra na
+ * hora, e não quando alguém olhar o feudo (M-1). Vale do ano de `rules.memory` em diante: a entrada
+ * mais cedo muda consumo e moral, e ninguém muda de regra no meio do ano (roadmap da v0.6, §5.3).
+ */
+export function settleMasterVacancy(draft: GameState, atMs: number, events: GameEvent[]): void {
+  if (draft.clock.year >= draft.rules.memory) {
+    settleMasterArrivals(draft, atMs, events);
+  }
+}
+
+/**
  * Quem espera à porta entra, na ordem de chegada, enquanto houver vaga nas casas. A vaga é a
  * que sobra depois dos habitantes **e de quem está em treinamento** (`housingVacancy`): o
  * recruta já pagou e tem a casa reservada, e o Mestre à espera nunca a toma. Entra sem
  * edifício; pô-lo para trabalhar é ordem do senhor (`assignMaster`).
  *
  * Roda em todo instante processado, logo depois dos aldeões que chegam (a obra que amplia as
- * casas neste instante já terminou) e de novo depois da virada do dia (o aldeão que partiu ou
- * desertou nela abriu uma vaga). Como a vaga só abre nesses dois pontos, quem espera nunca
+ * casas neste instante já terminou), de novo depois da virada do dia (o aldeão que partiu ou
+ * desertou nela abriu uma vaga), depois da campanha (as cartas, as incursões, o Cerco e a campanha levam
+ * aldeões ou soldados, que também moram nas casas) e ao fim de toda ordem aceita. Como a vaga só abre nesses pontos, quem espera nunca
  * precisa de um instante próprio na linha do tempo, e um estado em repouso nunca tem Mestre à
  * porta com vaga aberta.
  *

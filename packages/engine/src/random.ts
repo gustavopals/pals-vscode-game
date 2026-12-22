@@ -1,4 +1,5 @@
 import { hashText } from './hash';
+import { isSecretSeed, sha256Words } from './secretSeed';
 import type { Ratio } from '@lotg/content';
 
 import type { GameState } from './types';
@@ -9,6 +10,7 @@ import type { GameState } from './types';
  * - **Algoritmo:** xoshiro128** (Blackman e Vigna), com estado de quatro inteiros de 32 bits.
  * - **Semente de um fluxo:** FNV-1a de 32 bits sobre os bytes UTF-8 de `seed + ':' + nome`; o
  *   resultado alimenta um SplitMix32, e as quatro primeiras saídas dele são o estado inicial.
+ *   A semente de Temporada usa SHA-256 no lugar dos dois (`secretSeed.ts`).
  * - **Sem ponto flutuante:** nenhum sorteio passa por um número entre 0 e 1. Um inteiro em
  *   `[0, max)` sai por rejeição, sem viés, e uma chance é a comparação de dois inteiros.
  *
@@ -143,6 +145,11 @@ function splitMix32(seed: number): () => number {
 
 /** Estado inicial do fluxo `stream` de uma partida: depende só da semente e do nome. */
 export function seedStream(seed: string, stream: string): StreamWords {
+  if (isSecretSeed(seed)) {
+    const [s0, s1, s2, s3] = sha256Words(`${seed}:${stream}`) as StreamWords;
+    // Quatro zeros travariam o xoshiro; a chance é de uma em 2^128, e o passo abaixo a fecha.
+    return [s0, s1, s2, (s0 | s1 | s2 | s3) === 0 ? 1 : s3];
+  }
   const next = splitMix32(hashText(`${seed}:${stream}`));
   return [next(), next(), next(), next()];
 }

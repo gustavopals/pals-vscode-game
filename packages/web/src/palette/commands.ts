@@ -7,10 +7,19 @@ import {
 
 import { awaitGithubAuthorization } from '../account/githubDevice';
 import { type ConflictChoice, conflictOptions } from '../account/githubLink';
+import { canReturn } from '../account/accountService';
 import { validateRecoveryCode } from '../account/recoveryCode';
-import type { Controller } from '../app/controller';
+import { type Controller, hasLinkContent, type PendingLink } from '../app/controller';
 import type { Dialogs, PickItem, Validation } from '../app/dialogs';
 import type { Route } from '../app/router';
+import {
+  buildYearResultText,
+  newGameUrl,
+  siegeLabelOf,
+  type SiegeResult,
+  type YearResultInput,
+  yearResultFromEvents,
+} from '../ui/shareResult';
 import {
   emergencySignature,
   emergencyTerms,
@@ -22,6 +31,7 @@ import {
   type Wave,
 } from '../ui/siege';
 import {
+  applyLink,
   choiceSummary,
   difficultyLine,
   isScenarioLocked,
@@ -74,6 +84,7 @@ import {
   EXPEDITIONS_ANCHOR,
   EXPEDITIONS_SECTION,
   heroFitPower,
+  pairLines,
   isPostureOption,
   type Item,
   ITEM_ICON,
@@ -136,6 +147,16 @@ import {
   OBJECTIVES_ANCHOR,
   OBJECTIVES_SECTION,
 } from '../ui/objectives';
+import {
+  BOND_ANCHOR,
+  BOND_SECTION,
+  type BondStory,
+  bondStoryOf,
+  PROMISE_ICON,
+  storiesOf,
+  type Story,
+  STORY_ICON,
+} from '../ui/memory';
 import { stripChronicleLinks } from '../tabs/markdown';
 import {
   batchOption,
@@ -229,6 +250,13 @@ export type CommandEnv = {
    * o botão de um objetivo chega às construções ou à lista dos objetivos.
    */
   reveal(elementId: string): void;
+  /**
+   * Põe um texto na área de transferência. Recusa quando o navegador não deixa (sem contexto
+   * seguro, permissão negada); sem esta função o texto vai para um campo selecionável.
+   */
+  copy?(text: string): Promise<void>;
+  /** A página sem o `#`: origem e caminho, para os links que o app escreve. */
+  pageUrl?(): string;
 };
 
 /**
@@ -241,6 +269,7 @@ const SECTIONS: Record<string, { route: Route; anchor: string }> = {
   [OBJECTIVES_SECTION]: { route: 'fief', anchor: OBJECTIVES_ANCHOR },
   [CONSTRUCTIONS_SECTION]: { route: 'fief', anchor: CONSTRUCTIONS_ANCHOR },
   [TAVERN_SECTION]: { route: 'guild', anchor: TAVERN_ANCHOR },
+  [BOND_SECTION]: { route: 'guild', anchor: BOND_ANCHOR },
   [EXPEDITIONS_SECTION]: { route: 'guild', anchor: EXPEDITIONS_ANCHOR },
   [REPORTS_SECTION]: { route: 'guild', anchor: REPORTS_ANCHOR },
   [ARSENAL_SECTION]: { route: 'guild', anchor: ARSENAL_ANCHOR },
@@ -258,9 +287,9 @@ export const PALETTE_PREFIX = 'Lords: ';
 export const NAME_RULE = 'De 2 a 24 caracteres.';
 
 export const PRIVACY_PARAGRAPHS = [
-  'O servidor guarda o nome de exibição que você escolheu, o identificador do GitHub (só se você vincular), o rótulo deste navegador, as datas de acesso e os hashes das credenciais. O progresso do feudo e as ordens dadas ficam vinculados à conta.',
+  'O servidor guarda o nome de exibição que você escolheu, o identificador do GitHub (só se você vincular), o rótulo deste navegador, as datas de acesso e os hashes das credenciais. Se você criar uma senha, guarda também o nome de entrada; a senha em si nunca fica gravada. O progresso do feudo e as ordens dadas ficam vinculados à conta.',
   'O token do GitHub passa pelo servidor a caminho da validação e não é guardado.',
-  'Neste navegador, as credenciais e o último estado do feudo (para o modo sem conexão) ficam no armazenamento local do site. Limpar os dados de navegação os apaga; sem GitHub nem Código do Reino, isso também apaga o acesso à conta.',
+  'Neste navegador, as credenciais e o último estado do feudo (para o modo sem conexão) ficam no armazenamento local do site. Limpar os dados de navegação os apaga; sem nome e senha, GitHub ou Código do Reino, isso também apaga o acesso à conta.',
   'Excluir a conta bloqueia o acesso na hora. Os dados saem do servidor depois de sete dias; cópias de segurança podem guardá-los por até 14 dias depois de geradas.',
   'O app não carrega nada de terceiros: sem anúncios, sem rastreadores, sem scripts de outros sites.',
 ];
@@ -1026,6 +1055,89 @@ export function createCommands(
     const optionId = await pickOption(card);
     if (optionId !== null && opening === controller.gameOpening) {
       await controller.answerCard(card.instanceId, optionId);
+    }
+  };
+
+  const pickStoryOption = (story: Story | BondStory) =>
+    dialogs.pick<string>({
+      title: story.title,
+      placeholder: 'O que você decide?',
+      detail: [story.origin, story.text],
+      items: story.options.map((option) => ({
+        label: option.label,
+        description: option.effectsText,
+        detail: [optionBlock(option)?.text, option.hint, option.remembered]
+          .filter(Boolean)
+          .join(' '),
+        value: option.id,
+      })),
+    });
+
+  /** "Decidir a história entre dois heróis": como `answerStory`, mas só há uma por vez. */
+  const answerBond = async (arg?: unknown) => {
+    const opening = controller.gameOpening;
+    const view = requireView();
+    if (view === null) {
+      return;
+    }
+    const request = cardRequest(arg);
+    if (request.instanceId !== undefined && request.optionId !== undefined) {
+      await controller.answerBond(request.instanceId, request.optionId);
+      return;
+    }
+    const story = bondStoryOf(view);
+    if (story === null) {
+      controller.toast({
+        kind: 'info',
+        text: 'Nenhuma história entre heróis espera a sua palavra.',
+      });
+      return;
+    }
+    const optionId = await pickStoryOption(story);
+    if (optionId !== undefined && opening === controller.gameOpening) {
+      await controller.answerBond(story.instanceId, optionId);
+    }
+  };
+
+  /**
+   * "Responder a uma lembrança": o painel manda a história e a opção; a paleta pergunta as duas. Sem
+   * prazo, a lista não precisa fechar sozinha: se a história saiu da mesa, quem recusa é o servidor.
+   */
+  const answerStory = async (arg?: unknown) => {
+    const opening = controller.gameOpening;
+    const view = requireView();
+    if (view === null) {
+      return;
+    }
+    const request = cardRequest(arg);
+    if (request.instanceId !== undefined && request.optionId !== undefined) {
+      await controller.answerStory(request.instanceId, request.optionId);
+      return;
+    }
+    const stories = storiesOf(view);
+    if (stories.length === 0) {
+      controller.toast({ kind: 'info', text: 'Nenhuma lembrança espera a sua resposta agora.' });
+      return;
+    }
+    const story =
+      stories.length === 1
+        ? stories[0]
+        : await dialogs.pick<Story>({
+            title: 'Responder a uma lembrança',
+            placeholder: 'Qual lembrança?',
+            items: stories.map((entry) => ({
+              icon: STORY_ICON,
+              label: entry.title,
+              detail: entry.text,
+              value: entry,
+            })),
+          });
+    if (story === undefined) {
+      return;
+    }
+    const optionId = await pickStoryOption(story);
+    if (optionId !== undefined && opening === controller.gameOpening) {
+      await controller.answerStory(story.instanceId, optionId);
     }
   };
 
@@ -1876,7 +1988,7 @@ export function createCommands(
           kind: 'info',
           text:
             army.training !== null
-              ? `Já há um lote no pátio: ${trainingEndsLine(army.training, 0)}. É um lote por vez.`
+              ? `O Quartel já tem um lote em treino: ${trainingEndsLine(army.training, 0)}. É um lote por vez.`
               : army.text,
           actions: [seeArmy],
         });
@@ -2016,7 +2128,7 @@ export function createCommands(
     if (now.lotKey !== training.lotKey) {
       controller.toast({
         kind: 'info',
-        text: 'O lote do pátio mudou com a pergunta aberta: nada foi enviado. Confira de novo.',
+        text: 'O lote em treino mudou com a pergunta aberta: nada foi enviado. Confira de novo.',
         actions: [seeArmy],
       });
       return;
@@ -3319,6 +3431,11 @@ export function createCommands(
       const offerSuggested =
         chosen.length === 0 && suggested.length > 0 && suggested.length < eligible.length;
       const suggestedFit = teamFit(destination, suggested);
+      const teamDetail = (line: typeof fit, team: readonly string[]) => {
+        const pairs = pairLines(destination, eligible, team).map(({ text }) => text);
+        const detail = [...(line === null ? [] : [line.text]), ...pairs].join(' ');
+        return detail === '' ? {} : { detail };
+      };
       const picked = await dialogs.pick<string>({
         title: `Enviar expedição: ${destination.label}`,
         placeholder:
@@ -3341,7 +3458,7 @@ export function createCommands(
                     ),
                   )}`,
                   description: 'a equipe sugerida',
-                  ...(suggestedFit === null ? {} : { detail: suggestedFit.text }),
+                  ...teamDetail(suggestedFit, suggested),
                   value: SUGGESTED,
                 },
               ]
@@ -3351,7 +3468,7 @@ export function createCommands(
                 {
                   icon: 'check',
                   label: `Partir com ${names}`,
-                  ...(fit === null ? {} : { detail: fit.text }),
+                  ...teamDetail(fit, chosen),
                   value: DONE,
                 },
               ]
@@ -3908,6 +4025,133 @@ export function createCommands(
    * já informou a coordenada; por lista de hexágonos elegíveis na paleta, relendo a visão depois
    * da escolha.
    */
+  /**
+   * Faz a oferenda anual no Santuário (`lords.makeOffering`, V6A-T5): direto na confirmação em
+   * duas etapas quando a ficha do mapa já escolheu a bênção; pela paleta, escolhe entre as
+   * opções e confirma em seguida, relendo a visão antes de enviar.
+   */
+  const makeOffering = oneAtATime(async (arg) => {
+    const view = requireView();
+    if (!view) return;
+    const altar = view.offering;
+    if (!altar?.options.length) {
+      controller.toast({
+        kind: 'info',
+        text: altar?.text ?? 'O Santuário ainda não está à vista.',
+        actions: [seeMap],
+      });
+      return;
+    }
+    const gameId = controller.session.gameId;
+    const price = formatCost(altar.cost);
+    const choice =
+      arg === undefined
+        ? await dialogs.pick({
+            title: 'Oferenda no Santuário',
+            placeholder: price,
+            items: altar.options.map((option) => ({
+              label: option.label,
+              description: option.effect,
+              detail: option.blockedReason ?? price,
+              value: option.id,
+            })),
+          })
+        : arg;
+    if (choice === undefined) return;
+    const option = altar.options.find((entry) => entry.id === choice);
+    if (!option) return;
+    if (option.blockedReason) {
+      controller.toast({ kind: 'info', text: option.blockedReason });
+      return;
+    }
+    if (!sameGame(gameId)) {
+      sessionEnded('a oferenda');
+      return;
+    }
+    const confirmed = await dialogs.confirm({
+      title: `Pedir a ${option.label}?`,
+      detail: [option.effect, price, altar.text],
+      confirmLabel: 'Fazer oferenda',
+      cancelLabel: 'Agora não',
+    });
+    if (!confirmed) return;
+    if (!sameGame(gameId)) {
+      sessionEnded('a oferenda');
+      return;
+    }
+    const current = controller.view?.offering;
+    const fresh = current?.options.find((entry) => entry.id === option.id);
+    if (
+      !current ||
+      current.year !== altar.year ||
+      !fresh ||
+      fresh.blockedReason ||
+      formatCost(current.cost) !== price
+    ) {
+      controller.toast({
+        kind: 'info',
+        text: fresh?.blockedReason ?? current?.text ?? 'A oferta mudou. Confira o Santuário.',
+        actions: [seeMap],
+      });
+      return;
+    }
+    await controller.makeOffering(altar.year, option.id);
+  });
+
+  /**
+   * Faz a promessa do ano (`lords.makePromise`, V6C-T4): escolhe entre as da visão, com o objetivo
+   * e o título de cada uma, e confirma, relendo a visão antes de enviar.
+   */
+  const makePromise = oneAtATime(async () => {
+    const promise = requireView()?.promise;
+    if (!promise?.options.length) {
+      if (controller.view !== null) {
+        controller.toast({
+          kind: 'info',
+          text: promise?.text ?? 'Não há promessa a fazer agora.',
+          actions: [{ label: 'Ver o Reino', run: () => controller.navigate('kingdom') }],
+        });
+      }
+      return;
+    }
+    const { gameId } = controller.session;
+    const option = await dialogs.pick({
+      title: `A promessa do Ano ${promise.year}`,
+      placeholder: 'O que você promete?',
+      detail: [promise.text],
+      items: promise.options.map((entry) => ({
+        icon: PROMISE_ICON,
+        label: entry.label,
+        description: entry.goal,
+        detail: `Título: ${entry.title}`,
+        value: entry,
+      })),
+    });
+    if (option === undefined) return;
+    const confirmed = await dialogs.confirm({
+      title: `Prometer “${option.label}”?`,
+      detail: [option.goal, `Título de quem cumpre: ${option.title}.`, promise.text],
+      confirmLabel: 'Prometer ao povo',
+      cancelLabel: 'Agora não',
+    });
+    if (!confirmed) return;
+    if (!sameGame(gameId)) {
+      sessionEnded('a promessa');
+      return;
+    }
+    const current = controller.view?.promise;
+    if (
+      current?.year !== promise.year ||
+      !current.options.some((entry) => entry.id === option.id)
+    ) {
+      controller.toast({
+        kind: 'info',
+        text: current?.text ?? 'O tempo das promessas passou. Nada foi enviado.',
+      });
+      return;
+    }
+    await controller.makePromise(promise.year, option.id);
+  });
   const claimOutpost = oneAtATime(
     async (arg) => {
       const view = requireView();
@@ -4313,29 +4557,114 @@ export function createCommands(
       : { message: 'Até 64 caracteres, sem caracteres de controle.', severity: 'error' };
   };
 
-  const parseNewGameArg = (arg: unknown): { seed: string | null; askSeed: boolean } => {
+  const parseLinkArg = (value: unknown): PendingLink | null => {
+    if (typeof value !== 'object' || value === null) {
+      return null;
+    }
+    const record = value as Record<string, unknown>;
+    const text = (entry: unknown) => (typeof entry === 'string' ? entry : null);
+    const link: PendingLink = {
+      pace: typeof record.pace === 'number' && record.pace > 0 ? record.pace : null,
+      difficulty: text(record.difficulty),
+      scenario: text(record.scenario),
+      warnings: Array.isArray(record.warnings)
+        ? record.warnings.filter((entry): entry is string => typeof entry === 'string')
+        : [],
+    };
+    return hasLinkContent(link) ? link : null;
+  };
+
+  const parseNewGameArg = (
+    arg: unknown,
+  ): { seed: string | null; askSeed: boolean; link: PendingLink | null } => {
     if (typeof arg === 'string') {
       const parsed = GameSeedSchema.safeParse(arg);
-      return { seed: parsed.success ? parsed.data : null, askSeed: false };
+      return { seed: parsed.success ? parsed.data : null, askSeed: false, link: null };
     }
     if (typeof arg === 'object' && arg !== null) {
-      const record = arg as { seed?: unknown; askSeed?: unknown };
+      const record = arg as { seed?: unknown; askSeed?: unknown; link?: unknown };
       const parsed = typeof record.seed === 'string' ? GameSeedSchema.safeParse(record.seed) : null;
       return {
         seed: parsed?.success ? parsed.data : null,
         askSeed: record.askSeed === true,
+        link: parseLinkArg(record.link),
       };
     }
-    return { seed: null, askSeed: false };
+    return { seed: null, askSeed: false, link: null };
+  };
+
+  /**
+   * Um link do resultado do ano abre a prova inteira, já preenchida: o jogador vê tudo e
+   * confirma. Quem já tem feudo lê primeiro que aceitar arquiva o atual. O que o link trouxe e
+   * não vale (parâmetro inválido, cenário trancado) vem escrito, e o padrão ocupa o lugar.
+   */
+  const startFromLink = async (hasFief: boolean, seed: string | null, link: PendingLink) => {
+    const options = controller.newGameOptions;
+    // Sem as opções do servidor não dá para conferir a prova: seguir abriria outra, em silêncio.
+    if (
+      options === null &&
+      (link.pace !== null || link.difficulty !== null || link.scenario !== null)
+    ) {
+      controller.toast({
+        kind: 'info',
+        text: 'As opções da prova não chegaram do servidor. Abra o link de novo em instantes; nada mudou no seu feudo.',
+      });
+      return;
+    }
+    const applied =
+      options === null
+        ? { picked: {} as Partial<NewGameChoice>, notes: [] as string[] }
+        : applyLink(options, link, controller.accountLegacy);
+    const choice =
+      options === null
+        ? undefined
+        : resolveChoice(options, applied.picked, controller.accountLegacy);
+    const confirmed = await dialogs.confirm({
+      title: hasFief ? 'Começar uma nova partida?' : 'Começar a partir do link',
+      detail: [
+        ...(hasFief
+          ? [
+              controller.seasonFief === null
+                ? 'Aceitar arquiva o feudo atual: ele não pode mais receber ordens.'
+                : 'Aceitar arquiva o feudo pessoal: ele não pode mais receber ordens.',
+            ]
+          : []),
+        ...(options === null || choice === undefined
+          ? []
+          : [
+              `O link abre a mesma prova: ${choiceSummary(options, choice)}. ${choice.scenario === undefined ? 'Os dois' : 'As escolhas'} não mudam durante o ano.`,
+            ]),
+        ...(seed === null ? [] : [`Semente: ${seed}.`]),
+        ...link.warnings,
+        ...applied.notes,
+      ],
+      confirmLabel: hasFief ? 'Começar outro feudo' : 'Continuar',
+    });
+    if (!confirmed) {
+      return;
+    }
+    const settlementName = await dialogs.input({
+      title: 'Nova partida',
+      prompt: 'Nome do feudo, de 2 a 24 caracteres.',
+      value: 'Pedra Alta',
+      confirmLabel: 'Fundar o feudo',
+      validate: nameValidation,
+    });
+    if (settlementName !== undefined) {
+      await controller.attempt(async () => {
+        await controller.startNewGame(settlementName, choice, seed ?? undefined);
+        controller.navigate('fief');
+      });
+    }
   };
 
   const askAndStartNewGame = async (arg?: unknown) => {
-    const { seed: initialSeed, askSeed } = parseNewGameArg(arg);
+    const { seed: initialSeed, askSeed, link } = parseNewGameArg(arg);
     // Uma função, para o compilador não supor que a conta é a mesma depois de uma espera.
     const accountNow = () => controller.account.state;
     if (accountNow().kind === 'signedOut') {
       if (initialSeed !== null || askSeed) {
-        controller.setPendingSeed(initialSeed, true);
+        controller.setPendingSeed(initialSeed, true, link);
       }
       controller.navigate('welcome');
       return;
@@ -4348,9 +4677,13 @@ export function createCommands(
     const state = accountNow();
     if (state.kind === 'signedOut') {
       if (initialSeed !== null || askSeed) {
-        controller.setPendingSeed(initialSeed, true);
+        controller.setPendingSeed(initialSeed, true, link);
       }
       controller.navigate('welcome');
+      return;
+    }
+    if (link !== null) {
+      await startFromLink(state.gameId !== null, initialSeed, link);
       return;
     }
     let chosenSeed: string | undefined = initialSeed ?? undefined;
@@ -4507,6 +4840,179 @@ export function createCommands(
       // O arquivo é o texto limpo: as marcas de expedição só servem à aba Crônica.
       env.download(`cronica-${slug || 'feudo'}.md`, stripChronicleLinks(markdown));
     });
+
+  /**
+   * Copia o texto para a área de transferência. Se o navegador recusar, o texto aparece em um
+   * campo selecionado e com o foco, para o jogador copiar à mão. Devolve se foi copiado.
+   */
+  const copyText = async (text: string, what: string, label: string): Promise<boolean> => {
+    try {
+      if (env.copy === undefined) {
+        throw new Error('sem área de transferência');
+      }
+      await env.copy(text);
+      controller.toast({ kind: 'info', text: `${what} copiado para a área de transferência.` });
+      return true;
+    } catch {
+      const handle = dialogs.info({
+        title: 'Copie o texto à mão',
+        paragraphs: [
+          'O navegador não deixou copiar sozinho. O texto está selecionado: copie com Ctrl+C (ou Cmd+C) e feche.',
+        ],
+        selectableText: { label, value: text },
+      });
+      await handle.closed;
+      return false;
+    }
+  };
+
+  /**
+   * Copia o resultado de um ano encerrado. Fica presa à partida, ao ano e à Temporada em que
+   * começou: se o feudo mudar durante a leitura, nada é copiado. Nunca junta dados de dois feudos.
+   */
+  const copyYearResult = oneAtATime(async (arg) => {
+    const view = requireView();
+    if (view === null) return;
+    const gameId = controller.session.gameId;
+    if (gameId === null) return;
+    const opening = controller.gameOpening;
+    const seasonId = controller.seasonIdOfGame(gameId);
+    const years = view.calendar.completedYears ?? [];
+    const year =
+      typeof arg === 'number' ? arg : (controller.selectedChronicleYear ?? years.at(-1) ?? null);
+    if (year === null || !years.includes(year)) {
+      controller.toast({ kind: 'info', text: 'Ainda não há um ano encerrado para copiar.' });
+      return;
+    }
+    const stillHere = () =>
+      sameGame(gameId) &&
+      controller.gameOpening === opening &&
+      controller.seasonIdOfGame(gameId) === seasonId;
+    const recordsNow = () =>
+      yearResultFromEvents(
+        year,
+        controller.yearEvents,
+        controller.view?.feats,
+        controller.view?.vows,
+        controller.vowLabels,
+      );
+    if (recordsNow() === null) {
+      await controller.loadYearRecords(year);
+      if (!stillHere()) return;
+    }
+    const [markdown, summary, board] = await Promise.all([
+      controller.readYearChronicleText(gameId, year),
+      seasonId === null ? controller.readGameSummary(gameId) : Promise.resolve(null),
+      seasonId === null ? Promise.resolve(null) : controller.readSeasonBoard(seasonId),
+    ]);
+    if (!stillHere()) return;
+    const record = recordsNow();
+    if (record === null) {
+      controller.toast({
+        kind: 'warning',
+        text: `Os registros do Ano ${year} ainda não chegaram a este navegador. Tente de novo em instantes.`,
+      });
+      return;
+    }
+    const now = controller.view ?? view;
+    const scenario = now.map.scenario ?? null;
+    let link: YearResultInput['link'] = { kind: 'none' };
+    const base = env.pageUrl?.() ?? 'http://localhost/';
+    if (seasonId === null) {
+      if (now.seed !== undefined && summary !== null) {
+        link = {
+          kind: 'url',
+          url: newGameUrl(base, now.seed, {
+            pace: summary.timeScale,
+            difficulty: now.settlement.difficulty,
+            scenario,
+          }),
+        };
+      }
+    } else if (board !== null) {
+      // D-27: a semente da Temporada só sai no resumo depois do fecho; a visão nunca a traz.
+      link =
+        board.season.seed === null
+          ? { kind: 'season-pending' }
+          : {
+              kind: 'url',
+              url: newGameUrl(base, board.season.seed, {
+                pace: board.season.timeScale,
+                difficulty: board.season.difficulty,
+                scenario,
+              }),
+            };
+    }
+    const text = buildYearResultText({
+      ...record,
+      name: now.settlement.name,
+      siegeLabel: markdown === null ? null : siegeLabelOf(markdown),
+      difficultyLabel: now.settlement.difficultyLabel,
+      paceLabel: now.settlement.paceLabel,
+      scenarioLabel: now.map.scenarioLabel ?? null,
+      seasonCode: board?.season.code ?? null,
+      link,
+    });
+    await copyText(text, `O resultado do Ano ${year}`, 'Resultado do ano');
+  });
+
+  /**
+   * Copia o resultado do próprio jogador na Temporada já fechada, a partir do ranking
+   * (`me.yearResult`): vale mesmo quando o feudo arquivado já não está à mão.
+   */
+  const copySeasonResult = oneAtATime(async () => {
+    const first = controller.seasonRanking;
+    const account = controller.account.state;
+    if (first.status !== 'ready' || account.kind === 'signedOut') return;
+    const { season, me } = first.value;
+    const result = me.yearResult;
+    if (result === undefined || season.seed === null) {
+      controller.toast({
+        kind: 'info',
+        text: 'O seu resultado desta Temporada ainda não está disponível para copiar.',
+      });
+      return;
+    }
+    await controller.loadCatalog();
+    const options = controller.newGameOptions;
+    const stillHere = () => {
+      const ranking = controller.seasonRanking;
+      const now = controller.account.state;
+      return (
+        ranking.status === 'ready' &&
+        ranking.value.season.id === season.id &&
+        now.kind !== 'signedOut' &&
+        now.accountId === account.accountId
+      );
+    };
+    if (!stillHere()) return;
+    const pace = options?.paces.find((entry) => entry.timeScale === season.timeScale);
+    const text = buildYearResultText({
+      name: result.settlementName,
+      year: result.year,
+      score: result.score,
+      siegeResult: result.siegeOutcome as SiegeResult,
+      siegeLabel: result.siegeOutcomeText,
+      feats: result.feats,
+      vows: result.vows,
+      difficultyLabel:
+        options?.difficulties.find((entry) => entry.id === season.difficulty)?.label ??
+        season.difficulty,
+      paceLabel: pace === undefined ? `${season.timeScale}×` : `${pace.label}: ${pace.description}`,
+      scenarioLabel:
+        options?.scenarios?.find((entry) => entry.id === result.scenario)?.label ?? null,
+      seasonCode: season.code,
+      link: {
+        kind: 'url',
+        url: newGameUrl(env.pageUrl?.() ?? 'http://localhost/', season.seed, {
+          pace: season.timeScale,
+          difficulty: season.difficulty,
+          scenario: result.scenario,
+        }),
+      },
+    });
+    await copyText(text, 'O resultado da Temporada', 'Resultado da Temporada');
+  });
 
   const downloadYearChronicle = oneAtATime(async (arg) => {
     const view = requireView();
@@ -4676,14 +5182,74 @@ export function createCommands(
     }
   };
 
+  /** O motivo de uma recusa, para ficar ao lado dos campos; falha de rede também. */
+  const refusal = async (run: () => Promise<unknown>): Promise<string | null> => {
+    try {
+      await controller.whileBusy(run);
+      return null;
+    } catch (error) {
+      return error instanceof Error ? error.message : 'Não deu certo. Tente de novo.';
+    }
+  };
+
+  const setLogin = async () => {
+    const state = controller.account.state;
+    if (state.kind === 'signedOut') {
+      return;
+    }
+    const known = state.loginName ?? null;
+    const saved = await dialogs.login({
+      mode: 'create',
+      title: known === null ? 'Guardar meu feudo' : 'Trocar nome ou senha',
+      paragraphs: [
+        known === null
+          ? 'Escolha um nome e uma senha. Com eles você volta a este feudo de qualquer aparelho, mesmo se este navegador perder os dados. Não pedimos e-mail.'
+          : 'O nome e a senha novos passam a valer no lugar dos antigos. Quem já está jogando em outro aparelho continua lá.',
+      ],
+      confirmLabel: known === null ? 'Guardar' : 'Trocar',
+      ...(known === null ? {} : { loginName: known }),
+      submit: (input) => refusal(() => controller.account.setLogin(input)),
+    });
+    const now = controller.account.state;
+    if (saved && now.kind !== 'signedOut') {
+      controller.toast({
+        kind: 'info',
+        text: now.hasRecoveryCode
+          ? `Feudo guardado. Para voltar, entre como ${now.loginName}.`
+          : `Feudo guardado. Para voltar, entre como ${now.loginName}. Se esquecer a senha, só um Código do Reino abre a porta.`,
+        ...(now.hasRecoveryCode
+          ? {}
+          : {
+              actions: [
+                {
+                  label: 'Gerar Código do Reino',
+                  run: () => controller.runCommand('lords.generateRecoveryCode'),
+                },
+              ],
+            }),
+      });
+    }
+  };
+
+  const signIn = async () => {
+    await dialogs.login({
+      mode: 'enter',
+      title: 'Voltar ao meu feudo',
+      paragraphs: ['Use o nome e a senha que você escolheu em Conta, no outro aparelho.'],
+      confirmLabel: 'Entrar',
+      submit: (input) => refusal(() => controller.account.signInWithPassword(input)),
+    });
+  };
+
   const signOut = async () => {
     const state = controller.account.state;
     if (state.kind === 'signedOut') {
       return;
     }
-    const warning =
-      state.kind === 'anonymous' && !state.hasRecoveryCode
-        ? 'Esta conta é anônima e não tem Código do Reino: ao sair deste navegador, você não poderá mais voltar a este feudo.'
+    const warning = !canReturn(state)
+      ? 'Esta conta só existe neste navegador: ao sair, você não poderá mais voltar a este feudo. Antes, escolha um nome e uma senha em Conta.'
+      : (state.loginName ?? null) !== null
+        ? `Você poderá voltar com a sua senha, entrando como ${state.loginName}.`
         : 'Você poderá voltar com o GitHub ou com o Código do Reino.';
     const confirmed = await dialogs.confirm({
       title: 'Sair desta máquina?',
@@ -4839,6 +5405,33 @@ export function createCommands(
       run: answerCard,
     },
     {
+      id: 'lords.answerStory',
+      title: 'Responder a uma lembrança…',
+      palette: true,
+      when: hasGame,
+      run: answerStory,
+    },
+    {
+      id: 'lords.answerBond',
+      title: 'Decidir a história entre dois heróis…',
+      palette: true,
+      when: hasGame,
+      run: answerBond,
+    },
+    {
+      id: 'lords.makePromise',
+      title: 'Fazer a promessa do ano…',
+      palette: true,
+      when: hasGame,
+      run: makePromise,
+    },
+    {
+      id: 'lords.dismissFounding',
+      title: 'Dispensar a cena da fundação',
+      palette: false,
+      run: () => controller.dismissFounding(),
+    },
+    {
       id: 'lords.openCouncil',
       title: 'Ir para o Conselho',
       palette: true,
@@ -4872,6 +5465,13 @@ export function createCommands(
       palette: true,
       when: hasGame,
       run: go('map'),
+    },
+    {
+      id: 'lords.makeOffering',
+      title: 'Fazer oferenda no Santuário…',
+      palette: true,
+      when: hasGame,
+      run: makeOffering,
     },
     {
       id: 'lords.claimOutpost',
@@ -5122,6 +5722,20 @@ export function createCommands(
       run: downloadYearChronicle,
     },
     {
+      id: 'lords.copyYearResult',
+      title: 'Copiar o resultado do ano',
+      palette: true,
+      when: () => hasGame() && (controller.view?.calendar.completedYears ?? []).length > 0,
+      run: copyYearResult,
+    },
+    {
+      id: 'lords.copySeasonResult',
+      title: 'Copiar o resultado da Temporada',
+      palette: false,
+      when: signedIn,
+      run: copySeasonResult,
+    },
+    {
       id: 'lords.selectChronicleYear',
       palette: false,
       title: 'Escolher ano da Crônica',
@@ -5181,6 +5795,20 @@ export function createCommands(
       run: async () => {
         await github();
       },
+    },
+    {
+      id: 'lords.setLogin',
+      title: 'Conta: guardar meu feudo com nome e senha',
+      palette: true,
+      when: signedIn,
+      run: setLogin,
+    },
+    {
+      id: 'lords.signIn',
+      title: 'Conta: entrar com nome e senha',
+      palette: true,
+      when: signedOut,
+      run: signIn,
     },
     {
       id: 'lords.generateRecoveryCode',

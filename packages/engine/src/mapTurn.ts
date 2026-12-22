@@ -1,3 +1,4 @@
+import { isCartographerLand, settleCartographer } from './feats';
 import {
   expeditionMapTemplate,
   mapRules,
@@ -135,6 +136,9 @@ export function revealExpedition(
       { expedicao: label },
       expeditionMapTemplate,
     );
+    if (newlyExplored.some(isCartographerLand)) {
+      settleCartographer(draft, atMs, events);
+    }
     for (const key of newlyExplored) {
       if (hexes[key]!.terrain === 'sanctuary') {
         claimSanctuary(draft, key, atMs, events);

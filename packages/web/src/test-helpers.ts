@@ -7,6 +7,7 @@ import {
   type CreateGameRequest,
   type GameEvent,
   type GameSummary,
+  type LeaderboardResponse,
   type StatsResponse,
   type ViewState,
 } from '@lotg/protocol';
@@ -19,6 +20,7 @@ import type {
   InfoHandle,
   InfoOptions,
   InputOptions,
+  LoginOptions,
   PickOptions,
 } from './app/dialogs';
 import { memoryStore } from './services/store';
@@ -518,8 +520,13 @@ export const ACCOUNT_ID = '11111111-1111-4111-8111-111111111111';
 export const GAME_ID = '22222222-2222-4222-8222-222222222222';
 const CREATED_AT = '2026-10-01T12:00:00.000Z';
 
-export function gameEvent(seq: number, type: GameEvent['type'], text = `Evento ${seq}.`) {
-  return { seq, type, at: CREATED_AT, atMs: seq * 1000, text, data: {} } satisfies GameEvent;
+export function gameEvent(
+  seq: number,
+  type: GameEvent['type'],
+  text = `Evento ${seq}.`,
+  data: GameEvent['data'] = {},
+) {
+  return { seq, type, at: CREATED_AT, atMs: seq * 1000, text, data } satisfies GameEvent;
 }
 
 type ErrorBody = { code: string; message: string; details?: unknown };
@@ -684,6 +691,8 @@ export function fakeApi() {
     rankingListed: true,
     /** O que `GET /stats` responde; `me.listed` segue `rankingListed`. */
     stats: statsFixture(),
+    /** O que `GET /leaderboard?season=<id>` responde, por Temporada. */
+    leaderboards: {} as Record<string, LeaderboardResponse>,
   };
 
   const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
@@ -699,6 +708,7 @@ export function fakeApi() {
     displayName,
     linked: { github: false },
     hasRecoveryCode: false,
+    loginName: null,
     createdAt: CREATED_AT,
   });
   const tokens = () => ({ accessToken: 'acesso', refreshToken: 'renovacao', expiresIn: 900 });
@@ -759,6 +769,21 @@ export function fakeApi() {
       state.account ??= { ...account('Gustavo'), hasRecoveryCode: true };
       return json({ account: state.account, ...tokens() });
     }
+    if (path === '/auth/login') {
+      const { loginName, password } = body as { loginName: string; password: string };
+      if (method === 'PUT') {
+        if (loginName === 'ocupado') {
+          return error(409, 'CONFLICT', 'Este nome já está em uso. Escolha outro.');
+        }
+        state.account = { ...(state.account ?? account('Gustavo')), loginName };
+        return json(state.account);
+      }
+      if (password !== 'senha-certa') {
+        return error(401, 'UNAUTHORIZED', 'Nome ou senha não conferem.');
+      }
+      state.account ??= { ...account('Gustavo'), loginName };
+      return json({ account: state.account, ...tokens() });
+    }
     if (path === '/auth/recovery-code') {
       if (state.account !== null) {
         state.account = { ...state.account, hasRecoveryCode: true };
@@ -804,6 +829,12 @@ export function fakeApi() {
       state.account = null;
       state.game = null;
       return json({ deletedAt: CREATED_AT, purgeAfter: '2026-10-08T12:00:00.000Z' }, 202);
+    }
+    if (path === '/leaderboard') {
+      const board = state.leaderboards[url.searchParams.get('season') ?? ''];
+      return board === undefined
+        ? error(404, 'NOT_FOUND', 'Temporada não encontrada.')
+        : json(board);
     }
     if (path === '/games' && method === 'GET') {
       return json({ games: state.game === null ? [] : [state.game] });
@@ -960,11 +991,13 @@ export function scriptedDialogs() {
   const shown: Array<
     | ({ kind: 'confirm' } & ConfirmOptions)
     | ({ kind: 'input' } & InputOptions)
+    | ({ kind: 'login' } & LoginOptions)
     | ({ kind: 'pick' } & PickOptions<unknown>)
     | ({ kind: 'info' } & InfoOptions)
   > = [];
   const infos: Array<{ options: InfoOptions; open: boolean }> = [];
   const next = () => answers.shift();
+  const refusals: string[] = [];
   const dialogs: Dialogs = {
     confirm: async (options) => {
       shown.push({ kind: 'confirm', ...options });
@@ -978,6 +1011,18 @@ export function scriptedDialogs() {
     input: async (options) => {
       shown.push({ kind: 'input', ...options });
       return next() as string | undefined;
+    },
+    // A resposta é o que o jogador digita. Cada item é uma tentativa: a recusada deixa o diálogo
+    // aberto e a próxima resposta é a tentativa seguinte; `undefined` é desistência.
+    login: async (options) => {
+      shown.push({ kind: 'login', ...options });
+      for (;;) {
+        const answer = next() as { loginName: string; password: string } | undefined;
+        if (answer === undefined) return false;
+        const refused = await options.submit(answer);
+        if (refused === null) return true;
+        refusals.push(refused);
+      }
     },
     pick: async <T>(options: PickOptions<T>) => {
       shown.push({ kind: 'pick', ...options } as (typeof shown)[number]);
@@ -1021,7 +1066,7 @@ export function scriptedDialogs() {
       };
     },
   };
-  return { dialogs, answers, shown, infos };
+  return { dialogs, answers, shown, infos, refusals };
 }
 
 /** Espera as promessas pendentes (várias voltas da fila de microtarefas) terminarem. */

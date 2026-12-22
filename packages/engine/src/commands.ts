@@ -1,4 +1,8 @@
-import { claimOutpost, repairOutpost } from './outpostOrders';
+import { answerBond, settleBonds } from './bonds';
+import { makeOffering } from './offeringOrders';
+import { makePromise, settlePromise } from './promises';
+import { answerStory } from './stories';
+import { claimOutpost, nameOutpost, repairOutpost } from './outpostOrders';
 import { takeVows } from './vowOrders';
 import { placeRelic, removeRelic } from './relicOrders';
 import { balance } from '@lotg/content';
@@ -19,6 +23,7 @@ import { equipItem, unequipItem } from './equipment';
 import { chooseExpeditionPath, sendExpedition } from './expeditionOrders';
 import { trade } from './marketOrders';
 import { assignMaster } from './masterOrders';
+import { settleMasterVacancy } from './masterTurn';
 import { settlePlanned } from './planned';
 import { repairItem } from './repairOrders';
 import { cancelForge, forgeWeapons } from './smithyOrders';
@@ -68,6 +73,16 @@ function dispatch(
   // O servidor valida a forma com zod; o motor ainda assim não confia no payload.
   const payload: Record<string, unknown> = { ...(command.payload as object | undefined) };
   switch (command.type) {
+    case 'nameOutpost':
+      return nameOutpost(draft, payload.outpostId, payload.name, nowMs, events);
+    case 'makeOffering':
+      return makeOffering(draft, payload.year, payload.blessingId, nowMs, events);
+    case 'answerStory':
+      return answerStory(draft, payload.instanceId, payload.optionId, nowMs, events);
+    case 'makePromise':
+      return makePromise(draft, payload.year, payload.promiseId, nowMs, events);
+    case 'answerBond':
+      return answerBond(draft, payload.bondId, payload.optionId, nowMs, events);
     case 'claimOutpost':
       return claimOutpost(draft, payload.hex, nowMs, events);
     case 'repairOutpost':
@@ -237,9 +252,14 @@ export function applyCommand(
   // O herói que a resposta a uma carta acabou de dar entra agora, e o que esperava lugar na
   // lista entra no lugar de quem foi dispensado.
   settleHeroArrivals(draft, nowMs, events);
+  // E o Mestre à porta, se a ordem abriu uma vaga (um recruta cancelado, uma carta que levou
+  // aldeões): sem isto ele entraria só quando alguém olhasse o feudo (M-1).
+  settleMasterVacancy(draft, nowMs, events);
   // Toda ordem pode liberar uma planejada automática (um cancelamento devolve recurso e fila,
   // uma recompensa paga um custo): a lista é conferida aqui, junto com os objetivos.
   settlePlanned(draft, nowMs, events);
+  settlePromise(draft, nowMs, events);
+  settleBonds(draft, nowMs, events);
   settleScarcity(draft, nowMs, events);
   // Uma recompensa ou uma devolução pode encher um depósito: a linha sai uma vez por episódio.
   announceFilled(draft, nowMs, events, wasFull);
