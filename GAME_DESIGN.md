@@ -476,6 +476,13 @@ Prazos, ordem e conteúdo da v0.2 estão fechados no [ADR 0014](docs/decisions/0
 - Toda opção deve ser **a melhor em algum contexto**. Se uma opção é sempre dominante, a carta está mal escrita.
 - Traços de heróis (§9.2) `[v0.3]` e edifícios podem **abrir opções extras** ("Negociar — requer herói Carismático").
 
+**Ecos** `[v0.6]` ([ADR 0023](docs/decisions/0023-regras-da-v0.6.md)). Algumas escolhas ficam na memória do feudo, com o ano, seja do senhor ou do conselho quando o prazo acaba. A opção avisa: "O Conselho vai lembrar desta escolha", sem dizer como. De 1 a 3 anos depois chega uma **carta de história** que cita a decisão e muda conforme ela, inclusive no que se pode fazer.
+
+- São 24 histórias, em dois lotes. Além das cartas, deixam lembrança a decisão sobre dois heróis, o desfecho do Cerco e o primeiro posto avançado.
+- **Não são sorteadas**, não ocupam as duas vagas da mesa e não têm prazo. Chegam na virada do dia, uma a cada 14 dias de jogo, com até duas à espera; quem não cabe aguarda a vez e não se perde. A ordem é a das escolhas, da mais antiga à mais nova.
+- Cada história acontece uma vez por partida e **nunca castiga**: só há ganho, o preço está à vista e sempre existe uma opção sem custo.
+- Uma resposta pode virar lembrança de outra história, anos depois.
+
 ### 7.2 Estrutura de dados (conceitual)
 
 ```ts
@@ -586,6 +593,12 @@ Nasce na virada que abre o outono, some com o fim do cerco e volta no outono seg
 - **Recrutamento:** a Taverna mostra **2 candidatos** nos níveis 1 e 2 e **3** a partir do nível 3, com classe, traços e preço. A lista troca a cada **12 dias de jogo** (um dia real no ritmo Normal, 8 h no Rápido), em cadência ancorada como a do Conselho (§7.1), a contar do instante em que a Taverna fica pronta, que é quando nasce a primeira lista; quem não foi contratado sai. Dentro de uma lista o sorteio é **sem reposição** (dois candidatos nunca são o mesmo modelo), e nenhum candidato tem o nome de um herói que já serve ao feudo, de um prometido por carta ou de outro candidato. O número de candidatos é o do nível da Taverna **no instante da troca**: subir de nível não mexe na lista que está na mesa. O preço é **fixo por modelo de candidato** (80–300 ouro), sem sorteio; um herói Carismático no feudo dá 20% de desconto, uma vez (dois não somam), e a tela diz o preço cheio e o desconto. O primeiro herói chega grátis pela carta roteirizada do dia 13 de jogo do ano 1, o dia real 2 no ritmo Normal (§7.1).
 - **Limite de heróis:** `1 + nível da Taverna` (1 sem Taverna, 6 no nível 5). O limite barra a contratação; uma recompensa de carta ou de expedição nunca é barrada por ele ([ADR 0017](docs/decisions/0017-regras-da-v0.3-herois-taverna-e-soldo.md), decisões 4 e 5). **Quem está em cativeiro não ocupa lugar no limite** (resposta do autor de 2026-10-06): o herói resgatado volta mesmo com a casa cheia, e enquanto o feudo estiver no limite ou acima dele a Taverna não contrata. O cativo continua na lista de heróis e conta no teto técnico dela: com a lista no teto, ninguém é contratado. Para o estado ter tamanho limitado, a lista de heróis tem um **teto técnico de 12** (`balance.heroes.rosterCap`), acima de qualquer limite de contratação: é o único número que alcança também uma recompensa, e ela **não se perde**: o herói de uma carta que encontra a lista cheia espera à porta e entra no instante em que um lugar abrir (um herói que parte ou é dispensado). O teto é do agente e aguarda confirmação do autor ([pendências da v0.3](docs/pendencias-v0.3.md), C-2).
 - **Herói de carta:** o efeito `addHero` de uma opção sem custo entrega um **herói com nome** do conteúdo (Edda, Guerreira Leal; Rolf, Arqueiro Prudente), agora ou alguns dias de jogo depois da escolha; quem vem depois chega no instante exato, e a tela diz quem vem e quando. O soldo conta desde a chegada. Todo herói tem uma **forma de tratamento**, e a ficha diz a classe e os traços de acordo com ela ("Edda — Guerreira", "Rolf — Arqueiro").
+
+**Laços e rixas** `[v0.6]` ([ADR 0023](docs/decisions/0023-regras-da-v0.6.md)). Dois heróis que completam **3 expedições** juntos acabam com uma história: amizade, se a última correu bem; rixa, se houve Revés ou Desastre. O senhor decide, sem prazo.
+
+- **Companheiros:** na mesma equipe, o poder dos dois sobe 5%. **Rivais:** na mesma equipe, os dois ganham 25% mais experiência. Também se pode separar os dois, e a história não volta.
+- Reconciliar uma rixa custa 60 de comida; as outras escolhas não custam nada.
+- Um laço por herói, uma história de cada vez. Ausência não desfaz nada: o laço só acaba quando um dos dois deixa o feudo, e a Crônica conta.
 
 ### 9.2 Expedições
 
@@ -798,6 +811,8 @@ não lidas pelo autor, com números em `balance.army.campaign`.
 
 Em cada virada de outono e de inverno há `35% + 10% × (Torre − 1)` de chance de um **Presságio**, sorteado no fluxo `horde` (§14.3): uma frase de crônica que revela algo das ondas do cerco. Os presságios leem da versão **atual** das ondas e por isso nunca mentem sobre ela, mesmo quando a Horda regera as ondas ao ver uma formação nova (§10.6). Clareza por nível da Torre: Nv1 "muitas feras"; Nv3 "cerca de 30 lobos na ala esquerda da segunda onda"; Nv5 composição exata de uma onda. Sabotagens e desertores (carta) também revelam. Presságios ficam listados no painel do Exército ao lado do editor de formação ([ADR 0020](docs/decisions/0020-horda-cerco-e-cronica-do-ano.md)), decisão 18).
 
+**O rival tem nome** `[v0.6]`. O Senhor da Guerra tem nome, brasão e fala, próprios de cada feudo e calculados da fundação, sem sorteio e sem a semente. Quando o Cerco é marcado, ele manda um recado; se vence ou escapa, volta citando o último encontro; se cai, um sucessor toma o estandarte na virada do ano. É **só história**: os números do Cerco são os mesmos, e o nome aparece esteja ou não o Senhor da Guerra nas ondas, porque não é presságio.
+
 ### 11.2 O Cerco `[v0.4]`
 
 | Onda | Tamanho base (Senhor, antes dos fatores) | Composição típica (antes da adaptação) |
@@ -839,6 +854,10 @@ Cada um dos seis Feitos anuais vale 25 pontos uma vez no ano. São Primeiro Inve
 **Feitos à vista** `[v0.6]` ([ADR 0023](docs/decisions/0023-regras-da-v0.6.md)). Além dos seis Feitos que pontuam, há oito Feitos de coleção sem pontos, fora do Legado, do ranking e do CSV de `yearEnded.feats`: Cartógrafo (37 hexágonos até o raio 3 explorados ou reivindicados, da casa, uma vez por partida), Celeiro Cheio (ano inteiro sem fome nem frio), Senhor Amado (moral ≥ 80 por 12 dias de jogo seguidos, da casa), Rei de Ferro (vencer o Cerco nessa dificuldade), Palavra Dada (3 cartas seguidas respondidas sem expirar, da casa), Nenhum Passo Atrás (3 incursões repelidas seguidas, da casa) e os rumores Por Um Fio (vencer o Cerco após perder uma ala) e Das Cinzas (vencer o Cerco no ano seguinte a uma Queda). A conquista emite `featEarned` na hora, com linha na Crônica, aviso informativo no app e seção própria na Crônica do Ano (inclusive no Markdown); rumores só entram na visão quando a condição começa. A aba Reino lista Feitos conquistados e por conquistar, o Mapa mostra as terras conhecidas até o raio 3, e a linha do Renome em Hoje puxa o próximo Feito dos destaques.
 
 **Exemplo de pontuação.** Com 18 habitantes no auge, duas batalhas vencidas, 13 expedições, seis cartas resolvidas, Vitória comum e apenas Primeiro Inverno, a casa soma **229** de Renome (18 + 20 + 60 + 6 + 100 + 25). Na regra anterior, as 13 expedições valiam 65 e o total era 234.
+
+**Promessa do Ano** `[v0.6]`. Na primavera o senhor diz ao povo como o ano será lembrado, entre três ambições que se revezam: passar o ano sem fome nem frio, responder a 8 cartas ou treinar 20 soldados nos anos ímpares; enviar 8 expedições, ter 50 habitantes ou vencer 3 batalhas nos pares. O Reino mostra o progresso. Cumprida, dá um título e uma linha na Crônica; não cumprir não custa nada nem é citado. Não dá ponto nem Legado: **Voto** é dificuldade, **Feito** é registro, **Promessa** é intenção.
+
+**O ano em quatro quadros** `[v0.6]`. A Crônica do Ano mostra o feudo no fim de cada estação, com o porte que ele tinha. Só traz o que já se via na tela, e nunca o nome de um posto.
 
 ### 11.5 Legado e anos seguintes `[v0.5]`
 
@@ -1255,8 +1274,9 @@ type UnitType = 'spearman' | 'swordsman' | 'archer' | 'knight' | 'shieldbearer' 
 type Wing = 'left' | 'center' | 'right'; type Row = 'front' | 'back';
 
 type GameState = {
-  schemaVersion: number;                                     // 47 na Fase A da v0.6
-  rules: { renown: number };
+  schemaVersion: number;                                     // 49 na Fase D da v0.6
+  rules: { renown: number; memory: number; bonds: number };  // primeiro ano de cada regra
+  promise: { year: number; promiseId: string; fulfilledAtMs: number | null } | null;
   offering: { year: number; blessingId: BlessingId; activeFromMs: number; previousId: BlessingId | null } | null;
   vows: { year: number; taken: VowId[]; nextTaken: VowId[] | null; closesAtMs: number };  // `[v0.5]`, estado 44
   seed: string;
@@ -1392,6 +1412,8 @@ Bots com estratégias (`econômico`, `militar`, `explorador`, `preguiçoso`) jog
 ### 15.4 Testes automatizados
 
 - **Estado 47** ([ADR 0023](docs/decisions/0023-regras-da-v0.6.md)). O teto de envios (§11.4) vale desde o Ano 1 nas partidas novas. Em partida migrada, `rules.renown` marca o ano seguinte ao que estava em curso no estado salvo, inclusive na Temporada. A migração toma o último resultado conhecido como recorde inicial e preserva os resultados e créditos já registrados. Os postos começam sem nome e a Oferenda começa nula.
+- **Estado 48** (Fase C). `council.marks` guarda as escolhas lembradas com o ano, `council.stories` as histórias à espera e as já contadas, `horde.warlord` a geração do rival e o último encontro, e `promise` a Promessa do Ano. As histórias, o rival e a Promessa valem a partir de `rules.memory`.
+- **Estado 49** (Fase D). `guild.bonds` guarda a convivência e os laços, e cada marca ganha `names`, com quem a lembrança fala. As histórias entre heróis e o efeito dos laços valem a partir de `rules.bonds`.
 
 - **Unitários:** produção, consumo, custos, gates, filas, escassez, moral, cartas, expedições, batalha (tabelas de contra-ataque, muralha, flanco, moral).
 - **Propriedade (fast-check):** invariante de `advanceTo` por segmentos; recursos nunca negativos nem acima do cap; nenhum comando duplica recursos.
