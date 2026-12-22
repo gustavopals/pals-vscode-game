@@ -118,6 +118,7 @@ describe('cores', () => {
     ['frost', 'pitch'],
     ['ice', 'pitch'],
     ['ember', 'pitch'],
+    ['ember', 'winter'],
     ['winter', 'snow'],
   ];
 
@@ -144,6 +145,9 @@ describe('cores', () => {
     ['ice', 'winter'],
     ['ice', 'pitch'],
     ['ember', 'pitch'],
+    // O número da onda que vem aí, e o anel de quem foi achado nas capturas.
+    ['ember', 'winter'],
+    ['frost', 'pitch'],
     ['snow', 'winter'],
     ['paper', 'ink'],
   ];

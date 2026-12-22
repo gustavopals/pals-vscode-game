@@ -1,21 +1,17 @@
 import {
   bondMoments,
   buildings,
-  caravanTexts,
   chronicleTemplates,
   councilCards,
   expeditionModels,
   expeditionOutcomes,
-  expeditionPostures,
   feats,
   heroClasses,
   heroTraits,
-  hordeUnits,
-  masters,
-  masterTexts,
   namedHeroes,
   omenTexts,
   postNames,
+  promises,
   promiseTexts,
   siegeTexts,
   stories,
@@ -28,6 +24,8 @@ import { describe, expect, it } from 'vitest';
 
 import health from '../../../.github/workflows/health.yml?raw';
 import smoke from '../../../scripts/landing-smoke.sh?raw';
+import { GAME_ICONS } from '../../web/src/art/gameIcons';
+import siegeScene from '../../web/src/ui/siegeScene.ts?raw';
 import notFoundHtml from '../404.html?raw';
 import indexHtml from '../index.html?raw';
 
@@ -56,6 +54,14 @@ const optionsOf = (fragment: string): string[][] =>
       /<span class="option-label">([\s\S]*?)<\/span>\s*<span class="option-hint"\s*>([\s\S]*?)<\/span\s*>/g,
     ),
   ].map((match) => [text(match[1] ?? '').trim(), text(match[2] ?? '').trim()]);
+/** A frase do jogo como expressão em que cada marcador (`{feudo}`, `${...}`) aceita qualquer valor. */
+const asPattern = (template: string): RegExp =>
+  new RegExp(
+    `^${template
+      .split(/\$?\{[^}]+\}/)
+      .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+      .join('.+')}$`,
+  );
 /** O texto de cada `<li>` da lista com a classe dada. */
 const itemsOf = (html: string, className: string): string[] =>
   (
@@ -143,21 +149,30 @@ describe('index.html', () => {
     expect(smoke).toContain(`'${title}'`);
   });
 
-  it('abre dizendo o que o jogo é: um ano inteiro para preparar um inverno', () => {
+  it('abre com o aviso do inverno, e diz ali mesmo que não há cadastro', () => {
     const h1 = /<h1\b[^>]*>([\s\S]*?)<\/h1>/.exec(html)?.[1] ?? '';
-    expect(text(h1).trim()).toBe('Um ano inteiro para preparar um inverno.');
+    expect(text(h1).trim()).toBe('O inverno vem aí. E traz catapulta.');
+    const opening = html.slice(html.indexOf('class="opening"'), html.indexOf('class="year"'));
+    expect(text(opening)).toMatch(/Jogar agora\s+Sem cadastro/);
   });
 
-  it('abre com uma captura real do jogo, antes de qualquer pintura', () => {
-    const first = tags(html, 'img').find((image) => attribute(image, 'alt') !== '') ?? '';
-    expect(attribute(first, 'src')).toBe('/src/assets/jogo-feudo.webp');
-    expect(attribute(first, 'alt')).toMatch(/^Captura real do jogo, na aba Feudo/);
-    // Toda captura diz que é captura, e toda pintura diz que é arte conceitual.
+  it('abre com uma captura real do jogo, e só ela não espera a rolagem', () => {
+    // A abertura mostra o verão; as outras estações ficam guardadas até alguém pedir.
+    const eager = tags(html, 'img').filter(
+      (image) => attribute(image, 'alt') !== '' && attribute(image, 'loading') !== 'lazy',
+    );
+    expect(eager.map((image) => attribute(image, 'src'))).toEqual([
+      '/src/assets/jogo-panorama-verao.webp',
+    ]);
+    expect(html).toMatch(/data-view="summer">/);
+    // Toda captura diz que é captura; o que é desenho solto do jogo diz que é desenho do jogo.
     for (const image of tags(html, 'img')) {
       const source = attribute(image, 'src') ?? '';
       const alt = attribute(image, 'alt') ?? '';
-      if (/\/jogo-(?!discreto)/.test(source)) expect(alt).toMatch(/^Captura real/);
-      if (/pedra-alta-estacoes/.test(source)) expect(alt).toMatch(/^Arte conceitual:/);
+      if (/\/jogo-icones/.test(source)) expect(alt).toMatch(/^Desenhos do jogo:/);
+      else if (/\/jogo-/.test(source)) expect(alt, source).toMatch(/^Captura real/);
+      // Nenhuma pintura conceitual: se uma voltar, volta com a legenda de IA (veja o cólofon).
+      else expect(source).toMatch(/^\/(icon|favicon|src\/assets\/(icon|marca))/);
     }
   });
 
@@ -172,14 +187,14 @@ describe('index.html', () => {
         tags(html, 'meta').find((tag) => attribute(tag, 'property') === property) ?? '',
         'content',
       );
-    expect(meta('og:title')).toBe('Um ano inteiro para preparar um inverno.');
+    expect(meta('og:title')).toBe('O inverno vem aí. E traz catapulta.');
     expect(meta('og:description')).toMatch(/Cerco do Inverno/);
     expect(meta('og:url')).toBe('%SITE_URL%/');
     expect(meta('og:image')).toBe('%SITE_URL%/og.png');
     expect(html).toMatch(/<link rel="canonical" href="%SITE_URL%\/" \/>/);
   });
 
-  it('o ano tem quatro estações, na ordem, cada uma com a âncora que o índice aponta', () => {
+  it('o ano tem quatro estações, na ordem, cada uma com a âncora que a faixa do alto aponta', () => {
     const sections = tags(html, 'section').filter((tag) => attribute(tag, 'data-season') !== null);
     expect(sections.map((tag) => [attribute(tag, 'id'), attribute(tag, 'data-season')])).toEqual([
       ['primavera', 'spring'],
@@ -187,11 +202,11 @@ describe('index.html', () => {
       ['outono', 'autumn'],
       ['inverno', 'winter'],
     ]);
-    // A faixa do alto e o índice levam às quatro, e o script acha a estação de cada ligação.
+    // A faixa do alto leva às quatro, e o script acha a estação de cada ligação.
     const anchors = ['#primavera', '#verao', '#outono', '#inverno'];
     const hrefs = tags(html, 'a').map((tag) => attribute(tag, 'href'));
     for (const anchor of anchors) {
-      expect(hrefs.filter((href) => href === anchor)).toHaveLength(2);
+      expect(hrefs.filter((href) => href === anchor)).toHaveLength(1);
     }
     expect(
       tags(html, 'a')
@@ -217,20 +232,18 @@ describe('index.html', () => {
     it('toda linha da Crônica citada, em qualquer estação, é uma frase do conteúdo do jogo', () => {
       const quotes =
         html.match(/<blockquote class="chronicle-lines">[\s\S]*?<\/blockquote>/g) ?? [];
-      expect(quotes.length).toBeGreaterThanOrEqual(7);
       const lines = quotes.flatMap(paragraphs);
-      expect(lines.length).toBeGreaterThanOrEqual(16);
+      expect(lines.length).toBeGreaterThanOrEqual(7);
 
-      // Cada modelo vira uma expressão em que os marcadores aceitam qualquer valor.
-      const patterns = Object.values(chronicleTemplates).map(
-        (template) =>
-          new RegExp(
-            `^${template
-              .split(/\{[a-zA-Z]+\}/)
-              .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-              .join('.+')}$`,
-          ),
-      );
+      // As frases gerais e as que cada resposta, lembrança e história entre heróis escreve.
+      const patterns = [
+        ...Object.values(chronicleTemplates),
+        ...councilCards.flatMap((card) => card.options.map((option) => option.chronicle)),
+        ...stories.flatMap((story) => story.readings.map((reading) => reading.arrival)),
+        ...Object.values(bondMoments).flatMap((moment) =>
+          moment.options.map((option) => option.chronicle),
+        ),
+      ].map(asPattern);
       for (const line of lines) {
         expect(
           patterns.some((pattern) => pattern.test(line)),
@@ -239,23 +252,33 @@ describe('index.html', () => {
       }
     });
 
-    it('o que preenche as linhas da Crônica citadas também é do jogo', () => {
-      // A onda confiada a uma formação e a onda sabotada, com os nomes que o motor usa.
-      expect(Object.values(siegeTexts.waves)).toContain('As Feras');
-      expect(prose).toContain('confiou As Feras a');
-      expect(prose).toMatch(/a segunda onda da Horda foi enfraquecida/);
-      // A tropa chamada ao pátio e o chefe que tomba.
-      expect(prose).toContain(`8 ${units.swordsman.pluralLabel}`);
-      expect(prose).toContain(`o ${hordeUnits.warlord.label} tombou`);
-      // O edifício do Mestre, o depósito que enche e o destino das caravanas.
-      for (const building of [buildings.quarry, buildings.granary, buildings.housing]) {
-        expect(prose).toContain(building.label);
+    it('cada resposta da carta mostra o que o jogo escreve por ela, na hora e anos depois', () => {
+      const card = councilCards.find((item) => item.id === 'woundedStranger');
+      const story = stories.find((item) => item.id === 'oldWound');
+      const replies = [
+        { name: 'shelter', index: 0, mark: 'eddaSheltered' },
+        { name: 'tend', index: 1, mark: 'eddaTended' },
+      ];
+      for (const { name, index, mark } of replies) {
+        // As opções da página têm a ordem das do jogo (conferida no teste da carta).
+        const reply =
+          new RegExp(`data-reply="${name}">([\\s\\S]*?)</blockquote>\\s*</div>`).exec(html)?.[1] ??
+          '';
+        const lines = paragraphs(
+          (`${reply}</blockquote>`.match(/<blockquote[\s\S]*?<\/blockquote>/g) ?? []).join(' '),
+        );
+        const later = story?.readings.find((reading) => reading.mark === mark)?.arrival ?? '';
+        expect(lines, name).toHaveLength(2);
+        expect(lines[0]).toMatch(asPattern(card?.options[index]?.chronicle ?? ''));
+        expect(lines[1]).toMatch(asPattern(later));
       }
-      expect(prose).toContain(caravanTexts.destination);
+      expect([...html.matchAll(/data-option="(\w+)"/g)].map((match) => match[1])).toEqual(
+        replies.map((reply) => reply.name),
+      );
     });
 
     it('a carta do Conselho mostrada é a "Estrangeira ferida", palavra por palavra', () => {
-      const card = /<figure class="card">([\s\S]*?)<\/figure>/.exec(html)?.[1] ?? '';
+      const card = /<div class="card" data-card>([\s\S]*?)<\/article>/.exec(html)?.[1] ?? '';
       const def = councilCards.find((item) => item.id === 'woundedStranger');
       expect(def).toBeDefined();
       expect(text(/<p class="card-title">([^<]*)<\/p>/.exec(card)?.[1] ?? '').trim()).toBe(
@@ -290,20 +313,42 @@ describe('index.html', () => {
       expect(text(sheet)).toContain('a encruzilhada da Floresta Antiga');
     });
 
-    it('as Posturas, os destinos e os desfechos são os do jogo, com as frases dele', () => {
-      const postures = /<dl class="postures">([\s\S]*?)<\/dl>/.exec(html)?.[1] ?? '';
-      const shown = [...postures.matchAll(/<dt>([\s\S]*?)<\/dt>\s*<dd>([\s\S]*?)<\/dd>/g)].map(
-        (match) => [text(match[1] ?? '').trim(), text(match[2] ?? '').trim()],
-      );
-      expect(shown).toEqual(
-        Object.values(expeditionPostures).map((posture) => [posture.label, posture.text]),
-      );
-      expect(itemsOf(html, 'destinations')).toEqual(expeditionModels.map((model) => model.label));
+    it('os desfechos de uma prova são os do jogo', () => {
       expect(itemsOf(html, 'outcomes')).toEqual(
         (['full', 'success', 'setback', 'disaster'] as const).map(
           (outcome) => expeditionOutcomes[outcome].label,
         ),
       );
+    });
+
+    it('os ícones contados são os que o jogo tem', () => {
+      const count = /<span data-icon-count>(\d+)<\/span>/.exec(html)?.[1];
+      expect(Number(count)).toBe(Object.keys(GAME_ICONS).length);
+    });
+
+    it('as Promessas do Ano citadas são do jogo, cada uma com o título que ela dá', () => {
+      const shown = [
+        ...html.matchAll(
+          /<span class="promise-label">([^<]*)<\/span>\s*<span class="promise-title">([^<]*)<\/span>/g,
+        ),
+      ].map((match) => [match[1], match[2]]);
+      expect(shown).toEqual(promises.slice(0, 3).map(({ label, title }) => [label, title]));
+      expect(prose).toContain(promiseTexts.name);
+    });
+
+    it('as três falas do rival são as do jogo, para o Cerco que terminou daquele jeito', () => {
+      const shown = [...html.matchAll(/<dt>([^<]*)<\/dt>\s*<dd>("[^<]*")<\/dd>/g)].map((match) => [
+        match[1],
+        text(match[2] ?? '').trim(),
+      ]);
+      expect(shown.map(([when]) => when)).toEqual([
+        'Se o seu feudo caiu',
+        'Se você venceu',
+        'Se a muralha nem abriu',
+      ]);
+      expect(warlords.speech.fall).toContain(shown[0]?.[1]);
+      expect(warlords.speech.victory).toContain(shown[1]?.[1]);
+      expect(warlords.speech.glorious).toContain(shown[2]?.[1]);
     });
 
     it('as fichas dos heróis dizem a classe e o traço do jogo, com a frase do traço', () => {
@@ -333,15 +378,6 @@ describe('index.html', () => {
       expect(shown).toEqual(expected);
     });
 
-    it('os Mestres são os quatro do jogo, com o ofício de origem de cada um', () => {
-      expect(itemsOf(html, 'masters')).toEqual(
-        Object.values(masters).map(
-          (master) =>
-            `${master.gender === 'f' ? masterTexts.titleFeminine : masterTexts.titleMasculine} ${master.name}, ${master.originText}`,
-        ),
-      );
-    });
-
     it('as tropas são as cinco do Quartel, e quem vence quem é o que o jogo diz', () => {
       expect(itemsOf(html, 'units')).toEqual(
         Object.values(units).map((unit) => {
@@ -352,28 +388,6 @@ describe('index.html', () => {
           return `${unit.label} ${rule}`;
         }),
       );
-    });
-
-    it('a formação desenhada é uma formação que o jogo aceita', () => {
-      const wings = html.match(/<li>\s*<p class="wing-name">[\s\S]*?<\/li>/g) ?? [];
-      expect(wings).toHaveLength(3);
-      const value = (wing: string, line: string) =>
-        text(
-          new RegExp(`<span class="post-line">${line}</span>([^<]*)</p>`).exec(wing)?.[1] ?? '',
-        ).trim();
-      const byPlural = new Map(Object.values(units).map((unit) => [unit.pluralLabel, unit]));
-      const commanders: string[] = [];
-      for (const wing of wings) {
-        // Cada posto leva uma tropa do Quartel, na linha em que ela combate.
-        expect(byPlural.get(value(wing, 'Frente'))?.line).toBe('front');
-        expect(byPlural.get(value(wing, 'Retaguarda'))?.line).toBe('back');
-        commanders.push(value(wing, 'Comanda'));
-      }
-      // Um herói não comanda duas alas, e quem comanda é herói do jogo.
-      const named = commanders.filter((name) => name !== 'ninguém');
-      expect(new Set(named).size).toBe(named.length);
-      const heroes = Object.values(namedHeroes).map((hero) => hero.name);
-      for (const name of named) expect(heroes).toContain(name);
     });
 
     it('os presságios citados são presságios vagos do jogo, palavra por palavra', () => {
@@ -400,15 +414,49 @@ describe('index.html', () => {
       expect(itemsOf(html, 'feats')).toEqual(known.map((feat) => feat.label));
     });
 
-    it('a captura do Cerco é uma captura real da aba Exército, e diz o que mostra', () => {
-      const shot = /<figure class="shot shot-siege">([\s\S]*?)<\/figure>/.exec(html)?.[1] ?? '';
-      const image = tags(shot, 'img')[0] ?? '';
-      expect(attribute(image, 'src')).toBe('/src/assets/jogo-cerco.webp');
-      expect(attribute(image, 'alt')).toMatch(/^Captura real do jogo, na aba Exército:/);
-      expect(shot).toContain('/src/assets/jogo-cerco-estreito.webp');
+    it('os sete momentos do Cerco trazem a legenda que o jogo escreve embaixo da cena', () => {
+      const moments = [
+        ...html.matchAll(
+          /data-moment="(\w+)">([\s\S]*?)<figcaption class="moment-line">([\s\S]*?)<\/figcaption>/g,
+        ),
+      ];
+      expect(moments.map((match) => match[1])).toEqual([
+        'before',
+        'sighted',
+        'beasts',
+        'longNight',
+        'victory',
+        'slain',
+        'fall',
+      ]);
+      const caption = siegeScene.slice(siegeScene.indexOf('export function siegeCaption'));
+      for (const [, moment = '', picture = '', line = ''] of moments) {
+        // O trecho da função que escreve a legenda daquele momento, com os modelos dela.
+        const block =
+          new RegExp(`case '${moment}':([\\s\\S]*?)(?=\\n    case '|\\n  \\}\\n\\})`).exec(
+            caption,
+          )?.[1] ?? '';
+        const templates = [...block.matchAll(/`([^`]+)`/g)].map((match) => match[1] ?? '');
+        expect(templates.length, moment).toBeGreaterThan(0);
+        const said = text(line).trim();
+        expect(
+          templates.some((template) => asPattern(template).test(said)),
+          `"${said}" não é a legenda de ${moment}`,
+        ).toBe(true);
+        const image = tags(picture, 'img')[0] ?? '';
+        expect(attribute(image, 'src')).toBe(`/src/assets/jogo-cerco-${moment}.webp`);
+        expect(attribute(image, 'alt')).toMatch(/^Captura real do jogo, na aba Exército\./);
+        expect(picture).toContain(`/src/assets/jogo-cerco-${moment}-estreito.webp`);
+      }
+      // O estado da muralha, que entra no meio de duas legendas, também é frase do jogo.
+      expect(siegeScene).toContain('`A muralha está rachada ${list(cracks)}.`');
+      expect(prose.match(/A muralha está rachada na ala esquerda/g)).toHaveLength(2);
+      // Todo botão do Cerco leva a um momento que existe.
+      const names = moments.map((match) => match[1]);
+      for (const match of html.matchAll(/data-go="(\w+)"/g)) expect(names).toContain(match[1]);
     });
 
-    it('as capturas da carta, da equipe, do mapa e dos panoramas mostram o que o texto diz', () => {
+    it('as capturas mostram o que o texto diz: a carta, a lembrança, os heróis, o mapa, o rival', () => {
       const alt = (name: string) =>
         attribute(
           tags(html, 'img').find(
@@ -419,15 +467,27 @@ describe('index.html', () => {
       const card = councilCards.find((item) => item.id === 'springNews');
       expect(card?.options).toHaveLength(3);
       expect(alt('jogo-carta')).toContain(`a carta “${card?.title}”`);
+      // A lembrança mostrada é a de quem acolheu a estrangeira da carta que se responde antes dela.
+      const story = stories.find((entry) => entry.id === 'oldWound');
+      expect(alt('jogo-lembranca')).toContain(`a lembrança “${story?.title}”`);
+      expect(html.indexOf('jogo-lembranca.webp')).toBeGreaterThan(html.indexOf('data-card'));
+      // E a promessa de nunca cobrar vale para todas: há sempre uma resposta sem custo.
+      for (const { readings } of stories) {
+        for (const { options } of readings) {
+          expect(options.some((option) => option.cost === undefined)).toBe(true);
+        }
+      }
+      expect(alt('jogo-laco')).toContain(`a história “${bondMoments.sour.title}”`);
       // Uma pessoa de cada classe, com o nome da classe no gênero dela.
-      for (const heroClass of [
+      const classes = [...html.matchAll(/<p class="sheet-class">([^<·]*)/g)].map((match) =>
+        match[1]?.trim(),
+      );
+      expect(classes).toEqual([
         heroClasses.warrior.labelFeminine,
         heroClasses.archer.label,
         heroClasses.mage.labelFeminine,
         heroClasses.cleric.label,
-      ]) {
-        expect(alt('jogo-equipe')).toContain(heroClass);
-      }
+      ]);
       expect(Object.keys(heroClasses)).toHaveLength(4);
       expect(postNames.suggestions.flat()).toContain('Vigia do Corvo');
       expect(alt('jogo-mapa')).toContain('Vigia do Corvo');
@@ -439,59 +499,24 @@ describe('index.html', () => {
       ] as const) {
         expect(alt(`jogo-panorama-${season}`)).toContain(label);
       }
-    });
-
-    it('a lembrança, a história dos dois heróis, o rival e os quadros são os do jogo', () => {
-      const image = (name: string) =>
-        tags(html, 'img').find((tag) => attribute(tag, 'src') === `/src/assets/${name}.webp`) ?? '';
-      const alt = (name: string) => attribute(image(name), 'alt') ?? '';
-      // A lembrança mostrada é a de quem acolheu a estrangeira da carta citada logo antes dela.
-      const story = stories.find((entry) => entry.id === 'oldWound');
-      expect(story?.readings.map((reading) => reading.mark)).toContain('eddaSheltered');
-      expect(alt('jogo-lembranca')).toContain(`a lembrança “${story?.title}”`);
-      expect(html.indexOf('jogo-lembranca.webp')).toBeGreaterThan(html.indexOf('class="card"'));
-      // E a promessa de nunca cobrar vale para todas: há sempre uma resposta sem custo.
-      for (const { readings } of stories) {
-        for (const { options } of readings) {
-          expect(options.some((option) => option.cost === undefined)).toBe(true);
-        }
-      }
-      expect(alt('jogo-laco')).toContain(`a história “${bondMoments.sour.title}”`);
-      const rival = /estandarte de ([^,]+),/.exec(alt('jogo-rival'))?.[1] ?? '';
+      const rival = /estandarte vermelho de ([^,]+),/.exec(alt('jogo-estandarte'))?.[1] ?? '';
       const [name = '', ...epithet] = rival.split(' ');
       expect(warlords.names).toContain(name);
       expect(warlords.epithets).toContain(epithet.join(' '));
-      // A fala citada no Inverno é do mesmo rival, e é a de quem venceu o último Cerco.
-      expect(prose).toContain(`as palavras de ${rival}: ${warlords.speech.fall[0]}`);
-      expect(prose).toContain(promiseTexts.name);
+      expect(prose).toContain(`${rival} manda lembranças.`);
       expect(alt('jogo-quadros')).toContain('quatro quadros');
-      for (const shot of ['jogo-lembranca', 'jogo-laco', 'jogo-rival', 'jogo-quadros']) {
-        expect(html).toContain(`/src/assets/${shot}-estreito.webp`);
-      }
     });
 
     it('a Crônica citada não traz viradas de dia (ADR 0007)', () => {
-      expect(prose).not.toMatch(/Amanhece/);
+      // Só nas citações da Crônica: a legenda do Cerco diz "Amanheceu." porque a cena é essa.
+      for (const quote of html.match(/<blockquote[\s\S]*?<\/blockquote>/g) ?? []) {
+        expect(text(quote)).not.toMatch(/Amanhece/);
+      }
     });
 
     it('os edifícios citados existem no jogo, com o mesmo nome', () => {
       const labels = Object.values(buildings).map((building) => building.label);
-      for (const name of [
-        'Fazenda',
-        'Serraria',
-        'Pedreira',
-        'Mina de Ouro',
-        'Habitações',
-        'Celeiro',
-        'Armazém',
-        'Taverna',
-        'Guilda dos Aventureiros',
-        'Mercado',
-        'Torre de Vigia',
-        'Ferreiro',
-        'Quartel',
-        'Paliçada',
-      ]) {
+      for (const name of ['Taverna', 'Mercado', 'Torre de Vigia', 'Ferreiro', 'Quartel']) {
         expect(labels).toContain(name);
         expect(prose).toContain(name);
       }
@@ -510,12 +535,10 @@ describe('index.html', () => {
       expect(prose).not.toMatch(/github/i);
     });
 
-    it('as pinturas são apresentadas como arte conceitual, sem horizonte vencido', () => {
-      // Cada janela em arco leva a legenda dela, e o cólofon repete para a página inteira.
-      const arches = html.match(/<figure class="arch">[\s\S]*?<\/figure>/g) ?? [];
-      expect(arches).toHaveLength(4);
-      for (const arch of arches) expect(text(arch)).toContain('Arte conceitual, gerada por IA.');
-      expect(prose).toMatch(/As pinturas desta página são arte conceitual gerada por IA/);
+    it('não usa pintura conceitual, dá os créditos e não promete o que não existe', () => {
+      // A página mostra só o jogo. Uma pintura que volte precisa dizer "Arte conceitual, gerada por IA".
+      expect(html).not.toMatch(/pedra-alta-estacoes/);
+      expect(prose).toMatch(/As imagens desta página são capturas e desenhos do jogo/);
       // As capturas reproduzem os ícones do app, que pedem crédito (CC BY 4.0).
       expect(prose).toMatch(/Codicons \(licença CC BY 4\.0\)/);
       // A guerra e o Cerco saíram do horizonte com a v0.4; relíquias, Legado, mapa desenhado,
