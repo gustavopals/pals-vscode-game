@@ -181,6 +181,19 @@ export function Welcome(props: {
         Um feudo que você governa nas pausas do café. As estações passam, as obras terminam e o
         mundo continua andando com a aba fechada.
       </p>
+      {account === null ? (
+        <p>
+          Já tem um feudo?{' '}
+          <button
+            type="button"
+            class="link"
+            disabled={busy}
+            onClick={() => actions.run('lords.signIn')}
+          >
+            Entrar
+          </button>
+        </p>
+      ) : null}
       <form onSubmit={submit}>
         {props.initialLink == null ? null : (
           <div class="welcome-link" role="status" data-testid="welcome-link">

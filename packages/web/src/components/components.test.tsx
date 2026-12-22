@@ -163,6 +163,8 @@ describe('boas-vindas', () => {
     expect(page).not.toMatch(/Dificuldade|Ritmo|e-mail/i);
     // Nome e senha só aparecem para quem quer voltar: nada a preencher para começar.
     expect(page).toContain('Entrar com nome e senha');
+    // Quem volta acha a entrada antes do formulário, sem rolar a página.
+    expect(page.indexOf('Já tem um feudo?')).toBeLessThan(page.indexOf('<form'));
     expect(page).not.toContain('type="password"');
     expect(page).not.toContain('type="radio"');
   });
