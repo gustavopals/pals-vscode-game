@@ -101,12 +101,29 @@ export function beforeRenown<T extends { rules: object; offering: unknown }>(sta
   return rest;
 }
 
+/** Retira os campos da v50 (o mistério do sino) ao montar uma entrada histórica. */
+export function beforeBell(state: GameState) {
+  const { rules, bell, ...rest } = state;
+  const { bell: rule, ...oldRules } = rules;
+  void [bell, rule];
+  return { ...rest, rules: oldRules };
+}
+
+/** O mistério do sino de quem não tem envelope: é o que a migração sem segredo escreve. */
+export const NO_BELL: GameState['bell'] = {
+  envelope: null,
+  sheets: [],
+  order: null,
+  endedYear: null,
+  scenes: 0,
+};
+
 /**
- * Retira os campos da v49 (laços entre heróis e nomes nas marcas) ao montar uma entrada
- * histórica. Mantém o que vem da v48.
+ * Retira os campos da v49 (laços entre heróis e nomes nas marcas) e, antes deles, os da v50 ao
+ * montar uma entrada histórica. Mantém o que vem da v48.
  */
 export function beforeBonds(state: GameState) {
-  const { rules, guild, council, ...rest } = state;
+  const { rules, guild, council, ...rest } = beforeBell(state);
   const { bonds: rule, ...oldRules } = rules;
   const { bonds, ...oldGuild } = guild;
   void [rule, bonds];

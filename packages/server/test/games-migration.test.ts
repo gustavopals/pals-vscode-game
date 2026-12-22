@@ -344,6 +344,7 @@ function beforeSecondJoin<T>(state: T): T {
     siege?: unknown;
     vows?: unknown;
     rules?: unknown;
+    bell?: unknown;
     offering?: unknown;
     promise?: unknown;
     stats?: Record<string, unknown>;
@@ -376,6 +377,7 @@ function beforeSecondJoin<T>(state: T): T {
   delete copy.council?.marks;
   delete copy.council?.stories;
   delete copy.horde?.warlord;
+  delete copy.bell;
   delete copy.guild?.bonds;
   delete copy.stats?.renownRecord;
   delete copy.map?.expeditionUnlocks;
@@ -2584,7 +2586,7 @@ describe('estado que este servidor não sabe ler', () => {
     const before = await rowOf(server, game.id);
 
     const write = server.ctx.db.transaction(async (tx) => {
-      const locked = await lockGame(tx, game.accountId, game.id);
+      const locked = await lockGame(tx, game.accountId, game.id, new Uint8Array(32));
       const broken = JSON.parse(JSON.stringify(locked.state)) as typeof locked.state;
       broken.settlement.resources.wood = Number.NaN;
       await persistState(tx, locked, broken, [], server.clock.now());

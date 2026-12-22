@@ -62,6 +62,14 @@ import {
   promiseRules,
   promiseTexts,
   warlords,
+  bellDecision,
+  bellEndings,
+  bellLastScene,
+  bellMistakes,
+  bellOpinions,
+  bellRules,
+  bellSheets,
+  bellTexts,
   bondMoments,
   bondRules,
   bondTexts,
@@ -2557,7 +2565,9 @@ describe('contratos da API', () => {
         .filter((name) => name !== '' && !name.startsWith('type '));
       expect(
         imported.filter(
-          (name) => !/^[A-Z_]+_IDS$/.test(name) && name !== 'EVENT_TYPES' && name !== 'BOND_KINDS',
+          (name) =>
+            !/^[A-Z_]+_IDS$/.test(name) &&
+            !['EVENT_TYPES', 'BOND_KINDS', 'BELL_TRUTHS'].includes(name),
         ),
         file,
       ).toEqual([]);
@@ -2951,6 +2961,14 @@ describe('contentHash', () => {
         promiseRules,
         promiseTexts,
         warlords,
+        bellDecision,
+        bellEndings,
+        bellLastScene,
+        bellMistakes,
+        bellOpinions,
+        bellRules,
+        bellSheets,
+        bellTexts,
         bondMoments,
         bondRules,
         bondTexts,
@@ -2968,6 +2986,14 @@ describe('contentHash', () => {
     expect(Object.keys(parsed)).toEqual([
       'artThemes',
       'balance',
+      'bellDecision',
+      'bellEndings',
+      'bellLastScene',
+      'bellMistakes',
+      'bellOpinions',
+      'bellRules',
+      'bellSheets',
+      'bellTexts',
       'bondMoments',
       'bondRules',
       'bondTexts',

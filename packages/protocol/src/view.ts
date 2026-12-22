@@ -1,5 +1,6 @@
 import {
   ART_THEME_IDS,
+  BELL_TRUTHS,
   BOND_KINDS,
   BLESSING_IDS,
   VOW_IDS,
@@ -61,6 +62,8 @@ export const REJECTION_CODES = [
   'ALREADY_PROMISED',
   'INVALID_PROMISE',
   'BOND_NOT_OPEN',
+  'BELL_NOT_OPEN',
+  'BELL_NOT_READY',
   'OUTPOST_LIMIT',
   'OUTPOST_NOT_DAMAGED',
   'VOWS_CLOSED',
@@ -1654,6 +1657,64 @@ export const ViewStateSchema = z.strictObject({
       slain: z.boolean(),
       crest: CrestSchema,
       text: z.string(),
+    })
+    .optional(),
+  /** O caderno do sino; ausente enquanto o mistério não abre. */
+  bell: z
+    .strictObject({
+      title: z.string(),
+      sheets: z.array(
+        z.strictObject({
+          number: z.int().positive(),
+          title: z.string(),
+          from: z.string(),
+          theme: z.enum(ART_THEME_IDS),
+          text: z.string(),
+          year: z.int().positive(),
+          margin: z.string().nullable(),
+          notes: z.array(z.strictObject({ id: z.string(), label: z.string() })).optional(),
+        }),
+      ),
+      opinions: z.array(
+        z.strictObject({
+          id: z.enum(BELL_TRUTHS),
+          who: z.string(),
+          claim: z.string(),
+          guessed: z.boolean(),
+        }),
+      ),
+      blank: z.string().nullable(),
+      decision: z
+        .strictObject({
+          title: z.string(),
+          text: z.string(),
+          options: z.array(
+            z.strictObject({ id: z.enum(BELL_TRUTHS), label: z.string(), hint: z.string() }),
+          ),
+          wait: z.strictObject({ label: z.string(), hint: z.string() }),
+        })
+        .optional(),
+      order: z
+        .strictObject({
+          choice: z.enum(BELL_TRUTHS),
+          label: z.string(),
+          text: z.string().nullable(),
+        })
+        .optional(),
+      ending: z
+        .strictObject({
+          title: z.string(),
+          text: z.string(),
+          year: z.int().positive(),
+          honor: z.string(),
+          place: z.string(),
+          keeper: z.string(),
+          marks: z.array(z.string()),
+          note: z.string().nullable(),
+          scenes: z.array(z.strictObject({ title: z.string(), text: z.string() })),
+        })
+        .optional(),
+      reminder: z.string().nullable(),
     })
     .optional(),
   /** A Promessa do Ano. */

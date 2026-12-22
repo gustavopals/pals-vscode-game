@@ -1,4 +1,5 @@
 import {
+  BELL_TRUTHS,
   BLESSING_IDS,
   BUILDING_IDS,
   LINE_IDS,
@@ -406,6 +407,16 @@ export const AnswerBondCommandSchema = command(
   z.strictObject({ bondId: shortText, optionId: shortText }),
 );
 
+export const NoteBellSheetCommandSchema = command(
+  'noteBellSheet',
+  z.strictObject({ sheet: z.number().int(), noteId: shortText }),
+);
+
+export const OrderBellCommandSchema = command(
+  'orderBell',
+  z.strictObject({ choice: z.enum(BELL_TRUTHS) }),
+);
+
 export const MakePromiseCommandSchema = command(
   'makePromise',
   z.strictObject({ year: z.number().int(), promiseId: shortText }),
@@ -414,6 +425,8 @@ export const MakePromiseCommandSchema = command(
 export const CommandSchema = z.discriminatedUnion('type', [
   AnswerStoryCommandSchema,
   AnswerBondCommandSchema,
+  NoteBellSheetCommandSchema,
+  OrderBellCommandSchema,
   MakePromiseCommandSchema,
   NameOutpostCommandSchema,
   MakeOfferingCommandSchema,

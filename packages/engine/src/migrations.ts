@@ -47,14 +47,15 @@ import { v44ToV45 } from './migrations/v45';
 import { v45ToV46 } from './migrations/v46';
 import { v46ToV47 } from './migrations/v47';
 import { v47ToV48 } from './migrations/v48';
-import { stateV49, v48ToV49 } from './migrations/v49';
+import { v48ToV49 } from './migrations/v49';
+import { stateV50, v49ToV50 } from './migrations/v50';
 import type { GameState } from './types';
 import { assertTimeScale } from './units';
 
 export type { MigrationContext } from './migrations/step';
 
 /** A versão do `GameState` que este motor escreve e sabe simular. */
-export const CURRENT_SCHEMA_VERSION = 49 satisfies GameState['schemaVersion'];
+export const CURRENT_SCHEMA_VERSION = 50 satisfies GameState['schemaVersion'];
 
 /**
  * Um passo por versão, em ordem: o de índice `n` parte da versão `n + 1`.
@@ -109,10 +110,11 @@ export const migrationSteps: readonly MigrationStep[] = [
   v46ToV47,
   v47ToV48,
   v48ToV49,
+  v49ToV50,
 ];
 
 /** A forma exata do estado na versão atual: é a entrada do próximo passo que alguém escrever. */
-export const currentShape: Shape = stateV49;
+export const currentShape: Shape = stateV50;
 
 /**
  * Uma cadeia de migração: os passos, em ordem, e a forma da versão a que o último leva (a de

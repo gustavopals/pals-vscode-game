@@ -28,6 +28,7 @@ O GDD define o contrato vigente; o roadmap divide sua implementação em tarefas
 | [0022](0022-regras-da-v0.5.md) | Regras da v0.5 ("Mundo e Legado": regime rápido, Capela e relíquias, Ano 2, Trolls, Votos, Sementes e Legado, Mapa hexagonal, Postos Avançados e Temporadas; decisões D-1 a D-31) | Aceito pelo autor em 2026-11-17 (D-1 aprovada; D-2 a D-31 com a recomendação da tabela; D-31 sem itens da §8 até escolha explícita) |
 | [0023](0023-regras-da-v0.6.md) | Escopo e regras da v0.6 ("Histórias que voltam": Renome, Rosto do feudo, Memória e Laços; Academia na v0.7; arte da maquete e movimento leve; teto de 12 expedições pontuadas por ano) | Aceito pelo autor em 2026-12-21 (E-1 a E-6 respondidas; E-7 a E-19 com a recomendação da tabela) |
 | [0024](0024-entrada-com-senha-e-sessao-que-se-renova.md) | Nome e senha opcionais, sessão de um ano que se renova e renovação perdida que não derruba a conta (substitui em parte a 0005) | Pedida pelo autor em 2026-12-22 |
+| [0025](0025-envelope-do-sino.md) | O segredo do Sino Submerso fica num envelope do servidor, fora da semente | Aceito pelo autor em 2026-12-22; implementado na V7A-T1 |
 
 Os ADRs 0003–0005 atendem aos pontos 1, 2 e 3 da revisão documental solicitados pelo usuário. Estão refletidos no GDD desde a versão 0.4 e no roadmap desde a 1.1 ([GAME_DESIGN.md](../../GAME_DESIGN.md), [MVP-ROADMAP.md](../../MVP-ROADMAP.md)). Não renumerar decisões existentes ao preencher os números reservados.
 

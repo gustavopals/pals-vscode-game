@@ -21,6 +21,7 @@ import {
   toGameSummary,
 } from './repository';
 import { resolveVigilTimezone } from './vigil';
+import { bellEnvelope } from './bellEnvelope';
 
 export async function listGames(ctx: AppContext, accountId: string): Promise<GameSummary[]> {
   const rows = await ctx.db
@@ -103,7 +104,9 @@ export async function createGame(
     const seed = input.seed ?? randomBytes(12).toString('hex');
     const difficulty = input.difficulty ?? defaultDifficulty();
     const timeScale = input.timeScale ?? ctx.config.gameTimeScale;
+    const id = randomUUID();
     const state = createInitialState(seed, {
+      bellEnvelope: bellEnvelope(ctx.config.recoveryCodeSecret, id),
       settlementName: input.settlementName,
       timezone: input.timezone,
       vigilHourLocal: input.vigilHourLocal,
@@ -119,7 +122,7 @@ export async function createGame(
     const [row] = await tx
       .insert(games)
       .values({
-        id: randomUUID(),
+        id,
         accountId,
         seasonId: null,
         status: 'active',
@@ -198,7 +201,7 @@ export async function withGameReading<T>(
   use: (reading: GameReading, tx: Tx) => Promise<T> | T,
 ): Promise<T> {
   return ctx.db.transaction(async (tx) => {
-    const game = await lockGame(tx, accountId, gameId);
+    const game = await lockGame(tx, accountId, gameId, ctx.config.recoveryCodeSecret);
     return use(await readLockedGame(ctx, tx, game), tx);
   });
 }

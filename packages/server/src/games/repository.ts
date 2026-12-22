@@ -24,6 +24,7 @@ import {
   seasons,
 } from '../db/schema';
 import { resolveVigilTimezone } from './vigil';
+import { bellEnvelope } from './bellEnvelope';
 
 /** Uma partida travada, com o estado já na versão que o motor desta imagem simula. */
 export type LoadedGame = Omit<GameRow, 'state'> & {
@@ -44,16 +45,21 @@ export type LoadedGame = Omit<GameRow, 'state'> & {
  * por cima. É o que protege o banco quando alguém volta a imagem da API para antes de uma
  * migração (deploy/README.md, "Reverter depois de uma migração de estado").
  *
+ * `secret` é a chave de onde sai o envelope do mistério do sino, usado só quando a linha ainda não
+ * passou pelo estado 50. É obrigatório de propósito: esquecê-lo gravaria uma partida sem mistério.
+ *
  * O ritmo existe em dois lugares, e os dois têm de ser o mesmo número: o servidor converte o
  * relógio de parede pela coluna `time_scale`, e o motor converte prazos de tempo real pelo
  * `settings.timeScale` do estado. Se divergirem, a partida é recusada do mesmo jeito.
  */
-export function loadGame(row: GameRow): LoadedGame {
+export function loadGame(row: GameRow, secret: Uint8Array): LoadedGame {
   const timeScale = Number(row.timeScale);
   const state = migrateState(row.state, {
     timeScale,
     realOriginMs: row.createdAt.getTime(),
     ...resolveVigilTimezone(row.timezone, row.createdAt),
+    // Só a partida pessoal: a Temporada é arquivada antes do final e fica sem mistério.
+    ...(row.seasonId === null ? { bellEnvelope: bellEnvelope(secret, row.id) } : {}),
   });
   if (state.settings.timeScale !== timeScale) {
     throw new StateMigrationError(
@@ -88,7 +94,12 @@ function assertStorable(state: GameState, game: LoadedGame): void {
  * job tem a própria trava, com `SKIP LOCKED`), então nunca dois deles avançam nem migram a
  * mesma partida ao mesmo tempo.
  */
-export async function lockGame(tx: Tx, accountId: string, gameId: string): Promise<LoadedGame> {
+export async function lockGame(
+  tx: Tx,
+  accountId: string,
+  gameId: string,
+  secret: Uint8Array,
+): Promise<LoadedGame> {
   const [row] = await tx
     .select()
     .from(games)
@@ -97,7 +108,7 @@ export async function lockGame(tx: Tx, accountId: string, gameId: string): Promi
   if (row === undefined) {
     throw notFound('Partida');
   }
-  return loadGame(row);
+  return loadGame(row, secret);
 }
 
 /** Tempo de jogo, em ms inteiros, no instante `now` do relógio do servidor. */

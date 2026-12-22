@@ -62,6 +62,7 @@ it('9. o pacote de produção não leva números, memória, ondas ou textos esco
     'DIFFICULTY_IDS',
     'ENEMY_IDS',
     'EVENT_TYPES',
+    'BELL_TRUTHS',
     'BOND_KINDS',
     'ITEM_SLOT_IDS',
     'MARKET_RESOURCE_IDS',
@@ -181,7 +182,7 @@ it('o carregador do servidor migra o retrato de inverno sem eventos retroativos 
     updatedAt: createdAt,
   };
   const before = JSON.stringify(row);
-  const loaded = loadGame(row);
+  const loaded = loadGame(row, new Uint8Array(32));
   expect(JSON.stringify(row)).toBe(before);
   expect(loaded.migratedFrom).toBe(33);
   expect(loaded.state.rng).toEqual(old.rng);

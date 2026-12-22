@@ -61,7 +61,7 @@ export async function executeCommand(
   const hash = requestHash(command);
 
   return ctx.db.transaction(async (tx): Promise<CommandOutcome> => {
-    const game = await lockGame(tx, accountId, gameId);
+    const game = await lockGame(tx, accountId, gameId, ctx.config.recoveryCodeSecret);
 
     const [receipt] = await tx
       .select()

@@ -5,7 +5,7 @@ import { CURRENT_SCHEMA_VERSION, currentShape, migrateState } from './migrations
 import { stateV42 } from './migrations/v42';
 import { stateV41 } from './migrations/v41';
 import { cloneState, createInitialState } from './state';
-import { DAY, settings } from './test-helpers';
+import { DAY, NO_BELL, settings } from './test-helpers';
 
 const fixtures = import.meta.glob<string>('./__fixtures__/state-v41-*.json', {
   query: '?raw',
@@ -45,7 +45,9 @@ describe('versão 41 → 42: prazos das expedições liberadas por carta', () =>
           renown: before.clock.year + 1,
           memory: before.clock.year + 1,
           bonds: before.clock.year + 1,
+          bell: before.clock.year + 1,
         },
+        bell: NO_BELL,
         guild: { ...before.guild, bonds: [] },
         offering: null,
         promise: null,
@@ -124,6 +126,7 @@ describe('versão 41 → 42: prazos das expedições liberadas por carta', () =>
     delete old.council.marks;
     delete old.council.stories;
     delete old.horde.warlord;
+    delete old.bell;
     delete old.guild.bonds;
     delete old.settlement.buildings.chapel;
     expect(stateV41(old, '')).toBeNull();
