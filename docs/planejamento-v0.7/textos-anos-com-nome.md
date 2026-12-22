@@ -209,7 +209,7 @@ A Crônica anuncia: No 9º dia do Outono, Duarte pendurou na praça de Pedra Alt
   - A opção diz: A balança do rei também pesa a favor de quem recebe.
   - A Crônica conta: No 9º dia do Outono, o senhor de Pedra Alta pediu a Duarte que pesasse os sacos do imposto. Sobraram dois, e o cobrador pediu para ficar com a balança, por via das dúvidas.
 
-**Se a resposta do outono foi "Mandar recado atrás da feira".** O recado que o feudo mandou atrás da feira levou anos para ter resposta. Veio hoje, escrito numa fita azul de onze passos, porque a mãe de Duarte não sabia ser breve. No fim da fita há um nó, e no nó, uma chave.
+**Se a resposta do outono foi "Mandar recado atrás da feira".** O recado que o feudo mandou atrás da feira levou anos para ter resposta. Veio hoje, escrito numa fita azul de onze passos, porque a mãe de Duarte, o menino que ficou esperando, não sabia ser breve. No fim da fita há um nó, e no nó, uma chave.
 
 A Crônica anuncia: No 9º dia do Outono, chegou a Pedra Alta uma fita azul de onze passos, com uma carta escrita de ponta a ponta.
 
@@ -589,7 +589,7 @@ Sai "Comprar só as ervas" e entra:
 
 - **Pô-lo ao lado do estábulo.** Custa 25 de ouro; corta pela metade o tempo do ferimento.
   - A opção diz: Atende quem o santo deixou para depois, a começar pelo da casa.
-  - A Crônica conta: No 9º dia do Outono, o senhor de Pedra Alta pôs o curandeiro ao lado do estábulo. Edda foi atendido primeiro, melhorou, e ninguém soube a qual dos dois agradecer.
+  - A Crônica conta: No 9º dia do Outono, o senhor de Pedra Alta pôs o curandeiro ao lado do estábulo. Edda passou à frente de todos, melhorou, e ninguém soube a qual dos dois agradecer.
 
 **Refugiados nos portões.** Uma dúzia de famílias chegou pela estrada do sul, com carroças vazias e crianças no colo. Dizem que a enchente levou a aldeia delas. Pedem um canto para atravessar a estação, e a despensa do feudo terá de dar para todos.
 
@@ -717,7 +717,7 @@ A Crônica anuncia: No 9º dia do Outono, um duque descalço bateu ao portão de
   - A Crônica conta: No 9º dia do Outono, o senhor de Pedra Alta vendeu ao duque um par de botas de lavrador. Ele chorou ao calçá-las e saiu do feudo pela porta de trás.
 - **Dar-lhe bacia, banco e jantar.** Custa 40 de comida; +20 de moral por 4 dias de jogo.
   - A opção diz: Não é todo dia que um duque fica do nosso tamanho.
-  - A Crônica conta: No 9º dia do Outono, o senhor de Pedra Alta deu bacia e jantar ao duque descalço. Ele ajudou a lavar a louça, partiu três tigelas e foi muito aplaudido.
+  - A Crônica conta: No 9º dia do Outono, o senhor de Pedra Alta deu bacia e jantar ao duque descalço. Ele ajudou a lavar a louça, quebrou três tigelas e foi muito aplaudido.
 
 **Se a resposta do outono foi "Dar-lhe as ferraduras do burro".** O cavalo do rei gastou as ferraduras do burro até o fio e não quis outras. Mandaram-no de volta, com os mesmos dois criados, agora mais velhos. O burro do moleiro ouviu os cascos na estrada, ergueu a cabeça e foi para o portão sozinho.
 

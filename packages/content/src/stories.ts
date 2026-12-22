@@ -2127,7 +2127,7 @@ export const stories: readonly Story[] = [
       },
       {
         mark: 'fairMessage',
-        text: 'O recado que o feudo mandou atrás da feira levou anos para ter resposta. Veio hoje, escrito numa fita azul de onze passos, porque a mãe de Duarte não sabia ser breve. No fim da fita há um nó, e no nó, uma chave.',
+        text: 'O recado que o feudo mandou atrás da feira levou anos para ter resposta. Veio hoje, escrito numa fita azul de onze passos, porque a mãe de Duarte, o menino que ficou esperando, não sabia ser breve. No fim da fita há um nó, e no nó, uma chave.',
         arrival:
           'No {dia}º dia {daEstacao}, chegou a {feudo} uma fita azul de onze passos, com uma carta escrita de ponta a ponta.',
         options: [
@@ -2414,7 +2414,7 @@ export const stories: readonly Story[] = [
             effects: [{ type: 'morale', amount: 20, durationDays: 4 }],
             hint: 'Não é todo dia que um duque fica do nosso tamanho.',
             chronicle:
-              'No {dia}º dia {daEstacao}, o senhor de {feudo} deu bacia e jantar ao duque descalço. Ele ajudou a lavar a louça, partiu três tigelas e foi muito aplaudido.',
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} deu bacia e jantar ao duque descalço. Ele ajudou a lavar a louça, quebrou três tigelas e foi muito aplaudido.',
           },
         ],
       },

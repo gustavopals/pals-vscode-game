@@ -138,7 +138,7 @@ export const yearOfThePilgrims: NamedYear = {
         effects: [{ type: 'healHero', mode: 'half' }],
         hint: 'Atende quem o santo deixou para depois, a começar pelo da casa.',
         chronicle:
-          'No {dia}º dia {daEstacao}, o senhor de {feudo} pôs o curandeiro ao lado do estábulo. {heroi} foi atendido primeiro, melhorou, e ninguém soube a qual dos dois agradecer.',
+          'No {dia}º dia {daEstacao}, o senhor de {feudo} pôs o curandeiro ao lado do estábulo. {heroi} passou à frente de todos, melhorou, e ninguém soube a qual dos dois agradecer.',
       },
     },
     {
