@@ -285,6 +285,12 @@ Só com o que o servidor já guarda, sempre agregado, sem medição nova de pess
 | Partidas que chegam aos Anos 2, 4 e 6 | medir antes da Fase A | subir |
 | Sessões por dia | medir antes da Fase A | **alerta**, não meta: se subir sem permanência, o jogo está cobrando presença |
 
+**Medido em 2026-12-21, com os robôs e os 24 Ecos** (3×, 20 dias, 5 sementes por perfil): nos dias 1 a 10,
+58% do que chega é novo (antes, 51%); nos dias 11 a 20, **8%** (antes, 5%). **A meta de 30% não foi
+alcançada.** Uma partida vive 13 a 17 das 24 histórias, e elas acabam por volta do dia 12, porque a
+espera máxima é de três anos de jogo. Espaçar mais só muda o dia em que acabam. O que falta é conteúdo
+que se renove: é o argumento para o mistério de vários anos e as pesquisas da v0.7.
+
 Com poucas contas, os números servem de sinal, não de prova. O aceite é o autor e outras pessoas
 jogando.
 
@@ -333,3 +339,7 @@ O GDD §16 chama a v0.6 de "Polimento": corrigir ao aprovar este plano.
 | V6C-T2 | 2026-12-21 | 0e5eee90, 4d8f287a | Claude Opus 5.6 | 12 Ecos, 29 leituras, três cadeias; uma história a cada 14 dias. **Verificado:** todas as opções respondidas no motor; quatro anos com os robôs, sem ordem recusada; Quedas iguais com e sem a fase (22 e 21 em 42 anos). **Falta:** leitura do autor. |
 | V6C-T3 a T5 | 2026-12-21 | c35e16eb, ca6b25c7 | Claude Opus 5.6 | Lembranças em folha azul, rival no Exército, Promessa em Hoje e no Reino, volta curta e cena da fundação; metas da Promessa medidas. **Verificado:** unitários do app, 124 e2e, capturas olhadas; +4 KB. **Não verificado:** outros navegadores, celular real, leitor de tela. |
 | V6D-T1 e T3 (telas) | 2026-12-21 | `v6d-ui` | Claude Opus | História entre dois heróis na Guilda, em Hoje, na árvore e na paleta; selo do laço na ficha; dupla na conta da equipe; o ano em quatro quadros, com `portraits` opcional na Crônica por ano e na da Temporada. +2,4 KB comprimidos. **Verificado:** `typecheck`, 2.510 unitários do app com `bundle`, integração `chronicleYear` e `leaderboard` (11), e2e `07`, `09`, `15`, `27`, `29` e `30`, três temas em 1280 e 390 px, capturas olhadas. `test:guards` só com as falhas que já vinham da base. **Não verificado:** Firefox, Safari, celular real, leitor de tela, quadros na Crônica de outro feudo dentro do navegador. |
+| V6D-T1 | 2026-12-21 | 8eb348bc, e4332a72 | Claude Opus 5.6; revisão do Codex | Estado 49: convivência, história entre dois heróis, companheiros e rivais; marcas com nome, também do Cerco e do posto. **Verificado:** unitários, divisão exata, robôs decidindo (2 ou 3 histórias por partida, a primeira no Ano 2), quatro achados da revisão corrigidos. |
+| V6D-T2 | 2026-12-21 | 4840ef64 | Claude Opus 5.6 | Mais 12 Ecos (24 ao todo, 56 leituras, 146 opções), com heróis, rival e postos; no máximo um por estação. **Verificado:** todas as opções respondidas no motor, sem marcador solto. **Falta:** leitura do autor. |
+| V6D-T3 | 2026-12-21 | e3720ffe | Claude Opus 5.6 | Quadro do feudo ao fim de cada estação, em evento oculto da Crônica escrita, com `portraits` opcional na API. **Verificado:** integração, capturas. |
+| Anos longos (parte da G) | 2026-12-21 | este | Claude | **21 partidas de nove anos no 3×**, sete perfis e três dificuldades, com a forma do estado e a divisão do tempo conferidas a cada passo (cerca de 20 mil): nenhuma trava, nenhum texto com marcador solto; estado até 49 KB e visão até 114 KB. Em Rei de Ferro, quase todo Cerco do Ano 6 em diante termina em Queda (não vem desta fase). |

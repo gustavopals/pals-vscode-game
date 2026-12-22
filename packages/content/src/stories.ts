@@ -2021,10 +2021,10 @@ export const storyRules = {
   /** Quantas histórias esperam resposta ao mesmo tempo; as outras aguardam a vez, sem se perder. */
   maxOpen: 2,
   /**
-   * Dias de jogo entre a chegada de uma história e a da seguinte: 9 h reais no 3× e 28 h no 1×. Com
-   * 3 dias, as do ano se gastavam na primeira quinzena (medido com os robôs em 2026-12-21).
+   * Dias de jogo entre a chegada de uma história e a da seguinte: uma por estação, 14 h reais no 3× e
+   * 42 h no 1×. Com 14 dias, quase todas se gastavam nos dez primeiros dias reais do 3×.
    */
-  intervalDays: 14,
+  intervalDays: 21,
   /** O dia do ano a partir do qual chegam: a virada já tem os Votos e a Promessa. */
   firstDayOfYear: 3,
 } as const;
