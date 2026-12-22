@@ -20,6 +20,7 @@ export function TodayTab(props: {
   report: ReturnReport | null;
   missed?: readonly GameEvent[];
   busy?: ReadonlySet<string> | undefined;
+  bellWaiting?: boolean;
   panorama?: PanoramaChoice | undefined;
   /** A cena do feudo recém-fundado (`controller.foundingScene`). */
   founding?: boolean;
@@ -27,7 +28,7 @@ export function TodayTab(props: {
 }) {
   return (
     <div class="panel">
-      <FiefPanorama view={props.view} size="low" choice={props.panorama} />
+      <FiefPanorama view={props.view} size="low" choice={props.panorama} actions={props.actions} />
       {props.founding ? (
         <Founding view={props.view} elapsed={props.elapsed} actions={props.actions} />
       ) : null}
@@ -47,6 +48,7 @@ export function TodayTab(props: {
         online={props.online}
         elapsed={props.elapsed}
         busy={props.busy}
+        bellWaiting={props.bellWaiting ?? false}
         actions={props.actions}
       />
     </div>

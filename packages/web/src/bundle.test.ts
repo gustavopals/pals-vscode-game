@@ -467,6 +467,29 @@ describe('o pacote do app', () => {
     expect(secret.filter((phrase) => code.includes(phrase))).toEqual([]);
   });
 
+  it('não leva folha, opinião, ordem nem final do sino: a solução só chega pela visão (V7A-T2)', () => {
+    const { bellSheets, bellOpinions, bellDecision, bellEndings, bellMistakes, bellLastScene } =
+      content;
+    const secret = [
+      ...phrases([
+        bellSheets,
+        bellOpinions,
+        bellDecision,
+        bellEndings,
+        bellMistakes,
+        bellLastScene,
+      ]),
+      // Os nomes curtos dos finais, que a regra das frases deixaria passar.
+      ...Object.values(bellEndings).flatMap(({ title, honor, place }) => [title, honor, place]),
+      'Teodora',
+      'Belmira',
+      'Bastião',
+    ];
+    expect(secret.length).toBeGreaterThan(100);
+    expect(secret.filter((phrase) => code.includes(phrase))).toEqual([]);
+    expect(code).not.toMatch(/discards|rightEntry|guessedRight|bellEnvelope/);
+  });
+
   it('não leva pesos, custos ou textos de cenários de mapa nem do Santuário (V5E-T4)', () => {
     const markers = [
       'terrainWeights:{',

@@ -147,6 +147,8 @@ const foundingPrefix = (accountId: string) => `lords.founding:${accountId}:`;
 const offeringReminderPrefix = (accountId: string) => `lords.offering:${accountId}:`;
 const offeringReminderKey = (accountId: string, gameId: string) =>
   `${offeringReminderPrefix(accountId)}${gameId}`;
+/** Quantas folhas o caderno tinha quando o jogador preferiu esperar: vale até a próxima. */
+const bellWaitPrefix = (accountId: string) => `lords.bellWait:${accountId}:`;
 type SeasonReference = { id: string; at: string };
 type SeasonHistory = {
   latest: SeasonReference;
@@ -893,7 +895,9 @@ export class Controller {
         await this.options.store.update(`lords.linkReminder:${beforeId}`, undefined);
         await this.options.store.update(fiefChoiceKey(beforeId), undefined);
         await this.options.store.update(seasonHistoryKey(beforeId), undefined);
-        const marks = [offeringReminderPrefix(beforeId), foundingPrefix(beforeId)];
+        const marks = [offeringReminderPrefix, foundingPrefix, bellWaitPrefix].map((prefix) =>
+          prefix(beforeId),
+        );
         for (const key of this.options.store
           .keys()
           .filter((entry) => marks.some((prefix) => entry.startsWith(prefix)))) {
@@ -921,6 +925,7 @@ export class Controller {
         undefined,
       );
       await this.options.store.update(foundingPrefix(before.accountId) + before.gameId, undefined);
+      await this.options.store.update(bellWaitPrefix(before.accountId) + before.gameId, undefined);
     }
     if (state.kind === 'signedOut') {
       this.opened = this.opened.filter((route) => route !== 'chronicle');
@@ -2270,6 +2275,48 @@ export class Controller {
   /** Faz a Promessa do Ano (`makePromise`, V6C-T4). */
   makePromise(year: number, promiseId: string): Promise<boolean> {
     return this.guildOrder('makePromise', 'makePromise', { year, promiseId }, 'ao povo');
+  }
+
+  /** Anota a margem de uma folha do caderno do sino (`noteBellSheet`, V7A-T2). */
+  noteBellSheet(sheet: number, noteId: string): Promise<boolean> {
+    return this.guildOrder(
+      `noteBellSheet:${sheet}`,
+      'noteBellSheet',
+      { sheet, noteId },
+      'ao caderno',
+    );
+  }
+
+  /** Dá a ordem sobre o sino, que é uma só (`orderBell`, V7A-T2). */
+  orderBell(
+    choice: Extract<Command, { type: 'orderBell' }>['payload']['choice'],
+  ): Promise<boolean> {
+    return this.guildOrder('orderBell', 'orderBell', { choice }, 'ao Salão');
+  }
+
+  private get bellWaitKey(): string | null {
+    const account = this.account.state;
+    const gameId = this.session.gameId;
+    return account.kind === 'signedOut' || gameId === null
+      ? null
+      : bellWaitPrefix(account.accountId) + gameId;
+  }
+
+  /**
+   * O jogador preferiu esperar mais uma noite: a decisão do sino fica recolhida, e Hoje se cala sobre
+   * ela, até chegar outra folha. É só deste navegador; o servidor não tem prazo a contar.
+   */
+  get bellWaiting(): boolean {
+    const [key, sheets] = [this.bellWaitKey, this.view?.bell?.sheets.length ?? 0];
+    return key !== null && sheets > 0 && this.options.store.get<number>(key) === sheets;
+  }
+
+  async waitBell(wait: boolean): Promise<void> {
+    const [key, sheets] = [this.bellWaitKey, this.view?.bell?.sheets.length];
+    if (key !== null && sheets !== undefined) {
+      await this.options.store.update(key, wait ? sheets : undefined);
+      this.changes.emit();
+    }
   }
 
   /**

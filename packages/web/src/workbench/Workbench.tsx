@@ -144,6 +144,11 @@ function TabContent(props: {
           yearProgress={view?.yearProgress}
           promise={view?.promise}
           promiseDisabled={!online || controller.guildOrders.has('makePromise')}
+          bell={view?.bell}
+          bellWaiting={controller.bellWaiting}
+          online={online}
+          busy={controller.guildOrders}
+          motion={panorama.motion}
           stats={controller.stats}
           season={{
             current: controller.currentSeason,
@@ -273,6 +278,7 @@ function TabContent(props: {
           missed={controller.missed}
           founding={controller.foundingScene}
           busy={controller.guildOrders}
+          bellWaiting={controller.bellWaiting}
           panorama={panorama}
           actions={actions}
         />

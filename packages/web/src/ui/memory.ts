@@ -73,7 +73,9 @@ const MAX_REQUESTS = 2;
 export function todayRequests(
   view: ViewState,
   elapsedSeconds: number,
-): { story: boolean; bond: boolean; promise: boolean; offering: boolean } {
+  /** O jogador preferiu esperar pela próxima folha do sino: Hoje não insiste. */
+  bellWaiting = false,
+): { story: boolean; bond: boolean; promise: boolean; offering: boolean; bell: boolean } {
   const vowsOpen = vowsWindowOpen(view, elapsedSeconds);
   let room =
     MAX_REQUESTS - view.pendingDecisions.length - (vowsOpen && isYearTurnVows(view) ? 1 : 0);
@@ -84,6 +86,8 @@ export function todayRequests(
     story: take(storiesOf(view).length > 0),
     bond: take(view.guild.bondMoment !== undefined),
     offering: take((view.offering?.reminder ?? null) !== null && !hasVowOffer(view) && !vowsOpen),
+    // O caderno do sino nunca tem pressa: só entra no lugar que sobrar.
+    bell: take((view.bell?.reminder ?? null) !== null && !bellWaiting),
   };
 }
 

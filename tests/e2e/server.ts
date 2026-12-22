@@ -1,5 +1,7 @@
 import {
   balance,
+  bellSheets,
+  type BellTruth,
   type ChoiceMark,
   choiceMarks,
   type ItemId,
@@ -10,6 +12,7 @@ import {
   type Story,
 } from '../../packages/content/src/index';
 import { advanceTo, type GameState, migrateState } from '../../packages/engine/src/index';
+import { bellReading, bellTruth } from '../../packages/engine/src/bell';
 import { grantRelic } from '../../packages/engine/src/relics';
 import { quietSiege } from '../../packages/engine/src/test-helpers';
 import type { FastifyInstance } from 'fastify';
@@ -260,6 +263,63 @@ control.post('/__test/bond', async (request) => {
       status: open ? 'open' : bond,
       names: open ? null : pair,
     });
+    migrateState(state, { timeScale: state.settings.timeScale });
+    await pool.query('update games set state = $2::jsonb where id = $1', [
+      id,
+      JSON.stringify(state),
+    ]);
+  }
+  return { ok: true };
+});
+
+/**
+ * O caderno do sino como ele estaria mais adiante: as folhas que já chegaram (a última pode estar por
+ * anotar), a verdade da partida e, com `ended`, o final daquela ordem. O envelope é procurado aqui; o
+ * texto das folhas, a decisão e a visão são os do motor.
+ */
+control.post('/__test/bell', async (request) => {
+  const {
+    sheets,
+    open = false,
+    truth = 'works',
+    reading = 0,
+    order,
+    ended = false,
+    scenes = 0,
+  } = request.body as {
+    sheets: number;
+    open?: boolean;
+    truth?: BellTruth;
+    /** Qual das duas leituras a folha 2 tem de ter, quando a verdade deixa as duas. */
+    reading?: number;
+    order?: BellTruth;
+    ended?: boolean;
+    scenes?: number;
+  };
+  const second = bellSheets[1]!;
+  const fixed = second.readings.some((entry) => entry.discards === truth);
+  let envelope = '';
+  for (let i = 0; envelope === ''; i += 1) {
+    const candidate = i.toString(16).padStart(48, '0');
+    if (bellTruth(candidate) === truth && (fixed || bellReading(candidate, second) === reading)) {
+      envelope = candidate;
+    }
+  }
+  const games = await pool.query<{ id: string; state: GameState }>('select id, state from games');
+  for (const { id, state } of games.rows) {
+    const now = state.lastProcessedAt;
+    state.bell = {
+      envelope,
+      sheets: bellSheets.slice(0, sheets).map(({ number, notes }) => ({
+        number,
+        year: 2 + Math.floor(number / 3),
+        note: open && number === sheets ? null : notes[0]!.id,
+        bearer: null,
+      })),
+      order: order === undefined ? null : { choice: order, endsAtMs: ended ? now : now + 1e9 },
+      endedYear: ended ? 6 : null,
+      scenes,
+    };
     migrateState(state, { timeScale: state.settings.timeScale });
     await pool.query('update games set state = $2::jsonb where id = $1', [
       id,

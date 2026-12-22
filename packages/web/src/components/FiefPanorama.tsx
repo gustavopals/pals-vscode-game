@@ -9,6 +9,8 @@ import {
   panoramaHour,
   panoramaProps,
 } from '../ui/panorama';
+import { BELL_SECTION } from '../ui/bell';
+import type { Actions } from './actions';
 import { Icon } from './shared';
 
 /** A escolha guardada do jogador e como mudá-la. */
@@ -29,6 +31,7 @@ export function FiefPanorama(props: {
   view: ViewState;
   size: 'full' | 'low';
   choice: PanoramaChoice | undefined;
+  actions?: Actions;
 }) {
   const { view, size, choice } = props;
   const art = useArt();
@@ -54,6 +57,16 @@ export function FiefPanorama(props: {
     >
       {open && drawing !== null ? <drawing.Panorama {...scene} /> : null}
       {text}
+      {open && view.bell !== undefined && props.actions !== undefined ? (
+        // O caderno também abre pelo lago: a área da água é um botão.
+        <button
+          type="button"
+          class="panorama-lake"
+          title={view.bell.title}
+          aria-label={`${view.bell.title}, no lago`}
+          onClick={() => props.actions?.run('lords.openPanel', BELL_SECTION)}
+        />
+      ) : null}
       <button
         type="button"
         class="secondary panorama-toggle"

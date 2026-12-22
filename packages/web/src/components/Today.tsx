@@ -1,6 +1,7 @@
 import type { GameEvent, ReturnReport, ReturnReportItem, ViewState } from '@lotg/protocol';
 import type { ComponentChildren } from 'preact';
 
+import { BELL_ICON, BELL_SECTION } from '../ui/bell';
 import { WorkSeal } from '../art/WorkSeal';
 import { GameIcon } from '../art/GameIcon';
 import { beforeLeaving, leavingItems, type LeavingSeverity } from '../game/beforeLeaving';
@@ -612,6 +613,8 @@ export function Today(props: {
   elapsed?: number;
   /** As ordens a caminho do servidor (`controller.guildOrders`). */
   busy?: ReadonlySet<string> | undefined;
+  /** O jogador preferiu esperar pela próxima folha do sino. */
+  bellWaiting?: boolean;
 }) {
   const { report } = props;
   const online = props.online ?? true;
@@ -658,12 +661,12 @@ export function Today(props: {
   );
   const stories = storiesOf(props.view);
   // Uma lembrança não tem prazo: vem depois do que expira, sem sinal de alerta.
-  const asks = todayRequests(props.view, elapsed);
+  const asks = todayRequests(props.view, elapsed, props.bellWaiting);
   const bond = asks.bond ? bondStoryOf(props.view) : null;
-  const storyRow = (id: string, text: string, label: string, panel: string) => (
+  const storyRow = (id: string, text: string, label: string, panel: string, icon = STORY_ICON) => (
     <div class="story-line" data-testid={id}>
       <p>
-        <Icon name={STORY_ICON} /> {text}
+        <Icon name={icon} /> {text}
       </p>
       <button
         type="button"
@@ -687,6 +690,15 @@ export function Today(props: {
             'Ouvir a história',
             BOND_SECTION,
           )}
+      {asks.bell && props.view.bell?.reminder
+        ? storyRow(
+            'bell-line',
+            props.view.bell.reminder,
+            'Abrir o caderno',
+            BELL_SECTION,
+            BELL_ICON,
+          )
+        : null}
     </>
   );
   const happened = report === null ? topEvent(props.missed ?? []) : null;

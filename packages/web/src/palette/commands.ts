@@ -147,6 +147,7 @@ import {
   OBJECTIVES_ANCHOR,
   OBJECTIVES_SECTION,
 } from '../ui/objectives';
+import { BELL_ANCHOR, BELL_ICON, BELL_SECTION, openBellSheet } from '../ui/bell';
 import {
   BOND_ANCHOR,
   BOND_SECTION,
@@ -269,6 +270,7 @@ const SECTIONS: Record<string, { route: Route; anchor: string }> = {
   [OBJECTIVES_SECTION]: { route: 'fief', anchor: OBJECTIVES_ANCHOR },
   [CONSTRUCTIONS_SECTION]: { route: 'fief', anchor: CONSTRUCTIONS_ANCHOR },
   [TAVERN_SECTION]: { route: 'guild', anchor: TAVERN_ANCHOR },
+  [BELL_SECTION]: { route: 'kingdom', anchor: BELL_ANCHOR },
   [BOND_SECTION]: { route: 'guild', anchor: BOND_ANCHOR },
   [EXPEDITIONS_SECTION]: { route: 'guild', anchor: EXPEDITIONS_ANCHOR },
   [REPORTS_SECTION]: { route: 'guild', anchor: REPORTS_ANCHOR },
@@ -4152,6 +4154,113 @@ export function createCommands(
     }
     await controller.makePromise(promise.year, option.id);
   });
+
+  // --- O caderno do sino -------------------------------------------------------
+
+  /** Sem folha nenhuma, nem a paleta fala do caderno. */
+  const hasBell = () => hasGame() && controller.view?.bell !== undefined;
+  const canOrderBell = () => hasGame() && controller.view?.bell?.decision !== undefined;
+  const openBell = () => controller.runCommand('lords.openPanel', BELL_SECTION);
+  const seeBell = { label: 'Abrir o caderno', run: openBell };
+
+  /** Anota a margem da folha aberta. O painel já traz a nota; a paleta mostra a folha e pergunta. */
+  const noteBellSheet = oneAtATime(async (arg) => {
+    const view = requireView();
+    if (view === null) return;
+    const request = arg as { sheet?: unknown; noteId?: unknown } | undefined;
+    if (typeof request?.sheet === 'number' && typeof request.noteId === 'string') {
+      await controller.noteBellSheet(request.sheet, request.noteId);
+      return;
+    }
+    const sheet = openBellSheet(view.bell);
+    if (sheet === null) {
+      controller.toast({
+        kind: 'info',
+        text: 'Nenhuma folha espera uma nota agora.',
+        actions: [seeBell],
+      });
+      return;
+    }
+    const { gameId } = controller.session;
+    const note = await dialogs.pick({
+      title: sheet.title,
+      placeholder: 'O que anotar na margem?',
+      detail: [sheet.text],
+      items: (sheet.notes ?? []).map((entry) => ({
+        icon: 'edit',
+        label: entry.label,
+        value: entry.id,
+      })),
+    });
+    if (note === undefined) return;
+    if (!sameGame(gameId)) {
+      sessionEnded('o caderno');
+      return;
+    }
+    await controller.noteBellSheet(sheet.number, note);
+  });
+
+  /** A ordem sobre o sino: uma só, sempre confirmada, relendo a visão antes de enviar. */
+  const orderBell = oneAtATime(async (arg) => {
+    const bell = requireView()?.bell;
+    if (controller.view === null) return;
+    if (bell?.decision === undefined) {
+      controller.toast({
+        kind: 'info',
+        text: 'Não há ordem a dar sobre o sino agora.',
+        actions: bell === undefined ? [] : [seeBell],
+      });
+      return;
+    }
+    const { decision } = bell;
+    const { gameId } = controller.session;
+    const choice =
+      decision.options.find((option) => option.id === arg)?.id ??
+      (await dialogs.pick({
+        title: decision.title,
+        placeholder: 'O que o senhor manda fazer?',
+        detail: [decision.text],
+        items: decision.options.map((option) => ({
+          icon: BELL_ICON,
+          label: option.label,
+          detail: option.hint,
+          value: option.id,
+        })),
+      }));
+    const option = decision.options.find((entry) => entry.id === choice);
+    if (option === undefined) return;
+    const confirmed = await dialogs.confirm({
+      title: `${option.label}?`,
+      detail: [
+        option.hint,
+        ...(bell.blank === null ? [] : [bell.blank]),
+        'A ordem é uma só e não volta atrás.',
+      ],
+      confirmLabel: 'Dar a ordem',
+      cancelLabel: 'Ainda não',
+    });
+    if (!confirmed) return;
+    if (!sameGame(gameId)) {
+      sessionEnded('a ordem sobre o sino');
+      return;
+    }
+    if (controller.view?.bell?.decision === undefined) {
+      controller.toast({
+        kind: 'info',
+        text: 'A ordem sobre o sino já não está em aberto. Nada foi enviado.',
+        actions: [seeBell],
+      });
+      return;
+    }
+    await controller.orderBell(option.id);
+  });
+
+  const waitBell = async (arg?: unknown) => {
+    if (canOrderBell()) {
+      await controller.waitBell((arg as { wait?: boolean } | undefined)?.wait !== false);
+    }
+  };
+
   const claimOutpost = oneAtATime(
     async (arg) => {
       const view = requireView();
@@ -5424,6 +5533,33 @@ export function createCommands(
       palette: true,
       when: hasGame,
       run: makePromise,
+    },
+    {
+      id: 'lords.openBell',
+      title: 'Abrir o caderno do sino',
+      palette: true,
+      when: hasBell,
+      run: openBell,
+    },
+    {
+      id: 'lords.noteBellSheet',
+      title: 'Anotar no caderno do sino…',
+      palette: true,
+      when: hasBell,
+      run: noteBellSheet,
+    },
+    {
+      id: 'lords.orderBell',
+      title: 'Dar a ordem sobre o sino…',
+      palette: true,
+      when: canOrderBell,
+      run: orderBell,
+    },
+    {
+      id: 'lords.waitBell',
+      title: 'Esperar pela próxima folha do sino',
+      palette: false,
+      run: waitBell,
     },
     {
       id: 'lords.dismissFounding',

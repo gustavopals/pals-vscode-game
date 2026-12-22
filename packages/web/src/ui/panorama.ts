@@ -8,6 +8,8 @@ import type {
   WingState,
 } from '../art/panorama/types';
 
+import { lakeSigns, lakeText } from './bell';
+
 /**
  * Da visão do servidor para o panorama (V6B-T2): escolhe o que a cena mostra, sem regra nenhuma.
  * Tudo aqui já está à vista em alguma aba; o que a visão não diz, a cena não insinua.
@@ -161,6 +163,7 @@ export function panoramaProps(
   moon?: number,
 ): PanoramaProps {
   const { wall } = view.threat.defense;
+  const lake = lakeSigns(view.bell);
   return {
     size,
     hour,
@@ -168,6 +171,7 @@ export function panoramaProps(
     mood: panoramaMood(view),
     ...(moon === undefined ? {} : { moon }),
     ...(mourning(view) ? { mourning: true } : {}),
+    ...(lake === undefined ? {} : { lake }),
     levels: Object.fromEntries(
       standingBuildings(view).map(({ id, level }) => [id, level ?? LARGEST]),
     ),
@@ -241,6 +245,7 @@ export function panoramaDetails(view: ViewState): string {
     works.length === 0 ? '' : `Em obras: ${works.join(', ')}.`,
     damage.length === 0 ? '' : `Muralha com dano. ${damage.join(' ')}`,
     postText.length === 0 ? '' : `Postos avançados: ${postText.join(', ')}.`,
+    lakeText(view.bell, view.calendar.season === 'winter'),
   ]
     .filter((sentence) => sentence !== '')
     .join(' ');

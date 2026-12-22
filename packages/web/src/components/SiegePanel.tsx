@@ -1,12 +1,11 @@
 import '../art/siege.css';
 
 import type { ViewState } from '@lotg/protocol';
-import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useState } from 'preact/hooks';
 
 import { Crest } from '../art/Crest';
 import { lazyDrawing } from '../art/drawing';
 import { useArt } from '../art/mode';
-import type { SiegeSceneProps } from '../art/siege/types';
 import { formatDuration, remainingNow } from '../ui/format';
 import { panoramaHour } from '../ui/panorama';
 import {
@@ -29,6 +28,7 @@ import {
 import type { Actions } from './actions';
 import { formatCountdown } from './format';
 import { WallPanel } from './WallPanel';
+import { useSceneSize } from './useSceneSize';
 import { VowsPanel } from './VowsPanel';
 import { BattlePreview } from './WarCouncilPanel';
 import { activeFormation } from '../ui/format';
@@ -109,29 +109,6 @@ function WavePlan(props: {
 
 /** O desenho só é baixado com um Cerco marcado e a aba aberta. Sem rede, ficam os textos. */
 const useDrawing = lazyDrawing(() => import('../art/SiegeArt'));
-
-/** Abaixo desta largura a cena é outra, mais alta, e não a larga encolhida. */
-const TALL_BELOW = 640;
-
-/** A medida da caixa, e não a da janela: a barra lateral aberta também estreita a cena. */
-function useSceneSize(wanted: boolean) {
-  const frame = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState<SiegeSceneProps['size']>(() =>
-    typeof window !== 'undefined' && window.innerWidth < 720 ? 'tall' : 'wide',
-  );
-  useLayoutEffect(() => {
-    const box = frame.current;
-    if (!wanted || box === null || typeof ResizeObserver === 'undefined') {
-      return;
-    }
-    const measure = () => setSize(box.clientWidth < TALL_BELOW ? 'tall' : 'wide');
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(box);
-    return () => observer.disconnect();
-  }, [wanted]);
-  return [frame, size] as const;
-}
 
 type Drawing = ReturnType<typeof useDrawing>;
 

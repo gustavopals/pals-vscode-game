@@ -1,6 +1,7 @@
 import type { ViewState } from '@lotg/protocol';
 
 import type {
+  ArtLake,
   ArtOrder,
   ArtPlace,
   Journey,
@@ -37,7 +38,22 @@ function artPlace(hex: ExploredMapHex): ArtPlace | null {
   return hex.site === null ? null : (PLACES[hex.site] ?? 'landmark');
 }
 
-export function mapTile(hex: MapHex, activeThreats: ReadonlySet<string>): MapTile {
+/** O sinal do lago na sede: um livro, igual para todos, até o final trocar o livro pelo que ficou. */
+export function homeLake({ bell }: ViewState): ArtLake | undefined {
+  if (bell === undefined) {
+    return undefined;
+  }
+  return bell.ending === undefined
+    ? 'notebook'
+    : LAKES.find((mark) => bell.ending?.marks.includes(mark) === true);
+}
+const LAKES: readonly ArtLake[] = ['gate', 'belfry', 'raft'];
+
+export function mapTile(
+  hex: MapHex,
+  activeThreats: ReadonlySet<string>,
+  lake?: ArtLake | undefined,
+): MapTile {
   const { q, r } = hex;
   if (!('fog' in hex)) {
     return { q, r, fog: 'unknown' };
@@ -55,6 +71,7 @@ export function mapTile(hex: MapHex, activeThreats: ReadonlySet<string>): MapTil
     active: hex.site !== null && activeThreats.has(hex.site),
     post: hex.outpost?.status ?? null,
     order: FIRST.find((order) => orders.includes(order)) ?? null,
+    ...(lake !== undefined && isHomeHex(hex) ? { lake } : {}),
   };
 }
 
@@ -93,7 +110,7 @@ export function mapJourneys(view: ViewState): JourneyLine[] {
 
 export function mapArtProps(view: ViewState, activeThreats: ReadonlySet<string>): MapArtProps {
   return {
-    tiles: view.map.hexes.map((hex) => mapTile(hex, activeThreats)),
+    tiles: view.map.hexes.map((hex) => mapTile(hex, activeThreats, homeLake(view))),
     journeys: mapJourneys(view).map(({ q, r, kind, back }) => ({ q, r, kind, back })),
     hall: view.settlement.townHallLevel,
     banner: mapBanner(view),

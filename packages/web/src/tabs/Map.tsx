@@ -40,7 +40,8 @@ import {
   type MapAction,
   type MapHex,
 } from '../ui/hexmap';
-import { mapArtProps, mapJourneys, mapTile, sampleTile } from '../ui/mapArt';
+import { BELL_ICON, BELL_SECTION } from '../ui/bell';
+import { homeLake, mapArtProps, mapJourneys, mapTile, sampleTile } from '../ui/mapArt';
 
 /** A carta só é baixada com a aba aberta e fora do modo discreto. */
 const useMapDrawing = lazyDrawing(() => import('../art/MapArt'));
@@ -261,7 +262,7 @@ export function HexSheet(props: {
   const fog = hexFog(hex);
   const altar = view.offering?.hex === hexKey(hex.q, hex.r) ? view.offering : undefined;
   // A ficha já tem os botões: o desenho dela dispensa o medalhão de ordem.
-  const tile = mapTile(hex, props.activeThreats);
+  const tile = mapTile(hex, props.activeThreats, homeLake(view));
   const portrait: MapTile = tile.fog === 'painted' ? { ...tile, order: null } : tile;
   const icon = painting === null ? hexIcon(hex, props.activeThreats) : null;
 
@@ -361,6 +362,22 @@ export function HexSheet(props: {
             <p class="muted map-sheet-note">
               Sede do feudo · Salão Nv{view.settlement.townHallLevel}.
             </p>
+          ) : null}
+          {isHomeHex(hex) && view.bell !== undefined ? (
+            <div class="map-sheet-lake" data-testid="hex-lake">
+              <p>
+                {view.bell.ending === undefined
+                  ? `Argolas no lago, sem vento. ${view.bell.title} está na aba Reino.`
+                  : `No lago: ${view.bell.ending.place}. Quem cuida: ${view.bell.ending.keeper}.`}
+              </p>
+              <button
+                type="button"
+                class="secondary"
+                onClick={() => props.actions.run('lords.openPanel', BELL_SECTION)}
+              >
+                <Icon name={BELL_ICON} /> Abrir o caderno
+              </button>
+            </div>
           ) : null}
           {hex.outpost === undefined ? null : (
             <div
@@ -582,7 +599,10 @@ export function MapTab(props: {
   const drawing = useMapDrawing(art);
   const journeys = mapJourneys(view);
   // Os contornos e as cores mudam com a visão; a carta decide sozinha se precisa se refazer.
-  const painting = art && drawing !== null ? { drawing, scene: mapArtProps(view, threats) } : null;
+  const painting =
+    art && drawing !== null
+      ? { drawing, scene: mapArtProps(view, threats), placeName: view.bell?.ending?.place ?? null }
+      : null;
   const knownLands = view.feats?.catalog.find((feat) => feat.id === 'cartographer')?.progress;
 
   return (

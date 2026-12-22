@@ -59,6 +59,8 @@ function hexClasses(hex: MapHex, selected: boolean): string {
 export type MapPainting = {
   readonly drawing: typeof import('../art/MapArt');
   readonly scene: MapArtProps;
+  /** O nome que o lago da sede ganhou, nas palavras da visão. */
+  readonly placeName?: string | null;
 };
 
 /**
@@ -217,6 +219,20 @@ export function HexMap(props: {
             </g>
           );
         })}
+        {painting?.placeName == null ? null : (
+          <g class="hex-place-name" aria-hidden="true">
+            <rect
+              x={-painting.placeName.length * 2.75 - 5}
+              y="36"
+              width={painting.placeName.length * 5.5 + 10}
+              height="13"
+              rx="2"
+            />
+            <text x="0" y="45.4" text-anchor="middle">
+              {painting.placeName}
+            </text>
+          </g>
+        )}
         {selectedCenter === null ? null : (
           <g class="hex-selection-layer" aria-hidden="true">
             {painted ? (

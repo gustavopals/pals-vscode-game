@@ -3,6 +3,7 @@ import type { StatsResponse, ViewState } from '@lotg/protocol';
 import { TabBanner } from '../art/TabBanner';
 import { GameIcon } from '../art/GameIcon';
 import type { Loadable } from '../app/controller';
+import { BellPanel } from '../components/BellPanel';
 import { PromisePanel } from '../components/PromisePanel';
 import { FeatSeals } from '../components/FeatSeals';
 import { kingdomFeats } from '../ui/feats';
@@ -166,6 +167,12 @@ export function KingdomTab(props: {
   promise?: ViewState['promise'];
   /** Sem ligação, ou com a promessa a caminho do servidor. */
   promiseDisabled?: boolean;
+  /** O caderno do sino, que só existe depois da primeira folha; nunca na Temporada. */
+  bell?: ViewState['bell'];
+  bellWaiting?: boolean;
+  online?: boolean;
+  busy?: ReadonlySet<string>;
+  motion?: boolean;
   stats: Loadable<StatsResponse>;
   signedIn: boolean;
   season?: Omit<SeasonCardProps, 'actions'>;
@@ -222,6 +229,16 @@ export function KingdomTab(props: {
         <PromisePanel
           promise={props.promise}
           disabled={props.promiseDisabled ?? false}
+          actions={actions}
+        />
+      ) : null}
+      {props.signedIn && props.bell !== undefined ? (
+        <BellPanel
+          bell={props.bell}
+          waiting={props.bellWaiting ?? false}
+          disabled={props.online === false}
+          {...(props.busy === undefined ? {} : { busy: props.busy })}
+          motion={props.motion ?? true}
           actions={actions}
         />
       ) : null}

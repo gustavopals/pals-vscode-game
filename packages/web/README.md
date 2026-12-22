@@ -631,6 +631,28 @@ capturas da landing não foram executados nesta revisão; o playtest continua co
 - `art/siege.css` é o painel; `art/siege/siegeArt.css` vem com o desenho.
   `tests/e2e/31-cena-do-cerco.spec.ts` confere a cena; `CAPTURE_DIR` grava as capturas.
 
+## O caderno do sino (v0.7, V7A-T2 e V7A-T3)
+
+- **Três partes.** `ui/bell.ts` traduz `view.bell` em cena, sinais e legenda; `art/BellArt.tsx` e
+  `art/bell/` desenham, sem conhecer a visão, com a pena, os edifícios e as tintas do panorama;
+  `components/BellPanel.tsx` junta tudo na aba Reino. Sem `view.bell`, nada existe na tela.
+- **Névoa.** Todo texto do mistério vem da visão, e `bundle.test.ts` recusa qualquer um no pacote. A
+  página nunca diz quantas folhas faltam, não risca opinião e não julga a ordem. Até o final, o DOM
+  do Reino, do panorama e do mapa é o mesmo nas três verdades e nas duas leituras
+  (`components/bell.test.tsx` e `33-sino.spec.ts`). O desenho recebe o número da folha, a ordem dada
+  ou, no final, `ending.marks`: nunca a leitura. Desenho novo segue a mesma regra e não pode favorecer
+  uma das leituras.
+- **Ordens:** `lords.noteBellSheet` e `lords.orderBell`, por botão ou pela paleta. A ordem do senhor
+  sempre pede confirmação. "Esperar mais uma noite" não vai ao servidor: recolhe a decisão neste
+  navegador (`lords.bellWait:<conta>:<partida>`).
+- **Hoje** ganha uma linha só com folha por anotar ou decisão aberta, dentro do limite de pedidos de
+  `todayRequests` e por último. Nenhum evento `bell*` vira aviso.
+- **Panorama e mapa:** `lakeSigns` acende argolas, ilhota, barco e, no fim, o que ficou no lago; o
+  lago do panorama abre o caderno. No mapa, o livro na sede vira a peça do final, com o nome do lugar.
+- **Modo discreto:** as folhas em lista, sem moldura nem cena; o desenho nem é baixado.
+- `art/bell.css` é o painel; `art/bell/bellArt.css` vem com o desenho. `LOTG_ART_CAPTURE_DIR` grava as
+  capturas do `33-sino.spec.ts`.
+
 ## Ícones, enfeites e acenos (v0.7)
 
 - **Ícones do jogo:** `art/GameIcon.tsx`, pelo identificador da visão; os desenhos ficam em
@@ -657,7 +679,8 @@ capturas da landing não foram executados nesta revisão; o playtest continua co
 - **Não é refeita no tique do relógio:** `panoramaKey` reúne estação, hora, situação, níveis, obras,
   muralha, postos, guarnição, bandeira e tamanho. Prop nova entra na chave e no teste.
 - **Cor:** o desenho diz o pigmento (`p-*`) e o tom; `panorama.css` mistura as variáveis
-  `--vscode-pan-*` com a luz da hora, a bruma e a estação. Só ela e a da carta (`map.css`) usam `color-mix`.
+  `--vscode-pan-*` com a luz da hora, a bruma e a estação. Só ela, a da carta (`map.css`) e a do lago
+  (`bellArt.css`) usam `color-mix`.
 - **Hora do dia:** a do relógio do navegador. É só luz, sem regra de jogo.
 - **Encantos** (`art/panorama/charms.ts`): o boneco de neve (inverno em paz), a cegonha (primavera em
   paz), a raposa na ponte (noite sem Cerco), o lobo (lua cheia) e as velas (Rescaldo com mortos, lidos

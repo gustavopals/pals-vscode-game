@@ -351,6 +351,13 @@ describe('política de notificações', () => {
         'warlordRose',
         'promiseMade',
         'promiseKept',
+        // O caderno do sino tem a linha dele em Hoje, e nada mais: nenhum aviso.
+        'bellSheetArrived',
+        'bellSheetNoted',
+        'bellOrdered',
+        'bellEnded',
+        'bellScene',
+        'bellYear',
       ] as const;
       const events = [event('storyArrived', 1), ...quiet.map((type, i) => event(type, i + 2))];
       expect(
