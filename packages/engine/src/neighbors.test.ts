@@ -1,13 +1,23 @@
-import { houseRules, houses, meetings, storyRules } from '@lotg/content';
+import {
+  choiceMarks,
+  houseRules,
+  houses,
+  meetings,
+  namedYears,
+  stories,
+  storyRules,
+} from '@lotg/content';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { advanceTo } from './advance';
+import { MEMORY } from './choiceMarks';
 import { DAY_MS, YEAR_MS, calendarAt, yearOf } from './clock';
 import { applyCommand } from './commands';
 import { currentShape } from './migrations';
 import { firstLetterYear, letterOf, nextLetter } from './neighbors';
 import { cloneState } from './state';
+import { turnStories } from './stories';
 import { command, gameAt, newGame, roomy } from './test-helpers';
 import type { GameEvent, GameState } from './types';
 import { deriveViewState } from './view';
@@ -362,5 +372,87 @@ describe('a névoa', () => {
       person: 'Constança',
       about: ford!.heir.about,
     });
+  });
+});
+
+/** As marcas de outono de cada ano com nome, com a leitura que cada uma pede. */
+const late = namedYears.flatMap((year) => {
+  const card = year.cards[2].card;
+  return card.options.map((option) => {
+    const mark = choiceMarks.find((one) => one.cardId === card.id && one.optionId === option.id)!;
+    const story = stories.find((one) => one.readings.some((entry) => entry.mark === mark.id))!;
+    return { card, option, mark: mark.id, story };
+  });
+});
+
+describe('os Ecos tardios (C-T2)', () => {
+  it('a resposta de outono volta cinco anos depois, na leitura dela, uma vez por partida', () => {
+    expect(late).toHaveLength(16);
+    for (const { card, option, mark, story } of late) {
+      const start = yearDay(4, 60);
+      start.rules.neighbors = 99;
+      start.council.pending = [
+        {
+          instanceId: `${card.id}-90`,
+          cardId: card.id,
+          drawnAtMs: start.lastProcessedAt,
+          expiresAtMs: start.lastProcessedAt + 12 * DAY_MS,
+          origin: null,
+        },
+      ];
+      const answered = applyCommand(
+        start,
+        command('answerCard', { instanceId: `${card.id}-90`, optionId: option.id }),
+        start.lastProcessedAt,
+      );
+      if (!answered.ok) throw new Error(answered.code);
+      expect(answered.state.council.marks).toContainEqual({ id: mark, year: 4, names: [] });
+      const turn = (year: number, day: number, from: GameState) => {
+        const draft = cloneState(from);
+        const events: GameEvent[] = [];
+        turnStories(draft, yearStart(year) + (day - 1) * DAY_MS, events);
+        return { draft, events };
+      };
+      expect(turn(8, 84, answered.state).events, mark).toEqual([]);
+      const { draft, events } = turn(9, 3, answered.state);
+      expect(events).toMatchObject([
+        { type: 'storyArrived', data: { storyId: story.id, year: 4 } },
+      ]);
+      expect(draft.council.stories.open).toMatchObject([{ storyId: story.id, markId: mark }]);
+      draft.council.stories.open = [];
+      // Refeita a escolha contrária, a história não volta.
+      for (const other of late.filter((one) => one.story === story && one.mark !== mark)) {
+        draft.council.marks.push({ id: other.mark, year: 4, names: [] });
+      }
+      expect(turn(12, 3, draft).events, mark).toEqual([]);
+    }
+  });
+
+  it('Ecos e cartas dividem a fila: uma por estação, alternadas, e nenhum se perde', () => {
+    // Todos os Ecos tardios prontos no Ano 9, junto com as casas.
+    const waiting = late.filter((_, index) => index % 2 === 0);
+    const start = yearDay(9, 2);
+    start.council.marks = waiting.map(({ mark }) => ({ id: mark, year: 4, names: [] }));
+    const events: GameEvent[] = [];
+    const draft = cloneState(start);
+    for (let day = 0; day < 6 * 84; day += 1) {
+      turnStories(draft, start.lastProcessedAt + day * DAY_MS, events, MEMORY);
+      draft.council.stories.open = [];
+      for (const entry of draft.neighbors.letters) entry.optionId ??= 'x';
+    }
+    const kinds = events.map((event) =>
+      letterOf(String(event.data.storyId)) === null ? 'eco' : 'carta',
+    );
+    events.slice(1).forEach((event, index) => {
+      expect(event.atMs - events[index]!.atMs).toBeGreaterThanOrEqual(
+        storyRules.intervalDays * DAY_MS,
+      );
+    });
+    const busy = kinds.lastIndexOf('eco');
+    expect(kinds.filter((kind) => kind === 'eco')).toHaveLength(waiting.length);
+    // Enquanto há dos dois, nunca vêm duas cartas seguidas nem dois Ecos com carta devida.
+    expect(kinds.slice(0, busy).join(' ')).not.toContain('carta carta');
+    expect(kinds.slice(0, 4)).toEqual(['carta', 'eco', 'carta', 'eco']);
+    expect(new Set(events.map((event) => event.data.storyId)).size).toBe(events.length);
   });
 });

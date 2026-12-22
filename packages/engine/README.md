@@ -446,6 +446,8 @@ Regras em `neighbors.ts`, textos em `content/src/neighbors/` ([ADR 0028](../../d
 
 **Uma carta nova:** o texto em `content/src/neighbors/`; `UPDATE_GOLDEN=1 pnpm --filter @lotg/content test -- neighbors` confere e regrava [textos-vizinhos.md](../../docs/planejamento-v0.7/textos-vizinhos.md). Id publicado não muda.
 
+**Ecos tardios (V7C-T2).** As histórias de `afterYears: 5`, das cartas de outono dos anos com nome, seguem a mesma alternância com as casas; `neighbors.test.ts` percorre as 16 respostas.
+
 ## Ameaça, Torre de Vigia e Paliçada
 
 Os números são os de `balance.threat` e `balance.raids`; os tiles, os inimigos e os nomes dos tamanhos de incursão, os de `tiles.ts`; e as frases das incursões, as de `raidTemplates`, `injuryTemplates` e `injuredLoss`, em `@lotg/content` (GDD §8.2 e §12.3; [ADR 0014](../../docs/decisions/0014-conselho-e-ameaca-na-v0.2.md), decisões 10, 11 e 20). A subida da Ameaça e a regra da Paliçada ficam em `threat.ts`; o sorteio da incursão, em `hordeTurn.ts`; o roteiro, o aviso da Torre, a resolução e os feridos, em `raids.ts` (delega o sorteio de batalha a `battleTurn.ts`; as previsões não resolvem o combate); o que a visão diz, em `threatView.ts`.
