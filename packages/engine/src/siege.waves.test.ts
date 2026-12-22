@@ -14,11 +14,12 @@ const totals = (state: ReturnType<typeof siegeYard>) =>
 
 describe('Cerco: a preparação da Horda é a composição definitiva', () => {
   // Ano 3: crescimento 12/10 depois do fator anual; as ondas inteiras de hordeWaves (40/60/80 e o chefe extra) vezes o fator da
-  // dificuldade (7/10, 1, 13/10): 33/50/67+1, 48/72/96+1, 62/93/124+1.
+  // dificuldade (7/10, 1, 13/10): 33/50/67+1, 48/72/96+1. Em Rei de Ferro
+  // o crescimento conta Cercos vencidos (ADR 0026), e aqui não houve nenhum: 52/78/104+1.
   it.each([
     ['peasant', [33, 50, 68]],
     ['lord', [48, 72, 97]],
-    ['ironKing', [62, 93, 125]],
+    ['ironKing', [52, 78, 105]],
   ] as const)('conta %s em inteiros e conserva o chefe extra', (difficulty, expected) => {
     const state = siegeYard(difficulty, 1, 3);
     expect(totals(state)).toEqual(expected);

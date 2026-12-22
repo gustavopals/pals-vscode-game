@@ -175,17 +175,22 @@ describe('dificuldades', () => {
   /** A primeira frase de cada descrição: a da v0.2, aprovada pelo autor (ADR 0016, item 6). */
   const firstSentence = (text: string) => text.slice(0, text.indexOf('.') + 1);
   /** O que vem depois dela: a frase dos heróis em expedição (v0.3, pendência D-25). */
-  const heroSentence = (text: string) => text.slice(text.indexOf('.') + 1).trim();
+  const heroSentence = (text: string) => `${text.split('.')[1]!.trim()}.`;
+  /** E, onde a Horda cresce por Cerco vencido, a frase que o diz (ADR 0026). */
+  const hordeSentence = ' A Horda volta maior contra quem a venceu.';
 
   it('a frase de cada uma diz o que muda nesta versão, com o número do fator', () => {
     for (const id of DIFFICULTY_IDS) {
-      const { description, famineDesertion } = difficulties[id];
-      // Duas frases: a das três linhas da v0.2 (armazenamento, fome e Conselho) e a dos heróis.
+      const { description, famineDesertion, siegeGrowth } = difficulties[id];
+      // Duas frases: a das três linhas da v0.2 (armazenamento, fome e Conselho) e a dos heróis. A
+      // terceira segue a regra do crescimento da Horda.
+      const grows = siegeGrowth === 'victories';
+      expect(description.endsWith(hordeSentence), id).toBe(grows);
       expect(description.endsWith('.'), id).toBe(true);
       expect(
         description.split('.').filter((part) => part.trim() !== ''),
         id,
-      ).toHaveLength(2);
+      ).toHaveLength(grows ? 3 : 2);
       const first = firstSentence(description);
       expect(first, id).toContain('Conselho');
       expect(first, id).toContain('fome');

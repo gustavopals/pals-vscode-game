@@ -24,6 +24,7 @@ import { emit } from './chronicle';
 import { seasonAt } from './clock';
 import { findFormation, nominationReason, postEntries } from './formations';
 import { hashText } from './hash';
+import { siegeRulesApply } from './hordePlan';
 import { reject } from './rejections';
 import { raidSizeAt, sightedRaid, watchtowerLevel, watchtowerPerks } from './threat';
 import { baseRaidComposition } from './raidArmy';
@@ -271,6 +272,7 @@ export function previewInputFor(
             hordeWaves.find((wave) => wave.number === siegeWave)!,
             state.clock.year,
           ),
+          ...(siegeRulesApply(state, state.clock.year) ? { wavePlaces: true as const } : {}),
         }
       : {}),
     // A muralha como está agora, ala por ala (V4E-T1): a ala derrubada entra sem muralha.

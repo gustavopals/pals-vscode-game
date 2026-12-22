@@ -57,10 +57,11 @@ export const stateV50: Shape = (value, path) => {
   const at = (key: string) => (path ? `${path}.${key}` : key);
   if (!object(value) || !object(value.rules)) return `${at('rules')}: raiz sem regras`;
   const { bell, ...rest } = value;
-  const { bell: rule, ...rules } = value.rules;
+  const { bell: rule, siege, ...rules } = value.rules;
   return (
     literal(50)(value.schemaVersion, at('schemaVersion')) ??
     positive(rule, at('rules.bell')) ??
+    positive(siege, at('rules.siege')) ??
     bellShape(bell, at('bell')) ??
     (coherent(bell as Bell) ? null : `${at('bell')}: folhas, ordem e final não combinam`) ??
     stateV49({ ...rest, schemaVersion: 49, rules }, path)
@@ -70,20 +71,21 @@ export const stateV50: Shape = (value, path) => {
 export const v49ToV50: MigrationStep = {
   from: 49,
   shape: stateV49,
-  summary: 'Abre o caderno do sino, com o envelope que o servidor der, a partir do ano seguinte.',
-  migrate: (state, context) => ({
-    ...state,
-    schemaVersion: 50,
-    rules: {
-      ...(state.rules as StoredState),
-      bell: (state.clock as { year: number }).year + 1,
-    },
-    bell: {
-      envelope: context.bellEnvelope ?? null,
-      sheets: [],
-      order: null,
-      endedYear: null,
-      scenes: 0,
-    },
-  }),
+  summary:
+    'Abre o caderno do sino, com o envelope que o servidor der, e muda a guerra, no ano seguinte.',
+  migrate: (state, context) => {
+    const next = (state.clock as { year: number }).year + 1;
+    return {
+      ...state,
+      schemaVersion: 50,
+      rules: { ...(state.rules as StoredState), bell: next, siege: next },
+      bell: {
+        envelope: context.bellEnvelope ?? null,
+        sheets: [],
+        order: null,
+        endedYear: null,
+        scenes: 0,
+      },
+    };
+  },
 };

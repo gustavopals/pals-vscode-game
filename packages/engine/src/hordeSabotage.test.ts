@@ -33,7 +33,8 @@ const total = (composition: readonly { count: number }[]) =>
 
 describe('as ondas após sabotagem', () => {
   // Ano 3, crescimento 12/10: 48, 72 e 97 (chefe extra).
-  // 15%: 40/61/82; 30%: 33/50/67; 45%: 26/39/53; a quarta fica em 45%.
+  // Nesta semente a 2ª onda traz feras, e os 72 lugares levam 45 soldados (ADR 0026).
+  // 15%: 40/38/82; 30%: 33/31/67; 45%: 26/24/53; a quarta fica em 45%.
   // Ano 1, ondas de 13, 20 e 27 (um terço, mais o chefe): 15% dá ⌊13·85/100⌋ = 11,
   // ⌊20·85/100⌋ = 17 e ⌊27·85/100⌋ = 22; 30%, ⌊9,1⌋ = 9, 14, ⌊18,9⌋ = 18; 45%, ⌊7,15⌋ = 7,
   // 11, ⌊14,85⌋ = 14. O piso de 1 por posto não pesa: cada posto continua com mais de um.
@@ -41,10 +42,10 @@ describe('as ondas após sabotagem', () => {
     [
       3,
       [
-        [40, 61, 82],
-        [33, 50, 67],
-        [26, 39, 53],
-        [26, 39, 53],
+        [40, 38, 82],
+        [33, 31, 67],
+        [26, 24, 53],
+        [26, 24, 53],
       ],
     ],
     [

@@ -50,7 +50,9 @@ describe('medida de desempenho das ausências longas (roadmap da v0.2, V2C-T7.4)
     // R1–R3: a partida retorna com 39, após treino ampliado e Cercos.
     // Fase C: escala/memória/Trolls dos anos seguintes mudam as batalhas; medido 41.
     // Fase C da v0.6: as histórias e a Promessa mudam as ordens do bot; medido 38.
-    expect(villagers('fim', 3)).toBe(38);
+    // V7A-T5 (ADR 0026): o feudo passa a vencer o Cerco do Ano 3 e troca aldeões por tropa (49
+    // soldados na saída, contra 12); medido 25.
+    expect(villagers('fim', 3)).toBe(25);
   });
 
   it('o estado e a visão ficam nos tetos medidos das ausências curtas', () => {

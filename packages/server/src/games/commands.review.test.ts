@@ -62,6 +62,7 @@ function serviceAt(state: GameState) {
   });
   let turn: Promise<unknown> = Promise.resolve();
   const ctx = {
+    config: { recoveryCodeSecret: 'segredo-de-teste' },
     db: {
       transaction: (run: (transaction: Tx) => Promise<unknown>) => {
         const result = turn.then(() => run(tx));

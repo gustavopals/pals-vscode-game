@@ -665,7 +665,8 @@
   "renown": 2,
   "memory": 2,
   "bonds": 2,
-  "bell": 2
+  "bell": 2,
+  "siege": 2
  },
  "offering": null,
  "promise": null,

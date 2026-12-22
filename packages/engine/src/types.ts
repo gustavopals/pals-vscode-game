@@ -622,7 +622,7 @@ export type OpenStory = {
 export type GameState = {
   schemaVersion: 50;
   /** O primeiro ano em que cada regra nova vale: 1 na partida nova, o ano seguinte na migrada. */
-  rules: { renown: number; memory: number; bonds: number; bell: number };
+  rules: { renown: number; memory: number; bonds: number; bell: number; siege: number };
   /**
    * O mistério do sino (`bell.ts`). `envelope` é o segredo da partida: **nunca** sai na visão, em
    * evento, em recusa nem em registro. `null` é partida sem mistério (a de Temporada).

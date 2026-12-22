@@ -39,7 +39,7 @@ export function createInitialState(seed: string, settings: GameCreationSettings)
 
   return {
     schemaVersion: 50,
-    rules: { renown: 1, memory: 1, bonds: 1, bell: 1 },
+    rules: { renown: 1, memory: 1, bonds: 1, bell: 1, siege: 1 },
     bell: {
       envelope: settings.bellEnvelope ?? null,
       sheets: [],

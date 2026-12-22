@@ -4,7 +4,8 @@
   "renown": 1,
   "memory": 1,
   "bonds": 1,
-  "bell": 1
+  "bell": 1,
+  "siege": 1
  },
  "bell": {
   "envelope": null,
@@ -633,13 +634,13 @@
        "wing": "center",
        "line": "front",
        "unit": "ogre",
-       "count": 20
+       "count": 10
       },
       {
        "wing": "right",
        "line": "front",
        "unit": "troll",
-       "count": 13
+       "count": 4
       }
      ]
     },
@@ -686,7 +687,7 @@
     "revision": 1,
     "clarity": "exact",
     "wave": 2,
-    "text": "Um desertor desenha no chão, para a segunda onda: 11 saqueadores na frente pela ala esquerda; 20 ogros na frente pelo centro; 13 trolls na frente pela ala direita.",
+    "text": "Um desertor desenha no chão, para a segunda onda: 11 saqueadores na frente pela ala esquerda; 10 ogros na frente pelo centro; 4 trolls na frente pela ala direita.",
     "reveals": [
      {
       "wing": "left",
@@ -698,13 +699,13 @@
       "wing": "center",
       "line": "front",
       "unit": "ogre",
-      "count": 20
+      "count": 10
      },
      {
       "wing": "right",
       "line": "front",
       "unit": "troll",
-      "count": 13
+      "count": 4
      }
     ]
    }

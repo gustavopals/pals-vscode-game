@@ -4,7 +4,8 @@
   "renown": 1,
   "memory": 1,
   "bonds": 1,
-  "bell": 1
+  "bell": 1,
+  "siege": 1
  },
  "bell": {
   "envelope": null,
@@ -690,7 +691,7 @@
       "wing": "left",
       "line": "front",
       "unit": "troll",
-      "count": 8
+      "count": 2
      },
      {
       "wing": "center",
@@ -702,7 +703,7 @@
       "wing": "right",
       "line": "front",
       "unit": "ogre",
-      "count": 9
+      "count": 4
      }
     ]
    },

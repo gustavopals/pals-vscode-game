@@ -15,7 +15,7 @@ O Acampamento nasce no dia 25 e a Fortaleza na abertura do outono; o Acampamento
 (resposta do autor à D-43; reavaliação ainda pendente). A subida fecha o dia anterior, portanto o tile recém-nascido
 começa a contribuir na virada seguinte. As linhas de aparição exigem Torre.
 
-As ondas aplicam pisos sucessivos: fator do ano (1/3, 2/3, 1), crescimento `(10 + ano − 1)/10` e dificuldade; sabotagem depois, com chefe extra preservado. Senhor no Ano 2: **28/44/58 + chefe**. Ano 1 e seus sorteios continuam iguais.
+As ondas aplicam pisos sucessivos: fator do ano (1/3, 2/3, 1), crescimento `(10 + passos)/10` e dificuldade; sabotagem depois, com chefe extra preservado. Os passos são os anos anteriores; em Rei de Ferro, os Cercos vencidos neles (`stats['siegeResult:N']`). Senhor no Ano 2: **28/44/58 lugares + chefe**. Do Ano 2 em diante, um Ogro ocupa 2 lugares e um Troll, 3 (`waveUnitCount`), sempre depois do sorteio do tipo: o número de sorteios não muda. As duas regras valem a partir de `rules.siege` ([ADR 0026](../../docs/decisions/0026-peso-das-feras-e-crescimento-por-vitoria.md)). Ano 1 e seus sorteios continuam iguais.
 
 Desde V5C-T2, a segunda onda usa Trolls só no Ano 2+: pesos 40/15/25/20
 para lobos/ogros/saqueadores/trolls. Troll: 12/4/120, iniciativa 1, recebe
@@ -917,7 +917,7 @@ O `GameState` tem um número de versão, `schemaVersion`, e há estados gravados
 | 47 | V6A-T1 (Fase A) | O passo 46 → 47 grava `rules.renown = clock.year + 1` (1 na criação), `offering: null` e `name: null` nos postos. Se houver `stats.yearScore`, ele inicia `stats.renownRecord`. Os 71 retratos v46 ficam congelados. |
 | 48 | V6C-T1 (Fase C) | O passo 47 → 48 grava `rules.memory = clock.year + 1` (1 na criação), `council.marks: []`, `council.stories: { open: [], told: [], nextAtMs: 0 }`, `horde.warlord` (geração 1, desde o ano seguinte) e `promise: null`. A forma recusa marca repetida, história aberta fora de `told` e campo sobrando ou faltando. Os 71 retratos v47 ficam congelados. Os contadores do ano `chronicle:cardsAnswered` e `chronicle:trained` só contam a partir de `rules.memory`. |
 | 49 | V6D-T1 (Fase D) | O passo 48 → 49 grava `rules.bonds = clock.year + 1` (1 na criação), `guild.bonds: []` e `names: []` em cada marca de `council.marks`. A forma recusa dupla repetida, dois laços formados do mesmo herói, laço formado sem nomes, história aberta de quem já tem laço, laço fora do ano da regra e campo sobrando ou faltando. Os 71 retratos v48 ficam congelados. |
-| 50 | V7A-T1 (Fase A da v0.7) | O passo 49 → 50 grava `rules.bell = clock.year + 1` (1 na criação) e `bell: { envelope, sheets: [], order: null, endedYear: null, scenes: 0 }`. O envelope vem de `context.bellEnvelope`, que o servidor só passa na partida pessoal; sem ele, `null`. A forma recusa envelope que não tenha 48 dígitos hexadecimais, folha fora de sequência, duas folhas abertas, ordem sem a folha 7 anotada, final sem ordem e cena sem final. Os 71 retratos v49 ficam congelados. |
+| 50 | V7A-T1 (Fase A da v0.7) | O passo 49 → 50 grava `rules.bell` e `rules.siege` (V7A-T5) com `clock.year + 1` (1 na criação) e `bell: { envelope, sheets: [], order: null, endedYear: null, scenes: 0 }`. O envelope vem de `context.bellEnvelope`, que o servidor só passa na partida pessoal; sem ele, `null`. A forma recusa envelope que não tenha 48 dígitos hexadecimais, folha fora de sequência, duas folhas abertas, ordem sem a folha 7 anotada, final sem ordem e cena sem final. Os 71 retratos v49 ficam congelados. |
 
 **`migratedAtMs` é a fronteira da atualização mais recente** ([ADR 0013](../../docs/decisions/0013-regras-da-v0.2-tempo-ritmo-migracao-e-economia.md), decisão 4): o instante de jogo em que a última migração encontrou a partida, isto é, até onde uma versão anterior das regras a simulou. Nas partidas que nasceram na versão atual, é `null`.
 
@@ -985,7 +985,7 @@ O motor já tem guerra, Cerco, milícia, rescaldo, Crônica do Ano e **59 cartas
 incluindo lotes 2/3 e Lobo Branco (decisão do autor de 2026-11-09), além das
 entregas da v0.5 até o estado **46** e protocolo **4** ([ADR 0022](../../docs/decisions/0022-regras-da-v0.5.md)):
 Capela e oito relíquias (com duas expedições lendárias no Ano 1 e Osso de Lobo em
-`whiteWolfHunt`), escala do Ano 2 (`+10%` por ano anterior), memória anual da Horda
+`whiteWolfHunt`), escala do Ano 2 (`+10%` por ano anterior ou, em Rei de Ferro, por Cerco vencido), memória anual da Horda
 (`50%` no primeiro plano de ondas), Trolls no Ano 2+, quatro Votos e Legado anual
 em `yearEnded`, semente na visão, grade hexagonal de raio 5 com quatro estados de
 névoa (filtrando sítios da Horda sem Torre e destinos não conhecidos pela Guilda),

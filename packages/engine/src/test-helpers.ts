@@ -101,11 +101,11 @@ export function beforeRenown<T extends { rules: object; offering: unknown }>(sta
   return rest;
 }
 
-/** Retira os campos da v50 (o mistério do sino) ao montar uma entrada histórica. */
+/** Retira os campos da v50 (o mistério do sino e o ano de regra da guerra) ao montar uma entrada histórica. */
 export function beforeBell(state: GameState) {
   const { rules, bell, ...rest } = state;
-  const { bell: rule, ...oldRules } = rules;
-  void [bell, rule];
+  const { bell: rule, siege, ...oldRules } = rules;
+  void [bell, rule, siege];
   return { ...rest, rules: oldRules };
 }
 

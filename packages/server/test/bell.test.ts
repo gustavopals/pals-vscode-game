@@ -83,7 +83,7 @@ describe('O mistério do sino no servidor (V7A-T1)', () => {
   /** Volta a linha à forma da versão 49, como a imagem anterior a deixaria. */
   const downgrade = (gameId: string) =>
     server.pool.query(
-      "update games set schema_version = 49, state = jsonb_set(state - 'bell' #- '{rules,bell}', '{schemaVersion}', '49') where id = $1",
+      "update games set schema_version = 49, state = jsonb_set(state - 'bell' #- '{rules,bell}' #- '{rules,siege}', '{schemaVersion}', '49') where id = $1",
       [gameId],
     );
   const notes = (count: number) =>
@@ -125,6 +125,7 @@ describe('O mistério do sino no servidor (V7A-T1)', () => {
     const saved = await stored(id);
     expect(saved.schema_version).toBe(50);
     expect(saved.state.rules.bell).toBe(2);
+    expect(saved.state.rules.siege).toBe(2);
     expect(saved.state.bell).toEqual({
       envelope: bellEnvelope(server.ctx.config.recoveryCodeSecret, id),
       sheets: [],

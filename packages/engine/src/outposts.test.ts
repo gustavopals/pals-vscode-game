@@ -256,7 +256,7 @@ describe('postos avançados', () => {
     expect(migrateState(v45, { timeScale: 1 })).toEqual({
       ...v45,
       schemaVersion: 50,
-      rules: { renown: 2, memory: 2, bonds: 2, bell: 2 },
+      rules: { renown: 2, memory: 2, bonds: 2, bell: 2, siege: 2 },
       bell: NO_BELL,
       guild: { ...v45.guild, bonds: [] },
       offering: null,
