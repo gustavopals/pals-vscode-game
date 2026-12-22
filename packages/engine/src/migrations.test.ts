@@ -25,7 +25,7 @@ import {
   WING_IDS,
   HORDE_UNIT_IDS,
 } from '@lotg/content';
-import fc from 'fast-check';
+
 import { describe, expect, it } from 'vitest';
 
 import { advanceTo } from './advance';
@@ -163,8 +163,8 @@ import {
   runWeekScenario,
 } from './test-helpers';
 import { nextEventAt } from './timeline';
-import type { BuildingId, ExpeditionLessonKind, GameEvent, GameState } from './types';
-import { REJECTION_CODES } from './types';
+import type { ExpeditionLessonKind, GameEvent, GameState } from './types';
+import { fixtures, read, migrated } from './migration-test-helpers';
 import { deriveViewState } from './view';
 
 const DAY_REAL = 24 * HOUR;
@@ -173,29 +173,6 @@ const DAY_REAL = 24 * HOUR;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Draft = Record<string, any>;
 
-// O texto de cada retrato, lido pelo Vitest: cada teste interpreta a sua própria cópia.
-const files = import.meta.glob<string>('./__fixtures__/state-v*.json', {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-});
-
-type Fixture = { name: string; version: number; timeScale: number; text: string };
-
-const fixtures: Fixture[] = Object.entries(files)
-  .map(([path, text]) => {
-    const name = path.slice(path.lastIndexOf('/') + 1);
-    const version = Number(/^state-v(\d+)-/.exec(name)?.[1]);
-    // O ritmo da versão 1 não estava no estado: vinha da linha da partida, e o bot jogou no 3.
-    // Da versão 2 em diante ele está gravado, e quem carrega informa o mesmo número.
-    const stored = (JSON.parse(text) as { settings: { timeScale?: number } }).settings.timeScale;
-    return { name, version, timeScale: stored ?? (name.includes('-3x') ? 3 : 1), text };
-  })
-  .sort((a, b) => a.name.localeCompare(b.name));
-
-const read = (fixture: Fixture) => JSON.parse(fixture.text) as Record<string, unknown>;
-const migrated = (fixture: Fixture) =>
-  migrateState(read(fixture), { timeScale: fixture.timeScale });
 const named = (name: string) => {
   const found = fixtures.find((fixture) => fixture.name === name);
   if (found === undefined) {
@@ -2770,47 +2747,6 @@ function withHero(state: Draft, damage: (hero: Draft) => unknown): void {
   state.guild.heroes = [hero];
 }
 
-const isObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
-
-/**
- * Caminhos das chaves de estrutura fixa de um estado, tendo uma partida nova como referência:
- * só desce onde a partida nova também tem um objeto. Listas, campos que nascem `null` e os
- * objetos de chaves livres (`rng`, `ids`, `stats`, `council.flags`, `map.tiles`) contam como um
- * campo só.
- */
-function fixedKeys(value: unknown, reference: unknown = value, path = ''): string[] {
-  const freeKeys =
-    path === 'rng' ||
-    path === 'ids' ||
-    path === 'stats' ||
-    path === 'council.flags' ||
-    path === 'map.tiles' ||
-    path === 'map.expeditionUnlocks';
-  if (!isObject(value) || !isObject(reference) || freeKeys) {
-    return [];
-  }
-  return Object.entries(value).flatMap(([key, child]) => {
-    const here = path === '' ? key : `${path}.${key}`;
-    return [here, ...fixedKeys(child, reference[key], here)];
-  });
-}
-
-const buildingIds: BuildingId[] = [
-  'townHall',
-  'farm',
-  'lumberMill',
-  'quarry',
-  'goldMine',
-  'housing',
-  'granary',
-  'warehouse',
-  'watchtower',
-  'palisade',
-  'tavern',
-  'guild',
-];
-
 describe('a lista de passos', () => {
   it('tem um passo por versão, em ordem, até a versão atual', () => {
     expect(migrationSteps.map((step) => step.from)).toEqual(
@@ -3808,142 +3744,6 @@ describe('a forma da versão atual', () => {
       { untilMs: 14_400_000, building: null },
     ];
     expect(currentShape(state, '')).toBeNull();
-  });
-});
-
-describe.each(fixtures)('$name', (fixture) => {
-  it('declara a versão do nome do arquivo', () => {
-    expect(read(fixture).schemaVersion).toBe(fixture.version);
-  });
-
-  it('migra para a versão atual sem alterar a entrada', () => {
-    const input = read(fixture);
-    const state = migrateState(input, { timeScale: fixture.timeScale });
-    expect(input).toEqual(read(fixture));
-    expect(state.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
-    // Exatamente os campos de uma partida nova: nada sobra da versão antiga, nada falta.
-    expect(fixedKeys(state, newGame()).sort()).toEqual(fixedKeys(newGame()).sort());
-  });
-
-  it('migrar duas vezes é migrar uma, e a mesma entrada dá sempre o mesmo estado', () => {
-    const once = migrated(fixture);
-    expect(migrateState(once, { timeScale: fixture.timeScale })).toBe(once);
-    // O estado migrado, depois de passar pelo banco (JSON), continua sendo ele mesmo.
-    const stored = JSON.parse(JSON.stringify(once)) as unknown;
-    expect(migrateState(stored, { timeScale: 7 })).toEqual(once);
-    expect(migrated(fixture)).toEqual(once);
-  });
-
-  it('a fronteira fica no instante em que a migração encontrou a partida', () => {
-    const before = read(fixture) as unknown as GameState;
-    const after = migrated(fixture);
-    // Um retrato da versão atual não é migrado: a fronteira dele é a que estava gravada.
-    expect(after.migratedAtMs).toBe(
-      fixture.version < CURRENT_SCHEMA_VERSION ? before.lastProcessedAt : before.migratedAtMs,
-    );
-    // Nada do que a migração marcou está vencido: o próximo evento é depois da fronteira.
-    expect(nextEventAt(after)).toBeGreaterThan(after.lastProcessedAt);
-  });
-
-  it('preserva tudo o que o jogador tem', () => {
-    const before = read(fixture) as unknown as GameState;
-    const after = migrated(fixture);
-    expect(after.seed).toBe(before.seed);
-    expect(after.clock).toEqual(before.clock);
-    expect(after.lastProcessedAt).toBe(before.lastProcessedAt);
-    expect(after.settlement.name).toBe(before.settlement.name);
-    expect(after.settlement.resources).toMatchObject(before.settlement.resources);
-    expect(after.settlement.accumulators).toMatchObject(before.settlement.accumulators);
-    expect(after.settlement.population.villagers).toBe(before.settlement.population.villagers);
-    expect(after.settlement.workers).toMatchObject(before.settlement.workers);
-    expect(after.settlement.buildings).toMatchObject(before.settlement.buildings);
-    expect(after.settlement.recruitmentQueue).toEqual(before.settlement.recruitmentQueue);
-    // A fome continua aberta desde quando abriu; o que a versão 12 acrescenta a ela é do passo.
-    expect(after.settlement.famine?.sinceMs ?? null).toBe(
-      before.settlement.famine?.sinceMs ?? null,
-    );
-    expect(after.objectives).toEqual(before.objectives);
-    expect(after.stats).toMatchObject(before.stats);
-    expect(after.settings.settlementName).toBe(before.settings.settlementName);
-    expect(after.settings.timezone).toBe(before.settings.timezone);
-    expect(after.settings.vigilHourLocal).toBe(before.settings.vigilHourLocal);
-  });
-
-  it('avança 30 dias reais e aceita ordens', () => {
-    let state = migrated(fixture);
-    const { timeScale } = state.settings;
-    const start = state.lastProcessedAt;
-
-    const renamed = applyCommand(
-      state,
-      command('renameSettlement', { name: 'Vau do Corvo' }),
-      start,
-    );
-    expect(renamed.ok).toBe(true);
-    if (renamed.ok) {
-      state = renamed.state;
-    }
-    const idle = applyCommand(state, command('setWorkers', { building: 'farm', count: 0 }), start);
-    expect(idle.ok).toBe(true);
-    // Qualquer obra é aceita ou recusada com um motivo conhecido: nenhuma lança.
-    for (const building of buildingIds) {
-      const result = applyCommand(state, command('startConstruction', { building }), start);
-      if (!result.ok) {
-        expect(REJECTION_CODES).toContain(result.code);
-        expect(result.message.trim()).not.toBe('');
-      }
-    }
-
-    const end = start + Math.round(30 * DAY_REAL * timeScale);
-    const advanced = advanceTo(state, end);
-    expect(advanced.state.lastProcessedAt).toBe(end);
-    expect(advanced.state.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
-    expect(advanced.state.migratedAtMs).toBe(state.migratedAtMs);
-    expect(currentShape(JSON.parse(JSON.stringify(advanced.state)), '')).toBeNull();
-    expect(advanced.events.filter((event) => event.type === 'dayStarted').length).toBe(
-      Math.floor(end / (2 * HOUR)) - Math.floor(start / (2 * HOUR)),
-    );
-    for (const amount of Object.values(advanced.state.settlement.resources)) {
-      expect(Number.isSafeInteger(amount)).toBe(true);
-      expect(amount).toBeGreaterThanOrEqual(0);
-    }
-
-    const view = deriveViewState(advanced.state, end);
-    expect(view.settlement.name).toBe('Vau do Corvo');
-    // Depois de um mês, o senhor volta e manda para a Fazenda todo mundo que pode trabalhar
-    // (quem os lobos feriram na véspera fica de cama).
-    let later = advanced.state;
-    const able = later.settlement.population.villagers - later.settlement.injured.length;
-    for (const building of ['lumberMill', 'quarry', 'goldMine', 'farm'] as const) {
-      const count = building === 'farm' ? able : 0;
-      const result = applyCommand(later, command('setWorkers', { building, count }), end);
-      expect(result.ok).toBe(true);
-      if (result.ok) {
-        later = result.state;
-      }
-    }
-    expect(later.settlement.workers.farm).toBe(able);
-    expect(able).toBeGreaterThan(0);
-  });
-
-  it('a divisão de intervalo continua exata sobre o estado migrado', () => {
-    const start = migrated(fixture);
-    fc.assert(
-      fc.property(
-        fc.integer({ min: 1, max: 20 * DAY_REAL }),
-        fc.integer({ min: 1, max: 20 * DAY_REAL }),
-        (a, b) => {
-          const middle = start.lastProcessedAt + Math.min(a, b);
-          const end = start.lastProcessedAt + Math.max(a, b);
-          const direct = advanceTo(start, end);
-          const first = advanceTo(start, middle);
-          const second = advanceTo(first.state, end);
-          expect(second.state).toStrictEqual(direct.state);
-          expect([...first.events, ...second.events]).toStrictEqual(direct.events);
-        },
-      ),
-      { numRuns: 40 },
-    );
   });
 });
 
