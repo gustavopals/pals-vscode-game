@@ -14,6 +14,7 @@ import {
   playNow,
   serverView,
   session,
+  start,
   test,
   toasts,
 } from './helpers';
@@ -66,7 +67,7 @@ test.describe('24 · Copiar o resultado do ano (V6A-T2)', () => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await applyTheme(page, 'dark');
     await welcome.getByLabel('Como devemos chamar quem governa?').fill('Gustavo');
-    await welcome.getByRole('button', { name: 'Jogar agora' }).click();
+    await start(page);
     await expect(page.getByRole('heading', { name: 'Pedra Alta', level: 1 })).toBeVisible();
     expect((await serverView(page, request)).seed).toBe(SEED);
     const found = await session(page);

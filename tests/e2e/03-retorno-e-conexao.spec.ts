@@ -3,6 +3,7 @@ import type { BrowserContext, Locator, Page } from '@playwright/test';
 import type { ViewState } from '../../packages/protocol/src/view';
 import {
   applyTheme,
+  choosePace,
   expect,
   fief,
   gameEvents,
@@ -870,13 +871,9 @@ function watchViews(context: BrowserContext): { latest(): Promise<ViewState> } {
   };
 }
 
-/** "Jogar agora" no ritmo Rápido, o da produção, esteja ele marcado de saída ou não. */
+/** "Começar" no ritmo Rápido, o da produção, esteja ele marcado de saída ou não. */
 async function playFast(page: Page) {
-  await page
-    .getByRole('tabpanel', { name: 'Boas-vindas' })
-    .getByRole('radiogroup', { name: 'Ritmo' })
-    .getByRole('radio', { name: /^Rápido/ })
-    .check();
+  await choosePace(page, /^Rápido/);
   await playNow(page);
 }
 

@@ -214,6 +214,28 @@ export function portraitScene(
   };
 }
 
+/** O porte de cada edifício na cena de entrada: um feudo já crescido, que não é o de ninguém. */
+const GATE_LEVELS: PanoramaProps['levels'] = {
+  townHall: 8, farm: 4, lumberMill: 3, quarry: 4, goldMine: 3, housing: 4, granary: 3, warehouse: 3,
+  watchtower: 4, palisade: 5, tavern: 3, guild: 3, market: 3, smithy: 3, barracks: 3, chapel: 2,
+}; // prettier-ignore
+
+/** O feudo de quem ainda não tem um: inteiro, no verão e em paz, só para receber quem chega. */
+export function gateScene(hour: PanoramaHour, size: PanoramaProps['size']): PanoramaProps {
+  return {
+    size,
+    hour,
+    season: 'summer',
+    mood: 'peace',
+    levels: GATE_LEVELS,
+    works: [],
+    wall: { left: 'whole', center: 'whole', right: 'whole' },
+    outposts: [],
+    garrison: true,
+    banner: { field: 'azure', metal: 'gold' },
+  };
+}
+
 const MOODS: Record<PanoramaMood, string> = {
   peace: 'O feudo está em paz.',
   famine: 'Falta comida: as lavouras secaram e há fila diante do Salão.',

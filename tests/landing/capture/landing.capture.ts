@@ -237,7 +237,7 @@ async function newWorld(browser: Browser, request: APIRequestContext) {
   const found = async () => {
     const first = await visit('/', 'Boas-vindas');
     await first.panel.getByLabel('Como devemos chamar quem governa?').fill('Lia');
-    await first.panel.getByRole('button', { name: 'Jogar agora' }).click();
+    await first.panel.getByRole('button', { name: 'Começar' }).click();
     await expect(first.page.getByRole('heading', { name: 'Pedra Alta', level: 1 })).toBeVisible();
     await control('quiet');
   };

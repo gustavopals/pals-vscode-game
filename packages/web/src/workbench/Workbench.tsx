@@ -87,6 +87,8 @@ function TabContent(props: {
           online={online}
           githubAvailable={controller.githubAvailable}
           options={controller.newGameOptions}
+          optionsPending={controller.catalog.status === 'loading'}
+          motion={panorama.motion}
           legacy={controller.accountLegacy}
           initialSeed={controller.pendingSeed}
           initialLink={controller.pendingLink}

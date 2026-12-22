@@ -7,8 +7,10 @@ import {
   choiceSummary,
   difficultyDescription,
   difficultyLine,
+  isRecommended,
   isScenarioLocked,
   paceLine,
+  refusedField,
   resolveChoice,
   scenarioLine,
   scenarioLockedText,
@@ -204,5 +206,33 @@ describe('link do resultado do ano (V6A-T2)', () => {
       picked: {},
       notes: ['Este servidor não oferece cenários; o do link foi ignorado.'],
     });
+  });
+});
+
+describe('a chegada', () => {
+  it('a escolha só é a recomendada quando as três são', () => {
+    const chosen = {
+      difficulty: options.difficulties.find((entry) => entry.recommended)!.id,
+      timeScale: options.paces.find((entry) => entry.recommended)!.timeScale,
+      scenario: options.scenarios!.find((entry) => entry.recommended)!.id,
+    };
+    expect(isRecommended(options, chosen)).toBe(true);
+    const otherPace = options.paces.find((entry) => !entry.recommended)!.timeScale;
+    const otherLevel = options.difficulties.find((entry) => !entry.recommended)!.id;
+    const otherPlace = options.scenarios!.find((entry) => !entry.recommended)!.id;
+    expect(isRecommended(options, { ...chosen, timeScale: otherPace })).toBe(false);
+    expect(isRecommended(options, { ...chosen, difficulty: otherLevel })).toBe(false);
+    expect(isRecommended(options, { ...chosen, scenario: otherPlace })).toBe(false);
+  });
+
+  it('a recusa do servidor aponta o campo; sem nome conhecido, fica no formulário', () => {
+    const at = (...paths: string[]) => refusedField({ issues: paths.map((path) => ({ path })) });
+    expect(at('settlementName')).toBe('settlementName');
+    expect(at('desconhecido', 'displayName')).toBe('displayName');
+    expect(at('timeScale')).toBe('choices');
+    expect(at('desconhecido')).toBe('form');
+    for (const details of [undefined, null, 'x', {}, { issues: [null, {}] }]) {
+      expect(refusedField(details)).toBe('form');
+    }
   });
 });

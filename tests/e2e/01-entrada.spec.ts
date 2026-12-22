@@ -1,8 +1,22 @@
 import { type BrowserContext, type Page } from '@playwright/test';
 
-import { expect, fief, MINUTE, playNow, statusBar, stored, test, toasts, tree } from './helpers';
+import {
+  choosePace,
+  expect,
+  fief,
+  MINUTE,
+  openChoices,
+  playNow,
+  start,
+  startButton,
+  statusBar,
+  stored,
+  test,
+  toasts,
+  tree,
+} from './helpers';
 
-// Critério 1 (GDD §16.1): abrir o endereço, "Jogar agora" e o primeiro comando em menos de
+// Critério 1 (GDD §16.1): abrir o endereço, "Começar" e o primeiro comando em menos de
 // 30 segundos, sem instalar nada, sem e-mail, senha ou formulário.
 
 test.describe('primeira abertura', () => {
@@ -28,6 +42,13 @@ test.describe('primeira abertura', () => {
     await expect(welcome.locator('input[type="password"], input[type="email"]')).toHaveCount(0);
     await expect(welcome.getByText(/e-mail/i)).toHaveCount(0);
     // A dificuldade, o ritmo e o cenário chegam do servidor, já com uma opção marcada em cada grupo.
+    // Fechadas, elas se resumem em uma linha, com o aviso de que não mudam depois.
+    await expect(welcome.getByRole('radiogroup')).toHaveCount(0);
+    await expect(welcome.locator('details.terms summary')).toContainText(
+      /Dificuldade Senhor.*Ritmo Normal: um ano em 7 dias.*Cenário Terras do Feudo/,
+    );
+    await expect(welcome.getByText('Os três não mudam depois de fundado o feudo.')).toBeVisible();
+    await openChoices(page);
     await expect(welcome.getByRole('radiogroup')).toHaveCount(3);
     await expect(welcome.getByRole('radio', { checked: true })).toHaveCount(3);
     await expect(
@@ -68,7 +89,7 @@ test.describe('primeira abertura', () => {
     world.problems.length = 0; // a violação acima foi provocada de propósito
   });
 
-  test('"Jogar agora": dois campos, um clique, e o primeiro comando em menos de 30 s', async ({
+  test('"Começar": dois campos, um clique, e o primeiro comando em menos de 30 s', async ({
     context,
     world,
   }) => {
@@ -85,7 +106,7 @@ test.describe('primeira abertura', () => {
     // O primeiro campo já está com o foco: é só digitar.
     await expect(welcome.getByLabel('Como devemos chamar quem governa?')).toBeFocused();
     await page.keyboard.type('Gustavo');
-    await welcome.getByRole('button', { name: 'Jogar agora' }).click();
+    await start(page);
 
     await expect(page.getByRole('heading', { name: 'Pedra Alta', level: 1 })).toBeVisible();
     await expect(page).toHaveURL(/#\/feudo$/);
@@ -104,6 +125,60 @@ test.describe('primeira abertura', () => {
 
     await expect(tree(page).getByRole('treeitem', { name: /Feudo: Pedra Alta/ })).toBeVisible();
     await expect(statusBar(page)).toContainText('Pedra Alta');
+  });
+
+  test('a primeira tela cabe sem rolar, diz o que falta ao lado do campo e não estraga nada sem desenho', async ({
+    browser,
+    world,
+  }) => {
+    for (const [width, height] of [
+      [1280, 800],
+      [390, 844],
+    ] as const) {
+      const context = await browser.newContext({ locale: 'pt-BR', viewport: { width, height } });
+      try {
+        const page = await world.open(context);
+        const welcome = welcomeTab(page);
+        await expect(welcome.locator('details.terms')).toBeVisible();
+        await expect(welcome.getByTestId('gate').locator('.pan')).toBeVisible();
+        const go = await startButton(page).boundingBox();
+        const bar = await statusBar(page).boundingBox();
+        expect(go!.y + go!.height, `botão a ${width} px`).toBeLessThanOrEqual(bar!.y);
+        const summary = await welcome.locator('details.terms').boundingBox();
+        expect(summary!.y + summary!.height).toBeLessThanOrEqual(go!.y);
+        await expect(welcome.getByRole('button', { name: 'Entrar', exact: true })).toBeInViewport();
+
+        // Sem nome, o foco volta ao campo, com o motivo lido junto.
+        const ruler = welcome.getByLabel('Como devemos chamar quem governa?');
+        await startButton(page).click();
+        await expect(ruler).toBeFocused();
+        await expect(ruler).toHaveAccessibleDescription(/^Falta o nome de quem governa\./);
+        await ruler.fill('Urraca');
+        await expect(welcome.getByText('Falta o nome de quem governa.')).toHaveCount(0);
+
+        // A faixa do portão acompanha o nome do feudo; a recusa do servidor fica no campo dela.
+        await welcome.getByLabel('Nome do feudo').fill('Vale Novo');
+        await expect(welcome.locator('.gate-name')).toHaveText('Vale Novo');
+        await page.route('**/v1/games', (route) =>
+          route.fulfill({
+            status: 400,
+            contentType: 'application/json',
+            body: JSON.stringify({
+              code: 'VALIDATION',
+              message: 'Este nome não pode ser usado.',
+              details: { issues: [{ path: 'settlementName', message: 'recusado' }] },
+            }),
+          }),
+        );
+        await startButton(page).click();
+        const fiefName = welcome.getByLabel('Nome do feudo');
+        await expect(fiefName).toBeFocused();
+        await expect(fiefName).toHaveAccessibleDescription(/^Este nome não pode ser usado\./);
+        await expect(toasts(page).getByRole('alert')).toHaveCount(0);
+      } finally {
+        await context.close();
+      }
+    }
   });
 
   test('recarregar a página mantém a sessão e a aba; "voltar" anda entre as abas', async ({
@@ -226,6 +301,7 @@ test.describe('dificuldade e ritmo ao fundar o feudo', () => {
     world,
   }) => {
     const page = await world.open(context);
+    await openChoices(page);
 
     await expect(difficulty(page).getByRole('radio')).toHaveCount(3);
     await expect(difficulty(page).getByRole('radio', { name: 'Camponês' })).not.toBeChecked();
@@ -262,18 +338,18 @@ test.describe('dificuldade e ritmo ao fundar o feudo', () => {
       pace(page).getByRole('radio', { name: 'Tranquilo: um ano em 14 dias' }),
     ).toHaveAccessibleDescription(/uma vez por dia/);
     await expect(welcomeTab(page).getByText(/uma vez por dia/)).toBeVisible();
-    await expect(welcomeTab(page).getByText(/não mudam durante o ano/)).toBeVisible();
+    await expect(welcomeTab(page).getByText(/não mudam depois de fundado/)).toBeVisible();
   });
 
-  test('"Jogar agora" continua a um clique e funda o feudo com o que estava marcado', async ({
+  test('"Começar" fica a um clique e funda o feudo com o que estava marcado', async ({
     context,
     world,
   }) => {
     const created = watchNewGames(context);
     const page = await world.open(context);
-    await expect(pace(page)).toBeVisible();
+    await expect(welcomeTab(page).locator('details.terms')).toBeVisible();
     await welcomeTab(page).getByLabel('Como devemos chamar quem governa?').fill('Gustavo');
-    await welcomeTab(page).getByRole('button', { name: 'Jogar agora' }).click();
+    await start(page);
     await expect(page.getByRole('heading', { name: 'Pedra Alta', level: 1 })).toBeVisible();
     // O corpo leva o que a tela mostrava marcado, sem o jogador ter mexido em nada.
     expect(created).toEqual([
@@ -299,11 +375,17 @@ test.describe('dificuldade e ritmo ao fundar o feudo', () => {
   }) => {
     const created = watchNewGames(context);
     const page = await world.open(context);
-    await expect(pace(page)).toBeVisible();
+    await expect(welcomeTab(page).locator('details.terms')).toBeVisible();
     await expect(welcomeTab(page).getByLabel('Como devemos chamar quem governa?')).toBeFocused();
     await page.keyboard.type('Urraca');
     await page.keyboard.press('Tab');
     await expect(welcomeTab(page).getByLabel('Nome do feudo')).toBeFocused();
+
+    // As escolhas abrem com Enter, sem tirar o foco do lugar.
+    await page.keyboard.press('Tab');
+    await expect(welcomeTab(page).locator('details.terms summary')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(pace(page)).toBeVisible();
 
     // Cada grupo é uma parada só do Tab, na opção marcada.
     await page.keyboard.press('Tab');
@@ -330,7 +412,9 @@ test.describe('dificuldade e ritmo ao fundar o feudo', () => {
     ).toBeFocused();
 
     await page.keyboard.press('Tab');
-    await expect(welcomeTab(page).getByRole('button', { name: 'Jogar agora' })).toBeFocused();
+    await expect(welcomeTab(page).getByRole('button', { name: 'Escolher semente…' })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(startButton(page)).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(page.getByRole('heading', { name: 'Pedra Alta', level: 1 })).toBeVisible();
     expect(created).toEqual([
@@ -364,7 +448,7 @@ test.describe('dificuldade e ritmo ao fundar o feudo', () => {
   }) => {
     // Um feudo no ritmo Normal (o marcado) e outro, em outro navegador, no Rápido.
     const normal = await world.open(context);
-    await expect(pace(normal)).toBeVisible();
+    await expect(welcomeTab(normal).locator('details.terms')).toBeVisible();
     await playNow(normal, 'Gustavo', 'Vale Lento');
 
     const otherContext = await browser.newContext({
@@ -373,9 +457,7 @@ test.describe('dificuldade e ritmo ao fundar o feudo', () => {
     });
     try {
       const fast = await world.open(otherContext);
-      await pace(fast)
-        .getByRole('radio', { name: /^Rápido/ })
-        .check();
+      await choosePace(fast, /^Rápido/);
       await playNow(fast, 'Urraca', 'Vale Ligeiro');
 
       const housing = (page: Page) =>

@@ -6,6 +6,7 @@ import {
   HOUR,
   lowContrast,
   MINUTE,
+  openChoices,
   palette,
   playNow,
   statusBar,
@@ -454,7 +455,7 @@ test.describe('preferências, sobre e privacidade', () => {
     await settings(page).getByLabel('Hora local em que você costuma jogar').selectOption('7');
     await page.getByRole('tab', { name: 'Boas-vindas' }).click();
     // Com as opções de nova partida à vista, o corpo leva também o que está marcado nelas.
-    await expect(page.getByRole('radiogroup', { name: 'Ritmo' })).toBeVisible();
+    await openChoices(page);
     await playNow(page);
     expect(created).toEqual({
       settlementName: 'Pedra Alta',

@@ -2,20 +2,14 @@
 
 Todas as mudanças relevantes de Lords of the Guild ficam registradas aqui. O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e a numeração, o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
-## [Não lançado]
-
-Anos com nome (V7B). Estado 51, protocolo 4 por adição.
-
-- **Do Ano 3 em diante, cada ano tem nome:** oito nomes, 24 cartas próprias, 32 opções que só existem naquele ano e oito histórias que voltam cinco anos depois (ADR 0027).
-- **A carta velha descansa um ano**, e nenhuma sai duas vezes no mesmo ano. Os Anos 1 e 2 não mudam.
-
 ## [0.7.1] — 2026-12-22
 
 Os anos têm nome. Estado 51, protocolo 4 por adição. Partida em andamento recebe os nomes no próximo ano novo.
 
-- **Anos com nome:** do Ano 3 em diante, cada ano tem nome, emblema, três cartas próprias, opções que só existem nele e sinais no feudo. A resposta do outono pode voltar anos depois numa história. A carta sorteada num ano descansa no seguinte, salvo a que ganhou opção do ano (ADR 0027).
+- **Anos com nome:** do Ano 3 em diante, cada ano tem nome, emblema, três cartas próprias, opções que só existem nele e sinais no feudo. São oito nomes, 24 cartas, 32 opções novas em cartas velhas e oito histórias que voltam anos depois (ADR 0027).
+- **Menos repetição:** nenhuma carta sai duas vezes no mesmo ano, e a sorteada num ano descansa no seguinte, salvo a que ganhou opção do ano.
 - **Tropa com fome:** Hoje avisa quando os soldados comem mais do que o campo dá e oferece dispensar.
-- **Primeira tela** refeita, com o feudo ilustrado e as escolhas já no recomendado.
+- **A chegada refeita:** a primeira tela abre com o feudo ilustrado, na luz da hora de quem chega, dois campos e o botão **Começar** à vista sem rolar. Dificuldade, ritmo e cenário vêm resumidos em uma linha e abrem em cartões; o que faltar aparece ao lado do campo. A entrada com nome e senha ganhou o mesmo rosto.
 - Três frases do Sino corrigidas. O Ano 1 e a Temporada não mudam.
 
 ## [0.7.0] — 2026-12-22
