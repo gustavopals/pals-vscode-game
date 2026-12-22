@@ -538,6 +538,18 @@ export const responderHistorias: Policy = {
   },
 };
 
+/** Decide a história entre dois heróis pela primeira opção que dá laço e que o feudo paga. */
+export const decidirLacos: Policy = {
+  name: 'decidir os laços',
+  run: async (view, act) => {
+    const moment = view.guild.bondMoment;
+    const option = moment?.options.find((entry) => entry.affordable);
+    return moment === undefined || option === undefined
+      ? view
+      : act('answerBond', { bondId: moment.bondId, optionId: option.id });
+  },
+};
+
 /** Faz a Promessa do Ano na primavera: a primeira das três, que muda a cada ano. */
 export const fazerPromessa: Policy = {
   name: 'fazer a promessa',

@@ -56,6 +56,7 @@ describe('bot explorador', () => {
       'contratar',
       'dar festival',
       'escolher o caminho',
+      'decidir os laços',
       'equipar o melhor item',
       'enviar expedições',
       'alocar por demanda',
@@ -74,6 +75,7 @@ describe('bot explorador', () => {
       'contratar',
       'dar festival',
       'escolher o caminho',
+      'decidir os laços',
       'equipar o melhor item',
       'enviar expedições',
     ];
