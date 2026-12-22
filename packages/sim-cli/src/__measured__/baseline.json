@@ -835,11 +835,11 @@
           "coldHours": { "min": 0, "max": 7 },
           "villagersLost": { "min": 0, "max": 2 },
           "losses": { "pedra-alta-017": 2, "pedra-alta-036": 2, "pedra-alta-043": 1 },
+          "warehouse": { "min": 37, "max": 37 },
           "arrearsHours": { "min": 0, "max": 8.4 },
           "firstHeroAtHour": { "min": 24, "max": 24 },
           "tavernAtHour": { "min": 27, "max": 28 },
-          "watchtower": { "min": 20, "max": 20 },
-          "warehouse": { "min": 37, "max": 37 }
+          "watchtower": { "min": 20, "max": 20 }
         },
         "week/3/dedicado": {
           "famineHours": { "min": 0, "max": 3 },
@@ -911,8 +911,8 @@
           "villagersLost": { "min": 0, "max": 0 },
           "losses": {},
           "arrearsHours": { "min": 0, "max": 0 },
-          "watchtower": { "min": 80, "max": 80 },
-          "firstHeroAtHour": { "min": 48, "max": 48 }
+          "firstHeroAtHour": { "min": 48, "max": 48 },
+          "watchtower": { "min": 80, "max": 80 }
         },
         "week/0.5/regular": {
           "famineHours": { "min": 0, "max": 0 },
@@ -920,8 +920,8 @@
           "villagersLost": { "min": 0, "max": 0 },
           "losses": {},
           "arrearsHours": { "min": 0, "max": 0 },
-          "tavernAtHour": { "min": 88, "max": 104 },
-          "firstHeroAtHour": { "min": 48, "max": 48 }
+          "firstHeroAtHour": { "min": 48, "max": 48 },
+          "tavernAtHour": { "min": 88, "max": 104 }
         },
         "week/0.5/dedicado": {
           "famineHours": { "min": 0, "max": 0 },
@@ -938,8 +938,8 @@
           "losses": {},
           "explorerArrears": {},
           "arrearsHours": { "min": 0, "max": 0 },
-          "heroes": { "min": 4, "max": 5 },
-          "firstHeroAtHour": { "min": 48, "max": 48 }
+          "firstHeroAtHour": { "min": 48, "max": 48 },
+          "heroes": { "min": 4, "max": 5 }
         },
         "year/3/preguicoso": {
           "famineHours": { "min": 0, "max": 0 },
@@ -957,11 +957,11 @@
           "losses": { "pedra-alta-036": 1, "pedra-alta-043": 1 },
           "missedHall": ["pedra-alta-016", "pedra-alta-042"],
           "missedWarehouse": [],
+          "townHall4": { "min": 36, "max": null },
+          "warehouse": { "min": 37, "max": 37 },
           "arrearsHours": { "min": 0, "max": 0 },
           "watchtower": { "min": 20, "max": 20 },
-          "palisade": { "min": 26, "max": 26 },
-          "townHall4": { "min": 36, "max": null },
-          "warehouse": { "min": 37, "max": 37 }
+          "palisade": { "min": 26, "max": 26 }
         },
         "year/3/dedicado": {
           "famineHours": { "min": 0, "max": 3 },
@@ -1033,9 +1033,9 @@
           "missedHall": [],
           "missedWarehouse": [],
           "arrearsHours": { "min": 0, "max": 35.9 },
+          "objectivesMin": 11,
           "watchtower": { "min": 53, "max": 57 },
-          "palisade": { "min": 83, "max": 86 },
-          "objectivesMin": 11
+          "palisade": { "min": 83, "max": 86 }
         },
         "year/0.5/dedicado": {
           "famineHours": { "min": 0, "max": 0 },
@@ -1050,8 +1050,8 @@
           "villagersLost": { "min": 0, "max": 0 },
           "losses": {},
           "explorerArrears": {},
-          "arrearsHours": { "min": 0, "max": 0 },
           "objectivesMax": 21,
+          "arrearsHours": { "min": 0, "max": 0 },
           "heroes": { "min": 5, "max": 7 }
         }
       },
