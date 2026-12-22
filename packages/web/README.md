@@ -471,6 +471,16 @@ O cache também guarda, enquanto a aba está fora de vista, a ausência em curso
 - **Estado restaurado antes do primeiro desenho** (`main.tsx`): quem recarrega a página vê o feudo direto do cache, sem passar pelas boas-vindas.
 - **A bancada ouve desde o primeiro desenho.** `useController` e o `DialogHost` assinam as mudanças com `useLayoutEffect`. Com `useEffect` a assinatura só existiria depois do próximo quadro, e o que mudasse nesse intervalo (a resposta de `/version`, um `F1` logo ao abrir a página) não redesenharia nada: a paleta ficava aberta sem aparecer e o texto digitado caía no campo das boas-vindas.
 
+## No celular (0.6.1)
+
+- **Rolagem por aba** (`workbench/scrollMemory.ts`): todas dividem a mesma área. A aba nova abre no alto e a visitada volta onde ficou; outra partida ou outro relatório começam do alto. Quem leva a uma seção (`reveal`) rola depois e prevalece.
+- **Avisos** (`notifications/Toasts.tsx`): até 720 px, um por vez (`frontToast`: a resposta ao jogador, depois o que o feudo conta). O acontecimento do feudo sai sozinho depois de 45 s **com a página à vista**, em qualquer largura; o "Tentar de novo" espera o jogador e é o último a ceder a vez entre os quatro guardados.
+- **Toque** (`@media (pointer: coarse)`, no fim de `workbench.css`, e `useTouch`): alvos de 44 px. O link em linha cresce por fora da letra. Botão novo de uma letra ou de um ícone precisa de `min-width` ali: a medida não vale para todos porque cortaria palavras em fila apertada.
+- **Tabela larga** (`.table-box`): quem manda é a largura do painel (`@container`). A linha vira ficha, com `data-label` e os papéis (`role`) escritos.
+- **Feudo em uma coluna:** os Objetivos em aberto vêm depois dos Recursos, no próprio documento.
+- **Primeiro dia** (`isLearning`, em `ui/objectives.ts`): os objetivos vêm antes de "Antes de partir", que não repete o que eles pedem; o relatório vazio e o Renome esperam.
+- `tests/e2e/31-celular.spec.ts` cobra tudo isso com toque, a 390 × 844.
+
 ## Limites conhecidos
 
 - O vínculo GitHub só foi exercitado com um GitHub simulado. O fluxo real depende de um OAuth App com *device flow* e do `GITHUB_CLIENT_ID` no servidor; sem ele o app esconde os botões. Na v0.1 o vínculo fica desligado em produção, por decisão do autor ([ADR 0010](../../docs/decisions/0010-version-informa-o-que-esta-ligado.md)).
