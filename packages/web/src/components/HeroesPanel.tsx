@@ -135,6 +135,7 @@ function HeroSheet(props: {
         <div class="hero-actions">
           <button
             type="button"
+            class="secondary"
             disabled={props.disabled || props.busy}
             aria-describedby={about}
             onClick={() => props.actions.run('lords.dismissHero', { heroId: hero.id })}

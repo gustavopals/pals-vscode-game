@@ -178,11 +178,12 @@ select {
  * preso, nunca passa de um quarto dela; onde passaria, rola com o conteúdo. As medidas são da
  * janela com a barra lateral aberta, que é quando a aba é mais estreita: linhas inteiras a
  * partir de 1200 px de largura, uma linha quebrada de 900 a 1199 px e, com a barra recolhida,
- * de 600 a 720 px. Abaixo disso quebram mais linhas, e ele nunca fica preso.
+ * de 600 a 720 px; nas duas, o pior inverno (fome, frio e soldo atrasado) só cabe em um quarto
+ * da aba com 740 px de altura. Abaixo disso quebram mais linhas, e ele nunca fica preso.
  */
 @media (min-width: 1200px) and (min-height: 580px),
-  (min-width: 900px) and (min-height: 650px),
-  (min-width: 600px) and (max-width: 720px) and (min-height: 650px) {
+  (min-width: 900px) and (min-height: 740px),
+  (min-width: 600px) and (max-width: 720px) and (min-height: 740px) {
   .header {
     position: sticky;
     top: 0;

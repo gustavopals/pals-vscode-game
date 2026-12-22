@@ -86,6 +86,7 @@ export function FormationList(props: {
                 </button>
                 <button
                   type="button"
+                  class="secondary"
                   data-testid="formation-delete"
                   disabled={props.disabled || !entry.canDelete}
                   onClick={() => props.actions.run('lords.deleteFormation', { id: entry.id })}
