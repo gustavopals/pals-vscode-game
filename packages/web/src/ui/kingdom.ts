@@ -23,7 +23,15 @@ export function plural(count: number, one: string, many: string): string {
   return `${whole(count)} ${count === 1 ? one : many}`;
 }
 
-export type KingdomTile = { id: string; icon: string; label: string; value: string; hint: string };
+/** `icon` é o codicon do modo discreto; `art`, o ícone do jogo. */
+export type KingdomTile = {
+  id: string;
+  icon: string;
+  art: string;
+  label: string;
+  value: string;
+  hint: string;
+};
 
 /** Os totais do reino, como cartões: o número grande, o rótulo e uma frase curta. */
 export function kingdomTiles(kingdom: StatsResponse['kingdom']): KingdomTile[] {
@@ -31,6 +39,7 @@ export function kingdomTiles(kingdom: StatsResponse['kingdom']): KingdomTile[] {
     {
       id: 'accounts',
       icon: 'account',
+      art: 'welcome',
       label: 'Contas',
       value: whole(kingdom.accounts),
       hint: 'quem já pisou no reino',
@@ -38,6 +47,7 @@ export function kingdomTiles(kingdom: StatsResponse['kingdom']): KingdomTile[] {
     {
       id: 'active',
       icon: 'pulse',
+      art: 'today',
       label: 'Ativos na semana',
       value: whole(kingdom.activeLastWeek),
       hint: 'contas que jogaram nos últimos 7 dias',
@@ -45,6 +55,7 @@ export function kingdomTiles(kingdom: StatsResponse['kingdom']): KingdomTile[] {
     {
       id: 'fiefs',
       icon: 'home',
+      art: 'townHall',
       label: 'Feudos',
       value: whole(kingdom.fiefs),
       hint: 'feudos de pé agora',
@@ -52,6 +63,7 @@ export function kingdomTiles(kingdom: StatsResponse['kingdom']): KingdomTile[] {
     {
       id: 'gold',
       icon: 'database',
+      art: 'gold',
       label: 'Ouro no reino',
       value: whole(kingdom.gold),
       hint: 'somado em todos os cofres',
@@ -59,6 +71,7 @@ export function kingdomTiles(kingdom: StatsResponse['kingdom']): KingdomTile[] {
     {
       id: 'villagers',
       icon: 'person',
+      art: 'population',
       label: 'Aldeões',
       value: whole(kingdom.villagers),
       hint: 'gente trabalhando nos feudos',
@@ -66,6 +79,7 @@ export function kingdomTiles(kingdom: StatsResponse['kingdom']): KingdomTile[] {
     {
       id: 'raids',
       icon: 'shield',
+      art: 'shieldbearer',
       label: 'Incursões repelidas',
       value: whole(kingdom.raidsRepelled),
       hint: `${plural(kingdom.raidsSuffered, 'sofrida', 'sofridas')}`,
@@ -73,6 +87,7 @@ export function kingdomTiles(kingdom: StatsResponse['kingdom']): KingdomTile[] {
     {
       id: 'expeditions',
       icon: 'compass',
+      art: 'expedition',
       label: 'Expedições',
       value: whole(kingdom.expeditionsSent),
       hint: 'equipes mandadas além da fronteira',
@@ -96,42 +111,59 @@ export function positionText(stats: StatsResponse): string {
   return `em ouro, entre ${plural(rankedFiefs, 'feudo', 'feudos')} do ranking.`;
 }
 
-export type FiefFact = { id: string; icon: string; label: string; value: string };
+export type FiefFact = { id: string; icon: string; art: string; label: string; value: string };
 
 /** O que o estado gravado do feudo do jogador diz dele. */
 export function fiefFacts(fief: FiefStats): FiefFact[] {
   return [
-    { id: 'gold', icon: 'database', label: 'Ouro', value: whole(fief.gold) },
-    { id: 'villagers', icon: 'person', label: 'Aldeões', value: whole(fief.villagers) },
-    { id: 'soldiers', icon: 'organization', label: 'Soldados', value: whole(fief.soldiers) },
-    { id: 'heroes', icon: 'star-full', label: 'Heróis', value: whole(fief.heroes) },
+    { id: 'gold', icon: 'database', art: 'gold', label: 'Ouro', value: whole(fief.gold) },
+    {
+      id: 'villagers',
+      icon: 'person',
+      art: 'population',
+      label: 'Aldeões',
+      value: whole(fief.villagers),
+    },
+    {
+      id: 'soldiers',
+      icon: 'organization',
+      art: 'army',
+      label: 'Soldados',
+      value: whole(fief.soldiers),
+    },
+    { id: 'heroes', icon: 'star-full', art: 'hero', label: 'Heróis', value: whole(fief.heroes) },
     {
       id: 'raidsRepelled',
       icon: 'shield',
+      art: 'shieldbearer',
       label: 'Incursões repelidas',
       value: whole(fief.raidsRepelled),
     },
     {
       id: 'raidsSuffered',
       icon: 'flame',
+      art: 'threat',
       label: 'Incursões sofridas',
       value: whole(fief.raidsSuffered),
     },
     {
       id: 'expeditions',
       icon: 'compass',
+      art: 'expedition',
       label: 'Expedições enviadas',
       value: whole(fief.expeditionsSent),
     },
     {
       id: 'constructions',
       icon: 'tools',
+      art: 'workers',
       label: 'Obras começadas',
       value: whole(fief.constructionsStarted),
     },
     {
       id: 'days',
       icon: 'calendar',
+      art: 'kingdom',
       label: 'Reinado',
       value: fief.daysReigning === 0 ? 'desde hoje' : plural(fief.daysReigning, 'dia', 'dias'),
     },

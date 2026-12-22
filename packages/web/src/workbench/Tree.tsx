@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 
+import { GameIcon } from '../art/GameIcon';
 import { Icon } from '../components/shared';
 import type { TreeNode } from '../ui/treeModel';
 import { flattenTree, type TreeRow, treeKey } from './treeNav';
@@ -295,9 +296,15 @@ export function Tree(props: {
             >
               {row.expandable ? (
                 <Icon name={row.expanded ? 'chevron-down' : 'chevron-right'} />
-              ) : null}
+              ) : node.mark === undefined ? null : (
+                <GameIcon id={node.mark} />
+              )}
             </span>
-            {node.icon === undefined ? null : <Icon name={node.icon} />}
+            {node.art !== undefined ? (
+              <GameIcon id={node.art} codicon={node.icon} />
+            ) : node.icon === undefined ? null : (
+              <Icon name={node.icon} />
+            )}
             {/* O nome e a descrição dividem uma caixa que quebra a linha: a barra lateral é
                 estreita, e o prazo de uma carta ou "incursão a caminho" desce para a linha de
                 baixo em vez de sumir nas reticências. */}

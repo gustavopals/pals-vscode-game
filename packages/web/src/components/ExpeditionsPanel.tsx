@@ -1,6 +1,7 @@
 import type { ViewState } from '@lotg/protocol';
 import { useState } from 'preact/hooks';
 
+import { GameIcon } from '../art/GameIcon';
 import { ArtMode } from '../art/mode';
 import { HeroPortrait } from '../art/Portrait';
 import {
@@ -116,7 +117,7 @@ function Ongoing(props: {
     <li class="expedition" data-expedition={expedition.id}>
       <TeamFaces names={expedition.teamNames} heroes={props.heroes} />
       <p class="hero-name">
-        <Icon name={EXPEDITION_ICON} /> <strong>{expedition.label}</strong> ·{' '}
+        <GameIcon id="expedition" codicon={EXPEDITION_ICON} /> <strong>{expedition.label}</strong> ·{' '}
         {teamLine(expedition.teamNames)} · Postura {expedition.postureLabel}
       </p>
       <p class="hero-sheet muted">
@@ -359,7 +360,7 @@ export function ExpeditionsPanel(props: {
       */}
       {expeditionsOwnText(guild) ? (
         <p class="tavern-now">
-          <Icon name={GUILD_ICON} /> {guild.text}
+          <GameIcon id="guild" codicon={GUILD_ICON} /> {guild.text}
         </p>
       ) : null}
       {guild.built ? null : <Raise view={view} disabled={props.disabled} actions={props.actions} />}

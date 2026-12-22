@@ -1,5 +1,6 @@
 import type { ViewState } from '@lotg/protocol';
 
+import { GameIcon } from '../art/GameIcon';
 import { formatNumber } from '../ui/format';
 import {
   activeRelicsCount,
@@ -47,7 +48,7 @@ export function RelicsPanel(props: {
         Capela e relíquias
       </h2>
       <p class="muted hint">
-        <Icon name={RELIC_ICON} /> Espaços na Capela:{' '}
+        <GameIcon id="chapel" codicon={RELIC_ICON} /> Espaços na Capela:{' '}
         <strong class="num">
           {formatNumber(used)}/{formatNumber(relics.slots)}
         </strong>

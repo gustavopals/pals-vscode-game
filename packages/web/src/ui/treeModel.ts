@@ -127,6 +127,10 @@ export type TreeNode = {
   tooltip?: string;
   /** Nome de um codicon. */
   icon?: string;
+  /** O ícone do jogo que toma o lugar do codicon, pelo identificador da visão (`art/GameIcon.tsx`). */
+  art?: string;
+  /** O ícone do jogo no vão da seta de uma linha sem filhos: não ocupa largura nem altura. */
+  mark?: string;
   contextValue?: string;
   command?: { id: string; args?: unknown[] };
   /**
@@ -203,9 +207,11 @@ function resourcesNode(view: ViewState): TreeNode {
     label: 'Recursos',
     ...(alerts.length > 0 ? { description: alerts.join(' · ') } : {}),
     icon: 'package',
+    art: 'chest',
     expanded: true,
     children: view.resources.map((row) => ({
       id: `resource:${row.id}`,
+      mark: row.id,
       label: row.label,
       description: resourceLine(view, row),
       // A conta da taxa, de onde vem o limite e, se houver, o que o servidor diz do depósito e
@@ -231,6 +237,7 @@ function moraleNode(view: ViewState, elapsedSeconds: number): TreeNode {
     description: moraleTreeLine(morale),
     tooltip: [...moraleLines(morale, elapsedSeconds), ...morale.notes].join('\n'),
     icon: moraleIcon(morale.band),
+    art: morale.band,
     command: { id: 'lords.openPanel', args: ['fief'] },
   };
 }
@@ -252,6 +259,7 @@ function threatNode(view: ViewState, elapsedSeconds: number): TreeNode {
     description: threatTreeLine(view, elapsedSeconds),
     tooltip: threatLines(view, elapsedSeconds).join('\n'),
     icon: threatIcon(threat),
+    art: threat.known ? 'threat' : 'fog',
     ...(work === null
       ? {}
       : {
@@ -290,6 +298,7 @@ function hearthNode(view: ViewState): TreeNode[] {
             (runsOut === null ? '' : ` · acaba em ${formatApprox(runsOut)}`),
       tooltip: winter.cold?.text ?? winter.firewood.text,
       icon: 'flame',
+      art: winter.cold === null ? 'hearth' : 'winter',
       command: { id: 'lords.openPanel', args: ['fief'] },
     },
   ];
@@ -318,11 +327,13 @@ function workersNode(view: ViewState): TreeNode {
       rules.experienceText,
     ].join('\n'),
     icon: 'organization',
+    art: 'population',
     expanded: true,
     children: view.workers.map((row) => {
       const gain = nextWorkerGain(row, rules);
       return {
         id: `worker:${row.building}`,
+        mark: row.building,
         label: `${row.label} Nv${row.level}`,
         description: [
           `${row.assigned} · ${formatNumber(row.grossPerHour)}/h`,
@@ -364,6 +375,8 @@ function constructionsNode(view: ViewState, elapsedSeconds: number): TreeNode {
       description: remaining,
       tooltip: `Em obras. Termina em ${remaining}. ${refundSentence(active.refund, 'Cancelar devolve')}`,
       icon: 'tools',
+      art: 'workers',
+      mark: active.building,
       contextValue: 'lords.activeConstruction',
       command: { id: 'lords.openPanel', args: ['fief'] },
     });
@@ -389,6 +402,7 @@ function constructionsNode(view: ViewState, elapsedSeconds: number): TreeNode {
         const waiting = planWaiting(plan, elapsedSeconds);
         return {
           id: `planned:${plan.building}`,
+          mark: plan.building,
           // "Serraria → Nv3", como a obra em curso; o que ainda não existe é "Construir: Celeiro".
           label: isNewBuilding(plan) ? upgradeName(plan) : `${plan.label} → Nv${plan.targetLevel}`,
           description: `${plan.autoStart ? 'automática' : 'manual'} · ${waiting}`,
@@ -411,6 +425,7 @@ function constructionsNode(view: ViewState, elapsedSeconds: number): TreeNode {
     const terms = `${formatCost(upgrade.cost)} · ${formatDuration(upgrade.durationSeconds)}`;
     children.push({
       id: `construction:${upgrade.building}`,
+      mark: upgrade.building,
       label: upgradeName(upgrade),
       description: truncate(terms, DESCRIPTION_MAX),
       // O custo e o prazo, o que a obra muda, por que o prazo é esse nesta estação e, se houver,
@@ -448,6 +463,7 @@ function constructionsNode(view: ViewState, elapsedSeconds: number): TreeNode {
     // O que abre a segunda fila, enquanto ela está fechada: a frase é a do servidor.
     ...(queuesNote === null ? {} : { tooltip: queuesNote }),
     icon: 'tools',
+    art: 'workers',
     children,
   };
 }
@@ -466,6 +482,7 @@ function councilNode(view: ViewState, elapsedSeconds: number): TreeNode {
     description: councilSummary(view, elapsedSeconds),
     tooltip: [council.rulesText, nextAudience(council, elapsedSeconds)].join('\n'),
     icon: COUNCIL_ICON,
+    art: 'council',
     expanded: true,
     command: { id: 'lords.openPanel', args: ['council'] },
     children: [
@@ -533,6 +550,7 @@ function guildNode(view: ViewState, elapsedSeconds: number): TreeNode {
         ...(hero.bond === undefined ? [] : [`${hero.bond.label}. ${hero.bond.text}`]),
       ].join('\n'),
       icon: HERO_ICON,
+      art: hero.classId ?? 'hero',
       command: open,
       // O botão "Dispensar" só existe em quem a visão diz que pode ser dispensado agora.
       ...(hero.canDismiss
@@ -561,6 +579,7 @@ function guildNode(view: ViewState, elapsedSeconds: number): TreeNode {
         expeditionProgress(expedition, elapsedSeconds),
       tooltip: expeditionLines(expedition, elapsedSeconds).join('\n'),
       icon: expedition.crossroads === null ? EXPEDITION_ICON : CROSSROADS_ICON,
+      art: expedition.crossroads === null ? 'expedition' : 'crossroads',
       command: { id: 'lords.openPanel', args: [EXPEDITIONS_SECTION] },
       ...(expedition.crossroads === null
         ? {}
@@ -583,6 +602,7 @@ function guildNode(view: ViewState, elapsedSeconds: number): TreeNode {
         .filter((line) => line !== null)
         .join('\n'),
       icon: TAVERN_ICON,
+      art: 'tavern',
       expanded: true,
       command: { id: 'lords.openPanel', args: [TAVERN_SECTION] },
       // O festival só ganha botão quando pode ser dado; o custo vai na dica, e a ordem confirma.
@@ -605,6 +625,7 @@ function guildNode(view: ViewState, elapsedSeconds: number): TreeNode {
           .filter((line) => line !== null)
           .join('\n'),
         icon: offer.blockedReason === null ? HERO_ICON : 'lock',
+        ...(offer.blockedReason === null ? { art: offer.classId ?? 'hero' } : {}),
         // Bloqueada, a linha não ganha botão: o motivo está na explicação e na aba.
         contextValue: offer.blockedReason === null ? 'lords.offer' : 'lords.blockedOffer',
         command: { id: 'lords.openPanel', args: [TAVERN_SECTION] },
@@ -620,12 +641,14 @@ function guildNode(view: ViewState, elapsedSeconds: number): TreeNode {
       description: chapelTreeLine(relics),
       tooltip: chapelLines(view, elapsedSeconds).join('\n'),
       icon: RELIC_ICON,
+      art: 'chapel',
       expanded: true,
       command: { id: 'lords.openPanel', args: [RELICS_SECTION] },
       children: relics.items.map((item): TreeNode => {
         const effective = relicEffectiveLine(item, elapsedSeconds);
         return {
           id: `${RELIC_NODE}${item.relicId}`,
+          art: 'relic',
           label: item.label,
           description: relicTreeLine(item, elapsedSeconds),
           tooltip: [item.effectText, effective, item.placed ? null : item.blockedReason]
@@ -661,6 +684,7 @@ function guildNode(view: ViewState, elapsedSeconds: number): TreeNode {
     // O alerta não vai só pelo ícone: a linha o diz por extenso.
     icon:
       wageAlert(guild, LEAVING_HORIZON_SECONDS, elapsedSeconds) === null ? GUILD_ICON : 'warning',
+    ...(wageAlert(guild, LEAVING_HORIZON_SECONDS, elapsedSeconds) === null ? { art: 'guild' } : {}),
     expanded: true,
     command: open,
     ...(canSendNow ? { contextValue: 'lords.guild' } : {}),
@@ -686,6 +710,7 @@ function marketNode(view: ViewState, elapsedSeconds: number): TreeNode {
     description: marketTreeLine(market),
     tooltip: marketLines(market, elapsedSeconds).join('\n'),
     icon: MARKET_ICON,
+    art: 'market',
     expanded: true,
     command: open,
     ...(built
@@ -700,6 +725,7 @@ function marketNode(view: ViewState, elapsedSeconds: number): TreeNode {
     children: [
       ...market.prices.map((row): TreeNode => ({
         id: `${PRICE_NODE}${row.resource}`,
+        art: row.resource,
         label: row.label,
         description: `compra ${row.buyText} · venda ${row.sellText} · ${TRENDS[row.trend].word}`,
         tooltip: [row.breakdown, remainingLine(row)].join('\n'),
@@ -712,6 +738,7 @@ function marketNode(view: ViewState, elapsedSeconds: number): TreeNode {
         description: caravanTreeLine(caravan, elapsedSeconds),
         tooltip: caravan.text,
         icon: CARAVAN_ICON,
+        art: 'caravan',
         command: open,
       })),
     ],
@@ -732,6 +759,7 @@ function smithyNode(view: ViewState, elapsedSeconds: number): TreeNode {
     description: smithyTreeLine(smithy, elapsedSeconds),
     tooltip: [smithy.text, smithy.forge?.refundText].filter((line) => line != null).join('\n'),
     icon: SMITHY_ICON,
+    art: 'smithy',
     command: { id: 'lords.openPanel', args: [SMITHY_SECTION] },
     ...(smithy.built
       ? {
@@ -773,6 +801,7 @@ function armyNode(view: ViewState, elapsedSeconds: number): TreeNode {
       .join(' · '),
     tooltip: [army.text, army.training?.cancelRefundText].filter((line) => line != null).join('\n'),
     icon: ARMY_ICON,
+    art: 'army',
     command: { id: 'lords.openPanel', args: [ARMY_SECTION] },
     ...(view.siege === null
       ? {}
@@ -784,6 +813,7 @@ function armyNode(view: ViewState, elapsedSeconds: number): TreeNode {
               label: 'Cerco do Inverno',
               description: siegeSummary(view, elapsedSeconds) ?? '',
               icon: 'shield',
+              art: 'siege',
               command: { id: 'lords.openPanel', args: [SIEGE_SECTION] },
               ...(waveDecision(view) === undefined
                 ? {}
@@ -830,6 +860,7 @@ function mapNode(view: ViewState, elapsedSeconds = 0): TreeNode {
     description: mapTreeLine(view.map),
     tooltip: mapTreeTooltip(view.map),
     icon: MAP_ICON,
+    art: 'map',
     command: open,
     ...(outposts.length === 0
       ? {}
@@ -837,6 +868,7 @@ function mapNode(view: ViewState, elapsedSeconds = 0): TreeNode {
           expanded: true,
           children: outposts.map(({ hex, outpost, canRepair }): TreeNode => ({
             id: `${OUTPOST_NODE}${outpost.id}`,
+            mark: hex.terrain,
             label: `${hex.label} (${hex.q}, ${hex.r})`,
             description: outpostTreeDescription(outpost, elapsedSeconds),
             tooltip: [
@@ -889,6 +921,7 @@ function mastersNode(view: ViewState): TreeNode[] {
         .filter((line) => line !== null)
         .join('\n'),
       icon: MASTER_ICON,
+      art: 'master',
       expanded: true,
       command: open,
       children: [
@@ -900,6 +933,7 @@ function mastersNode(view: ViewState): TreeNode[] {
             .filter((line) => line !== null)
             .join('\n'),
           icon: MASTER_ICON,
+          art: 'master',
           contextValue: 'lords.master',
           // O que o Mestre soma e o que a adaptação custa, antes do clique em "Mover".
           actionHints: { 'lords.assignMaster': view.workersRules.masterText },
@@ -940,6 +974,7 @@ function objectivesNode(view: ViewState): TreeNode {
         : [`Cumpridos: ${done.map((objective) => objective.title).join('; ')}.`]),
     ].join('\n'),
     icon: active.length === 0 ? OBJECTIVE_DONE_ICON : OBJECTIVE_ICON,
+    art: 'objective',
     expanded: true,
     command: { id: 'lords.openPanel', args: ['fief'] },
     children: active.map((objective) => {
@@ -978,6 +1013,7 @@ function chronicleNode(chronicle: GameEvent[]): TreeNode {
     description:
       last[0] === undefined ? 'nada a contar ainda' : truncate(last[0].text, DESCRIPTION_MAX),
     icon: 'book',
+    art: 'chronicle',
     children: last.map((event) => ({
       id: `chronicle:${event.seq}`,
       label: truncate(event.text, 90),
@@ -1109,6 +1145,7 @@ export function buildTree(input: TreeInput): TreeNode[] {
               ...leaving.map((item) => item.text),
             ].join('\n'),
       icon: offline ? 'debug-disconnect' : 'home',
+      ...(offline ? {} : { art: 'today' }),
       command: { id: 'lords.openPanel', args: ['today'] },
     },
     {
@@ -1132,6 +1169,7 @@ export function buildTree(input: TreeInput): TreeNode[] {
         .filter((line) => line !== undefined && line !== null)
         .join('\n'),
       icon: view.famine ? 'warning' : cold ? 'flame' : 'shield',
+      art: view.famine ? 'famine' : cold ? 'winter' : 'fief',
       expanded: true,
       command: { id: 'lords.openPanel', args: ['fief'] },
       children: [

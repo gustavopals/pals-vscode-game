@@ -1302,7 +1302,7 @@ test.describe('moral', () => {
     await expect
       .poll(() => shown(headline))
       .toBe('Moral 50 (Contente): não mexe na produção · na virada do dia, sobe para 60');
-    await expect(headline.locator('.codicon-smiley')).toBeVisible();
+    await expect(headline.locator('[data-icon="content"]')).toBeVisible();
     // A explicação do número é a conta da próxima virada, com o prazo.
     const why = await explanation(headline.locator('.explained'));
     expect(why.text).toBe(
@@ -1352,7 +1352,7 @@ test.describe('moral', () => {
     await expect
       .poll(() => shown(headline))
       .toBe('Moral 28 (Inquieto): produção × 0,89 · na virada do dia, cai para 26');
-    await expect(headline.locator('.codicon-comment-discussion')).toBeVisible();
+    await expect(headline.locator('[data-icon="restless"]')).toBeVisible();
     await expect(headline.locator('.codicon-arrow-down')).toBeVisible();
     const fell = toasts(page).getByRole('status').filter({ hasText: 'anda inquieto' });
     await expect(fell).toContainText('Há resmungos junto ao poço.');

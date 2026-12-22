@@ -1,0 +1,102 @@
+/*
+ * Os ícones do jogo (GameIcon.tsx). O traço é a cor do texto em volta e a tinta vem do tema: duas
+ * cores por desenho, e o contraste do traço é o do texto.
+ */
+.gi {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  overflow: visible;
+  vertical-align: text-bottom;
+}
+
+.gi path {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.gi .gi-b,
+.gi .gi-p {
+  fill: var(--gi-tint);
+}
+
+.gi .gi-p,
+.gi .gi-k {
+  stroke: none;
+}
+
+.gi .gi-k {
+  fill: currentcolor;
+}
+
+.gi-grain {
+  --gi-tint: var(--vscode-gameIcon-grain);
+}
+
+.gi-gold {
+  --gi-tint: var(--vscode-gameIcon-gold);
+}
+
+.gi-wood {
+  --gi-tint: var(--vscode-gameIcon-wood);
+}
+
+.gi-stone {
+  --gi-tint: var(--vscode-gameIcon-stone);
+}
+
+.gi-ember {
+  --gi-tint: var(--vscode-gameIcon-ember);
+}
+
+.gi-red {
+  --gi-tint: var(--vscode-gameIcon-red);
+}
+
+.gi-leaf {
+  --gi-tint: var(--vscode-gameIcon-leaf);
+}
+
+.gi-azure {
+  --gi-tint: var(--vscode-gameIcon-azure);
+}
+
+.gi-plum {
+  --gi-tint: var(--vscode-gameIcon-plum);
+}
+
+/* --- Nos lugares ---------------------------------------------------------- */
+
+/* Na árvore, a caixa tem a altura da linha, como a do codicon: a linha não cresce. */
+.tree-row > .gi {
+  height: 22px;
+}
+
+.activity .gi {
+  width: 24px;
+  height: 24px;
+}
+
+/* Onde não havia ícone, o respiro é de estilo: o texto da linha continua o mesmo. */
+.chip > .gi,
+.worker-name > .gi,
+.active-construction strong > .gi,
+tbody th > .gi {
+  margin-right: 4px;
+}
+
+.chip > .gi {
+  width: 13px;
+  height: 13px;
+  vertical-align: -2px;
+}
+
+/* O nome fica ao lado do ícone: sem isto, a coluna estreita quebraria entre os dois. */
+.army-units tbody th,
+.market-prices tbody th,
+table.resources tbody th {
+  white-space: nowrap;
+}

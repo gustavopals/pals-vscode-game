@@ -463,6 +463,7 @@ describe('a Ameaça na árvore', () => {
       description: '48 · Fortaleza da Horda, Acampamento de Saqueadores, Covil de Lobos',
       tooltip: threatLines(threatWatchedView, 0).join('\n'),
       icon: 'eye',
+      art: 'threat',
       // O clique só navega. Com a Paliçada ainda travada não há ordem na linha, e a melhoria
       // da Torre fica em "Construções".
       command: { id: 'lords.openPanel', args: ['fief'] },

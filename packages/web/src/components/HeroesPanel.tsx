@@ -1,6 +1,7 @@
 import type { ViewState } from '@lotg/protocol';
 import type { RefObject } from 'preact';
 
+import { GameIcon } from '../art/GameIcon';
 import { BondSeal } from '../art/Bond';
 import { HeroPortrait, Portrait, WithoutArt } from '../art/Portrait';
 import { allocateTo, LEAVING_HORIZON_SECONDS } from '../game/beforeLeaving';
@@ -120,7 +121,7 @@ function HeroSheet(props: {
       )}
       {/* O que o herói faz como comandante de ala, na frase do servidor (`commanderText`). */}
       <p class="hero-commander-text muted" data-testid="hero-commander-text">
-        <Icon name="organization" /> {hero.commanderText}
+        <GameIcon id="army" codicon="organization" /> {hero.commanderText}
       </p>
       {/* O comandante de uma ala da Defesa ativa fica no feudo (a visão: `commanding`, `canDepart`). */}
       {hero.commanding === null ? null : (
@@ -279,7 +280,7 @@ function Wage(props: { view: ViewState; elapsed: number; disabled: boolean; acti
     <>
       {guild.heroes.length === 0 ? null : (
         <p class="guild-wage">
-          <Icon name="credit-card" /> Soldo da equipe:{' '}
+          <GameIcon id="gold" codicon="credit-card" /> Soldo da equipe:{' '}
           <strong class="num">{wageOf(guild.wage.perHour)}</strong> de ouro
           {coverage === null ? '.' : `. ${coverage}`}
         </p>
@@ -301,7 +302,7 @@ function Wage(props: { view: ViewState; elapsed: number; disabled: boolean; acti
         </div>
       ) : (
         <p class="guild-wage muted">
-          <Icon name="credit-card" /> {ahead}
+          <GameIcon id="gold" codicon="credit-card" /> {ahead}
         </p>
       )}
       {lingering === null ? null : (
@@ -366,7 +367,7 @@ export function HeroesPanel(props: {
       {/* Com equipe e a Guilda dos Aventureiros de pé, a frase é das expedições, e está lá. */}
       {expeditionsOwnText(guild) ? null : (
         <p class={empty ? 'guild-empty' : 'muted hint'}>
-          {empty ? <Icon name={GUILD_ICON} /> : null} {guild.text}
+          {empty ? <GameIcon id="guild" codicon={GUILD_ICON} /> : null} {guild.text}
         </p>
       )}
       <Wage view={view} elapsed={elapsed} disabled={props.disabled} actions={props.actions} />

@@ -1,3 +1,4 @@
+import { GameIcon } from '../art/GameIcon';
 import {
   outcomeIcon,
   outcomeIsBad,
@@ -71,11 +72,11 @@ export function ExpeditionReport(props: { report: Report; open: boolean }) {
         </ol>
         <div class="report-close">
           <p>
-            <Icon name="package" /> {report.lootText}
+            <GameIcon id="chest" codicon="package" /> {report.lootText}
           </p>
           {report.itemsText === null ? null : (
             <p>
-              <Icon name="package" /> {report.itemsText}
+              <GameIcon id="chest" codicon="package" /> {report.itemsText}
             </p>
           )}
           {report.deedsText === null ? null : (

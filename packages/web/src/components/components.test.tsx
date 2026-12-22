@@ -9,6 +9,7 @@ import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
 
 import golden from '../../../engine/src/__golden__/view-seed-pedra-alta.json';
+import { ArtMode } from '../art/mode';
 import type { NewGameOptions } from '../game/newGame';
 import { buildReturnReport } from '../game/returnReport';
 import { FiefTab } from '../tabs/Fief';
@@ -65,7 +66,9 @@ const THEMES_FILE = '../theme/themes.css';
 
 const view = golden.afterFirstAllocation as unknown as ViewState;
 const actions: Actions = { order: () => {}, run: () => {}, playNow: () => {} };
-const html = (node: ComponentChild) => renderToString(<>{node}</>);
+/** No modo discreto: valem os codicons. Os ícones do jogo são de `art/gameIcon.test.tsx`. */
+const html = (node: ComponentChild) =>
+  renderToString(<ArtMode.Provider value={false}>{node}</ArtMode.Provider>);
 
 const fief = (
   overrides: Partial<{
@@ -2792,6 +2795,7 @@ describe('cores', () => {
     expect(component.sort()).toEqual([
       '../art/art.css',
       '../art/cards.css',
+      '../art/gameIcon.css',
       '../art/map/map.css',
       '../art/panorama/panorama.css',
       '../art/portrait.css',

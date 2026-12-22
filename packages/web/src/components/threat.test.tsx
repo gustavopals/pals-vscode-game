@@ -4,6 +4,7 @@ import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
 
 import golden from '../../../engine/src/__golden__/view-seed-pedra-alta.json';
+import { ArtMode } from '../art/mode';
 import { buildReturnReport } from '../game/returnReport';
 import { FiefTab } from '../tabs/Fief';
 import {
@@ -30,7 +31,9 @@ import { WorkersPanel } from './WorkersPanel';
 
 const noop = () => {};
 const actions: Actions = { order: noop, run: noop, playNow: noop };
-const html = (node: ComponentChild) => renderToString(<>{node}</>);
+/** No modo discreto: valem os codicons. Os ícones do jogo são de `art/gameIcon.test.tsx`. */
+const html = (node: ComponentChild) =>
+  renderToString(<ArtMode.Provider value={false}>{node}</ArtMode.Provider>);
 
 /** O texto sem as marcas; cada título, parágrafo, item e botão é um trecho à parte. */
 const text = (markup: string) =>

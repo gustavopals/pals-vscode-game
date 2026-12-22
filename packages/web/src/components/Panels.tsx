@@ -1,5 +1,6 @@
 import type { GameEvent, ViewState } from '@lotg/protocol';
 
+import { GameIcon } from '../art/GameIcon';
 import { reportOf } from '../ui/expeditions';
 import { capitalize } from '../ui/format';
 import { moraleBurdened, moraleIcon, reserveNote, termAmount } from '../ui/morale';
@@ -26,7 +27,7 @@ export function MoralePanel(props: {
     <section aria-labelledby="morale-title">
       <h2 id="morale-title">Moral</h2>
       <p class="morale-now">
-        <Icon name={moraleIcon(morale.band)} /> {morale.text}
+        <GameIcon id={morale.band} codicon={moraleIcon(morale.band)} /> {morale.text}
       </p>
       <p class="muted hint">
         {morale.nextText} Faltam{' '}

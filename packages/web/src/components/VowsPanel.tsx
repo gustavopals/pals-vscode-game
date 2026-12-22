@@ -1,6 +1,7 @@
 import type { ViewState } from '@lotg/protocol';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 
+import { GameIcon } from '../art/GameIcon';
 import {
   hasVowOffer,
   VOW_ICON,
@@ -78,7 +79,7 @@ export function VowsPanel(props: {
   return (
     <section class="vows-panel" aria-labelledby={VOWS_ANCHOR} data-testid="vows-panel">
       <h2 id={VOWS_ANCHOR} tabIndex={-1}>
-        <Icon name={VOW_ICON} /> Votos do Ano
+        <GameIcon id="vow" codicon={VOW_ICON} /> Votos do Ano
       </h2>
       {hasOffer ? (
         <>

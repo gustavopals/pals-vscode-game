@@ -1,6 +1,7 @@
 import type { ViewState } from '@lotg/protocol';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 
+import { GameIcon } from '../art/GameIcon';
 import { isNewBuilding } from '../ui/format';
 import {
   blockedFor,
@@ -119,7 +120,10 @@ function PriceTable(props: {
       <tbody>
         {props.market.prices.map((row) => (
           <tr key={row.resource} data-resource={row.resource} aria-label={priceLabel(row)}>
-            <th scope="row">{row.label}</th>
+            <th scope="row">
+              <GameIcon id={row.resource} />
+              {row.label}
+            </th>
             <td class="num">
               <Explained why={row.breakdown}>{row.buyText}</Explained>
             </td>
@@ -283,7 +287,7 @@ function TradeForm(props: {
           ))}
         </div>
         <p class="trade-price" id="trade-price">
-          <Icon name={MARKET_ICON} />{' '}
+          <GameIcon id="market" codicon={MARKET_ICON} />{' '}
           <span class="num">
             {direction === 'buy' ? 'Compra' : 'Venda'} a {price(unitPrice(row, direction))}
           </span>
@@ -469,7 +473,7 @@ export function MarketPanel(props: {
         Mercado
       </h2>
       <p class="market-now">
-        <Icon name={MARKET_ICON} /> {market.text}
+        <GameIcon id="market" codicon={MARKET_ICON} /> {market.text}
       </p>
       {hasMarket(market) && selected !== null ? (
         <>

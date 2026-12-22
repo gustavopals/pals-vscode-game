@@ -1,5 +1,6 @@
 import type { ViewState } from '@lotg/protocol';
 
+import { GameIcon } from '../art/GameIcon';
 import type { Actions } from '../components/actions';
 import { OfflineBanner } from '../components/Banners';
 import { CouncilCard } from '../components/CouncilCard';
@@ -86,7 +87,7 @@ export function CouncilTab(props: {
           ))}
           {count === 0 ? (
             <p class="council-empty">
-              <Icon name="law" />{' '}
+              <GameIcon id="council" codicon="law" />{' '}
               {props.online
                 ? 'O conselho não tem nada a tratar agora.'
                 : 'No último estado conhecido, o conselho não tinha nada a tratar.'}

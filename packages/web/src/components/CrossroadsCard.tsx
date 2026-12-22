@@ -1,3 +1,4 @@
+import { GameIcon } from '../art/GameIcon';
 import { CardCorners, CardScene, CardSeal } from '../art/CardScene';
 import { WithoutArt } from '../art/Portrait';
 import type { PanoramaSeason } from '../art/panorama/types';
@@ -116,7 +117,7 @@ export function CrossroadsCard(props: {
             <CardSeal />
             <span>
               <WithoutArt>
-                <Icon name={CROSSROADS_ICON} />{' '}
+                <GameIcon id="crossroads" codicon={CROSSROADS_ICON} />{' '}
               </WithoutArt>
               Encruzilhada · {expedition.label}
             </span>

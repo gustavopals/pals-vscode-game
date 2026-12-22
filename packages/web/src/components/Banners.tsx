@@ -1,9 +1,9 @@
 import type { ViewState } from '@lotg/protocol';
 
+import { GameIcon } from '../art/GameIcon';
 import { firewoodSeasonSoon } from '../game/beforeLeaving';
 import type { Actions } from './actions';
 import { formatApprox } from './format';
-import { Icon } from './shared';
 
 /**
  * A fome. O conselho de pôr gente na Fazenda só vale enquanto o servidor não prevê o fim dela:
@@ -23,14 +23,16 @@ export function FamineBanner(props: { famine: ViewState['famine']; notes?: reado
     <>
       <div class="banner banner-warning" role="status">
         <div>
-          <Icon name="warning" /> <strong>Fome em andamento.</strong> {props.famine.text}
+          <GameIcon id="famine" codicon="warning" /> <strong>Fome em andamento.</strong>{' '}
+          {props.famine.text}
           {props.famine.endsInSeconds === null ? ' Ponha aldeões na Fazenda.' : null}
         </div>
       </div>
       {notes.length > 0 ? (
         <div class="banner banner-warning" role="note">
           <div>
-            <Icon name="organization" /> <strong>O povo e a fome.</strong> {notes.join(' ')}
+            <GameIcon id="population" codicon="organization" /> <strong>O povo e a fome.</strong>{' '}
+            {notes.join(' ')}
           </div>
         </div>
       ) : null}
@@ -51,7 +53,7 @@ export function ColdBanner(props: { winter: ViewState['winter'] }) {
   return (
     <div class="banner banner-warning" role="status">
       <div>
-        <Icon name="flame" /> <strong>Frio em andamento.</strong> {cold.text}
+        <GameIcon id="winter" codicon="flame" /> <strong>Frio em andamento.</strong> {cold.text}
         {cold.endsInSeconds === null ? ' Ponha aldeões na Serraria.' : null}
       </div>
     </div>
@@ -75,7 +77,8 @@ export function FirewoodNote(props: { view: ViewState }) {
     return (
       <div class={`banner${winter.firewood.missing > 0 ? ' banner-warning' : ''}`} role="note">
         <div>
-          <Icon name="flame" /> <strong>Lareira acesa.</strong> {winter.firewood.text}
+          <GameIcon id="hearth" codicon="flame" /> <strong>Lareira acesa.</strong>{' '}
+          {winter.firewood.text}
         </div>
       </div>
     );
@@ -92,7 +95,7 @@ export function FirewoodNote(props: { view: ViewState }) {
   return (
     <div class={`banner${ahead.missing > 0 ? ' banner-warning' : ''}`} role="note">
       <div>
-        <Icon name="flame" />{' '}
+        <GameIcon id="hearth" codicon="flame" />{' '}
         <strong>
           {season.label} em {formatApprox(season.secondsUntil)}.
         </strong>{' '}

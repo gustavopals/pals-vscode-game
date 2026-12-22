@@ -1,6 +1,7 @@
 import type { ViewState } from '@lotg/protocol';
 import { useState } from 'preact/hooks';
 
+import { GameIcon } from '../art/GameIcon';
 import { armableHeroes, ARSENAL_ANCHOR, type Item, ITEM_ICON, itemLine } from '../ui/expeditions';
 import { repairLine, type RepairOffer } from '../ui/smithy';
 import type { Actions } from './actions';
@@ -95,7 +96,7 @@ function ArsenalItem(props: {
   return (
     <li class="hero">
       <p class="hero-name">
-        <Icon name={ITEM_ICON} /> <strong>{itemLine(item)}</strong>
+        <GameIcon id={item.slot} codicon={ITEM_ICON} /> <strong>{itemLine(item)}</strong>
       </p>
       <p id={about} class="hero-sheet muted">
         {item.bonusText}. {item.text}

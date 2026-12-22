@@ -1,6 +1,7 @@
 import type { ViewState } from '@lotg/protocol';
 import { useRef, useState } from 'preact/hooks';
 
+import { GameIcon } from '../art/GameIcon';
 import { formatDuration } from '../ui/format';
 import {
   arrivalIn,
@@ -44,7 +45,7 @@ function OnTheRoad(props: { view: ViewState; elapsed: number }) {
       {caravans.map((caravan) => (
         <li key={caravan.id} class="caravan" data-caravan={caravan.id}>
           <p class="hero-name">
-            <Icon name={CARAVAN_ICON} />{' '}
+            <GameIcon id="caravan" codicon={CARAVAN_ICON} />{' '}
             <strong>
               Caravana a {caravan.destination} · {caravan.cargoText}
             </strong>{' '}

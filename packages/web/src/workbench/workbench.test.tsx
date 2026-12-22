@@ -3,6 +3,7 @@ import type { ComponentChild } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { ArtMode } from '../art/mode';
 import type { AccountState } from '../account/accountService';
 import type { Controller } from '../app/controller';
 import type { Route } from '../app/router';
@@ -469,7 +470,12 @@ describe('ações das linhas (rowActions)', () => {
 
 describe('Tree', () => {
   const render = (nodes: TreeNode[], readOnly = false) =>
-    html(<Tree nodes={nodes} label="Feudo" readOnly={readOnly} onCommand={noop} />);
+    // No modo discreto valem os codicons; os ícones do jogo são de `art/gameIcon.test.tsx`.
+    html(
+      <ArtMode.Provider value={false}>
+        <Tree nodes={nodes} label="Feudo" readOnly={readOnly} onCommand={noop} />
+      </ArtMode.Provider>,
+    );
 
   it('é uma árvore ARIA: uma linha por nó à vista, com nível, posição e expansão', () => {
     const nodes = tree();
@@ -793,12 +799,9 @@ describe('ActivityBar', () => {
     expect(markup).toMatch(/<nav[^>]*aria-label="Barra de atividades"/);
     expect(labels(markup)).toEqual(['Feudo', 'Crônica', 'Conta', 'Preferências']);
     // Os ícones são decoração: quem fala é o rótulo do botão.
-    expect(tags(markup, /<span[^>]*codicon[^>]*>/g)).toHaveLength(4);
-    expect(
-      tags(markup, /<span[^>]*codicon[^>]*>/g).every(
-        (tag) => attribute(tag, 'aria-hidden') === 'true',
-      ),
-    ).toBe(true);
+    const icons = /<(?:span[^>]*codicon|svg[^>]*data-icon)[^>]*>/g;
+    expect(tags(markup, icons)).toHaveLength(4);
+    expect(tags(markup, icons).every((tag) => attribute(tag, 'aria-hidden') === 'true')).toBe(true);
   });
 
   it('a atividade ativa aparece pressionada; com a barra lateral recolhida, nenhuma', () => {
