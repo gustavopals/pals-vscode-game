@@ -71,6 +71,11 @@ function Option(props: {
         <p class="card-hint">
           <Icon name="quote" /> {option.hint}
         </p>
+        {option.year === undefined ? null : (
+          <p class="card-year">
+            <Icon name="calendar" /> {option.year}
+          </p>
+        )}
         {option.remembered === undefined ? null : (
           <p class="card-remembered">
             <Icon name="bookmark" /> {option.remembered}
@@ -134,7 +139,11 @@ export function CouncilCard(props: {
         {bond ? (
           <BondPair heroes={card.heroes} theme={card.theme} />
         ) : (
-          <CardScene theme={card.theme} season={props.season} />
+          <CardScene
+            theme={card.theme}
+            season={props.season}
+            scene={'scene' in card ? card.scene : undefined}
+          />
         )}
         <div class="card-words">
           <p class="card-kicker">

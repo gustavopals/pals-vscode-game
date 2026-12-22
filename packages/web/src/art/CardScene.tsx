@@ -5,6 +5,7 @@ import { ArtMode } from './mode';
 import type { PanoramaSeason } from './panorama/types';
 import type { Scene } from './scenes/draw';
 import type { SceneDrawing } from './scenes/kit';
+import { hasYearCard, yearCard } from './YearArt';
 
 /** Cada tema público da visão e a sua cena, baixada só quando uma carta dele está na tela. */
 const SCENES: Readonly<Record<string, () => Promise<SceneDrawing>>> = {
@@ -33,7 +34,8 @@ export const cardScene = (theme: string, season: PanoramaSeason): SceneSource<Sc
 });
 
 function SceneBox(props: { theme: string; season: PanoramaSeason; small: boolean }) {
-  const scene = useScene(cardScene(props.theme, props.season));
+  const { theme, season } = props;
+  const scene = useScene(hasYearCard(theme) ? yearCard(theme, season) : cardScene(theme, season));
   const body = useSceneBody(scene);
   return (
     <div
@@ -64,13 +66,18 @@ function SceneBox(props: { theme: string; season: PanoramaSeason; small: boolean
 export function CardScene(props: {
   theme: string | undefined;
   season: PanoramaSeason | undefined;
+  /** A pintura própria de uma carta do ano; sem ela, ou desconhecida aqui, vale a do tema. */
+  scene?: string | undefined;
   small?: boolean;
 }) {
-  const { theme, season = 'summer', small = false } = props;
+  const { season = 'summer', small = false } = props;
+  const theme = hasYearCard(props.scene) ? props.scene : props.theme;
   return (
     <ArtMode.Consumer>
       {(art) =>
-        art && hasScene(theme) ? <SceneBox theme={theme} season={season} small={small} /> : null
+        art && (hasYearCard(theme) || hasScene(theme)) ? (
+          <SceneBox theme={theme} season={season} small={small} />
+        ) : null
       }
     </ArtMode.Consumer>
   );

@@ -1,0 +1,295 @@
+/*
+ * Os emblemas dos anos com nome (YearArt.tsx). As tintas são as do panorama; aqui só tamanho e
+ * lugar. A caixa vale antes de o desenho chegar: nada pula.
+ */
+.year-medal {
+  display: block;
+  flex: none;
+  width: 48px;
+  aspect-ratio: 1;
+}
+
+.year-medal > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* --- No cabeçalho ------------------------------------------------------------ */
+
+.year-name {
+  white-space: nowrap;
+}
+
+.year-plate {
+  display: none;
+}
+
+/* Só onde o cabeçalho já tem a altura do brasão: a placa ocupa o vazio à direita dele. */
+@media (min-width: 1280px) and (min-height: 700px) {
+  .header-crest > .year-plate {
+    float: right;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 340px;
+    margin: 2px 0 0 20px;
+  }
+
+  .year-plate > .year-medal {
+    width: 58px;
+  }
+
+  /* Enquanto o ano chega, logo acima, a placa não o repete. */
+  .year-arrival ~ .header-crest > .year-plate {
+    display: none;
+  }
+}
+
+.year-plate strong,
+.year-title {
+  font-family: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif;
+}
+
+.year-plate strong {
+  display: block;
+  font-size: 1.1em;
+}
+
+.year-plate > span {
+  line-height: 1.3;
+}
+
+.year-plate span span {
+  font-size: 0.88em;
+}
+
+.year-sign {
+  margin-top: 10px;
+  font-style: italic;
+}
+
+/* --- A chegada do ano --------------------------------------------------------- */
+
+.year-arrival {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  max-width: 760px;
+  margin: 14px 0 6px;
+  padding: 18px 24px;
+  overflow: hidden;
+  border: 1px solid var(--vscode-card-rule);
+  border-radius: 6px;
+  color: var(--vscode-card-ink);
+  background: var(--vscode-card-paper);
+}
+
+.year-arrival .muted {
+  color: var(--vscode-card-ink-soft);
+}
+
+.year-arrival > div {
+  position: relative;
+  min-width: 0;
+}
+
+.year-arrival .year-stage {
+  position: relative;
+  flex: none;
+  width: 132px;
+}
+
+.year-stage > .year-medal {
+  position: relative;
+  width: 100%;
+}
+
+/* Os raios atrás do medalhão, saindo da folha pelos lados. */
+.year-rays {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1800px;
+  height: 1800px;
+  margin: -900px 0 0 -900px;
+}
+
+.year-rays path {
+  fill: var(--vscode-art-gold-2);
+  opacity: 0.09;
+}
+
+.year-arrival .year-kicker {
+  margin: 0;
+}
+
+.year-title {
+  margin: 2px 0 6px;
+  color: inherit;
+  font-size: 1.8em;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.year-arrival-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 12px;
+}
+
+@media (max-width: 720px) {
+  .year-arrival {
+    gap: 14px;
+    padding: 14px;
+  }
+
+  .year-arrival .year-stage {
+    align-self: flex-start;
+    width: 84px;
+  }
+
+  .year-title {
+    font-size: 1.45em;
+  }
+}
+
+/* Uma vez só, na chegada, e nunca para quem pediu menos movimento. */
+@media (prefers-reduced-motion: no-preference) {
+  .lively .year-stage > .year-medal {
+    animation: year-strike 620ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  }
+
+  .lively .year-rays {
+    animation: year-rays 1600ms ease-out both;
+  }
+
+  .lively .year-arrival .year-words > * {
+    animation: year-words 480ms ease-out both;
+  }
+
+  .lively .year-arrival .year-words > :nth-child(2) {
+    animation-delay: 260ms;
+  }
+
+  .lively .year-arrival .year-words > :nth-child(3) {
+    animation-delay: 380ms;
+  }
+}
+
+@keyframes year-strike {
+  from {
+    opacity: 0;
+    transform: scale(1.7) rotate(-14deg);
+  }
+
+  60% {
+    opacity: 1;
+  }
+}
+
+@keyframes year-rays {
+  from {
+    opacity: 0;
+    transform: scale(0.3) rotate(-40deg);
+  }
+}
+
+@keyframes year-words {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* --- No Reino ------------------------------------------------------------------ */
+
+.kingdom .year-panel {
+  max-width: 640px;
+  margin: 16px 0;
+}
+
+.year-now {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.year-now > .year-medal {
+  width: 104px;
+}
+
+.year-now h2 {
+  margin: 0 0 4px;
+  color: var(--vscode-foreground);
+  font-family: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif;
+  font-size: 1.6em;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.year-past-title {
+  margin: 14px 0 6px;
+}
+
+.year-past {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kingdom .year-past li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.year-past li > span:last-child {
+  line-height: 1.3;
+}
+
+.year-past li > span > span {
+  display: block;
+  font-size: 0.92em;
+}
+
+@media (max-width: 599px) {
+  .year-now {
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .year-now > .year-medal {
+    width: 76px;
+  }
+}
+
+/* --- Na Crônica ---------------------------------------------------------------- */
+
+.year-chronicle-year {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 14px 0;
+}
+
+.year-chronicle-year > .year-medal {
+  width: 64px;
+}
+
+.year-chronicle-year strong {
+  display: block;
+  font-family: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif;
+  font-size: 1.25em;
+}

@@ -2,6 +2,7 @@ import type { ViewState } from '@lotg/protocol';
 
 import { lazyDrawing } from '../art/drawing';
 import { useArt } from '../art/mode';
+import { useYearArt } from '../art/YearArt';
 import {
   moonPhase,
   panoramaDetails,
@@ -37,6 +38,8 @@ export function FiefPanorama(props: {
   const art = useArt();
   const open = art && choice !== undefined && choice.open;
   const drawing = useDrawing(open);
+  // A cena espera os sinais do ano: desenhada antes, ela mudaria aos olhos de quem chega.
+  const year = useYearArt(open ? view.years?.current?.id : undefined);
   if (choice === undefined) {
     return null;
   }
@@ -49,13 +52,19 @@ export function FiefPanorama(props: {
     return text;
   }
   const now = new Date();
-  const scene = panoramaProps(view, panoramaHour(now.getHours()), size, moonPhase(now.getTime()));
+  const scene = panoramaProps(
+    view,
+    panoramaHour(now.getHours()),
+    size,
+    moonPhase(now.getTime()),
+    year?.sign,
+  );
   return (
     <div
       class={`panorama panorama-${open ? size : 'closed'}${choice.motion ? '' : ' still'}`}
       data-testid="panorama"
     >
-      {open && drawing !== null ? <drawing.Panorama {...scene} /> : null}
+      {open && drawing !== null && year !== undefined ? <drawing.Panorama {...scene} /> : null}
       {text}
       {open && view.bell !== undefined && props.actions !== undefined ? (
         // O caderno também abre pelo lago: a área da água é um botão.

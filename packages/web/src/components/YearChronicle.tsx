@@ -5,11 +5,13 @@ import { CrestNiche, type CrestPieces } from '../art/Crest';
 import { useArt } from '../art/mode';
 import { collectionFeats, lastEndedYear, yearFeats } from '../ui/feats';
 import { VOW_ICON, yearEndedVowsSummary } from '../ui/vows';
+import { pastYear } from '../ui/years';
 import type { Actions } from './actions';
 import { FeatSeals } from './FeatSeals';
 import { formatNumber } from './format';
 import { Icon } from './shared';
 import { YearPortraits } from './YearPortraits';
+import { YearHeading } from './Years';
 
 /** O documento anual vem pronto do servidor; o seletor apenas escolhe o ano solicitado. */
 export function YearChronicle(props: {
@@ -23,6 +25,7 @@ export function YearChronicle(props: {
   feats?: ViewState['feats'];
   /** Os quadros do ano à vista; ausentes em ano anterior à regra ou de um servidor antigo. */
   portraits?: readonly YearPortrait[] | undefined;
+  years?: ViewState['years'];
   actions: Actions;
 }) {
   const years =
@@ -43,6 +46,8 @@ export function YearChronicle(props: {
   });
   const { crest } = props;
   const art = useArt() && crest !== undefined;
+  /** O ano dos quadros: o escolhido ou, na Crônica completa, o último encerrado. */
+  const shown = pastYear(props.years, props.selected ?? props.completedYears.at(-1) ?? 0);
   const featsYear = props.selected ?? lastEndedYear(props.events);
   const scoring = yearFeats(featsYear, props.events, props.feats);
   const collection = collectionFeats(featsYear, props.events, props.feats);
@@ -62,7 +67,8 @@ export function YearChronicle(props: {
           {crest === undefined ? null : <p class="muted">Brasão: {crest.description}</p>}
         </div>
       </div>
-      <YearPortraits portraits={props.portraits} crest={crest} />
+      <YearHeading year={shown} />
+      <YearPortraits portraits={props.portraits} crest={crest} yearId={shown?.id} />
       {summaries.length === 0 ? null : (
         <div class="year-chronicle-legacy" data-testid="year-chronicle-legacy">
           {summaries.map((entry) => (
@@ -104,6 +110,9 @@ export function YearChronicle(props: {
           {props.completedYears.map((year) => (
             <option key={year} value={year}>
               Ano {year}
+              {pastYear(props.years, year) === null
+                ? null
+                : `: ${pastYear(props.years, year)!.title}`}
             </option>
           ))}
         </select>

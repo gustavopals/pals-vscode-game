@@ -8,6 +8,7 @@ import type {
   WingState,
 } from '../art/panorama/types';
 
+import type { YearSign } from '../art/years/types';
 import { lakeSigns, lakeText } from './bell';
 
 /**
@@ -161,6 +162,7 @@ export function panoramaProps(
   hour: PanoramaHour,
   size: PanoramaProps['size'],
   moon?: number,
+  year?: YearSign,
 ): PanoramaProps {
   const { wall } = view.threat.defense;
   const lake = lakeSigns(view.bell);
@@ -172,6 +174,7 @@ export function panoramaProps(
     ...(moon === undefined ? {} : { moon }),
     ...(mourning(view) ? { mourning: true } : {}),
     ...(lake === undefined ? {} : { lake }),
+    ...(year === undefined ? {} : { year }),
     levels: Object.fromEntries(
       standingBuildings(view).map(({ id, level }) => [id, level ?? LARGEST]),
     ),
@@ -193,10 +196,12 @@ export function panoramaProps(
 export function portraitScene(
   portrait: YearPortrait,
   crest: ViewState['settlement']['crest'],
+  year?: YearSign,
 ): PanoramaProps {
   const { season, levels, famine, outposts, garrison } = portrait;
   return {
     size: 'low',
+    ...(year === undefined ? {} : { year }),
     hour: 'day',
     season,
     mood: famine ? 'famine' : 'peace',
@@ -240,7 +245,9 @@ export function panoramaDetails(view: ViewState): string {
     const count = posts.filter((post) => post === state).length;
     return count === 0 ? [] : [`${count} ${OUTPOST_WORDS[state][count === 1 ? 0 : 1]}`];
   });
+  const named = view.years?.current ?? null;
   return [
+    named === null ? '' : `${named.title}: ${named.text}`,
     buildings.length === 0 ? '' : `De pé: ${buildings.join(', ')}.`,
     works.length === 0 ? '' : `Em obras: ${works.join(', ')}.`,
     damage.length === 0 ? '' : `Muralha com dano. ${damage.join(' ')}`,

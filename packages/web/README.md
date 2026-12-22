@@ -653,6 +653,27 @@ capturas da landing não foram executados nesta revisão; o playtest continua co
 - `art/bell.css` é o painel; `art/bell/bellArt.css` vem com o desenho. `LOTG_ART_CAPTURE_DIR` grava as
   capturas do `33-sino.spec.ts`.
 
+## Os anos com nome (v0.7, V7B-T3)
+
+- **A visão manda** `years`: o ano de agora (`id`, título e frase), os que passaram e, no fim do outono,
+  um sinal só em texto. `ui/years.ts` traduz; `components/Years.tsx` desenha.
+- **Onde aparece:** ao lado do número do ano no cabeçalho, com a frase como explicação; em Hoje, em
+  janela larga, a placa à direita (só para os olhos: repete o nome); no Reino, com os anos que passaram;
+  na Crônica do Ano, no seletor, sobre os quadros e dentro deles.
+- **A chegada** (`YearArrival`) aparece uma vez por ano e por navegador, no alto de Hoje, no fluxo da
+  página e sem tomar o foco. Sai pelo botão ou com Esc. A marca é `lords.yearSeen:<conta>:<partida>`. O
+  movimento é um só, sob `.lively` e `prefers-reduced-motion`.
+- **A arte** (`art/years/`): cada ano tem `<id>.ts` (glifo de 24, medalhão de 120 e os sinais do
+  panorama) e `<id>Cards.ts` (três pinturas, uma por estação). `art/YearArt.tsx` os baixa só quando a
+  visão traz o `id`. Os sinais do panorama nunca usam `kit.random`: mudariam o resto da cena. O
+  panorama espera o arquivo do ano antes de desenhar.
+- **O segredo do outono:** o sinal usa sempre `blank.ts`, o mesmo de um ano desconhecido. Nome,
+  identificador, classe e arquivo do ano que vem não chegam à página; `years.test.tsx`,
+  `bundle.test.ts` e `34-anos-com-nome.spec.ts` provam.
+- **As cartas:** `council.pending[].scene` ("wolf-spring") escolhe a pintura; ausente ou desconhecida,
+  vale a cena do tema. A opção que só existe naquele ano mostra a frase do servidor (`option.year`).
+- `LOTG_ART_CAPTURE_DIR` grava as capturas, inclusive as dos oito anos.
+
 ## Ícones, enfeites e acenos (v0.7)
 
 - **Ícones do jogo:** `art/GameIcon.tsx`, pelo identificador da visão; os desenhos ficam em

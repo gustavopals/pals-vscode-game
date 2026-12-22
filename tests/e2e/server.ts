@@ -329,6 +329,26 @@ control.post('/__test/bell', async (request) => {
   return { ok: true };
 });
 
+/**
+ * Os anos com nome como a semente poderia tê-los dado: o de agora, os que já passaram (do Ano 3 em
+ * diante, em ordem) e o que o sinal do outono escolheu. O relógio não anda aqui: quem quer o Ano 3
+ * espera por ele. O texto, a carta e a visão são os do motor.
+ */
+control.post('/__test/years', async (request) => {
+  const { lived = [], next = null } = request.body as { lived?: string[]; next?: string | null };
+  const games = await pool.query<{ id: string; state: GameState }>('select id, state from games');
+  for (const { id, state } of games.rows) {
+    const first = state.clock.year - lived.length + 1;
+    state.years = { lived: lived.map((name, i) => ({ id: name, year: first + i })), next };
+    migrateState(state, { timeScale: state.settings.timeScale });
+    await pool.query('update games set state = $2::jsonb where id = $1', [
+      id,
+      JSON.stringify(state),
+    ]);
+  }
+  return { ok: true };
+});
+
 /** Isola contas de estação da perda de habitantes e estoques na Queda, como no motor. */
 control.post('/__test/siege-quiet', async () => {
   const games = await pool.query<{ id: string; state: GameState }>('select id, state from games');

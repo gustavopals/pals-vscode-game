@@ -35,9 +35,11 @@ export function drawScene(props: PanoramaProps): Scene {
   if (props.lake !== undefined) {
     lakeSigns(kit, props.lake);
   }
+  props.year?.back?.(kit);
   village(kit);
   groves(kit);
   charms(kit);
+  props.year?.front?.(kit);
   if (props.mood === 'siege') {
     // A versão baixa corta mais em cima: a Horda sobe para continuar à vista.
     const rise = `transform="translate(0 ${props.size === 'low' ? -24 : 0})"`;
@@ -74,6 +76,7 @@ export const panoramaKey = (props: PanoramaProps): string =>
     props.hour === 'night' ? (props.moon ?? FULL_MOON) : '',
     props.mourning === true,
     lakeSignsKey(props.lake),
+    props.year?.id ?? '',
     DRAWN_BUILDINGS.map((id) => props.levels[id] ?? 0).join(),
     [...props.works].sort().join(),
     `${props.wall.left} ${props.wall.center} ${props.wall.right}`,

@@ -142,6 +142,7 @@ function TabContent(props: {
         <KingdomTab
           feats={view?.feats}
           yearProgress={view?.yearProgress}
+          year={view ?? undefined}
           promise={view?.promise}
           promiseDisabled={!online || controller.guildOrders.has('makePromise')}
           bell={view?.bell}
@@ -181,6 +182,7 @@ function TabContent(props: {
           crest={view?.settlement.crest}
           feats={view?.feats}
           portraits={controller.yearPortraits}
+          years={view?.years}
           actions={actions}
         />
       );
@@ -277,6 +279,7 @@ function TabContent(props: {
           report={controller.report}
           missed={controller.missed}
           founding={controller.foundingScene}
+          yearArriving={controller.yearArriving}
           busy={controller.guildOrders}
           bellWaiting={controller.bellWaiting}
           panorama={panorama}

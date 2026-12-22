@@ -18,6 +18,7 @@ import { guildLines } from '../ui/guild';
 import { INJURED_ICON } from '../ui/threat';
 import { formatApprox, formatCountdown, formatNumber, remaining } from './format';
 import { Explained, Icon } from './shared';
+import { YearName, YearPlate } from './Years';
 
 /**
  * A lareira, só no inverno: quanto queima por hora e, quando a lenha não chega até a estação
@@ -140,6 +141,8 @@ export function Header(props: {
   elapsed: number;
   /** O ícone da aba, na flâmula; sem ele (Hoje e Feudo têm o panorama), não há flâmula. */
   banner?: string;
+  /** Em Hoje, a placa do ano com nome no vazio à direita. */
+  plate?: boolean;
 }) {
   const { view, elapsed } = props;
   const { calendar, population, settlement } = view;
@@ -154,12 +157,15 @@ export function Header(props: {
         <p class="subtitle">
           Salão Nv{settlement.townHallLevel} · {calendar.seasonLabel}, dia {calendar.dayOfSeason} do
           Ano {calendar.year}
+          <YearName view={view} />
           <span class="muted">
             {' '}
             · próximo dia em {formatCountdown(remaining(calendar.secondsToNextDay, elapsed))}
           </span>
         </p>
       </div>
+      {/* Abaixo da linha do título: a placa flutua à direita e não pode quebrá-la. */}
+      {props.plate ? <YearPlate view={view} /> : null}
       {/* O que a estação muda fica à vista, por extenso: é o porquê das taxas e dos prazos. */}
       <p class="season muted">{calendar.seasonEffects}</p>
       {crest === undefined ? null : (

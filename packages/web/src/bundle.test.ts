@@ -49,6 +49,8 @@ type BundledModule = { id: string; exports: readonly string[] };
 
 let code = '';
 let contentModules: BundledModule[] = [];
+/** O peso de cada arquivo servido, e o que ele importa logo de saída. */
+const chunks = new Map<string, { bytes: number; imports: readonly string[]; code: string }>();
 
 beforeAll(async () => {
   // O Vitest roda com NODE_ENV=test; o pacote que vai ao ar é o de produção.
@@ -68,6 +70,11 @@ beforeAll(async () => {
         continue;
       }
       code += chunk.code;
+      chunks.set(chunk.name, {
+        bytes: chunk.code.length,
+        imports: chunk.imports,
+        code: chunk.code,
+      });
       for (const [id, module] of Object.entries(chunk.modules)) {
         if (id.includes('/packages/content/src/')) {
           contentModules.push({ id, exports: module.renderedExports });
@@ -498,6 +505,26 @@ describe('o pacote do app', () => {
     ];
     expect(secret.length).toBeGreaterThan(200);
     expect(secret.filter((phrase) => code.includes(phrase))).toEqual([]);
+  });
+
+  it('cada ano desenha em arquivo próprio, leve, que nenhum outro puxa antes da hora (V7B-T3)', () => {
+    const own = content.namedYears.flatMap(({ id }) => [id, `${id}Cards`]);
+    expect(own.filter((name) => !chunks.has(name))).toEqual([]);
+    for (const [name, { imports }] of chunks) {
+      const early = own.filter((year) => imports.some((file) => file.includes(`/${year}-`)));
+      // Só as cartas de um ano podem usar as peças do emblema dele.
+      expect(
+        early.filter((year) => name !== `${year}Cards`),
+        name,
+      ).toEqual([]);
+    }
+    for (const name of own) {
+      expect(chunks.get(name)!.bytes, name).toBeLessThan(name.endsWith('Cards') ? 16_000 : 9_000);
+    }
+    // O emblema do sinal não cita ano nenhum.
+    const blank = chunks.get('blank')!;
+    expect(blank.bytes).toBeLessThan(2_000);
+    expect(content.namedYears.filter(({ id }) => blank.code.includes(id))).toEqual([]);
   });
 
   it('não leva pesos, custos ou textos de cenários de mapa nem do Santuário (V5E-T4)', () => {

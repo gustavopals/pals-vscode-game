@@ -3,6 +3,7 @@ import type { YearPortrait } from '@lotg/protocol';
 import type { CrestPieces } from '../art/Crest';
 import { lazyDrawing } from '../art/drawing';
 import { useArt } from '../art/mode';
+import { useYearArt } from '../art/YearArt';
 import { portraitScene } from '../ui/panorama';
 
 const useDrawing = lazyDrawing(() => import('../art/Panorama'));
@@ -16,10 +17,13 @@ export function YearPortraits(props: {
   portraits: readonly YearPortrait[] | undefined;
   /** O brasão de hoje, para as bandeiras; ausente na Crônica de outro feudo. */
   crest?: CrestPieces | undefined;
+  /** O ano com nome, cujos sinais os quadros guardam. */
+  yearId?: string | undefined;
 }) {
   const { portraits = [], crest } = props;
   const wanted = useArt() && portraits.length === 4;
   const drawing = useDrawing(wanted);
+  const year = useYearArt(wanted ? props.yearId : undefined);
   if (!wanted) {
     return null;
   }
@@ -30,7 +34,9 @@ export function YearPortraits(props: {
         {portraits.map((portrait) => (
           <figure key={portrait.season}>
             <div class="year-portrait">
-              {drawing === null ? null : <drawing.Panorama {...portraitScene(portrait, crest)} />}
+              {drawing === null || year === undefined ? null : (
+                <drawing.Panorama {...portraitScene(portrait, crest, year?.sign)} />
+              )}
             </div>
             <figcaption>
               <strong>{portrait.seasonLabel}</strong> <span class="muted">{portrait.text}</span>

@@ -104,6 +104,8 @@ export function ChronicleTab(props: {
   feats?: ViewState['feats'];
   /** Os quatro quadros de cada ano encerrado (`controller.yearPortraits`). */
   portraits?: ReadonlyMap<number, readonly YearPortrait[]>;
+  /** Os anos com nome, da visão. */
+  years?: ViewState['years'];
   actions: Actions;
 }) {
   const { actions } = props;
@@ -123,6 +125,7 @@ export function ChronicleTab(props: {
           crest={props.crest}
           feats={props.feats}
           portraits={props.portraits?.get(year ?? props.completedYears.at(-1) ?? 0)}
+          years={props.years}
           actions={actions}
         />
       )}

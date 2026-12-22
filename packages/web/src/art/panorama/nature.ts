@@ -67,6 +67,7 @@ export function sky(kit: Kit): string {
   if (kit.siege) {
     pen.rect(0, 0, 1200, FLOOR, kit.url('r'));
   }
+  kit.props.year?.sky?.(pen, kit);
   return pen.toString();
 }
 

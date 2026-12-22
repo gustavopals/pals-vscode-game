@@ -6,6 +6,7 @@ import { FiefPanorama, type PanoramaChoice } from '../components/FiefPanorama';
 import { Founding } from '../components/Founding';
 import { Header } from '../components/Header';
 import { Today } from '../components/Today';
+import { YearArrival, YearSign } from '../components/Years';
 
 /**
  * A aba Hoje: o Relatório de Retorno, as decisões pendentes, "Antes de partir" e os objetivos em
@@ -24,6 +25,8 @@ export function TodayTab(props: {
   panorama?: PanoramaChoice | undefined;
   /** A cena do feudo recém-fundado (`controller.foundingScene`). */
   founding?: boolean;
+  /** A chegada de um ano com nome (`controller.yearArriving`). */
+  yearArriving?: boolean;
   actions: Actions;
 }) {
   return (
@@ -32,7 +35,9 @@ export function TodayTab(props: {
       {props.founding ? (
         <Founding view={props.view} elapsed={props.elapsed} actions={props.actions} />
       ) : null}
-      <Header view={props.view} elapsed={props.elapsed} />
+      {props.yearArriving ? <YearArrival view={props.view} actions={props.actions} /> : null}
+      <Header view={props.view} elapsed={props.elapsed} plate />
+      <YearSign view={props.view} />
       <OfflineBanner
         online={props.online}
         retryInSeconds={props.retryInSeconds}

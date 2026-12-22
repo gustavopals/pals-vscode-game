@@ -148,6 +148,7 @@ import {
   OBJECTIVES_SECTION,
 } from '../ui/objectives';
 import { BELL_ANCHOR, BELL_ICON, BELL_SECTION, openBellSheet } from '../ui/bell';
+import { YEAR_SECTION } from '../ui/years';
 import {
   BOND_ANCHOR,
   BOND_SECTION,
@@ -271,6 +272,7 @@ const SECTIONS: Record<string, { route: Route; anchor: string }> = {
   [CONSTRUCTIONS_SECTION]: { route: 'fief', anchor: CONSTRUCTIONS_ANCHOR },
   [TAVERN_SECTION]: { route: 'guild', anchor: TAVERN_ANCHOR },
   [BELL_SECTION]: { route: 'kingdom', anchor: BELL_ANCHOR },
+  [YEAR_SECTION]: { route: 'kingdom', anchor: YEAR_SECTION },
   [BOND_SECTION]: { route: 'guild', anchor: BOND_ANCHOR },
   [EXPEDITIONS_SECTION]: { route: 'guild', anchor: EXPEDITIONS_ANCHOR },
   [REPORTS_SECTION]: { route: 'guild', anchor: REPORTS_ANCHOR },
@@ -5566,6 +5568,12 @@ export function createCommands(
       title: 'Dispensar a cena da fundação',
       palette: false,
       run: () => controller.dismissFounding(),
+    },
+    {
+      id: 'lords.dismissYear',
+      title: 'Dispensar a chegada do ano',
+      palette: false,
+      run: () => controller.dismissYear(),
     },
     {
       id: 'lords.openCouncil',

@@ -2855,6 +2855,7 @@ describe('cores', () => {
       '../art/portraitArt.css',
       '../art/siege.css',
       '../art/siege/siegeArt.css',
+      '../art/years/years.css',
       '../styles.css',
       '../workbench/workbench.css',
     ]);

@@ -146,6 +146,7 @@ describe('quando a cena é refeita', () => {
     ['a guarnição', { garrison: false }],
     ['a bandeira', { banner: { field: 'gules', metal: 'gold' } }],
     ['o tamanho', { size: 'low' }],
+    ['o ano com nome', { year: { id: 'wolf' } }],
   ] as const)('sim quando muda %s', (_what, change) => {
     expect(component.shouldComponentUpdate({ ...base, ...change })).toBe(true);
   });
