@@ -414,7 +414,7 @@ const CouncilOptionSchema = z.strictObject({
   /** A pista do que pode vir depois. */
   hint: z.string(),
   /** O Conselho vai lembrar desta escolha; não diz como nem quando. */
-  remembered: z.literal(true).optional(),
+  remembered: z.string().optional(),
 });
 
 /** As peças de um brasão. Os identificadores são texto livre: peça nova não derruba app antigo. */

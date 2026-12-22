@@ -68,6 +68,8 @@ test.describe('Arte das abas', () => {
     await first.getByRole('tab', { name: 'Feudo' }).click();
     const crest = (await serverView(first, request)).settlement.crest;
     const drawn = await crestShape(first);
+    // Enquanto a cena da fundação está à vista, o brasão pende nela, e não no cabeçalho.
+    await first.keyboard.press('Escape');
 
     // Onde o cabeçalho preso é justo, o brasão fica do tamanho do nome; com espaço, grande.
     for (const { width, small } of [

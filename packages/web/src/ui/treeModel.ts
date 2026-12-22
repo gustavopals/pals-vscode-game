@@ -10,6 +10,7 @@ import {
   nextAudience,
   pendingDecisionsLabel,
 } from './council';
+import { storiesOf, STORY_ICON } from './memory';
 import {
   busyQueues,
   capExplanation,
@@ -467,16 +468,27 @@ function councilNode(view: ViewState, elapsedSeconds: number): TreeNode {
     icon: COUNCIL_ICON,
     expanded: true,
     command: { id: 'lords.openPanel', args: ['council'] },
-    children: council.pending.map((card) => ({
-      // A ocorrência vai no id: "Decidir" sabe de qual linha veio.
-      id: `card:${card.instanceId}`,
-      label: card.title,
-      description: deadlineAlert(card, elapsedSeconds),
-      tooltip: [card.text, card.expiryNote].join('\n'),
-      icon: 'mail',
-      contextValue: 'lords.card',
-      command: { id: 'lords.openPanel', args: ['council'] },
-    })),
+    children: [
+      ...council.pending.map((card) => ({
+        // A ocorrência vai no id: "Decidir" sabe de qual linha veio.
+        id: `card:${card.instanceId}`,
+        label: card.title,
+        description: deadlineAlert(card, elapsedSeconds),
+        tooltip: [card.text, card.expiryNote].join('\n'),
+        icon: 'mail',
+        contextValue: 'lords.card',
+        command: { id: 'lords.openPanel', args: ['council'] },
+      })),
+      // As lembranças não têm prazo nem cobram resposta: uma linha discreta, depois das cartas.
+      ...storiesOf(view).map((story) => ({
+        id: `story:${story.instanceId}`,
+        label: story.title,
+        description: 'lembrança',
+        tooltip: [story.origin, story.text].join('\n'),
+        icon: STORY_ICON,
+        command: { id: 'lords.openPanel', args: ['council'] },
+      })),
+    ],
   };
 }
 

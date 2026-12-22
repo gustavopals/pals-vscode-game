@@ -1,14 +1,15 @@
-import type { ReturnReport, ReturnReportItem, ViewState } from '@lotg/protocol';
+import type { GameEvent, ReturnReport, ReturnReportItem, ViewState } from '@lotg/protocol';
 import type { ComponentChildren } from 'preact';
 
 import { beforeLeaving, leavingItems, type LeavingSeverity } from '../game/beforeLeaving';
-import { coveredTopics, currentBlocks } from '../game/returnReport';
+import { coveredTopics, currentBlocks, nextAhead, topEvent } from '../game/returnReport';
 import { cardDeadline, expiresSoon, nextAudience } from '../ui/council';
 import { CROSSROADS_ICON } from '../ui/expeditions';
 import { hasMarket } from '../ui/market';
+import { PROMISE_ICON, storiesOf, STORY_ICON, storyLine, todayRequests } from '../ui/memory';
 import { moraleBurdened, moraleIcon, moraleSince } from '../ui/morale';
 import { waveDeadline } from '../ui/siege';
-import { hasVowOffer, isYearTurnVows, vowsWindowOpen } from '../ui/vows';
+import { hasVowOffer, isYearTurnVows } from '../ui/vows';
 import type { Actions } from './actions';
 import { formatAway, formatNumber, formatSigned } from './format';
 import { ObjectivesPanel } from './ObjectivesPanel';
@@ -151,6 +152,7 @@ function BeforeLeaving(props: {
   view: ViewState;
   elapsed: number;
   online: boolean;
+  busy?: ReadonlySet<string> | undefined;
   actions: Actions;
   /** Os assuntos que o Relatório de Retorno, logo acima, já trouxe com o botão que resolve. */
   skip?: readonly string[];
@@ -159,30 +161,13 @@ function BeforeLeaving(props: {
   const items = beforeLeaving(props.view, skip, props.elapsed);
   // Tudo o que havia a preparar já está no relatório: a seção não diz "preparado" à toa.
   const reported = items.length === 0 && leavingItems(props.view).length > 0;
+  const asks = todayRequests(props.view, props.elapsed);
   const offeringReminder =
-    props.showOffering === true &&
-    !hasVowOffer(props.view) &&
-    !vowsWindowOpen(props.view, props.elapsed)
-      ? (props.view.offering?.reminder ?? null)
-      : null;
+    props.showOffering === true && asks.offering ? (props.view.offering?.reminder ?? null) : null;
+  const promiseReminder = asks.promise ? (props.view.promise?.reminder ?? null) : null;
   return (
     <section aria-labelledby="leaving-title">
       <h2 id="leaving-title">Antes de partir</h2>
-      {offeringReminder === null ? null : (
-        <div class="leaving-item leaving-info" data-testid="offering-reminder">
-          <p>
-            <Icon name="sparkle" /> {offeringReminder}
-          </p>
-          <button
-            type="button"
-            class="secondary"
-            disabled={!props.online}
-            onClick={() => props.actions.run('lords.makeOffering')}
-          >
-            Ver bênçãos
-          </button>
-        </div>
-      )}
       {items.length > 0 ? null : reported ? (
         <p class="muted">
           <Icon name="arrow-up" /> O que há a preparar já está no relatório, com o botão que
@@ -225,6 +210,37 @@ function BeforeLeaving(props: {
             ))}
           </ul>
         </>
+      )}
+      {/* O que é só uma lembrança, sem urgência, vem depois do que o feudo pede. */}
+      {promiseReminder === null ? null : (
+        <div class="leaving-item leaving-info" data-testid="promise-reminder">
+          <p>
+            <Icon name={PROMISE_ICON} /> {promiseReminder}
+          </p>
+          <button
+            type="button"
+            class="secondary"
+            disabled={!props.online || props.busy?.has('makePromise')}
+            onClick={() => props.actions.run('lords.makePromise')}
+          >
+            Fazer a promessa…
+          </button>
+        </div>
+      )}
+      {offeringReminder === null ? null : (
+        <div class="leaving-item leaving-info" data-testid="offering-reminder">
+          <p>
+            <Icon name="sparkle" /> {offeringReminder}
+          </p>
+          <button
+            type="button"
+            class="secondary"
+            disabled={!props.online}
+            onClick={() => props.actions.run('lords.makeOffering')}
+          >
+            Ver bênçãos
+          </button>
+        </div>
       )}
     </section>
   );
@@ -549,6 +565,8 @@ function Report(props: {
 export function Today(props: {
   showOffering?: boolean;
   report: ReturnReport | null;
+  /** O que chegou em uma ausência curta (`controller.missed`). */
+  missed?: readonly GameEvent[] | undefined;
   view: ViewState;
   actions: Actions;
   /** Há ligação com o servidor; sem ela, os botões que dão ordens ficam desabilitados. */
@@ -578,6 +596,7 @@ export function Today(props: {
       view={props.view}
       elapsed={elapsed}
       online={online}
+      busy={props.busy}
       actions={props.actions}
       skip={blocks === null ? [] : coveredTopics(blocks)}
     />
@@ -600,33 +619,63 @@ export function Today(props: {
       )}
     </>
   );
+  const stories = storiesOf(props.view);
+  // Uma lembrança não tem prazo: vem depois do que expira, sem sinal de alerta.
+  const story = todayRequests(props.view, elapsed).story ? (
+    <div class="story-line" data-testid="story-line">
+      <p>
+        <Icon name={STORY_ICON} /> {storyLine(stories)}
+      </p>
+      <button
+        type="button"
+        class="link"
+        onClick={() => props.actions.run('lords.openPanel', 'council')}
+      >
+        Ouvir a lembrança
+      </button>
+    </div>
+  ) : null;
+  const happened = report === null ? topEvent(props.missed ?? []) : null;
+  const glance =
+    happened === null ? null : (
+      <section aria-labelledby="report-title" data-testid="short-return">
+        <h2 id="report-title">Desde a sua última visita</h2>
+        <p>{happened.text}</p>
+        <p class="muted">{nextAhead(props.view, elapsed)}</p>
+      </section>
+    );
   // Uma decisão com prazo passa na frente do que preparar; a seção vazia fica no fim.
   const waiting = props.view.pendingDecisions.length > 0;
   return (
     <div class="today">
       {report === null && waiting ? decisions : null}
       {report === null && openVows ? vows : null}
+      {report === null ? story : null}
+      {glance}
       {report === null ? leaving : null}
       {report === null ? objectives : null}
-      <section aria-labelledby="report-title">
-        <h2 id="report-title">Relatório de Retorno</h2>
-        {report === null || blocks === null ? (
-          <p class="muted">
-            Nada de novo desde a sua última visita. O relatório aparece quando você volta depois de
-            quatro horas ou mais.
-          </p>
-        ) : (
-          <Report
-            report={report}
-            blocks={blocks}
-            view={props.view}
-            elapsed={elapsed}
-            online={online}
-            actions={props.actions}
-          />
-        )}
-      </section>
+      {glance === null ? (
+        <section aria-labelledby="report-title">
+          <h2 id="report-title">Relatório de Retorno</h2>
+          {report === null || blocks === null ? (
+            <p class="muted">
+              Nada de novo desde a sua última visita. {nextAhead(props.view, elapsed)} O relatório
+              aparece quando você volta depois de quatro horas ou mais.
+            </p>
+          ) : (
+            <Report
+              report={report}
+              blocks={blocks}
+              view={props.view}
+              elapsed={elapsed}
+              online={online}
+              actions={props.actions}
+            />
+          )}
+        </section>
+      ) : null}
       {report === null ? (openVows ? null : vows) : vows}
+      {report === null ? null : story}
       {report === null ? null : leaving}
       {report === null ? null : objectives}
       {report === null && !waiting ? decisions : null}

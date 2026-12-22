@@ -402,6 +402,14 @@
   --vscode-card-wax-2: #8b211c;
   --vscode-card-wax-3: #de6450;
   --vscode-card-leaf: #5d8150;
+
+  /* A lembrança do Conselho (V6C-T3): a mesma folha em papel frio, com cera e fita azuis. */
+  --vscode-memory-paper: #252b36;
+  --vscode-memory-rule: #56739c;
+  --vscode-memory-rule-soft: #6f8fbb;
+  --vscode-memory-wax-1: #3f6ea8;
+  --vscode-memory-wax-2: #274a78;
+  --vscode-memory-wax-3: #82add9;
 }
 
 :root[data-theme='light'] {
@@ -724,6 +732,14 @@
   --vscode-card-wax-2: #7c1c1a;
   --vscode-card-wax-3: #d85a48;
   --vscode-card-leaf: #5d8150;
+
+  /* A lembrança do Conselho (V6C-T3): a mesma folha em papel frio, com cera e fita azuis. */
+  --vscode-memory-paper: #e9eef4;
+  --vscode-memory-rule: #6d8bb0;
+  --vscode-memory-rule-soft: #a5b9d2;
+  --vscode-memory-wax-1: #35639d;
+  --vscode-memory-wax-2: #21406b;
+  --vscode-memory-wax-3: #7ba5d2;
 }
 
 :root[data-theme='high-contrast'] {
@@ -1046,6 +1062,14 @@
   --vscode-card-wax-2: #8b211c;
   --vscode-card-wax-3: #ffffff;
   --vscode-card-leaf: #7fb56a;
+
+  /* A lembrança do Conselho (V6C-T3): só os filetes, a cera e a fita mudam de cor. */
+  --vscode-memory-paper: #000000;
+  --vscode-memory-rule: #6fc3df;
+  --vscode-memory-rule-soft: #6fc3df;
+  --vscode-memory-wax-1: #3a78c2;
+  --vscode-memory-wax-2: #21508c;
+  --vscode-memory-wax-3: #ffffff;
 }
 
 /* Os retratos no alto contraste (V6B-T4): só o fundo escurece. */

@@ -23,8 +23,8 @@ import { NewsTab } from '../tabs/News';
 import { SettingsTab } from '../tabs/Settings';
 import { TodayTab } from '../tabs/Today';
 import { keptReports } from '../ui/expeditions';
+import { todayRequests } from '../ui/memory';
 import { buildTree } from '../ui/treeModel';
-import { hasVowOffer, vowsWindowOpen } from '../ui/vows';
 import { type Activity, ActivityBar } from './ActivityBar';
 import { EditorTabs } from './EditorTabs';
 import { SideBar } from './SideBar';
@@ -63,11 +63,7 @@ function TabContent(props: {
 
   const [reminded, setReminded] = useState<string | null>(null);
   const year =
-    route === 'today' &&
-    online &&
-    view?.offering?.reminder &&
-    !hasVowOffer(view) &&
-    !vowsWindowOpen(view, elapsed)
+    route === 'today' && online && view?.offering && todayRequests(view, elapsed).offering
       ? view.offering.year
       : null;
   const reminderKey = year === null ? null : `${controller.session.gameId}:${year}`;
@@ -143,6 +139,8 @@ function TabContent(props: {
         <KingdomTab
           feats={view?.feats}
           yearProgress={view?.yearProgress}
+          promise={view?.promise}
+          promiseDisabled={!online || controller.guildOrders.has('makePromise')}
           stats={controller.stats}
           season={{
             current: controller.currentSeason,
@@ -266,6 +264,8 @@ function TabContent(props: {
           online={online}
           retryInSeconds={retryInSeconds}
           report={controller.report}
+          missed={controller.missed}
+          founding={controller.foundingScene}
           busy={controller.guildOrders}
           panorama={panorama}
           actions={actions}
@@ -277,6 +277,7 @@ function TabContent(props: {
           online={online}
           retryInSeconds={retryInSeconds}
           chronicle={controller.chronicle}
+          founding={controller.foundingScene}
           busy={controller.guildOrders}
           panorama={panorama}
           actions={actions}

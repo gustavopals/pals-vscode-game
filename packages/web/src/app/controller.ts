@@ -85,6 +85,7 @@ import {
   EMPTY_COUNCIL_LOG,
   isCouncilEvent,
 } from '../ui/council';
+import { isFirstDay } from '../ui/memory';
 import { waitingExpeditions } from '../ui/expeditions';
 import { cardDecisions, documentTitle, formatAway, type StatusBarInput } from '../ui/format';
 import { isObjectiveCompleted, OBJECTIVES_SECTION, objectivesCompleted } from '../ui/objectives';
@@ -139,6 +140,8 @@ const SERVER_KEY = 'self';
 export type FiefChoice = 'personal' | 'season';
 const fiefChoiceKey = (accountId: string) => `lords.activeFief:${accountId}`;
 const seasonHistoryKey = (accountId: string) => `lords.seasonHistory:${accountId}`;
+/** A cena da fundação já apareceu para esta partida neste navegador (V6C-T5). */
+const foundingPrefix = (accountId: string) => `lords.founding:${accountId}:`;
 const offeringReminderPrefix = (accountId: string) => `lords.offering:${accountId}:`;
 const offeringReminderKey = (accountId: string, gameId: string) =>
   `${offeringReminderPrefix(accountId)}${gameId}`;
@@ -296,6 +299,10 @@ export class Controller {
   /** O que o conselho registrou na Crônica, para a aba do Conselho (`CouncilLog`). */
   councilLog: CouncilLog = EMPTY_COUNCIL_LOG;
   report: ReturnReport | null = null;
+  /** O que aconteceu em uma ausência curta, para a linha da aba Hoje (V6C-T5). */
+  missed: readonly GameEvent[] = [];
+  /** A partida cuja cena da fundação está à vista nesta página. */
+  private foundingGame: string | null = null;
   /** Novidades ainda não vistas: destaques do Relatório de Retorno e avisos que viraram badge. */
   unseen = 0;
   busy = false;
@@ -436,6 +443,10 @@ export class Controller {
       this.session.onConnection((connection) => this.connectionChanged(connection)),
       this.session.onReturnReport((report) => this.reportArrived(report)),
       this.session.onReturnWhileOpen((report) => this.reportArrivedWhileOpen(report)),
+      this.session.onShortReturn((events) => {
+        this.missed = events;
+        this.changes.emit();
+      }),
       this.session.onProblem((error) => this.problemArrived(error)),
       this.session.onCycle(() => {
         this.refreshStatsIfShown();
@@ -811,6 +822,8 @@ export class Controller {
     this.yearChronicleRequest += 1;
     this.seasonChronicle = null;
     this.report = null;
+    this.missed = [];
+    this.foundingGame = null;
     this.unseen = 0;
     this.viewReceivedAt = 0;
     this.seasonChanges.clear();
@@ -854,10 +867,10 @@ export class Controller {
         await this.options.store.update(reminderKey(beforeId), undefined);
         await this.options.store.update(fiefChoiceKey(beforeId), undefined);
         await this.options.store.update(seasonHistoryKey(beforeId), undefined);
-        const offeringPrefix = offeringReminderPrefix(beforeId);
+        const marks = [offeringReminderPrefix(beforeId), foundingPrefix(beforeId)];
         for (const key of this.options.store
           .keys()
-          .filter((entry) => entry.startsWith(offeringPrefix))) {
+          .filter((entry) => marks.some((prefix) => entry.startsWith(prefix)))) {
           await this.options.store.update(key, undefined);
         }
         await this.newsRead.forget(beforeId);
@@ -881,6 +894,7 @@ export class Controller {
         offeringReminderKey(before.accountId, before.gameId),
         undefined,
       );
+      await this.options.store.update(foundingPrefix(before.accountId) + before.gameId, undefined);
     }
     if (state.kind === 'signedOut') {
       this.opened = this.opened.filter((route) => route !== 'chronicle');
@@ -976,6 +990,7 @@ export class Controller {
       for (const entry of [...vows.offer, ...vows.taken]) {
         this.vowLabels.set(entry.id, entry.label);
       }
+      this.noticeFounding(view);
       const { id, changes } = view.calendar.nextSeason;
       this.seasonChanges.set(id, changes);
       // A carta que já não espera resposta leva embora o aviso que a anunciou.
@@ -998,6 +1013,38 @@ export class Controller {
     this.changes.emit();
     this.warnOfSeasonAhead();
     void this.maybeRemindToLink();
+  }
+
+  /** Um feudo no primeiro dia, visto pela primeira vez neste navegador: a cena da fundação. */
+  private noticeFounding(view: ViewState): void {
+    const account = this.account.state;
+    const { gameId } = this.session;
+    if (account.kind === 'signedOut' || gameId === null || !isFirstDay(view)) {
+      return;
+    }
+    const key = foundingPrefix(account.accountId) + gameId;
+    if (this.options.store.get(key) === undefined) {
+      void this.options.store.update(key, true);
+      this.foundingGame = gameId;
+    }
+  }
+
+  /** A cena da fundação está à vista: até ser dispensada, a página fechar ou o dia virar. */
+  get foundingScene(): boolean {
+    const { view } = this;
+    return (
+      this.foundingGame !== null &&
+      this.foundingGame === this.session.gameId &&
+      view !== null &&
+      isFirstDay(view)
+    );
+  }
+
+  dismissFounding(): void {
+    if (this.foundingGame !== null) {
+      this.foundingGame = null;
+      this.changes.emit();
+    }
   }
 
   /**
@@ -1153,7 +1200,10 @@ export class Controller {
       return;
     }
     for (const event of events) {
-      if (event.type === 'cardAnswered' && this.answering.has(String(event.data.instanceId))) {
+      if (
+        (event.type === 'cardAnswered' || event.type === 'storyAnswered') &&
+        this.answering.has(String(event.data.instanceId))
+      ) {
         this.toast({ kind: 'info', icon: eventIcon(event), text: event.text });
       }
     }
@@ -1585,6 +1635,7 @@ export class Controller {
 
   private reportArrived(report: ReturnReport): void {
     this.report = report;
+    this.missed = [];
     this.unseen += report.highlights.length;
     // No Reino, o relatório espera em Hoje sem tirar a leitura da Temporada da tela.
     if (this.hasGame && this.route !== 'kingdom') {
@@ -1602,6 +1653,7 @@ export class Controller {
    */
   private reportArrivedWhileOpen(report: ReturnReport): void {
     this.report = report;
+    this.missed = [];
     // Os avisos que viraram contador com a aba fora de vista falam dos mesmos acontecimentos.
     this.unseen = Math.max(this.unseen, report.highlights.length);
     if (this.hasGame && this.route !== 'today' && !this.preferences.discreetMode) {
@@ -1986,11 +2038,24 @@ export class Controller {
    * outra aba, opção trancada, falta de recursos) vira aviso com a frase dele, e a visão que
    * veio na recusa toma a tela: a carta que saiu da mesa some.
    */
-  async answerCard(instanceId: string, optionId: string): Promise<boolean> {
-    const send = this.prepare('answerCard', { instanceId, optionId });
+  answerCard(instanceId: string, optionId: string): Promise<boolean> {
+    return this.answer('answerCard', instanceId, optionId);
+  }
+
+  /** Responde a uma história do Conselho (V6C-T3), pelo mesmo caminho e com a mesma trava. */
+  answerStory(instanceId: string, optionId: string): Promise<boolean> {
+    return this.answer('answerStory', instanceId, optionId);
+  }
+
+  private async answer(
+    type: 'answerCard' | 'answerStory',
+    instanceId: string,
+    optionId: string,
+  ): Promise<boolean> {
+    const send = this.prepare(type, { instanceId, optionId });
     let answered = false;
     const options: AttemptOptions = {
-      intents: intentsOf('answerCard', { instanceId, optionId }),
+      intents: intentsOf(type, { instanceId, optionId }),
       busy: () => this.answering.has(instanceId),
     };
     const attempted = await this.attempt(async () => {
@@ -2161,6 +2226,11 @@ export class Controller {
     blessingId: NonNullable<ViewState['offering']>['options'][number]['id'],
   ): Promise<boolean> {
     return this.guildOrder('makeOffering', 'makeOffering', { year, blessingId }, 'ao Santuário');
+  }
+
+  /** Faz a Promessa do Ano (`makePromise`, V6C-T4). */
+  makePromise(year: number, promiseId: string): Promise<boolean> {
+    return this.guildOrder('makePromise', 'makePromise', { year, promiseId }, 'ao povo');
   }
 
   /**

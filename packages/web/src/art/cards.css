@@ -173,6 +173,70 @@
   }
 }
 
+/* --- A lembrança: papel frio, cera azul e a fita de marcar página ------------- */
+
+.council-story {
+  --vscode-card-paper: var(--vscode-memory-paper);
+  --vscode-card-rule: var(--vscode-memory-rule);
+  --vscode-card-rule-soft: var(--vscode-memory-rule-soft);
+  --vscode-card-wax-1: var(--vscode-memory-wax-1);
+  --vscode-card-wax-2: var(--vscode-memory-wax-2);
+  --vscode-card-wax-3: var(--vscode-memory-wax-3);
+  --vscode-card-leaf: var(--vscode-memory-rule);
+
+  border-top-color: var(--vscode-memory-rule);
+}
+
+.council-story .card-scene > .pan {
+  filter: saturate(0.5);
+}
+
+.card-ribbon {
+  position: absolute;
+  top: -1px;
+  right: 54px;
+  width: 24px;
+  height: 72px;
+}
+
+.ribbon-stitch {
+  fill: none;
+  stroke: var(--vscode-card-wax-3);
+  stroke-dasharray: 3 3;
+}
+
+/* A fita ocupa o canto: a linha do ano e o título passam ao lado dela. */
+.card-ribbon ~ .card-lead .card-kicker,
+.card-ribbon ~ .card-lead .card-title {
+  margin-right: 60px;
+}
+
+.card-remembered {
+  display: inline-block;
+  color: var(--vscode-foreground);
+}
+
+.card-remembered > .codicon {
+  color: var(--vscode-card-wax-3);
+}
+
+/* Em folha estreita a fita é curta e acaba acima do título, que fica com a linha toda. */
+@media (max-width: 720px) {
+  .card-ribbon {
+    right: 34px;
+    width: 18px;
+    height: 48px;
+  }
+
+  .card-ribbon ~ .card-lead .card-kicker {
+    margin-right: 38px;
+  }
+
+  .card-ribbon ~ .card-lead .card-title {
+    margin-right: 0;
+  }
+}
+
 /* --- As obras ---------------------------------------------------------------- */
 
 .upgrades:has(.miniature) {

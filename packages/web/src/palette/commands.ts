@@ -145,6 +145,7 @@ import {
   OBJECTIVES_ANCHOR,
   OBJECTIVES_SECTION,
 } from '../ui/objectives';
+import { PROMISE_ICON, storiesOf, type Story, STORY_ICON } from '../ui/memory';
 import { stripChronicleLinks } from '../tabs/markdown';
 import {
   batchOption,
@@ -1042,6 +1043,60 @@ export function createCommands(
     const optionId = await pickOption(card);
     if (optionId !== null && opening === controller.gameOpening) {
       await controller.answerCard(card.instanceId, optionId);
+    }
+  };
+
+  /**
+   * "Responder a uma lembrança": o painel manda a história e a opção; a paleta pergunta as duas. Sem
+   * prazo, a lista não precisa fechar sozinha: se a história saiu da mesa, quem recusa é o servidor.
+   */
+  const answerStory = async (arg?: unknown) => {
+    const opening = controller.gameOpening;
+    const view = requireView();
+    if (view === null) {
+      return;
+    }
+    const request = cardRequest(arg);
+    if (request.instanceId !== undefined && request.optionId !== undefined) {
+      await controller.answerStory(request.instanceId, request.optionId);
+      return;
+    }
+    const stories = storiesOf(view);
+    if (stories.length === 0) {
+      controller.toast({ kind: 'info', text: 'Nenhuma lembrança espera a sua resposta agora.' });
+      return;
+    }
+    const story =
+      stories.length === 1
+        ? stories[0]
+        : await dialogs.pick<Story>({
+            title: 'Responder a uma lembrança',
+            placeholder: 'Qual lembrança?',
+            items: stories.map((entry) => ({
+              icon: STORY_ICON,
+              label: entry.title,
+              detail: entry.text,
+              value: entry,
+            })),
+          });
+    if (story === undefined) {
+      return;
+    }
+    const optionId = await dialogs.pick<string>({
+      title: story.title,
+      placeholder: 'O que você decide?',
+      detail: [story.origin, story.text],
+      items: story.options.map((option) => ({
+        label: option.label,
+        description: option.effectsText,
+        detail: [optionBlock(option)?.text, option.hint, option.remembered]
+          .filter(Boolean)
+          .join(' '),
+        value: option.id,
+      })),
+    });
+    if (optionId !== undefined && opening === controller.gameOpening) {
+      await controller.answerStory(story.instanceId, optionId);
     }
   };
 
@@ -3996,6 +4051,61 @@ export function createCommands(
     }
     await controller.makeOffering(altar.year, option.id);
   });
+
+  /**
+   * Faz a promessa do ano (`lords.makePromise`, V6C-T4): escolhe entre as da visão, com o objetivo
+   * e o título de cada uma, e confirma, relendo a visão antes de enviar.
+   */
+  const makePromise = oneAtATime(async () => {
+    const promise = requireView()?.promise;
+    if (!promise?.options.length) {
+      if (controller.view !== null) {
+        controller.toast({
+          kind: 'info',
+          text: promise?.text ?? 'Não há promessa a fazer agora.',
+          actions: [{ label: 'Ver o Reino', run: () => controller.navigate('kingdom') }],
+        });
+      }
+      return;
+    }
+    const { gameId } = controller.session;
+    const option = await dialogs.pick({
+      title: `A promessa do Ano ${promise.year}`,
+      placeholder: 'O que você promete?',
+      detail: [promise.text],
+      items: promise.options.map((entry) => ({
+        icon: PROMISE_ICON,
+        label: entry.label,
+        description: entry.goal,
+        detail: `Título: ${entry.title}`,
+        value: entry,
+      })),
+    });
+    if (option === undefined) return;
+    const confirmed = await dialogs.confirm({
+      title: `Prometer “${option.label}”?`,
+      detail: [option.goal, `Título de quem cumpre: ${option.title}.`, promise.text],
+      confirmLabel: 'Prometer ao povo',
+      cancelLabel: 'Agora não',
+    });
+    if (!confirmed) return;
+    if (!sameGame(gameId)) {
+      sessionEnded('a promessa');
+      return;
+    }
+    const current = controller.view?.promise;
+    if (
+      current?.year !== promise.year ||
+      !current.options.some((entry) => entry.id === option.id)
+    ) {
+      controller.toast({
+        kind: 'info',
+        text: current?.text ?? 'O tempo das promessas passou. Nada foi enviado.',
+      });
+      return;
+    }
+    await controller.makePromise(promise.year, option.id);
+  });
   const claimOutpost = oneAtATime(
     async (arg) => {
       const view = requireView();
@@ -5187,6 +5297,26 @@ export function createCommands(
       palette: true,
       when: hasGame,
       run: answerCard,
+    },
+    {
+      id: 'lords.answerStory',
+      title: 'Responder a uma lembrança…',
+      palette: true,
+      when: hasGame,
+      run: answerStory,
+    },
+    {
+      id: 'lords.makePromise',
+      title: 'Fazer a promessa do ano…',
+      palette: true,
+      when: hasGame,
+      run: makePromise,
+    },
+    {
+      id: 'lords.dismissFounding',
+      title: 'Dispensar a cena da fundação',
+      palette: false,
+      run: () => controller.dismissFounding(),
     },
     {
       id: 'lords.openCouncil',

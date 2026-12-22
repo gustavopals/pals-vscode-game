@@ -39,7 +39,7 @@ const SEATS: Record<string, readonly [number, number, number]> = {
   waves: [50, 39, 0.92],
 };
 
-function CrestBody(props: { crest: CrestPieces }) {
+export function CrestBody(props: { crest: CrestPieces }) {
   const { partition, figure, colors } = props.crest;
   const division = PARTITIONS[partition];
   const [x, y, scale] = SEATS[partition] ?? [50, 54, 1.08];

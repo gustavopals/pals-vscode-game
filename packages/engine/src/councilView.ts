@@ -4,6 +4,7 @@ import { relics } from '@lotg/content';
 import { healingDurationMs } from './chapel';
 import {
   balance,
+  storyTexts,
   councilCardThemes,
   type ArtThemeId,
   type CouncilOption,
@@ -263,7 +264,7 @@ export function optionView(
     effectsText: effectsText(state, option, timeScale, heroes, cardId),
     hint: option.hint,
     // Só o conteúdo decide o aviso: se ele sumisse depois da primeira vez, diria o que está marcado.
-    ...(mark === null ? {} : { remembered: true as const }),
+    ...(mark === null ? {} : { remembered: storyTexts.remembered }),
   };
 }
 

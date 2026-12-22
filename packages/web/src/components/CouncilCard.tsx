@@ -1,4 +1,4 @@
-import { CardCorners, CardScene, CardSeal } from '../art/CardScene';
+import { CardCorners, CardRibbon, CardScene, CardSeal } from '../art/CardScene';
 import { WithoutArt } from '../art/Portrait';
 import type { PanoramaSeason } from '../art/panorama/types';
 import type { Actions } from './actions';
@@ -13,6 +13,7 @@ import {
   optionBlock,
 } from '../ui/council';
 import { capitalize } from '../ui/format';
+import { type Story, STORY_ICON } from '../ui/memory';
 
 /** Um id de elemento a partir do `instanceId` da carta, para ligar rótulos e descrições. */
 const elementId = (instanceId: string, suffix: string) =>
@@ -26,7 +27,12 @@ const elementId = (instanceId: string, suffix: string) =>
  * frase. O botão aponta para tudo isso (`aria-describedby`): quem chega a ele pelo teclado ouve
  * o preço antes de apertar `Enter`.
  */
-function Option(props: { card: Card; option: CouncilOption; disabled: boolean; actions: Actions }) {
+function Option(props: {
+  card: Card | Story;
+  option: CouncilOption;
+  disabled: boolean;
+  actions: Actions;
+}) {
   const { card, option } = props;
   const block = optionBlock(option);
   const about = elementId(card.instanceId, `option-${option.id}`);
@@ -38,7 +44,7 @@ function Option(props: { card: Card; option: CouncilOption; disabled: boolean; a
         disabled={props.disabled || block !== null}
         aria-describedby={about}
         onClick={() =>
-          props.actions.run('lords.answerCard', {
+          props.actions.run('origin' in card ? 'lords.answerStory' : 'lords.answerCard', {
             instanceId: card.instanceId,
             optionId: option.id,
           })
@@ -56,7 +62,12 @@ function Option(props: { card: Card; option: CouncilOption; disabled: boolean; a
         <p class="card-hint">
           <Icon name="quote" /> {option.hint}
         </p>
-        {isDefaultOption(card, option) ? (
+        {option.remembered === undefined ? null : (
+          <p class="card-remembered">
+            <Icon name="bookmark" /> {option.remembered}
+          </p>
+        )}
+        {'defaultOptionId' in card && isDefaultOption(card, option) ? (
           <p class="card-auto muted">
             <Icon name="watch" /> Sem resposta, é isto que o conselho faz.
           </p>
@@ -76,11 +87,14 @@ function Option(props: { card: Card; option: CouncilOption; disabled: boolean; a
  * Enquanto a resposta não volta (`answering`), sem ligação (`readOnly`) e depois que o prazo
  * acabou no relógio desta página, os botões ficam desabilitados, e a carta diz por quê.
  *
+ * Uma história (V6C-T3) é a mesma folha com outra cera, outro papel e a fita de marcar página: diz de
+ * que ano é a lembrança, não tem prazo e responde por `lords.answerStory`.
+ *
  * A moldura, o lacre e a cena do tema (V6B-T5) são enfeite e somem no modo discreto; as opções
  * ficam sempre fora deles, na largura toda da folha.
  */
 export function CouncilCard(props: {
-  card: Card;
+  card: Card | Story;
   elapsed: number;
   /** Sem ligação com o servidor: a carta se lê, mas não se responde. */
   readOnly: boolean;
@@ -91,12 +105,18 @@ export function CouncilCard(props: {
   season?: PanoramaSeason;
 }) {
   const { card, elapsed } = props;
-  const overdue = cardOverdue(card, elapsed);
-  const soon = !overdue && expiresSoon(card, elapsed);
+  const story = 'origin' in card;
+  const overdue = !story && cardOverdue(card, elapsed);
+  const soon = !story && !overdue && expiresSoon(card, elapsed);
   const title = elementId(card.instanceId, 'title');
   return (
-    <article class="council-card" aria-labelledby={title} aria-busy={props.answering}>
+    <article
+      class={story ? 'council-card council-story' : 'council-card'}
+      aria-labelledby={title}
+      aria-busy={props.answering}
+    >
       <CardCorners />
+      {story ? <CardRibbon /> : null}
       <div class="card-lead">
         <CardScene theme={card.theme} season={props.season} />
         <div class="card-words">
@@ -104,19 +124,21 @@ export function CouncilCard(props: {
             <CardSeal />
             <span>
               <WithoutArt>
-                <Icon name="mail" />{' '}
+                <Icon name={story ? STORY_ICON : 'mail'} />{' '}
               </WithoutArt>
-              Carta do Conselho
+              {story ? card.origin : 'Carta do Conselho'}
             </span>
-            <span class={soon || overdue ? 'card-deadline warning' : 'card-deadline'}>
-              <Icon name={soon || overdue ? 'warning' : 'watch'} />{' '}
-              {capitalize(cardDeadline(card, elapsed))}
-            </span>
+            {story ? null : (
+              <span class={soon || overdue ? 'card-deadline warning' : 'card-deadline'}>
+                <Icon name={soon || overdue ? 'warning' : 'watch'} />{' '}
+                {capitalize(cardDeadline(card, elapsed))}
+              </span>
+            )}
           </p>
           <h3 id={title} class="card-title">
             {card.title}
           </h3>
-          {card.followsFrom === null ? null : (
+          {story || card.followsFrom === null ? null : (
             <p class="card-follows muted">
               <Icon name="history" /> {card.followsFrom.text}
             </p>
@@ -145,7 +167,9 @@ export function CouncilCard(props: {
           conta o que ele fizer.
         </p>
       ) : (
-        <p class="card-foot muted">{card.expiryNote}</p>
+        <p class="card-foot muted">
+          {story ? 'Uma lembrança não tem pressa: espera a sua resposta.' : card.expiryNote}
+        </p>
       )}
     </article>
   );

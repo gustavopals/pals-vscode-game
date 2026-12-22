@@ -8,7 +8,8 @@ import {
 
 import { cardDeadline, cardDecisions, crossroadsDecisions, expiresSoon } from '../ui/council';
 import { canSend, rescueDestination } from '../ui/expeditions';
-import { formatNumber, joinList } from '../ui/format';
+import { isEssential, isSiegeEvent } from '../notifications/policy';
+import { formatApprox, formatNumber, joinList, remainingNow } from '../ui/format';
 import { ARMY_SECTION, isCampAssaultDuplicate } from '../ui/army';
 import { repairableOutposts } from '../ui/hexmap';
 import { THREAT_SECTION } from '../ui/threat';
@@ -311,6 +312,8 @@ function placeOf(event: GameEvent): { block: 'prospered' | 'cost'; topic: string
     // O fechamento anual já traz a pontuação e os Feitos na frase emitida pelo motor.
     case 'yearEnded':
       return { block: 'prospered', topic: 'chronicle' };
+    case 'promiseKept':
+      return { block: 'prospered', topic: 'promise' };
     case 'vowsTaken':
       return { block: 'prospered', topic: 'vows' };
     case 'siegeGlorious':
@@ -471,6 +474,54 @@ function placeOf(event: GameEvent): { block: 'prospered' | 'cost'; topic: string
       // são desfechos: ficam na Crônica da ausência. Gente e depósitos entram somados, abaixo.
       return null;
   }
+}
+
+/**
+ * O acontecimento que mais importa de uma ausência curta (V6C-T5), com a frase da Crônica: um alarme
+ * ou o Cerco; senão, um desfecho (o que o relatório traria nos blocos); senão, a linha mais nova. Só
+ * escolhe entre eventos que já chegaram. `null` sem nenhum.
+ */
+export function topEvent(events: readonly GameEvent[]): GameEvent | null {
+  const weight = (event: GameEvent) =>
+    isEssential(event) || isSiegeEvent(event) ? 2 : placeOf(event) === null ? 0 : 1;
+  return events
+    .filter(isChronicleEvent)
+    .reduce<GameEvent | null>(
+      (top, event) => (top === null || weight(event) >= weight(top) ? event : top),
+      null,
+    );
+}
+
+/** Quem volta por minutos quer o que está perto: a estação só entra na véspera dela. */
+const NEAR_SECONDS = 24 * 60 * 60;
+
+/** O que vem a seguir, em uma frase, só com prazos que a visão já mostra: o mais próximo deles. */
+export function nextAhead(view: ViewState, elapsedSeconds: number): string {
+  const { calendar, constructions, council, population, siege, threat } = view;
+  const { label, secondsUntil: seasonLeft } = calendar.nextSeason;
+  const ahead: Array<[seconds: number | null | undefined, what: string]> = [
+    ...constructions.queues.map((work): [number | undefined, string] => [
+      work?.secondsRemaining,
+      `a obra ${work?.label} → Nv${work?.targetLevel} termina`,
+    ]),
+    [population.secondsToNextRecruit, 'chega o próximo aldeão'],
+    [council.nextCardInSeconds, 'o conselho volta a se reunir'],
+    [threat.incoming?.inSeconds, 'a incursão que os vigias viram chega ao feudo'],
+    [siege?.result === null ? siege.nextWaveInSeconds : null, 'vem a próxima onda do Cerco'],
+    [
+      seasonLeft <= NEAR_SECONDS ? seasonLeft : null,
+      `chega ${label.endsWith('a') ? 'a' : 'o'} ${label}`,
+    ],
+  ];
+  const [soonest] = ahead
+    .map(([seconds, what]) => ({ left: remainingNow(seconds ?? 0, elapsedSeconds), what }))
+    .filter(({ left }) => left > 0)
+    .sort((a, b) => a.left - b.left);
+  const { left, what } = soonest ?? {
+    left: remainingNow(calendar.secondsToNextDay, elapsedSeconds),
+    what: 'começa outro dia de jogo',
+  };
+  return `A seguir: ${what} em ${formatApprox(left)}.`;
 }
 
 /** A marca de uma expedição cujo caminho a Postura escolheu sem o jogador (V3F-T3.2). */
