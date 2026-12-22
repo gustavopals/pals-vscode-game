@@ -52,47 +52,75 @@ function Raise(props: { view: ViewState; disabled: boolean; actions: Actions }) 
   );
 }
 
-/** As cinco unidades: quantos há, onde lutam, os números da visão e contra quem são fortes. */
+/** Os títulos das colunas: no painel estreito, cada um vira o rótulo do seu dado. */
+const UNIT_COLUMNS = {
+  line: 'Onde luta',
+  numbers: 'Ataque · defesa · vida · iniciativa',
+  counters: 'Contra quem',
+  cost: 'Custo de cada um',
+  food: 'Come',
+} as const;
+
+/**
+ * As cinco unidades: quantos há, onde lutam, os números da visão e contra quem são fortes. No painel
+ * estreito cada linha vira uma ficha; os papéis ficam escritos, porque mudar o `display` de uma
+ * tabela a faz deixar de ser uma para alguns leitores de tela.
+ */
 function Units(props: { army: Army }) {
   return (
-    <table class="army-units" data-testid="army-units">
-      <caption class="sr-only">As unidades do exército</caption>
-      <thead>
-        <tr>
-          <th scope="col">Unidade</th>
-          <th scope="col" class="num">
-            Há
-          </th>
-          <th scope="col">Onde luta</th>
-          <th scope="col">Ataque · defesa · vida · iniciativa</th>
-          <th scope="col">Contra quem</th>
-          <th scope="col">Custo de cada um</th>
-          <th scope="col">Come</th>
-        </tr>
-      </thead>
-      <tbody>
-        {props.army.units.map((unit) => (
-          <tr key={unit.id} data-testid={`army-unit-${unit.id}`}>
-            <th scope="row">{unit.label}</th>
-            <td class="num" data-testid={`army-count-${unit.id}`}>
-              {formatNumber(unit.count)}
-            </td>
-            <td>{lineLabel(unit)}</td>
-            <td class="num">
-              {unit.attack} · {unit.defense} · {unit.health} · {unit.initiative}
-            </td>
-            <td>{unit.counters}</td>
-            <td>
-              {unit.costText}
-              {props.army.built ? (
-                <span class="muted">, em {formatDuration(unit.secondsEach)}</span>
-              ) : null}
-            </td>
-            <td class="num">{unit.foodPerHour}</td>
+    <div class="table-box">
+      <table class="army-units" data-testid="army-units" role="table">
+        <caption class="sr-only">As unidades do exército</caption>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">
+              Unidade
+            </th>
+            <th scope="col" role="columnheader" class="num">
+              Há
+            </th>
+            {Object.values(UNIT_COLUMNS).map((title) => (
+              <th key={title} scope="col" role="columnheader">
+                {title}
+              </th>
+            ))}
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody role="rowgroup">
+          {props.army.units.map((unit) => (
+            <tr key={unit.id} role="row" data-testid={`army-unit-${unit.id}`}>
+              <th scope="row" role="rowheader">
+                {unit.label}
+              </th>
+              <td class="num unit-count" role="cell" data-testid={`army-count-${unit.id}`}>
+                {formatNumber(unit.count)}
+              </td>
+              <td role="cell" data-label={UNIT_COLUMNS.line}>
+                {lineLabel(unit)}
+              </td>
+              <td role="cell" class="num" data-label={UNIT_COLUMNS.numbers}>
+                {unit.attack} · {unit.defense} · {unit.health} · {unit.initiative}
+              </td>
+              <td role="cell" data-label={UNIT_COLUMNS.counters}>
+                {unit.counters}
+              </td>
+              <td role="cell" data-label={UNIT_COLUMNS.cost}>
+                {/* Um elemento só: na ficha, o rótulo fica de um lado e tudo isto do outro. */}
+                <span>
+                  {unit.costText}
+                  {props.army.built ? (
+                    <span class="muted">, em {formatDuration(unit.secondsEach)}</span>
+                  ) : null}
+                </span>
+              </td>
+              <td role="cell" class="num" data-label={UNIT_COLUMNS.food}>
+                {unit.foodPerHour}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 

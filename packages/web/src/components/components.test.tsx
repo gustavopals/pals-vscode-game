@@ -2342,7 +2342,7 @@ describe('aba Hoje', () => {
     const cells = (page: string, label: string) =>
       [
         ...(
-          new RegExp(`<tr><th scope="row">${label}</th>(.*?)</tr>`).exec(page)?.[1] ?? ''
+          new RegExp(`<tr[^>]*><th scope="row"[^>]*>${label}</th>(.*?)</tr>`).exec(page)?.[1] ?? ''
         ).matchAll(/<td[^>]*>([^<]*)<\/td>/g),
       ].map((match) => match[1]);
     const ledger: ReturnReport = {
@@ -2478,7 +2478,9 @@ describe('aba Hoje', () => {
     });
 
     it('a tabela tem título e fica abaixo dos três blocos', () => {
-      expect(page).toContain('<table class="resources report" aria-labelledby="stock-title">');
+      expect(page).toMatch(
+        /<table class="resources report[^"]*"[^>]* aria-labelledby="stock-title">/,
+      );
       expect(text(/<h3 id="stock-title">.*?<\/h3>/.exec(page)?.[0] ?? '')).toBe(
         'O saldo dos estoques',
       );

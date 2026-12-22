@@ -366,6 +366,43 @@ function StockTable(props: {
   market: boolean;
 }) {
   const raided = props.rows.some((row) => (row.raided ?? 0) > 0);
+  const rows = props.rows.map((row) => {
+    const wasted = row.wasted ?? 0;
+    // O que uma recompensa ou uma devolução perdeu por não caber: entra em
+    // Recebido, que mostra o ganho inteiro, e já está no Perdido.
+    const cut = row.cut ?? 0;
+    // O que o feudo rendeu, já descontado o consumo: o que entrou no estoque
+    // mais a produção que não coube. Assim a perda aparece como perda, e não
+    // como produção que não houve; e o corte de uma recompensa, que nunca foi
+    // produção, não entra aqui. O que uma incursão levou já foi somado de volta
+    // por quem montou o relatório: saiu do estoque, mas foi produzido.
+    const yielded = tidy((row.produced ?? row.delta) + Math.max(0, wasted - cut));
+    const taken = row.raided ?? 0;
+    return {
+      row,
+      cells: [
+        { title: 'Antes', text: formatNumber(row.before) },
+        {
+          title: 'Produção',
+          text: formatSigned(yielded),
+          tone: yielded < 0 ? 'negative' : '',
+        },
+        { title: 'Gasto', text: part(row.spent ?? 0, -1) },
+        { title: 'Recebido', text: part(tidy((row.received ?? 0) + cut), 1) },
+        { title: 'Perdido', text: part(wasted, -1), tone: wasted > 0 ? 'warning' : '' },
+        ...(raided
+          ? [{ title: 'Levado', text: part(taken, -1), tone: taken > 0 ? 'warning' : '' }]
+          : []),
+        { title: 'Agora', text: formatNumber(row.after) },
+      ],
+    };
+  });
+  // No painel estreito some a coluna em que nada houve; se ainda não couber, a linha vira ficha.
+  const titles = rows[0]?.cells.map((cell) => cell.title) ?? [];
+  const empty = titles.map((_, index) => rows.every(({ cells }) => cells[index]?.text === '—'));
+  const crowded = empty.filter((none) => !none).length > 5;
+  const cellClass = (index: number, tone = '') =>
+    ['num', tone, empty[index] === true ? 'report-empty' : ''].filter(Boolean).join(' ');
   return (
     <>
       <h3 id="stock-title">
@@ -375,65 +412,45 @@ function StockTable(props: {
        * A variação de estoque não é produção: a conta fica aberta, parcela por parcela.
        * Antes + produção − gasto + recebido − perdido − levado = agora.
        */}
-      <table class="resources report" aria-labelledby="stock-title">
-        <thead>
-          <tr>
-            <th scope="col">Recurso</th>
-            <th scope="col" class="num">
-              Antes
-            </th>
-            <th scope="col" class="num">
-              Produção
-            </th>
-            <th scope="col" class="num">
-              Gasto
-            </th>
-            <th scope="col" class="num">
-              Recebido
-            </th>
-            <th scope="col" class="num">
-              Perdido
-            </th>
-            {raided ? (
-              <th scope="col" class="num">
-                Levado
+      <div class="table-box">
+        <table
+          class={`resources report${crowded ? ' report-crowded' : ''}`}
+          role="table"
+          aria-labelledby="stock-title"
+        >
+          <thead role="rowgroup">
+            <tr role="row">
+              <th scope="col" role="columnheader">
+                Recurso
               </th>
-            ) : null}
-            <th scope="col" class="num">
-              Agora
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {props.rows.map((row) => {
-            const wasted = row.wasted ?? 0;
-            // O que uma recompensa ou uma devolução perdeu por não caber: entra em
-            // Recebido, que mostra o ganho inteiro, e já está no Perdido.
-            const cut = row.cut ?? 0;
-            // O que o feudo rendeu, já descontado o consumo: o que entrou no estoque
-            // mais a produção que não coube. Assim a perda aparece como perda, e não
-            // como produção que não houve; e o corte de uma recompensa, que nunca foi
-            // produção, não entra aqui. O que uma incursão levou já foi somado de volta
-            // por quem montou o relatório: saiu do estoque, mas foi produzido.
-            const yielded = tidy((row.produced ?? row.delta) + Math.max(0, wasted - cut));
-            const taken = row.raided ?? 0;
-            return (
-              <tr key={row.id}>
-                <th scope="row">{row.label}</th>
-                <td class="num">{formatNumber(row.before)}</td>
-                <td class={`num ${yielded < 0 ? 'negative' : ''}`}>{formatSigned(yielded)}</td>
-                <td class="num">{part(row.spent ?? 0, -1)}</td>
-                <td class="num">{part(tidy((row.received ?? 0) + cut), 1)}</td>
-                <td class={`num ${wasted > 0 ? 'warning' : ''}`}>{part(wasted, -1)}</td>
-                {raided ? (
-                  <td class={`num ${taken > 0 ? 'warning' : ''}`}>{part(taken, -1)}</td>
-                ) : null}
-                <td class="num">{formatNumber(row.after)}</td>
+              {titles.map((title, index) => (
+                <th key={title} scope="col" role="columnheader" class={cellClass(index)}>
+                  {title}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody role="rowgroup">
+            {rows.map(({ row, cells }) => (
+              <tr key={row.id} role="row">
+                <th scope="row" role="rowheader">
+                  {row.label}
+                </th>
+                {cells.map((cell, index) => (
+                  <td
+                    key={cell.title}
+                    role="cell"
+                    class={cellClass(index, cell.tone)}
+                    data-label={cell.title}
+                  >
+                    {cell.text}
+                  </td>
+                ))}
               </tr>
-            );
-          })}
-        </tbody>
-      </table>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <p class="muted hint">
         Produção já desconta o que o feudo consumiu
         {props.wage

@@ -1787,6 +1787,7 @@ table.market-prices tbody th {
 .army-now,
 .army-total {
   margin-top: 4px;
+  text-align: left;
 }
 
 table.army-units {
@@ -3206,4 +3207,161 @@ table.ranking tr.ranking-mine td:first-child {
 
 .season-ranking .ranking-mine .season-chronicle-link {
   color: inherit;
+}
+
+/* --- Tabelas largas em painel estreito (V61, T-4) ------------------------------ */
+
+/* Quem manda é a largura do painel, não a da janela: a barra lateral aberta também aperta. */
+.table-box {
+  container: table-box / inline-size;
+}
+
+@container table-box (max-width: 640px) {
+  /* Cada soldado é uma ficha: nome e quantidade em cima, o resto em linhas rotuladas. */
+  table.army-units,
+  table.army-units tbody {
+    display: block;
+  }
+
+  table.army-units thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  table.army-units tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--vscode-panel-border);
+  }
+
+  table.army-units tbody th,
+  table.army-units tbody td {
+    padding: 0;
+    border: none;
+  }
+
+  table.army-units tbody th,
+  table.army-units .unit-count {
+    font-size: 1.08em;
+    font-weight: 600;
+  }
+
+  table.army-units td[data-label] {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 9.5em) minmax(0, 1fr);
+    gap: 8px;
+    text-align: left;
+  }
+
+  table.army-units td[data-label]::before {
+    color: var(--vscode-descriptionForeground);
+    content: attr(data-label);
+    /* O leitor de tela já diz o título da coluna: o rótulo desenhado não se repete. */
+    content: attr(data-label) / '';
+  }
+}
+
+@container table-box (max-width: 620px) {
+  /* "Hoje" e os botões descem para a segunda linha de cada recurso. */
+  table.market-prices,
+  table.market-prices thead,
+  table.market-prices tbody {
+    display: block;
+  }
+
+  table.market-prices tr {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 1fr 1fr 1.75fr;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--vscode-panel-border);
+  }
+
+  table.market-prices th,
+  table.market-prices td {
+    min-width: 0;
+    padding: 2px 6px 2px 0;
+    border: none;
+  }
+
+  table.market-prices th:nth-child(5),
+  table.market-prices td:nth-child(5) {
+    padding: 2px 0 2px 6px;
+  }
+
+  table.market-prices thead .market-today,
+  table.market-prices thead th:last-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  table.market-prices tbody .market-today {
+    grid-column: 1 / span 3;
+    color: var(--vscode-descriptionForeground);
+  }
+
+  table.market-prices tbody .market-row-actions {
+    grid-column: 4 / -1;
+    flex-wrap: nowrap;
+    padding-right: 0;
+  }
+}
+
+@container table-box (max-width: 480px) {
+  .report-empty {
+    display: none;
+  }
+
+  table.report-crowded,
+  table.report-crowded tbody {
+    display: block;
+  }
+
+  table.report-crowded thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  table.report-crowded tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2px 14px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--vscode-panel-border);
+  }
+
+  table.report-crowded tbody th {
+    grid-column: 1 / -1;
+    padding: 0;
+    border: none;
+    font-weight: 600;
+  }
+
+  table.report-crowded tbody td.num:not(.report-empty) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 6px;
+    padding: 0;
+    border: none;
+  }
+
+  table.report-crowded td::before {
+    color: var(--vscode-descriptionForeground);
+    font-size: 0.92em;
+    content: attr(data-label);
+    content: attr(data-label) / '';
+  }
 }
