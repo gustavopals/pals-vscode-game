@@ -1,8 +1,9 @@
 import type { FastifyInstance } from 'fastify';
 
-import { balance } from '../../../packages/content/src/index';
+import { balance, choiceMarks } from '../../../packages/content/src/index';
 import { advanceTo, type GameState, migrateState } from '../../../packages/engine/src/index';
 import { buildApp } from '../../../packages/server/src/app';
+import { runJobsOnce } from '../../../packages/server/src/jobs/scheduler';
 import { testConfig } from '../../../packages/server/test/helpers/app';
 import { createTestPool, resetTestDb, truncateAll } from '../../../packages/server/test/helpers/db';
 
@@ -28,7 +29,7 @@ const clock = () => new Date(FOUNDED_AT + offsetMs);
 
 await resetTestDb();
 const pool = createTestPool();
-const { app } = await buildApp({
+const { app, ctx } = await buildApp({
   config: testConfig({ PUBLIC_URL: `http://localhost:${PORT}`, GAME_TIME_SCALE: '3' }),
   pool,
   clock,
@@ -50,6 +51,12 @@ control.post('/__test/advance', async (request) => {
   offsetMs += ms;
   return { now: clock().toISOString() };
 });
+
+/**
+ * Roda os jobs do servidor, que levam o feudo até agora e gravam o que aconteceu. `edit` só guarda o
+ * estado: o que precisa ficar na Crônica (os quadros do ano) passa por aqui antes.
+ */
+control.post('/__test/jobs', () => runJobsOnce(ctx));
 
 /**
  * Leva o feudo das capturas até agora pelo motor, muda-o por fora e grava o que saiu, se a guarda
@@ -109,6 +116,8 @@ control.post('/__test/estate', async (request) => {
     workers?: Partial<GameState['settlement']['workers']>;
     units?: Partial<GameState['army']['units']>;
     morale?: number;
+    /** Soldados em cada posto das formações; 4 se não vier. */
+    post?: number;
   };
   return edit((state, nowMs) => {
     const { settlement } = state;
@@ -116,9 +125,10 @@ control.post('/__test/estate', async (request) => {
     state.council.pending = [];
     state.council.nextDrawAtMs = nowMs + 5 * 3_600_000 * state.settings.timeScale;
     // Duas formações salvas, uma delas a Defesa ativa: é com elas que o feudo espera o Cerco.
+    const count = estate.post ?? 4;
     const wing = (front: string) => ({
-      front: { unit: front, count: 4 },
-      back: { unit: 'archer', count: 4 },
+      front: { unit: front, count },
+      back: { unit: 'archer', count },
     });
     state.army.formations = [
       { name: 'Muralha Firme', center: 'swordsman' },
@@ -184,6 +194,19 @@ control.post('/__test/card', async (request) => {
   });
 });
 
+/**
+ * Lembra uma resposta dada no ano corrente a uma carta, como se o senhor a tivesse escolhido. A
+ * história que ela traz de volta chega sozinha, pelo motor, quando os anos passam.
+ */
+control.post('/__test/remember', async (request) => {
+  const { cardId, optionId } = request.body as { cardId: string; optionId: string };
+  const mark = choiceMarks.find((entry) => entry.cardId === cardId && entry.optionId === optionId);
+  if (mark === undefined) throw new Error(`O Conselho não lembra de ${cardId}/${optionId}.`);
+  return edit((state) => {
+    state.council.marks.push({ id: mark.id, year: state.clock.year, names: [] });
+  });
+});
+
 type Hero = GameState['guild']['heroes'][number];
 
 /** Põe um herói no feudo, pronto, sem carta nem Taverna: a equipe da captura da Guilda. */
@@ -211,6 +234,20 @@ control.post('/__test/hero', async (request) => {
       freedAtMs: null,
       discontent: false,
     });
+  });
+});
+
+/**
+ * Abre a história entre dois heróis, sem jogar as jornadas que ela leva: `warm` se a última correu
+ * bem, `sour` se correu mal. O texto, as respostas e o efeito são os do motor.
+ */
+control.post('/__test/bond', async (request) => {
+  const { pair, mood } = request.body as { pair: [string, string]; mood: 'warm' | 'sour' };
+  return edit((state) => {
+    const heroIds = pair.map(
+      (name) => state.guild.heroes.find((hero) => hero.name === name)!.id,
+    ) as [string, string];
+    state.guild.bonds.push({ heroIds, journeys: 3, mood, status: 'open', names: null });
   });
 });
 

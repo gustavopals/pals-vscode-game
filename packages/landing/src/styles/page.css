@@ -836,7 +836,10 @@ h2 em {
 .shot-panorama figcaption,
 .shot-card figcaption,
 .shot-team figcaption,
-.shot-map figcaption {
+.shot-map figcaption,
+.shot-bond figcaption,
+.shot-rival figcaption,
+.shot-portraits figcaption {
   max-width: var(--measure);
 }
 
@@ -862,13 +865,28 @@ h2 em {
   width: 33.375rem;
 }
 
+.shot-bond img {
+  width: 51.25rem;
+}
+
+.shot-rival img {
+  width: 41rem;
+}
+
+.shot-portraits img {
+  width: 44.625rem;
+}
+
 .shot-map img {
   width: 100%;
 }
 
 .shot-card,
 .shot-team,
-.shot-map {
+.shot-map,
+.shot-bond,
+.shot-rival,
+.shot-portraits {
   margin-top: 1.5rem;
 }
 

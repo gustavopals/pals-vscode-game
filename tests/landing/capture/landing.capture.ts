@@ -1,6 +1,13 @@
 import { resolve } from 'node:path';
 
-import { expect, type Locator, type Page, test } from '@playwright/test';
+import {
+  type APIRequestContext,
+  type Browser,
+  expect,
+  type Locator,
+  type Page,
+  test,
+} from '@playwright/test';
 
 /**
  * As imagens que a página de apresentação mostra do jogo são capturas de verdade, feitas aqui: um
@@ -56,10 +63,11 @@ const GROWN = {
 
 test.describe.configure({ mode: 'serial' });
 
-test('jogo: o feudo nas quatro estações, a carta, a equipe, a encruzilhada, o mapa e o Cerco', async ({
-  browser,
-  request,
-}) => {
+/**
+ * Um mundo novo para um roteiro: o banco vazio, o relógio na fundação, a conta aberta no navegador
+ * e as ferramentas que os dois roteiros usam.
+ */
+async function newWorld(browser: Browser, request: APIRequestContext) {
   let now = 0;
   const control = async (path: string, data: Record<string, unknown> = {}) => {
     const response = await request.post(`${API}/__test/${path}`, { data });
@@ -121,10 +129,19 @@ test('jogo: o feudo nas quatro estações, a carta, a equipe, a encruzilhada, o 
     await control('estate', GROWN);
   };
   const still = { caret: 'hide', animations: 'disabled' } as const;
-  /** Guarda o recorte pedido, sem ponteiro sobre botão nenhum, e diz o tamanho dele. */
-  const shoot = async (page: Page, name: string, target: Locator, height?: number) => {
+  /**
+   * Guarda o recorte pedido, sem ponteiro sobre botão nenhum, e diz o tamanho dele. A `margin` é a
+   * folga em volta, para o que se desenha por fora da caixa, como a moldura dos quadros.
+   */
+  const shoot = async (page: Page, name: string, target: Locator, height?: number, margin = 0) => {
     await page.mouse.move(8, 8);
-    const box = await target.boundingBox();
+    const inner = await target.boundingBox();
+    const box = inner && {
+      x: inner.x - margin,
+      y: inner.y - margin,
+      width: inner.width + 2 * margin,
+      height: inner.height + 2 * margin,
+    };
     const bottom = (page.viewportSize()?.height ?? 0) - 24;
     // A janela é alta o bastante para nada rolar: rolando, o cabeçalho fixo cobriria o recorte.
     if (box === null || box.y + (height ?? box.height) > bottom) {
@@ -163,12 +180,26 @@ test('jogo: o feudo nas quatro estações, a carta, a equipe, a encruzilhada, o 
     await shoot(page, name, panel.locator('.panorama .pan'));
   };
 
+  /** Funda Pedra Alta pela porta da frente. */
+  const found = async () => {
+    const first = await visit('/', 'Boas-vindas');
+    await first.panel.getByLabel('Como devemos chamar quem governa?').fill('Lia');
+    await first.panel.getByRole('button', { name: 'Jogar agora' }).click();
+    await expect(first.page.getByRole('heading', { name: 'Pedra Alta', level: 1 })).toBeVisible();
+    await control('quiet');
+  };
+  return { context, control, visit, comeBack, still, shoot, scene, panorama, found };
+}
+
+test('jogo: o feudo nas quatro estações, as cartas, a equipe, a encruzilhada, o mapa, o rival e o Cerco', async ({
+  browser,
+  request,
+}) => {
+  const world = await newWorld(browser, request);
+  const { context, control, visit, comeBack, still, shoot, scene, panorama } = world;
+
   // Primavera do Ano 1: o feudo recém-fundado, pela porta da frente, ao amanhecer.
-  const first = await visit('/', 'Boas-vindas');
-  await first.panel.getByLabel('Como devemos chamar quem governa?').fill('Lia');
-  await first.panel.getByRole('button', { name: 'Jogar agora' }).click();
-  await expect(first.page.getByRole('heading', { name: 'Pedra Alta', level: 1 })).toBeVisible();
-  await control('quiet');
+  await world.found();
   await panorama('jogo-panorama-primavera', 'spring', 'dawn', 6);
 
   // O mesmo feudo, crescido: uma carta na mesa, no tema claro.
@@ -184,6 +215,9 @@ test('jogo: o feudo nas quatro estações, a carta, a equipe, a encruzilhada, o 
     await shoot(council.page, name, card);
   }
 
+  // Edda foi acolhida no Ano 1. O motor traz a história de volta sozinho, e ela não tem prazo.
+  await control('remember', { cardId: 'woundedStranger', optionId: 'shelter' });
+
   // Verão do Ano 3: a aba Feudo da abertura, com uma obra de verdade em andamento. Os dois anos
   // passam no motor, com os Cercos deles, e o porte do feudo é reposto no fim.
   await comeBack(2 * YEAR + 34.5 * DAY);
@@ -195,6 +229,16 @@ test('jogo: o feudo nas quatro estações, a carta, a equipe, a encruzilhada, o 
     { name: 'Egas', classId: 'cleric', gender: 'm', level: 2, traits: [] },
   ]) {
     await control('hero', hero);
+  }
+  for (const [name, viewport] of [
+    ['jogo-lembranca', { width: 1200, height: 1400 }],
+    ['jogo-lembranca-estreito', { width: NARROW.width, height: 2400 }],
+  ] as const) {
+    const council = await visit('/#/conselho', 'Conselho', { light: true, viewport });
+    const story = council.panel.getByRole('article', { name: 'O homem da cicatriz' });
+    await expect(story).toContainText('Uma lembrança do Ano 1');
+    await expect(story.locator('.card-scene svg')).toHaveCount(1);
+    await shoot(council.page, name, story);
   }
   const fief = await visit('/#/feudo', 'Feudo');
   await scene(fief.panel, 'summer', 'day');
@@ -248,6 +292,19 @@ test('jogo: o feudo nas quatro estações, a carta, a equipe, a encruzilhada, o 
     await shoot(guild.page, name, team);
   }
 
+  // Os dois irmãos voltaram brigados: a história entre eles, com os dois retratos.
+  await control('bond', { pair: ['Edda', 'Rolf'], mood: 'sour' });
+  for (const [name, viewport] of [
+    ['jogo-laco', { width: 1200, height: 1400 }],
+    ['jogo-laco-estreito', { width: NARROW.width, height: 2400 }],
+  ] as const) {
+    const guild = await visit('/#/guilda', 'Guilda', { light: true, viewport });
+    const story = guild.panel.getByRole('article', { name: 'De quem foi a culpa' });
+    await expect(story).toContainText('Entre Edda e Rolf');
+    await expect(story.locator('.portrait')).toHaveCount(2);
+    await shoot(guild.page, name, story);
+  }
+
   // Edda e Rolf na encruzilhada da Floresta Antiga, à espera da palavra do senhor.
   await control('crossroads');
   const road = await visit('/#/guilda', 'Guilda', { viewport: { width: 1040, height: 2600 } });
@@ -275,6 +332,19 @@ test('jogo: o feudo nas quatro estações, a carta, a equipe, a encruzilhada, o 
   // Outono, ao entardecer.
   await comeBack(24 * DAY);
   await panorama('jogo-panorama-outono', 'autumn', 'dusk', 18);
+
+  // Quem conduz a Horda, no alto da aba Exército.
+  for (const [name, width] of [
+    ['jogo-rival', 1040],
+    ['jogo-rival-estreito', NARROW.width],
+  ] as const) {
+    const army = await visit('/#/exercito', 'Exército', { viewport: { width, height: 2600 } });
+    const rival = army.panel.locator('.warlord');
+    await expect(rival.locator('.war-banner')).toHaveCount(1);
+    // A legenda da página conta esta derrota.
+    await expect(rival).toContainText('Da última vez, no Ano 2, Pedra Alta caiu.');
+    await shoot(army.page, name, rival, undefined, 8);
+  }
 
   // Inverno: o painel do Cerco às vésperas da primeira onda; depois, a Horda diante dos portões.
   await comeBack(18 * DAY);
@@ -310,6 +380,65 @@ test('jogo: o feudo nas quatro estações, a carta, a equipe, a encruzilhada, o 
   await expect(status).toHaveText(/^\s*\d\d:\d\d\s*Comandos\s*F1\s*$/);
   await quiet.page.mouse.move(8, 8);
   await status.screenshot({ path: resolve(OUT, 'jogo-discreto-barra.png'), ...still });
+  await context.close();
+});
+
+/** O que o feudo já ergueu em cada estação do ano dos quadros: o porte de um primeiro ano sem pressa. */
+const SEASONS_OF_GROWTH = [
+  { villagers: 8, buildings: { townHall: 2, farm: 2, lumberMill: 2, housing: 2 } },
+  { villagers: 14, buildings: { townHall: 3, housing: 4, granary: 3, tavern: 2, market: 1 } },
+  {
+    villagers: 22,
+    buildings: { townHall: 5, farm: 4, housing: 6, guild: 2, watchtower: 2, palisade: 4 },
+  },
+  {
+    villagers: 24,
+    buildings: {
+      townHall: 6,
+      farm: 6,
+      lumberMill: 5,
+      quarry: 5,
+      goldMine: 4,
+      housing: 7,
+      granary: 4,
+      warehouse: 4,
+      tavern: 2,
+      watchtower: 3,
+      smithy: 2,
+      barracks: 5,
+      palisade: 5,
+    },
+    workers: { farm: 18 },
+    // Guarda bastante para atravessar o Cerco de pé.
+    units: { spearman: 24, swordsman: 12, archer: 36 },
+    post: 12,
+  },
+];
+
+test('jogo: o ano em quatro quadros, na Crônica do Ano', async ({ browser, request }) => {
+  const { context, control, visit, shoot, found } = await newWorld(browser, request);
+  await found();
+  // Cada estação termina pelos jobs do servidor: são eles que gravam o quadro dela.
+  for (const [index, growth] of SEASONS_OF_GROWTH.entries()) {
+    await control('estate', { ...growth, stock: GROWN.stock });
+    await control('quiet');
+    await control('advance', {
+      ms: (index === 3 ? 12 : 24) * DAY + (index === 0 ? 2 * MINUTE : 0),
+    });
+    await control('jobs');
+  }
+  for (const [name, viewport] of [
+    ['jogo-quadros', { width: 1100, height: 2400 }],
+    ['jogo-quadros-estreito', { width: NARROW.width, height: 2600 }],
+  ] as const) {
+    const chronicle = await visit('/#/cronica', 'Crônica', { viewport });
+    const wall = chronicle.panel.getByRole('region', { name: 'O ano em quatro quadros' });
+    await expect(wall.locator('.pan-land')).toHaveCount(4);
+    await expect(wall).not.toContainText('Faltava comida');
+    // O feudo atravessa o Cerco de pé: o último quadro é o maior.
+    await expect(wall).toContainText('Inverno Salão do Senhor Nv6');
+    await shoot(chronicle.page, name, wall, undefined, 12);
+  }
   await context.close();
 });
 

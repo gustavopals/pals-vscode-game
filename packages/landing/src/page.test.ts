@@ -1,4 +1,5 @@
 import {
+  bondMoments,
   buildings,
   caravanTexts,
   chronicleTemplates,
@@ -15,9 +16,12 @@ import {
   namedHeroes,
   omenTexts,
   postNames,
+  promiseTexts,
   siegeTexts,
+  stories,
   units,
   unitTexts,
+  warlords,
   yearChronicleTexts,
 } from '@lotg/content';
 import { describe, expect, it } from 'vitest';
@@ -434,6 +438,35 @@ describe('index.html', () => {
         ['inverno', 'Cerco'],
       ] as const) {
         expect(alt(`jogo-panorama-${season}`)).toContain(label);
+      }
+    });
+
+    it('a lembrança, a história dos dois heróis, o rival e os quadros são os do jogo', () => {
+      const image = (name: string) =>
+        tags(html, 'img').find((tag) => attribute(tag, 'src') === `/src/assets/${name}.webp`) ?? '';
+      const alt = (name: string) => attribute(image(name), 'alt') ?? '';
+      // A lembrança mostrada é a de quem acolheu a estrangeira da carta citada logo antes dela.
+      const story = stories.find((entry) => entry.id === 'oldWound');
+      expect(story?.readings.map((reading) => reading.mark)).toContain('eddaSheltered');
+      expect(alt('jogo-lembranca')).toContain(`a lembrança “${story?.title}”`);
+      expect(html.indexOf('jogo-lembranca.webp')).toBeGreaterThan(html.indexOf('class="card"'));
+      // E a promessa de nunca cobrar vale para todas: há sempre uma resposta sem custo.
+      for (const { readings } of stories) {
+        for (const { options } of readings) {
+          expect(options.some((option) => option.cost === undefined)).toBe(true);
+        }
+      }
+      expect(alt('jogo-laco')).toContain(`a história “${bondMoments.sour.title}”`);
+      const rival = /estandarte vermelho de ([^,]+),/.exec(alt('jogo-rival'))?.[1] ?? '';
+      const [name = '', ...epithet] = rival.split(' ');
+      expect(warlords.names).toContain(name);
+      expect(warlords.epithets).toContain(epithet.join(' '));
+      // A fala citada no Inverno é do mesmo rival, e é a de quem venceu o último Cerco.
+      expect(prose).toContain(`as palavras de ${rival}: ${warlords.speech.fall[0]}`);
+      expect(prose).toContain(promiseTexts.name);
+      expect(alt('jogo-quadros')).toContain('quatro quadros');
+      for (const shot of ['jogo-lembranca', 'jogo-laco', 'jogo-rival', 'jogo-quadros']) {
+        expect(html).toContain(`/src/assets/${shot}-estreito.webp`);
       }
     });
 
