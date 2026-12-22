@@ -9,8 +9,8 @@ import { accounts, sessions } from '../db/schema';
  * O `ON DELETE CASCADE` leva junto sessões, hashes de refresh, partidas, comandos e recibos,
  * eventos, Crônicas e créditos de Legado. Reexecutar não tem efeito.
  *
- * Também limpa sessões cuja validade absoluta já passou, com todo o seu histórico de refresh.
- * Os antecessores de uma sessão ainda válida nunca são apagados: é com eles que o reuso é detectado.
+ * Também limpa sessões vencidas por falta de uso, com todo o seu histórico de refresh.
+ * Os antecessores de uma sessão válida ficam aqui: quem poda os mais velhos é a própria rotação.
  */
 export async function purgeAccounts(
   ctx: AppContext,

@@ -150,6 +150,19 @@ describe('máquina de estados da conta', () => {
     expect(canReturn({ ...older, kind: 'linked' })).toBe(true);
   });
 
+  it('entrar não passa por cima do feudo que outra aba acabou de fundar', async () => {
+    const { service, calls } = setup();
+    const state = await service.playNow(welcome);
+    calls.length = 0;
+    const input = { loginName: 'jose', password: 'segredo 1' };
+    await expect(service.signInWithPassword(input)).rejects.toThrow('Outra aba já abriu um feudo');
+    await expect(service.signInWithRecoveryCode('PEDR7F3AK9QDM2XW4HTB')).rejects.toThrow(
+      'Outra aba já abriu um feudo',
+    );
+    expect(calls).toEqual([]);
+    expect(service.state).toEqual(state);
+  });
+
   it('conta sem partida ativa fica com gameId nulo', async () => {
     const { service } = setup({ listGames: [{ id: 'velha', status: 'archived' }] });
     expect(await service.signInWithRecoveryCode('PEDR7F3AK9QDM2XW4HTB')).toMatchObject({

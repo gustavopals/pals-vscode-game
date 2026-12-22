@@ -199,6 +199,7 @@ export class AccountService {
 
   /** Entra em outra máquina com o Código do Reino. */
   async signInWithRecoveryCode(code: string): Promise<SignedInState> {
+    this.requireSignedOut();
     const auth = await this.deps.client.recover({
       code: normalizeRecoveryCode(code),
       deviceLabel: this.deps.deviceLabel,
@@ -208,8 +209,21 @@ export class AccountService {
     return state;
   }
 
+  /**
+   * O diálogo de entrada pode ter ficado aberto enquanto outra aba fundava um feudo. Entrar por
+   * cima apagaria a única chave dele.
+   */
+  private requireSignedOut(): void {
+    if (this.current.kind !== 'signedOut') {
+      throw new Error(
+        'Outra aba já abriu um feudo neste navegador. Para trocar de conta, guarde esse feudo e saia dele antes.',
+      );
+    }
+  }
+
   /** Entra em outra máquina com nome e senha. */
   async signInWithPassword(input: { loginName: string; password: string }): Promise<SignedInState> {
+    this.requireSignedOut();
     const auth = await this.deps.client.login({ ...input, deviceLabel: this.deps.deviceLabel });
     const state = stateOf(auth.account, await this.deps.client.listGames());
     await this.set(state);

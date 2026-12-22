@@ -2,6 +2,7 @@ import type { Account, ApiError, AuthResponse, TokenPair } from '@lotg/protocol'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { FAILURE_WINDOW_MS, MAX_FAILURES } from '../src/auth/loginAttempts';
+import { MAX_RUNNING, MAX_WAITING, verifyPassword } from '../src/auth/password';
 import {
   call,
   createTestApp,
@@ -159,6 +160,32 @@ describe('nome e senha', () => {
 
     clock.advance(FAILURE_WINDOW_MS);
     expect((await login(server, 'alvo')).status).toBe(200);
+  });
+
+  it('um nome impossível recebe a mesma recusa, e não um erro do servidor', async () => {
+    for (const name of ['nome\u0000', 'com espaço', 'eu@exemplo.com', '']) {
+      refused(await login(server, name), 401, 'UNAUTHORIZED');
+    }
+  });
+
+  it('confere poucas senhas por vez: o excesso é recusado na hora, sem contar como erro', async () => {
+    const auth = await signUp(server);
+    await setLogin(server, auth.accessToken, 'multidao');
+    const room = MAX_RUNNING + MAX_WAITING;
+    const rush = await Promise.allSettled(
+      Array.from({ length: room + 5 }, () => verifyPassword('chute qualquer', null)),
+    );
+    expect(rush.filter((one) => one.status === 'fulfilled')).toHaveLength(room);
+    expect(rush.filter((one) => one.status === 'rejected')).toHaveLength(5);
+
+    // Com a fila cheia, a entrada certa é recusada muitas vezes e o nome não fica bloqueado.
+    const full = Array.from({ length: room }, () => verifyPassword('chute qualquer', null));
+    const turned = await Promise.all(
+      Array.from({ length: MAX_FAILURES + 2 }, () => login(server, 'multidao')),
+    );
+    await Promise.all(full);
+    expect(turned.some((reply) => reply.status === 429)).toBe(true);
+    expect((await login(server, 'multidao')).status).toBe(200);
   });
 
   it('limita as tentativas por endereço, qualquer que seja o nome', async () => {

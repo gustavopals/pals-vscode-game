@@ -25,6 +25,14 @@ export class LoginAttempts {
     return entry.count <= MAX_FAILURES;
   }
 
+  /** A senha nem chegou a ser conferida: a tentativa não conta. */
+  withdraw(name: string): void {
+    const entry = this.failures.get(name);
+    if (entry !== undefined) {
+      entry.count -= 1;
+    }
+  }
+
   succeeded(name: string): void {
     this.failures.delete(name);
   }

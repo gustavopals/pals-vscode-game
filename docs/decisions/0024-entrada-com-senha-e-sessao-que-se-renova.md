@@ -18,13 +18,14 @@ Uma conta sem Código do Reino podia se perder de três jeitos, nenhum deles por
 - **Renovação que se perdeu.** Cada refresh token registra de qual veio. O antecessor direto é aceito enquanto o sucessor não tiver sido usado: o sucessor é aposentado e sai outro. Qualquer outro token usado revoga a sessão, inclusive o sucessor aposentado.
 - **Nome e senha, opcionais.** "Jogar agora" continua sem cadastro. Em Conta, o jogador escolhe um nome (3 a 24; acento e maiúscula não contam) e uma senha (8 ou mais). Sem e-mail e sem regra de símbolos.
 - **Guarda.** scrypt de `node:crypto` (N = 2^15, r = 8, p = 1, sal de 16 bytes), sem dependência nova. Senha e hash não aparecem em resposta nem em registro.
-- **Entrada.** Nome desconhecido, senha errada e conta excluída têm a mesma resposta e o mesmo custo. Limites: 30 por hora por endereço e 10 erros em 15 minutos por nome. O segundo fecha só a entrada; quem já joga não é afetado.
+- **Entrada.** Nome desconhecido, senha errada e conta excluída têm a mesma resposta e o mesmo custo. Limites: 30 por hora por endereço, 10 erros em 15 minutos por nome e duas senhas conferidas por vez, com fila de 20. O segundo fecha só a entrada; quem já joga não é afetado.
 - **Senha esquecida.** Quem ainda tem uma sessão põe outra, sem dizer a antiga. Quem não tem usa o Código do Reino. Sem os dois não há volta, e o app avisa ao guardar a senha.
 - **Lembrete** uma vez, 48 h depois, a quem não tem nenhuma forma de voltar. Quem dispensou o antigo vê este uma vez.
 
 ## O que se aceita em troca
 
 - Quem copiar um refresh token usado pode tomar a sessão se agir antes da próxima renovação do dono. O dono é desconectado e a sessão, revogada, na renovação seguinte. Antes, a cópia revogava os dois na hora.
+- Nesse intervalo, quem copiou pode pôr nome e senha numa conta que não os tinha e continuar entrando depois. Copiar o token já exige acesso ao navegador do dono. Falta "sair dos outros aparelhos", que fica para uma próxima versão.
 - Uma sessão esquecida em aparelho alheio dura mais. "Sair desta máquina" continua revogando; trocar a senha não derruba as outras sessões.
 - Dizer que um nome está em uso revela que ele existe. É o preço de escolher o próprio nome; o nome não aparece para outros jogadores.
 - O freio por nome fica na memória do servidor: com mais de uma instância, vale por instância.

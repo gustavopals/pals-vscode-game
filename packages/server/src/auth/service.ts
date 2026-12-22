@@ -6,6 +6,7 @@ import {
   type AuthResponse,
   type DeleteMeResponse,
   type GithubAuthResponse,
+  LoginNameSchema,
   normalizeLoginName,
   type TokenPair,
 } from '@lotg/protocol';
@@ -420,11 +421,20 @@ export async function login(
       'Muitas tentativas com este nome. Espere 15 minutos ou use o Código do Reino.',
     );
   }
-  const [found] = await ctx.db
-    .select({ id: accounts.id, passwordHash: accounts.passwordHash })
-    .from(accounts)
-    .where(eq(accounts.loginName, loginName));
-  const matches = await verifyPassword(input.password, found?.passwordHash ?? null);
+  // Um nome impossível nem vai ao banco, mas custa o mesmo e recebe a mesma resposta.
+  const [found] = LoginNameSchema.safeParse(loginName).success
+    ? await ctx.db
+        .select({ id: accounts.id, passwordHash: accounts.passwordHash })
+        .from(accounts)
+        .where(eq(accounts.loginName, loginName))
+    : [];
+  let matches: boolean;
+  try {
+    matches = await verifyPassword(input.password, found?.passwordHash ?? null);
+  } catch (error) {
+    attempts.withdraw(loginName);
+    throw error;
+  }
   const result =
     found === undefined || !matches
       ? null
