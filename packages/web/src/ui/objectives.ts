@@ -5,6 +5,7 @@ import { EXPEDITIONS_SECTION } from './expeditions';
 import { cardDecisions, isNewBuilding } from './format';
 import { TAVERN_SECTION } from './guild';
 import { MARKET_SECTION } from './market';
+import { isFirstDay } from './memory';
 import { buildingWork, workTerms } from './threat';
 
 /**
@@ -39,6 +40,17 @@ export const OBJECTIVE_DONE_ICON = 'pass';
 export function activeObjectives(view: Pick<ViewState, 'objectives'>): Objective[] {
   return view.objectives.filter((objective) => objective.status === 'active');
 }
+
+/**
+ * O primeiro dia, com objetivo em aberto: quem conduz são os objetivos. "Antes de partir" não manda
+ * planejar obras nem dar ofício aos livres, que é o que eles já pedem, um passo de cada vez.
+ */
+export const isLearning = (view: ViewState): boolean =>
+  isFirstDay(view) && activeObjectives(view).length > 0;
+
+/** Os itens de "Antes de partir" (`game/beforeLeaving.ts`) que os objetivos do primeiro dia já dizem. */
+export const coveredByObjectives = (view: ViewState): string[] =>
+  isLearning(view) ? ['queue', 'idle'] : [];
 
 /** Os objetivos já cumpridos, na ordem da sequência. */
 export function completedObjectives(view: Pick<ViewState, 'objectives'>): Objective[] {

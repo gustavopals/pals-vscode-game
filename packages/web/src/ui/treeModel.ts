@@ -82,6 +82,8 @@ import { moraleIcon, moraleLines, moraleTreeLine } from './morale';
 import {
   activeObjectives,
   completedObjectives,
+  coveredByObjectives,
+  isLearning,
   noActiveObjectives,
   OBJECTIVE_DONE_ICON,
   OBJECTIVE_ICON,
@@ -1071,7 +1073,9 @@ export function buildTree(input: TreeInput): TreeNode[] {
   const offline = input.connection.kind === 'offline';
   // O que "Antes de partir" tem a dizer, para quem está em outra aba: quantos itens e, se algum
   // é mais que sugestão, o sinal de alerta. O clique leva à aba Hoje, onde estão os botões.
-  const leaving = beforeLeaving(view, [], input.elapsedSeconds);
+  const leaving = beforeLeaving(view, coveredByObjectives(view), input.elapsedSeconds);
+  // Na primeira hora o caminho são os objetivos: "pronto para a ausência" seria cedo demais.
+  const learning = leaving.length === 0 && !offline && isLearning(view);
   const pressing = leaving.some((item) => item.severity !== 'info');
   // As decisões pendentes passam na frente (GDD §13.2: "● 2 decisões"), com as novidades ao lado.
   // Sem ligação a visão é a guardada, e a carta dela pode já ter saído da mesa: não é anunciada.
@@ -1093,15 +1097,19 @@ export function buildTree(input: TreeInput): TreeNode[] {
           ? `● ${waiting.join(' · ')}`
           : offline
             ? 'sem ligação com o reino'
-            : leaving.length === 0
-              ? 'pronto para a ausência'
-              : `${pressing ? '⚠ ' : ''}${leaving.length} a preparar`,
+            : learning
+              ? 'comece pelos objetivos'
+              : leaving.length === 0
+                ? 'pronto para a ausência'
+                : `${pressing ? '⚠ ' : ''}${leaving.length} a preparar`,
       // Sem ligação a visão é a guardada: a explicação diz isso, e não garante nada.
       tooltip:
         leaving.length === 0
           ? offline
             ? 'Sem ligação com o reino: este é o último estado conhecido do feudo. Nele não havia nada a preparar.'
-            : 'O feudo está preparado para a sua ausência.'
+            : learning
+              ? 'Os objetivos em aberto dizem por onde começar.'
+              : 'O feudo está preparado para a sua ausência.'
           : [
               offline
                 ? 'Antes de partir, pelo último estado conhecido (sem ligação com o reino):'

@@ -3,8 +3,10 @@ import { useEffect, useRef } from 'preact/hooks';
 
 import { CrestNiche } from '../art/Crest';
 import { useArt } from '../art/mode';
+import { remainingNow } from '../ui/format';
 import { OBJECTIVES_SECTION } from '../ui/objectives';
 import type { Actions } from './actions';
+import { formatDuration } from './format';
 import { Icon } from './shared';
 
 /**
@@ -12,8 +14,9 @@ import { Icon } from './shared';
  * sobre o panorama e o caminho para o primeiro objetivo. Está no fluxo da página: não cobre nada nem
  * toma o foco. Sai pelo botão, com Esc ou quando o primeiro dia acaba, e não volta.
  */
-export function Founding(props: { view: ViewState; actions: Actions }) {
+export function Founding(props: { view: ViewState; elapsed?: number; actions: Actions }) {
   const { actions } = props;
+  const audience = props.view.council.nextCardInSeconds;
   const { crest } = props.view.settlement;
   const art = useArt() && crest !== undefined;
   const root = useRef<HTMLElement>(null);
@@ -45,6 +48,13 @@ export function Founding(props: { view: ViewState; actions: Actions }) {
           e a gente que veio com você espera uma palavra.
         </p>
         <p>O mundo anda mesmo quando você não está. Comece pequeno: o resto é história.</p>
+        {/* Na primeira hora nenhuma carta chega: sem o prazo, o silêncio parece defeito. */}
+        {audience === null ? null : (
+          <p>
+            O Conselho pede audiência em{' '}
+            {formatDuration(remainingNow(audience, props.elapsed ?? 0))}.
+          </p>
+        )}
         <p class="founding-actions">
           <button
             type="button"

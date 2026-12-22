@@ -689,8 +689,11 @@ describe('árvore', () => {
     const today = (overrides: Partial<TreeInput>) => buildTree({ ...input, ...overrides })[0];
 
     it('diz quantos itens "Antes de partir" tem, e a explicação os lista', () => {
-      // No feudo recém-fundado: planejar uma obra e dar ofício aos cinco. Nada urgente.
-      expect(today({ view: initial })).toMatchObject({
+      // No feudo recém-fundado quem conduz são os objetivos.
+      expect(today({ view: initial })?.description).toBe('comece pelos objetivos');
+      // No segundo dia: planejar uma obra e dar ofício aos cinco. Nada urgente.
+      const calendar = { ...initial.calendar, dayOfYear: 2 };
+      expect(today({ view: { ...initial, calendar } })).toMatchObject({
         description: '2 a preparar',
         tooltip:
           'Antes de partir:\nOs pedreiros estão livres e nenhuma obra começa sozinha.\n5 aldeões livres, sem ofício.',

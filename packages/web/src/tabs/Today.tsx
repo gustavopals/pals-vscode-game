@@ -28,7 +28,9 @@ export function TodayTab(props: {
   return (
     <div class="panel">
       <FiefPanorama view={props.view} size="low" choice={props.panorama} />
-      {props.founding ? <Founding view={props.view} actions={props.actions} /> : null}
+      {props.founding ? (
+        <Founding view={props.view} elapsed={props.elapsed} actions={props.actions} />
+      ) : null}
       <Header view={props.view} elapsed={props.elapsed} />
       <OfflineBanner
         online={props.online}

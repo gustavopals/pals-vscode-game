@@ -97,7 +97,7 @@ describe('painel dos objetivos', () => {
       '☐ Em aberto: Inicie a melhoria das Habitações Sem teto, ninguém vem morar no feudo. ' +
         'Recompensa: +30 madeira. Pode começar agora: 80 madeira, 20 pedra · 4 min. ' +
         'Melhorar Habitações',
-      '☐ Em aberto: Recrute 3 aldeões (0/3) Mais braços, mais colheita, mais madeira. ' +
+      '☐ Em aberto: Recrute 3 aldeões (0/3) Ponha gente na Fazenda antes: quem chega também come. ' +
         'Recompensa: +40 comida. Falta recrutar 3 aldeões. Recrutar aldeões',
     ]);
     // Nada cumprido ainda: a lista dos cumpridos nem aparece.
@@ -127,7 +127,7 @@ describe('painel dos objetivos', () => {
       'Cumpridos (4) ' +
         '☑ Cumprido: Aloque 2 aldeões na Fazenda Comida é o que mantém todo o resto. Recompensa: +20 ouro. ' +
         '☑ Cumprido: Inicie a melhoria das Habitações Sem teto, ninguém vem morar no feudo. Recompensa: +30 madeira. ' +
-        '☑ Cumprido: Recrute 3 aldeões Mais braços, mais colheita, mais madeira. Recompensa: +40 comida. ' +
+        '☑ Cumprido: Recrute 3 aldeões Ponha gente na Fazenda antes: quem chega também come. Recompensa: +40 comida. ' +
         '☑ Cumprido: Alcance o Salão do Senhor Nv2 O Salão dita até onde os outros edifícios podem crescer. ' +
         'Recompensa: +50 ouro e desbloqueia o Celeiro, o Armazém e a Torre de Vigia.',
     );

@@ -841,7 +841,7 @@ describe('objetivos na visão: o que falta e onde se cumpre', () => {
       {
         id: 'recruitVillagers',
         title: 'Recrute 3 aldeões',
-        hint: 'Mais braços, mais colheita, mais madeira.',
+        hint: 'Ponha gente na Fazenda antes: quem chega também come.',
         reward: '+40 comida',
         status: 'active',
         progress: { current: 0, target: 3 },

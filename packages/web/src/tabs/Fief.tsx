@@ -73,7 +73,7 @@ export function FiefTab(props: {
   return (
     <div class="panel">
       <FiefPanorama view={view} size="full" choice={props.panorama} />
-      {props.founding ? <Founding view={props.view} actions={props.actions} /> : null}
+      {props.founding ? <Founding view={view} elapsed={elapsed} actions={actions} /> : null}
       <Header view={view} elapsed={elapsed} />
       <OfflineBanner
         online={props.online}
