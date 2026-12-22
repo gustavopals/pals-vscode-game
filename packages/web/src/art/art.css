@@ -529,6 +529,10 @@
   width: 96px;
 }
 
+.warlord.warlord-slain > .arch {
+  width: 128px;
+}
+
 .warlord-kicker {
   color: var(--vscode-descriptionForeground);
   font-size: 0.85em;
@@ -656,6 +660,10 @@
     width: 76px;
   }
 
+  .warlord.warlord-slain > .arch {
+    width: 112px;
+  }
+
   .warlord {
     align-items: flex-start;
   }
@@ -748,11 +756,8 @@
     margin: 0;
   }
 
-  /* Na tela estreita o canto de cima é o céu inteiro: o botão desce para não tapar a lua. */
   .panorama-full > .panorama-toggle,
   .panorama-low > .panorama-toggle {
-    top: auto;
     right: 8px;
-    bottom: 8px;
   }
 }
