@@ -3,7 +3,7 @@ import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
 
 import type { Toast } from '../app/controller';
-import { TOAST_TIMEOUT_MS, Toasts } from './Toasts';
+import { frontToast, NOTICE_TIMEOUT_MS, TOAST_TIMEOUT_MS, Toasts, toastTimeout } from './Toasts';
 
 const noop = () => {};
 const html = (node: ComponentChild) => renderToString(<>{node}</>);
@@ -142,5 +142,46 @@ describe('avisos no canto (Toasts)', () => {
   it('avisos sem botões somem sozinhos em alguns segundos, não na hora', () => {
     expect(TOAST_TIMEOUT_MS).toBeGreaterThanOrEqual(5000);
     expect(TOAST_TIMEOUT_MS).toBeLessThanOrEqual(15000);
+  });
+});
+
+describe('a tela estreita mostra um aviso por vez (T-2)', () => {
+  const action = { label: 'Ver', run: noop };
+  const notice = (id: number) =>
+    toast({ id, text: `Acontecimento ${id}.`, actions: [action], sticky: true, game: true });
+  const retry = toast({
+    id: 9,
+    kind: 'error',
+    text: 'Sem ligação.',
+    actions: [{ label: 'Tentar de novo', run: noop }],
+    sticky: true,
+    retry: true,
+  });
+  const narrow = (toasts: Toast[]) => html(<Toasts toasts={toasts} narrow onDismiss={noop} />);
+
+  it('o mais novo à vista, com a conta dos outros e a saída para todos', () => {
+    const markup = narrow([notice(1), notice(2), notice(3), notice(4)]);
+    expect(items(markup)).toHaveLength(1);
+    expect(markup).toContain('Acontecimento 4.');
+    expect(markup).toContain('mais 3 avisos');
+    expect(markup).toContain('Dispensar todos');
+    expect(narrow([notice(1), notice(2)])).toContain('mais 1 aviso<');
+    expect(narrow([notice(1)])).not.toContain('Dispensar todos');
+    expect(items(render([notice(1), notice(2), notice(3)]))).toHaveLength(3);
+  });
+
+  it('a resposta ao jogador passa na frente do que o feudo conta', () => {
+    const refusal = toast({ id: 7, kind: 'warning', text: 'Falta madeira.', game: true });
+    const reminder = toast({ id: 8, actions: [action], sticky: true });
+    expect(frontToast([retry, notice(1), notice(2), reminder])).toBe(retry);
+    expect(frontToast([refusal, retry, notice(2)])).toBe(refusal);
+    expect(frontToast([notice(1), reminder])?.id).toBe(1);
+  });
+
+  it('o acontecimento sai sozinho depois de um tempo; o "Tentar de novo" espera o jogador', () => {
+    expect(toastTimeout(notice(1))).toBe(NOTICE_TIMEOUT_MS);
+    expect(toastTimeout(retry)).toBeNull();
+    expect(toastTimeout(toast({ actions: [action], sticky: true }))).toBeNull();
+    expect(toastTimeout(toast())).toBe(TOAST_TIMEOUT_MS);
   });
 });

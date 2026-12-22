@@ -212,6 +212,23 @@ export type Toast = {
   intents?: readonly string[];
 };
 
+const MAX_TOASTS = 4;
+
+/** Os quatro avisos mais novos. O "Tentar de novo" guarda uma ordem: é o último a ceder a vez. */
+function keepLatest(toasts: Toast[]): Toast[] {
+  const kept = [...toasts];
+  while (kept.length > MAX_TOASTS) {
+    kept.splice(
+      Math.max(
+        0,
+        kept.findIndex((toast) => toast.retry !== true),
+      ),
+      1,
+    );
+  }
+  return kept;
+}
+
 /** Como `attempt` trata uma ação que é uma ordem ao feudo. */
 export type AttemptOptions = {
   /**
@@ -1762,7 +1779,7 @@ export class Controller {
     this.nextToastId += 1;
     const actions = input.actions ?? [];
     const details = input.details ?? [];
-    this.toasts = [
+    this.toasts = keepLatest([
       ...this.toasts.filter((toast) => toast.text !== input.text),
       {
         id,
@@ -1776,7 +1793,7 @@ export class Controller {
         ...(input.retry === true ? { retry: true as const } : {}),
         ...(input.intents === undefined ? {} : { intents: input.intents }),
       },
-    ].slice(-4);
+    ]);
     this.changes.emit();
     return id;
   }
