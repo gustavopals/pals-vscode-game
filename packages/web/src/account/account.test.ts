@@ -96,6 +96,7 @@ describe('máquina de estados da conta', () => {
       accountId: 'conta-1',
       displayName: 'Gustavo',
       hasRecoveryCode: false,
+      loginName: null,
       gameId: 'partida-1',
     });
     expect(calls).toEqual([

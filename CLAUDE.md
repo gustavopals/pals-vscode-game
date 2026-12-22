@@ -13,7 +13,7 @@ motor determinístico TypeScript, servidor Fastify/PostgreSQL autoritativo, app 
 - [Arquitetura](docs/architecture.md), [ADRs](docs/decisions/README.md), [histórico/conferência](docs/historico.md). Planos anteriores são históricos; leia as seções da tarefa.
 
 **Publicação e trabalho.** A v0.5.0 está publicada (CHANGELOG). A v0.6 vai ao ar por partes: A (estado 47),
-B (visual), C e D juntas (48 e 49). Raiz, pacotes e constantes públicas: 0.6.0; `CURRENT_SCHEMA_VERSION = 49`
+B (visual), C e D juntas (48 e 49). Raiz, pacotes e constantes públicas: 0.6.1; `CURRENT_SCHEMA_VERSION = 49`
 (`engine/src/migrations.ts`), `PROTOCOL_VERSION = 4` (`protocol/src/index.ts`).
 Confira `server`, `protocol` e `builtAt` em `/v1/version` para identificar produção.
 

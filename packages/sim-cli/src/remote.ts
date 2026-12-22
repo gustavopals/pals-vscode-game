@@ -74,7 +74,7 @@ export async function runRemote(options: RemoteOptions): Promise<RemoteReport> {
     const client = createClient({
       baseUrl: options.baseUrl,
       tokenStore: memoryTokenStore(),
-      clientVersion: 'sim-cli/0.6.0',
+      clientVersion: 'sim-cli/0.6.1',
       fetch: timedFetch,
       retryAttempts: 1,
     });

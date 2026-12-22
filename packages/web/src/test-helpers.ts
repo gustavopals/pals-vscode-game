@@ -20,6 +20,7 @@ import type {
   InfoHandle,
   InfoOptions,
   InputOptions,
+  LoginOptions,
   PickOptions,
 } from './app/dialogs';
 import { memoryStore } from './services/store';
@@ -990,6 +991,7 @@ export function scriptedDialogs() {
   const shown: Array<
     | ({ kind: 'confirm' } & ConfirmOptions)
     | ({ kind: 'input' } & InputOptions)
+    | ({ kind: 'login' } & LoginOptions)
     | ({ kind: 'pick' } & PickOptions<unknown>)
     | ({ kind: 'info' } & InfoOptions)
   > = [];

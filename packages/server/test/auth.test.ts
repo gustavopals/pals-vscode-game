@@ -216,6 +216,7 @@ describe('autenticação: conta anônima, JWT, refresh rotativo e /me (F2-T4)', 
         displayName: 'Gustavo',
         linked: { github: false },
         hasRecoveryCode: false,
+        loginName: null,
         createdAt: clock.now().toISOString(),
       });
       expect(reply.body.expiresIn).toBe(ACCESS_TTL_S);
@@ -860,6 +861,7 @@ describe('autenticação: conta anônima, JWT, refresh rotativo e /me (F2-T4)', 
         displayName: 'Gustavo',
         linked: { github: false },
         hasRecoveryCode: false,
+        loginName: null,
         createdAt: clock.now().toISOString(),
       });
 

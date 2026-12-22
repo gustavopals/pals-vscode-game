@@ -11,6 +11,19 @@ export type NewsEntry = {
 
 /** Uma crônica por versão, da mais nova para a mais antiga. */
 export const NEWS_ENTRIES: readonly NewsEntry[] = [
+  // Publicada com a autorização do autor de 2026-12-22. Fonte: CHANGELOG.md.
+  {
+    version: '0.6.1',
+    title: 'O feudo guardado',
+    date: '2026-12-22',
+    status: 'published',
+    introduction: 'Quem governa não deveria perder o castelo por trocar de aparelho.',
+    changes: [
+      'Guarde o seu feudo em Conta, com um nome e uma senha. Eles abrem o mesmo feudo em qualquer aparelho, e o jogo não pede e-mail.',
+      'Continue jogando sem medo de cair: quem aparece de vez em quando não é mais posto para fora, e uma falha da rede não encerra mais a sessão.',
+      'Leia na própria carta do Conselho tudo o que cada opção faz na guerra, inclusive o preço em armas.',
+    ],
+  },
   // Publicada por decisão do autor de 2026-12-22. Fonte: CHANGELOG.md.
   {
     version: '0.6.0',

@@ -2653,6 +2653,7 @@ describe('contratos da API', () => {
       displayName: 'Gustavo',
       linked: { github: true },
       hasRecoveryCode: false,
+      loginName: null,
       createdAt: '2026-10-01T12:00:00.000Z',
     };
     expect(GithubAuthResponseSchema.safeParse({ account }).success).toBe(true);

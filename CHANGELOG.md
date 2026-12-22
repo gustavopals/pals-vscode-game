@@ -4,6 +4,15 @@ Todas as mudanças relevantes de Lords of the Guild ficam registradas aqui. O fo
 
 ## [Não lançado]
 
+## [0.6.1] — 2026-12-22
+
+O feudo guardado. Estado 49, protocolo 4 por adição. Migração do banco `0004`.
+
+- **Nome e senha, opcionais e sem e-mail**, para abrir o mesmo feudo em qualquer aparelho. "Jogar agora" continua sem cadastro. Lembrete único para quem não tem como voltar (ADR 0024).
+- **A sessão não vence mais em 30 dias:** vale um ano sem uso e recomeça a cada renovação. As sessões abertas foram estendidas.
+- **Uma renovação perdida na rede não derruba mais a conta.** Antes, a tentativa seguinte era tratada como roubo.
+- **As cartas do Conselho dizem tudo o que a opção faz** na guerra, com o custo em armas; "Conselho de Guerra" virou "A mesa dos comandantes".
+
 ## [0.6.0] — 2026-12-22
 
 Histórias que voltam. Estados 47 a 49, protocolo 4 por adição.

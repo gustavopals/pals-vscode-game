@@ -134,7 +134,9 @@ test.describe('nome e senha', () => {
     await expect(dialog.getByText('pelo menos 8 caracteres')).toBeVisible();
     await dialog.getByLabel('Senha', { exact: true }).fill('uma sopa no Salão');
     await page.keyboard.press('Enter');
-    await expect(toasts(page)).toContainText('Feudo guardado. Para voltar, entre como gustavo.sereno');
+    await expect(toasts(page)).toContainText(
+      'Feudo guardado. Para voltar, entre como gustavo.sereno',
+    );
     await expect(tree(page).getByText('entra como gustavo.sereno')).toBeVisible();
     // A senha não fica no armazenamento do jogo.
     expect(JSON.stringify(await stored(page))).not.toContain('sopa');
@@ -166,7 +168,10 @@ test.describe('nome e senha', () => {
     await expect(page.getByRole('dialog')).toContainText('entrando como gustavo.sereno');
   });
 
-  test('a resposta da renovação se perde na rede e a conta continua', async ({ context, world }) => {
+  test('a resposta da renovação se perde na rede e a conta continua', async ({
+    context,
+    world,
+  }) => {
     const page = await world.open(context);
     await playNow(page);
     // O servidor troca o token, mas a resposta não chega: era assim que uma conta se perdia.
