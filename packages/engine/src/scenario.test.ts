@@ -145,8 +145,9 @@ describe('cenário golden de 7 dias', () => {
               marks: weekV44.events
                 .filter(
                   ({ type, atMs }) =>
-                    (type === 'cardAnswered' || type === 'cardExpired') &&
-                    atMs <= day.state.lastProcessedAt,
+                    // O retrato do dia vem depois do que expira naquele instante e antes da ordem dada nele.
+                    (type === 'cardAnswered' && atMs < day.state.lastProcessedAt) ||
+                    (type === 'cardExpired' && atMs <= day.state.lastProcessedAt),
                 )
                 .flatMap(({ data }) =>
                   choiceMarks

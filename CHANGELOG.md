@@ -16,6 +16,13 @@ Todas as mudanças relevantes de Lords of the Guild ficam registradas aqui. O fo
 - **Retratos dos heróis** e **cartas do Conselho com cena**, também nas encruzilhadas.
 - O modo discreto esconde os desenhos. Um custo comprido não passa mais por baixo do botão nas obras.
 
+**v0.6 "Histórias que voltam", Fase C (Memória), estado 48:**
+- **Ecos:** doze histórias que citam uma decisão antiga e mudam conforme ela. Sem prazo e fora das vagas do Conselho. Chegam a partir do ano seguinte à escolha.
+- **O rival tem nome:** quem conduz a Horda ganha nome, brasão e fala, e lembra do último Cerco. Só história.
+- **Promessa do Ano:** na primavera, uma de três ambições. Cumprida, dá título e linha na Crônica; não cumprir não custa nada.
+- **Volta curta** e **cena da fundação** em Hoje e no Feudo.
+- Os sorteios de uma Temporada nova já não podem ser recuperados pelo mapa. O Mestre à porta entra assim que uma casa vaga.
+
 **Corrigido**
 - O monitor de saúde deixou de avisar queda quando só uma máquina do GitHub não alcança o servidor (`7c1d3e08`), e o deploy da CI passa para outra máquina no mesmo caso.
 
