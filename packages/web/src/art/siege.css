@@ -1,0 +1,406 @@
+/*
+ * O Cerco na aba Exército (v0.7, D4): a cena de borda a borda, a muralha como tabela embaixo dela,
+ * o relógio, a ordem a dar e as ondas em arco. Vale também sem desenho nenhum. As tintas da cena
+ * vêm com ela (siege/siegeArt.css). Quem manda é a largura do painel, e não a da janela.
+ */
+
+.siege-panel {
+  container: siege / inline-size;
+  min-width: 0;
+  margin: 0 0 24px;
+  overflow-wrap: anywhere;
+}
+
+.siege-panel :where(:is(p, h2, h3, ul, ol, figure):not(.siege-aftermath *, .threat-wall *)) {
+  margin: 0;
+}
+
+/* --- A cena ------------------------------------------------------------------- */
+
+.siege-figure {
+  /* De borda a borda da aba, como o panorama. */
+  width: calc(100% + 32px);
+  margin: 0 -16px;
+}
+
+/* A caixa nasce no tamanho final: nada pula quando a cena chega. */
+.siege-frame {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  background: var(--vscode-editorWidget-background);
+}
+
+.siege-frame-wide {
+  aspect-ratio: 1200 / 470;
+  max-height: 64vh;
+}
+
+.siege-frame-tall {
+  aspect-ratio: 480 / 520;
+  max-height: 76vh;
+}
+
+.siege-figure figcaption {
+  padding: 12px 16px;
+  font:
+    italic 1.14em/1.5 Georgia,
+    'Iowan Old Style',
+    'Palatino Linotype',
+    'Times New Roman',
+    serif;
+}
+
+/* --- As alas --------------------------------------------------------------------- */
+
+.siege-wings {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: calc(100% + 32px);
+  padding: 0;
+  margin: 0 -16px;
+  border-block: 1px solid var(--vscode-panel-border);
+  list-style: none;
+}
+
+.siege-wing {
+  padding: 12px 16px;
+}
+
+.siege-wing + .siege-wing {
+  border-left: 1px solid var(--vscode-panel-border);
+}
+
+.siege-wing-name,
+.siege-heading h2,
+.siege-wave h3,
+.siege-clock strong {
+  font-family: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif;
+  font-weight: 600;
+}
+
+.siege-wing-name {
+  font-size: 1.12em;
+  line-height: 1.3;
+}
+
+.siege-wing-state {
+  font-weight: 600;
+}
+
+.siege-wing-cracked .siege-wing-state {
+  color: var(--vscode-editorWarning-foreground);
+}
+
+.siege-wing-breached .siege-wing-state {
+  color: var(--vscode-editorError-foreground);
+}
+
+.siege-wing-life {
+  display: block;
+  width: 100%;
+  height: 7px;
+  margin: 7px 0 5px;
+}
+
+.siege-life-track {
+  fill: var(--vscode-badge-background);
+}
+
+.siege-life-left {
+  fill: var(--vscode-art-gold-2);
+}
+
+:root[data-theme='high-contrast'] .siege-wing-life {
+  outline: 1px solid var(--vscode-panel-border);
+}
+
+.siege-wing-hp {
+  color: var(--vscode-descriptionForeground);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- O título e o relógio ---------------------------------------------------------- */
+
+.siege-heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  align-items: center;
+  padding: 18px 0 14px;
+}
+
+.siege-heading > .crest {
+  width: 58px;
+}
+
+.siege-heading-text {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.siege-heading h2 {
+  font-size: 1.95em;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--vscode-foreground);
+}
+
+.siege-panel .siege-eyebrow {
+  color: var(--vscode-descriptionForeground);
+  font-size: 0.85em;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.siege-clock {
+  text-align: right;
+}
+
+.siege-clock small {
+  display: block;
+  color: var(--vscode-descriptionForeground);
+}
+
+.siege-clock strong {
+  font-size: 2.7em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.siege-fallen .siege-clock strong {
+  color: var(--vscode-editorWarning-foreground);
+}
+
+/* --- A ordem a dar, a milícia e o rescaldo ------------------------------------------ */
+
+.siege-decision,
+.siege-militia,
+.siege-aftermath {
+  padding: 14px 16px;
+  border: 1px solid var(--vscode-panel-border);
+  border-left: 3px solid var(--vscode-panelTitle-activeBorder);
+  background: var(--vscode-editorWidget-background);
+}
+
+.siege-decision,
+.siege-militia {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: center;
+}
+
+.siege-decision > div:first-child,
+.siege-militia > div:first-child {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.siege-decision .trade-review-actions {
+  margin: 0;
+}
+
+.siege-panel > :is(.siege-decision, .siege-militia, .siege-aftermath, .threat-wall) + * {
+  margin-top: 14px;
+}
+
+.siege-aftermath > * + * {
+  margin-top: 8px;
+}
+
+.siege-panel :is(.siege-decision, .siege-militia, .siege-aftermath, .siege-report) > h3,
+.siege-panel :is(.siege-decision, .siege-militia) > div > h3 {
+  margin-bottom: 4px;
+  color: var(--vscode-foreground);
+  font-size: 1.08em;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* --- O que a onda deixou ------------------------------------------------------------- */
+
+.siege-report {
+  padding: 4px 0 6px;
+}
+
+.siege-report ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 4px 18px;
+  padding: 0;
+  margin-bottom: 6px;
+  list-style: none;
+}
+
+/* --- As ondas, em arco ----------------------------------------------------------------- */
+
+.siege-panel .siege-waves {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  padding: 0;
+  margin-top: 24px;
+  list-style: none;
+}
+
+.siege-wave {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.siege-wave-head {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.siege-wave-head > div:last-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.siege-wave h3 {
+  color: var(--vscode-foreground);
+  font-size: 1.28em;
+  line-height: 1.25;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.siege-wave-number {
+  font-variant-numeric: tabular-nums;
+}
+
+.siege-wave-status {
+  font-size: 0.92em;
+  font-weight: 600;
+}
+
+/* O arco do jogo, com o filete duplo. */
+.siege-medal {
+  flex: none;
+  width: 108px;
+  padding: 4px;
+  border: 1px solid var(--vscode-art-frame-1);
+  border-radius: 50% 50% 3px 3px / 40% 40% 3px 3px;
+  box-shadow:
+    inset 0 0 0 2px var(--vscode-editor-background),
+    inset 0 0 0 3px var(--vscode-art-frame-2);
+}
+
+.siege-medal > .pan {
+  border-radius: 50% 50% 1px 1px / 40% 40% 1px 1px;
+}
+
+.siege-medal {
+  aspect-ratio: 106 / 131;
+}
+
+.siege-wave-next .siege-medal {
+  padding: 2px;
+  border: 3px solid var(--vscode-panelTitle-activeBorder);
+}
+
+.siege-wave[data-state='fought'] .siege-medal > .pan,
+.siege-wave[data-state='stopped'] .siege-medal > .pan {
+  filter: saturate(0.25) brightness(0.92);
+}
+
+.siege-panel .siege-omens {
+  padding: 0;
+  margin-top: 6px;
+  font-style: italic;
+  list-style: none;
+}
+
+.siege-wave-plan {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.siege-wave-plan select {
+  width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+
+.siege-wave-plan button {
+  align-self: start;
+}
+
+/* --- Painel estreito -------------------------------------------------------------------- */
+
+@container siege (max-width: 760px) {
+  .siege-panel .siege-waves {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+}
+
+@container siege (max-width: 560px) {
+  .siege-wing {
+    padding: 9px 8px 9px 10px;
+  }
+
+  .siege-wing-name {
+    font-size: 1.02em;
+  }
+
+  .siege-heading h2 {
+    font-size: 1.65em;
+  }
+
+  .siege-heading-text {
+    flex-basis: 180px;
+  }
+
+  .siege-clock {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    width: 100%;
+    padding: 6px 0;
+    border-block: 1px solid var(--vscode-panel-border);
+  }
+
+  .siege-clock strong {
+    font-size: 2.1em;
+  }
+
+  .siege-panel :is(.siege-decision, .siege-militia, .siege-aftermath) {
+    padding: 12px;
+  }
+
+  .siege-medal {
+    width: 92px;
+  }
+
+  :is(.siege-decision, .siege-militia, .siege-aftermath, .siege-wave-plan, .siege-report) button {
+    min-height: 44px;
+  }
+
+  :is(.siege-decision, .siege-militia, .siege-wave-plan) :is(button, .trade-review-actions) {
+    width: 100%;
+  }
+
+  .siege-wave-plan select {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 720px) {
+  .siege-figure,
+  .siege-wings {
+    width: calc(100% + 20px);
+    margin: 0 -10px;
+  }
+
+  .siege-figure figcaption {
+    padding: 10px 10px 12px;
+  }
+}

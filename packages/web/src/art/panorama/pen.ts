@@ -17,11 +17,11 @@ export const d = (text: TemplateStringsArray, ...values: number[]): string =>
 const paint = (ink: string) => (ink.startsWith('url(') ? `fill="${ink}"` : `class="${ink}"`);
 
 export class Pen {
-  private readonly marks: string[] = [];
+  protected readonly marks: string[] = [];
   private key = '';
   private open = '';
 
-  private flush(): void {
+  protected flush(): void {
     if (this.open !== '') {
       this.marks.push(`<path ${this.key} d="${this.open}"/>`);
       this.open = '';
@@ -29,7 +29,7 @@ export class Pen {
     }
   }
 
-  private add(key: string, path: string): void {
+  protected add(key: string, path: string): void {
     if (key !== this.key) {
       this.flush();
       this.key = key;
@@ -97,9 +97,34 @@ export class Pen {
     });
   }
 
+  /** Um desenho já pronto, na ordem em que entra. */
+  insert(markup: string): this {
+    this.flush();
+    this.marks.push(markup);
+    return this;
+  }
+
   toString(): string {
     this.flush();
     return this.marks.join('');
+  }
+}
+
+/**
+ * Uma multidão em poucas peças: tudo o que tem a mesma tinta vira um caminho só, na ordem em que a
+ * tinta apareceu. Serve para figuras pequenas e iguais; a ordem entre vizinhas se perde.
+ */
+export class Batch extends Pen {
+  private readonly inks = new Map<string, string>();
+
+  protected override flush(): void {}
+
+  protected override add(key: string, path: string): void {
+    this.inks.set(key, (this.inks.get(key) ?? '') + path);
+  }
+
+  override toString(): string {
+    return [...this.inks].map(([key, path]) => `<path ${key} d="${path}"/>`).join('');
   }
 }
 
