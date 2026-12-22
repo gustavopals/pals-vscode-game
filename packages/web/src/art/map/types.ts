@@ -9,6 +9,8 @@ export type ArtTerrain =
 /** O que há de notável em um lugar explorado; `landmark` é um lugar com nome, sem desenho próprio. */
 export type ArtPlace = 'home' | 'camp' | 'den' | 'fortress' | 'landmark';
 export type ArtPost = 'building' | 'active' | 'damaged';
+/** O que o lago da sede mostra: o sinal do caderno ou, depois do final, o que ficou nele. */
+export type ArtLake = 'notebook' | 'gate' | 'belfry' | 'raft';
 /** O que dá para mandar fazer ali, na ordem em que interessa mostrar. */
 export type ArtOrder = 'repair' | 'attack' | 'explore' | 'claim';
 
@@ -23,6 +25,8 @@ export type PaintedTile = Spot & {
   readonly active: boolean;
   readonly post: ArtPost | null;
   readonly order: ArtOrder | null;
+  /** Só na sede, e só depois da primeira folha do caderno do sino. */
+  readonly lake?: ArtLake;
 };
 export type MapTile = UnknownTile | SightedTile | PaintedTile;
 

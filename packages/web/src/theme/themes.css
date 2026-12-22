@@ -413,6 +413,9 @@
   --vscode-card-wax-2: #8b211c;
   --vscode-card-wax-3: #de6450;
   --vscode-card-leaf: #5d8150;
+  /* O caderno do sino: a letra do senhor na margem e o couro da capa. */
+  --vscode-bell-note: #82add9;
+  --vscode-bell-cover: #5b3a26;
 
   /* A lembrança do Conselho (V6C-T3): a mesma folha em papel frio, com cera e fita azuis. */
   --vscode-memory-paper: #252b36;
@@ -754,6 +757,9 @@
   --vscode-card-wax-2: #7c1c1a;
   --vscode-card-wax-3: #d85a48;
   --vscode-card-leaf: #5d8150;
+  /* O caderno do sino: a letra do senhor na margem e o couro da capa. */
+  --vscode-bell-note: #35639d;
+  --vscode-bell-cover: #6b4630;
 
   /* A lembrança do Conselho (V6C-T3): a mesma folha em papel frio, com cera e fita azuis. */
   --vscode-memory-paper: #e9eef4;
@@ -1095,6 +1101,9 @@
   --vscode-card-wax-2: #8b211c;
   --vscode-card-wax-3: #ffffff;
   --vscode-card-leaf: #7fb56a;
+  /* O caderno do sino: a letra do senhor na margem e o couro da capa. */
+  --vscode-bell-note: #6fc3df;
+  --vscode-bell-cover: #000000;
 
   /* A lembrança do Conselho (V6C-T3): só os filetes, a cera e a fita mudam de cor. */
   --vscode-memory-paper: #000000;

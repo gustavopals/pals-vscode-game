@@ -1,3 +1,4 @@
+import { lakeSigns, lakeSignsKey } from '../bell/signs';
 import { hilltop, outpost, quarry, village } from './buildings';
 import { candles, charms, FULL_MOON } from './charms';
 import { daily, horde, hunger } from './folk';
@@ -31,6 +32,9 @@ export function drawScene(props: PanoramaProps): Scene {
   hilltop(kit);
   candles(kit);
   valley(kit);
+  if (props.lake !== undefined) {
+    lakeSigns(kit, props.lake);
+  }
   village(kit);
   groves(kit);
   charms(kit);
@@ -69,6 +73,7 @@ export const panoramaKey = (props: PanoramaProps): string =>
     // A lua só muda a cena de noite: de dia, a virada da fase não a refaz.
     props.hour === 'night' ? (props.moon ?? FULL_MOON) : '',
     props.mourning === true,
+    lakeSignsKey(props.lake),
     DRAWN_BUILDINGS.map((id) => props.levels[id] ?? 0).join(),
     [...props.works].sort().join(),
     `${props.wall.left} ${props.wall.center} ${props.wall.right}`,

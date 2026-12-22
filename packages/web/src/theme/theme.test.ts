@@ -343,6 +343,8 @@ describe('themes.css', () => {
     ['carta: texto', 'card-ink', 'card-paper'],
     ['carta: texto de apoio', 'card-ink-soft', 'card-paper'],
     ['carta: aviso', 'editorWarning-foreground', 'card-paper'],
+    ['caderno do sino: nota do senhor', 'bell-note', 'card-paper'],
+    ['caderno do sino: nota do senhor, na lista', 'bell-note', 'editor-background'],
     ['lembrança: texto', 'card-ink', 'memory-paper'],
     ['lembrança: texto de apoio', 'card-ink-soft', 'memory-paper'],
     ['lembrança: aviso', 'editorWarning-foreground', 'memory-paper'],

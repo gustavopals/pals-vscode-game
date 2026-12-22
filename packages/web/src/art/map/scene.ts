@@ -8,6 +8,7 @@ import {
   den,
   fortress,
   home,
+  lake,
   landmark,
   medal,
   outpost,
@@ -87,6 +88,7 @@ const place = (brush: Brush, tile: PaintedTile, hall: number, colors: Colors): b
   switch (tile.place) {
     case 'home':
       home(brush, hall, colors);
+      lake(brush, tile.lake ?? null);
       return true;
     case 'camp':
       camp(brush, tile.active);

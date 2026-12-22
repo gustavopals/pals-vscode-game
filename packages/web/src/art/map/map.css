@@ -444,3 +444,31 @@
     padding-right: 88px;
   }
 }
+
+/* O nome que o lago da sede ganhou no fim do mistério do sino. */
+.hex-place-name {
+  pointer-events: none;
+}
+
+.hex-place-name rect {
+  fill: var(--vscode-carta-paper);
+  stroke: var(--vscode-carta-ink);
+  stroke-width: 0.7;
+}
+
+.hex-place-name text {
+  fill: var(--vscode-carta-ink);
+  font:
+    600 8.4px Georgia,
+    'Iowan Old Style',
+    'Palatino Linotype',
+    'Times New Roman',
+    serif;
+}
+
+/* No celular o rótulo seria um borrão: o nome do lugar está na ficha da sede e no rótulo do hexágono. */
+@media (max-width: 600px) {
+  .hex-place-name {
+    display: none;
+  }
+}

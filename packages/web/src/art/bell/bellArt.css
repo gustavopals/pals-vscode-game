@@ -1,0 +1,71 @@
+/*
+ * O lago, o caderno e as ordens do sino (v0.7). Vem com o desenho, sob demanda, por cima das tintas
+ * de panorama/panorama.css. Nenhuma cor nasce aqui.
+ */
+
+.bell-sheet {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+:root[data-theme='high-contrast'] .bell-lake {
+  filter: contrast(1.16);
+}
+
+.st-deep1 {
+  stop-color: color-mix(in srgb, var(--vscode-pan-water), var(--vscode-pan-night-sky2) 55%);
+}
+
+.st-deep2 {
+  stop-color: color-mix(in srgb, var(--vscode-pan-water), var(--vscode-pan-night-sky1) 74%);
+}
+
+.st-deep3 {
+  stop-color: color-mix(in srgb, var(--vscode-pan-night-sky1), var(--vscode-pan-ink) 45%);
+}
+
+/* Nanquim e aguada: a mancha deixa ver o papel, e o contorno é a tinta da página. */
+.bell-sketch path {
+  fill-opacity: 0.9;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bell-sketch .wash {
+  stroke: none;
+}
+
+.bell-sketch .ink {
+  fill: none;
+}
+
+.bell-sketch .dark {
+  stroke: var(--vscode-pan-ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bell-frame:not(.still) .bell-live {
+    will-change: transform;
+  }
+
+  .bell-frame:not(.still) .pan-flag {
+    animation: pan-flag 3.4s ease-in-out infinite;
+  }
+
+  .bell-frame:not(.still) .pan-smoke {
+    animation: pan-smoke 7s ease-in-out infinite;
+  }
+
+  .bell-frame:not(.still) .pan-flame {
+    animation: pan-flame 1.3s ease-in-out infinite;
+  }
+
+  .bell-frame:not(.still) .pan-glint {
+    animation: pan-glint 5s ease-in-out infinite;
+  }
+}

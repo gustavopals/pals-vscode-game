@@ -734,6 +734,26 @@
   padding: 2px 8px;
 }
 
+/* O lago: transparente, por cima da água, com contorno para quem chega pelo teclado ou o aponta. */
+.panorama-lake {
+  position: absolute;
+  top: 46%;
+  right: 0;
+  width: 38%;
+  height: 20%;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.panorama-lake:hover {
+  border-color: var(--vscode-art-gold-2);
+  background: none;
+}
+
 .panorama-full > .panorama-toggle,
 .panorama-low > .panorama-toggle {
   position: absolute;
@@ -749,6 +769,12 @@
   .panorama {
     width: calc(100% + 20px);
     margin: 0 -10px;
+  }
+
+  /* A cena estreita corta os lados: havendo sinal no lago, ela anda um pouco para mostrá-lo inteiro. */
+  .panorama:has(> .panorama-lake) .pan-sheet {
+    left: -72px;
+    width: calc(100% + 72px);
   }
 
   .panorama-closed {

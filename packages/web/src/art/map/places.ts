@@ -1,6 +1,6 @@
 import { type Brush, dark, flat, lit } from './brush';
 import { hut, peak, pine } from './terrain';
-import type { ArtOrder, ArtPost, MapArtProps } from './types';
+import type { ArtLake, ArtOrder, ArtPost, MapArtProps } from './types';
 
 const FIELDS = ['azure', 'gules', 'vert', 'sable', 'purpure'];
 export type Colors = { field: string; metal: string };
@@ -77,6 +77,53 @@ export function home(b: Brush, level: number, colors: Colors): void {
   } else {
     hut(b, 10, 23, 0.72, 'thatch');
   }
+}
+
+/**
+ * O lago da sede. Sem caderno, é só água; com ele, há argolas e o sinal de um livro, sem prazo; no
+ * fim, a figura do que ficou ali. O livro é o mesmo em toda partida.
+ */
+export function lake(b: Brush, sign: ArtLake | null): void {
+  b.area(-12, 21, 'q3 -9 20 -9t22 7q0 10 -20 11t-22 -9', flat('sand'))
+    .area(-10, 21, 'q3 -7.500 18 -7.500t20 6q0 8 -18 9t-20 -7.500', dark('water'))
+    .area(-8, 21.600, 'q3 -6 16 -6t18 5q0 6.600 -16 7.400t-18 -6.400', flat('water')); // prettier-ignore
+  const [x, y] = [9, 21.5];
+  if (sign === null || sign === 'notebook') {
+    b.line(x - 9, y - 1, 'q2.500 -2 5 0t5 0m4 4q2.500 -2 5 0t5 0', 'm-foam', 0.9);
+  }
+  switch (sign) {
+    case null:
+      return;
+    case 'notebook': {
+      b.line(x - 5, y, 'a5 1.900 0 1 0 10 0a5 1.900 0 1 0 -10 0m-4.500 0a9.500 3.700 0 1 0 19 0a9.500 3.700 0 1 0 -19 0', 'm-foam', 1.2); // prettier-ignore
+      const [sx, sy] = [21, -12];
+      b.oval(sx, sy, 9.4, 9.4, flat('seal-rim'))
+        .oval(sx, sy, 7.8, 7.8, flat('seal'))
+        .line(sx - 5, sy - 3.500, 'q3 -1.500 5 0.500q2 -2 5 -0.500v7.500q-3 -1.500 -5 0.500q-2 -2 -5 -0.500zm5 0.500v7.500', 'm-seal-ink', 1.3); // prettier-ignore
+      return;
+    }
+    case 'gate':
+      b.box(x - 9, y - 4, 5, 10, dark('stone'))
+        .box(x + 4, y - 4, 5, 10, flat('stone'))
+        .box(x - 4, y - 1, 8, 7, dark('wood'))
+        .line(x - 5, y - 2, 'v-11h10v11', 'm-wood', 1.8);
+      break;
+    case 'belfry':
+      b.line(x - 5, y + 6, 'l1 -18h8l1 18m-9.500 -6l9 -5m-9 0l9 5', 'm-wood', 1.6);
+      b.area(x - 8, y - 11.5, 'l8 -9l8 9', flat('red')).area(x, y - 20.5, 'l8 9h-6', dark('red'));
+      break;
+    case 'raft':
+      b.line(x - 10, y + 3, 'q-6 2 -10 0m30 -2q5 -1 8 -6', 'm-gold', 0.9)
+        .box(x - 10, y + 1, 20, 4, flat('wood'))
+        .line(x - 6, y + 1, 'v-13h12v13', 'm-wood', 1.8);
+  }
+  // O sino, pequeno, no mesmo lugar em todos.
+  b.area(
+    x - 4,
+    y - 3,
+    'q1.500 -1 1.500 -4q0 -3.500 2.500 -4q2.500 0.500 2.500 4q0 3 1.500 4',
+    flat('gold'),
+  );
 }
 
 /** O posto avançado, na frente do terreno: de pé, em obra ou quebrado. */

@@ -1,0 +1,563 @@
+/*
+ * O caderno do sino na aba Reino (v0.7, Fase A): a noite do lago, o livro aberto, o índice das
+ * folhas, a decisão e o final. Vale também sem desenho nenhum. As tintas das cenas vêm com elas
+ * (bell/bellArt.css). Quem manda é a largura do painel, e não a da janela.
+ */
+
+.bell {
+  container: bell / inline-size;
+  min-width: 0;
+  margin: 24px 0;
+  overflow-wrap: anywhere;
+
+  --bell-serif: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif;
+}
+
+.bell :is(p, h3, h4, ul, ol, dl, dd, figure) {
+  margin: 0;
+}
+
+.bell :is(ul, ol) {
+  padding: 0;
+  list-style: none;
+}
+
+/* As listas daqui têm o próprio risco e o próprio respiro, e não os da lista comum da aba. */
+.bell li {
+  padding: 0;
+  border-bottom: 0;
+}
+
+.bell :is(h3, h4) {
+  color: inherit;
+  font-family: var(--bell-serif);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.bell h3 {
+  margin: 4px 0 10px;
+  font-size: 1.75em;
+  line-height: 1.2;
+}
+
+.bell h4 {
+  font-size: 1.2em;
+  line-height: 1.3;
+}
+
+.bell > article {
+  margin-bottom: 22px;
+}
+
+/* --- O papel --------------------------------------------------------------------- */
+
+.bell-paper,
+.bell-book,
+.bell-index button {
+  --vscode-foreground: var(--vscode-card-ink);
+  --vscode-descriptionForeground: var(--vscode-card-ink-soft);
+
+  color: var(--vscode-card-ink);
+}
+
+.bell-paper {
+  border: 1px solid var(--vscode-card-rule);
+  border-radius: 2px;
+  background: var(--vscode-card-paper);
+}
+
+.bell-eyebrow {
+  color: var(--vscode-descriptionForeground);
+  font-size: 0.85em;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.bell-text {
+  max-width: 68ch;
+  font: 1.14em/1.6 var(--bell-serif);
+}
+
+.bell-first-words {
+  padding: 20px 30px 26px;
+}
+
+.bell-hint,
+.bell-blank {
+  color: var(--vscode-descriptionForeground);
+  font: italic 1.05em/1.45 var(--bell-serif);
+}
+
+/* A letra do senhor: azul e torta. */
+.bell-note {
+  max-width: 34ch;
+  color: var(--vscode-bell-note);
+  font: italic 1.22em/1.35 var(--bell-serif);
+}
+
+.bell :is(.bell-book, .bell-paper) .bell-note {
+  margin: 18px 0 4px 26%;
+  transform: rotate(-2deg);
+}
+
+.bell-notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+}
+
+.bell .bell-notes {
+  margin-top: 18px;
+}
+
+.bell-notes button {
+  flex: 1 1 200px;
+  min-height: 34px;
+}
+
+.bell-notes p {
+  flex-basis: 100%;
+}
+
+/* --- O lago ------------------------------------------------------------------------ */
+
+/* A caixa nasce no tamanho final: nada pula quando a cena chega. */
+.bell-frame {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  background: var(--vscode-editorWidget-background);
+}
+
+.bell-frame-wide {
+  aspect-ratio: 1200 / 500;
+  max-height: 64vh;
+}
+
+.bell-frame-tall {
+  aspect-ratio: 480 / 560;
+  max-height: 76vh;
+}
+
+.bell-figure figcaption {
+  padding: 12px 30px;
+  border-bottom: 1px solid var(--vscode-card-rule-soft);
+  color: var(--vscode-descriptionForeground);
+  font: italic 1.05em/1.5 var(--bell-serif);
+}
+
+/* --- O livro ------------------------------------------------------------------------ */
+
+.bell-book {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--vscode-bell-cover);
+  box-shadow:
+    inset 0 0 0 2px var(--vscode-art-gold-3),
+    0 8px 22px var(--vscode-widget-shadow);
+}
+
+.bell-page {
+  min-width: 0;
+  padding: 28px 32px 32px;
+  background: var(--vscode-card-paper);
+}
+
+/* As folhas de baixo, na beira, e a dobra do meio. */
+.bell-page-left {
+  border-radius: 3px 0 0 3px;
+  box-shadow:
+    -2px 0 0 var(--vscode-card-rule-soft),
+    -4px 0 0 var(--vscode-card-paper),
+    inset -26px 0 26px -22px var(--vscode-widget-shadow);
+}
+
+.bell-page-right {
+  border-left: 1px solid var(--vscode-card-rule-soft);
+  border-radius: 0 3px 3px 0;
+  box-shadow:
+    2px 0 0 var(--vscode-card-rule-soft),
+    4px 0 0 var(--vscode-card-paper),
+    inset 26px 0 26px -22px var(--vscode-widget-shadow);
+}
+
+.bell-ribbon {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 40px;
+  width: 20px;
+  height: 86px;
+}
+
+.bell-page-right > h3 {
+  padding-right: 44px;
+  font-size: 1.4em;
+}
+
+.bell-page-right > .bell-text:first-child {
+  padding-top: 62px;
+}
+
+.bell-drawing {
+  display: block;
+  aspect-ratio: 152 / 94;
+}
+
+.bell-drawing svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.bell-page > .bell-drawing {
+  width: min(300px, 100%);
+  margin: 6px auto 16px;
+}
+
+.bell-opinions li {
+  padding: 12px 0;
+  border-top: 1px solid var(--vscode-card-rule-soft);
+}
+
+.bell-opinions .bell-guess {
+  padding-left: 12px;
+  border-left: 3px solid var(--vscode-bell-note);
+}
+
+.bell-guess-mark {
+  color: var(--vscode-bell-note);
+  font-style: italic;
+}
+
+.bell :is(.bell-book, .bell-first-words, .bell-list ~ *) .bell-blank {
+  padding-top: 14px;
+  margin-top: 14px;
+  border-top: 1px solid var(--vscode-card-rule-soft);
+}
+
+/* --- O índice ------------------------------------------------------------------------ */
+
+.bell-index ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  gap: 10px;
+}
+
+.bell-index {
+  margin-top: 16px;
+}
+
+.bell-index li {
+  display: flex;
+}
+
+.bell-index button {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--vscode-card-rule);
+  border-radius: 2px;
+  background: var(--vscode-card-paper);
+  text-align: left;
+  white-space: normal;
+}
+
+.bell-index button:hover {
+  border-color: var(--vscode-panelTitle-activeBorder);
+}
+
+.bell-index [aria-current='page'] {
+  padding: 8px 10px;
+  border: 2px solid var(--vscode-panelTitle-activeBorder);
+}
+
+.bell-index .bell-drawing {
+  flex: none;
+  width: 68px;
+}
+
+.bell-index :is(b, small, i) {
+  display: block;
+}
+
+.bell-index b {
+  font-family: var(--bell-serif);
+}
+
+.bell-index small {
+  color: var(--vscode-descriptionForeground);
+}
+
+.bell-index i {
+  color: var(--vscode-bell-note);
+  font-family: var(--bell-serif);
+}
+
+/* --- A decisão ------------------------------------------------------------------------ */
+
+.bell-decision {
+  padding: 26px 30px;
+}
+
+.bell-decision-open,
+.bell-ordered {
+  display: flex;
+  gap: 28px;
+  align-items: center;
+}
+
+.bell-ordered {
+  padding: 20px 30px;
+}
+
+/* O arco do jogo, com o filete duplo. */
+.bell-arch {
+  flex: none;
+  aspect-ratio: 106 / 131;
+  padding: 4px;
+  border: 1px solid var(--vscode-art-frame-1);
+  border-radius: 50% 50% 3px 3px / 40% 40% 3px 3px;
+  box-shadow:
+    inset 0 0 0 2px var(--vscode-card-paper),
+    inset 0 0 0 3px var(--vscode-art-frame-2);
+}
+
+.bell-arch > .pan {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  border-radius: 50% 50% 1px 1px / 40% 40% 1px 1px;
+}
+
+.bell-decision-open > .bell-arch {
+  width: 180px;
+}
+
+.bell-ordered > .bell-arch {
+  width: 130px;
+}
+
+.bell-orders {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 26px;
+}
+
+.bell .bell-orders {
+  margin: 28px 0 22px;
+}
+
+.bell-orders .bell-arch {
+  width: 78%;
+  margin: 0 auto 14px;
+}
+
+.bell-orders button {
+  width: 100%;
+  min-height: 52px;
+  white-space: normal;
+}
+
+.bell-orders .bell-hint {
+  margin-top: 6px;
+}
+
+.bell-wait {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  align-items: center;
+  padding: 16px 0 12px;
+  border-top: 1px solid var(--vscode-card-rule-soft);
+}
+
+.bell-waiting {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  align-items: baseline;
+  margin-bottom: 14px;
+}
+
+/* --- O final --------------------------------------------------------------------------- */
+
+.bell-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 20px;
+  padding: 14px 0;
+  border-block: 1px solid var(--vscode-card-rule-soft);
+}
+
+.bell .bell-facts {
+  margin-top: 20px;
+}
+
+.bell-facts dt {
+  color: var(--vscode-descriptionForeground);
+}
+
+.bell-facts dd {
+  font: 600 1.14em/1.35 var(--bell-serif);
+}
+
+.bell-scene {
+  margin-top: 18px;
+}
+
+.bell-scene p {
+  max-width: 68ch;
+  font: 1.06em/1.55 var(--bell-serif);
+}
+
+.bell-again > summary {
+  padding: 6px 0;
+  margin-bottom: 10px;
+  cursor: pointer;
+}
+
+/* --- Sem arte: uma lista ---------------------------------------------------------------- */
+
+.bell-list li {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--vscode-panel-border);
+}
+
+.bell-list li > p {
+  max-width: 72ch;
+}
+
+.bell-list h3,
+.bell-list ~ h3 {
+  font-size: 1.2em;
+}
+
+.bell-list ~ h3 {
+  margin-top: 14px;
+}
+
+/* --- Painel estreito ---------------------------------------------------------------------- */
+
+@container bell (max-width: 640px) {
+  .bell-book {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3px;
+    padding: 7px;
+  }
+
+  .bell-page {
+    padding: 22px 18px 26px;
+    border-left: 0;
+    border-radius: 3px;
+    box-shadow: none;
+  }
+
+  .bell-page-left .bell-eyebrow {
+    padding-right: 34px;
+  }
+
+  .bell-page-right > h3 {
+    padding-right: 0;
+  }
+
+  .bell-page-right > .bell-text:first-child {
+    padding-top: 0;
+  }
+
+  .bell-ribbon {
+    right: 18px;
+    width: 16px;
+    height: 58px;
+  }
+
+  .bell-page > .bell-drawing {
+    width: min(250px, 100%);
+  }
+
+  .bell h3 {
+    font-size: 1.5em;
+  }
+
+  .bell :is(.bell-book, .bell-paper) .bell-note {
+    margin-left: 10%;
+  }
+
+  .bell-first-words {
+    padding: 16px 16px 20px;
+  }
+
+  .bell-figure figcaption {
+    padding: 10px 16px 12px;
+  }
+
+  .bell-decision,
+  .bell-ordered {
+    padding: 18px 16px;
+  }
+
+  .bell-ordered {
+    gap: 14px;
+  }
+
+  .bell-ordered > .bell-arch {
+    width: 88px;
+  }
+
+  .bell-decision-open {
+    display: block;
+  }
+
+  .bell-decision-open > .bell-arch {
+    float: left;
+    width: 108px;
+    margin: 4px 14px 6px 0;
+  }
+
+  .bell-orders {
+    clear: both;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .bell .bell-orders {
+    padding-top: 20px;
+    margin: 0 0 16px;
+  }
+
+  .bell-orders li:has(.bell-arch) {
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
+  }
+
+  .bell-orders .bell-arch {
+    width: 100%;
+    margin: 0;
+  }
+
+  .bell-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bell :is(.bell-notes, .bell-wait) button {
+    width: 100%;
+  }
+
+  .bell :is(button, summary) {
+    min-height: 44px;
+  }
+
+  .bell-again > summary {
+    padding: 12px 0;
+  }
+}

@@ -1,3 +1,5 @@
+import type { LakeSigns } from '../bell/types';
+
 /**
  * O que a cena precisa saber, e nada mais. Quem traduz a visão do servidor para isto é
  * `ui/panorama.ts`; a cena não conhece o protocolo nem regra nenhuma.
@@ -17,6 +19,8 @@ export type PanoramaProps = {
   moon?: number;
   /** O Rescaldo de um Cerco com mortos: as velas ardem na Capela. */
   mourning?: boolean;
+  /** O que o caderno do sino já contou do lago; sem caderno, é só um lago. */
+  lake?: LakeSigns;
   /** O nível de cada edifício, pelo id dele. Um id ausente ou em zero não aparece. */
   levels: Readonly<Record<string, number>>;
   /** Os edifícios com andaime à vista: em obra ou, na muralha, em reparo. */
