@@ -1,5 +1,7 @@
 import type { GameEvent, ViewState } from '@lotg/protocol';
 
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+
 import type { Actions } from '../components/actions';
 import { ColdBanner, FamineBanner, FirewoodNote, OfflineBanner } from '../components/Banners';
 import { ConstructionsPanel } from '../components/ConstructionsPanel';
@@ -12,8 +14,37 @@ import { ResourcesTable } from '../components/ResourcesTable';
 import { SmithyPanel } from '../components/SmithyPanel';
 import { ThreatPanel } from '../components/ThreatPanel';
 import { WorkersPanel } from '../components/WorkersPanel';
+import { activeObjectives } from '../ui/objectives';
 
 const NO_ORDERS: ReadonlySet<string> = new Set();
+
+/** O último desenho: quem volta à aba já a encontra na ordem certa, sem a rolagem dar um salto. */
+let lastStacked = false;
+
+/** Se as duas colunas do feudo viraram uma: quem decide é a largura do painel, no CSS. */
+function useStacked() {
+  const columns = useRef<HTMLDivElement>(null);
+  const [stacked, setStacked] = useState(lastStacked);
+  useLayoutEffect(() => {
+    const grid = columns.current;
+    if (grid === null) {
+      return;
+    }
+    const measure = () => {
+      const [first, second] = [...grid.children];
+      lastStacked =
+        first instanceof HTMLElement &&
+        second instanceof HTMLElement &&
+        first.offsetLeft === second.offsetLeft;
+      setStacked(lastStacked);
+    };
+    measure();
+    const watcher = new ResizeObserver(measure);
+    watcher.observe(grid);
+    return () => watcher.disconnect();
+  }, []);
+  return { columns, stacked };
+}
 
 /**
  * A aba Feudo (GDD §13.3). Recebe o `ViewState` pronto e só o exibe: toda regra e toda conta
@@ -34,6 +65,11 @@ export function FiefTab(props: {
 }) {
   const { view, elapsed, actions } = props;
   const disabled = !props.online;
+  const { columns, stacked } = useStacked();
+  const objectives = <ObjectivesPanel view={view} online={props.online} actions={actions} />;
+  // Em uma coluna, o que fazer ficaria no fim de seis telas: sobe para logo depois dos estoques,
+  // no próprio documento, para o foco seguir a vista.
+  const early = stacked && activeObjectives(view).length > 0;
   return (
     <div class="panel">
       <FiefPanorama view={view} size="full" choice={props.panorama} />
@@ -47,9 +83,10 @@ export function FiefTab(props: {
       <FamineBanner famine={view.famine} notes={view.morale.notes} />
       <ColdBanner winter={view.winter} />
       <FirewoodNote view={view} />
-      <div class="fief">
+      <div class="fief" ref={columns}>
         <div class="column">
           <ResourcesTable view={view} disabled={disabled} actions={actions} />
+          {early ? objectives : null}
           <WorkersPanel
             workers={view.workers}
             rules={view.workersRules}
@@ -87,7 +124,7 @@ export function FiefTab(props: {
             Os objetivos antes da Ameaça (ADR 0016, item 10): no feudo recém-fundado o painel da
             Ameaça é longo e só repete obras trancadas, e quem chega procura o que fazer.
           */}
-          <ObjectivesPanel view={view} online={props.online} actions={actions} />
+          {early ? null : objectives}
           {/* Na coluna das obras: a saída da névoa é uma delas, a Torre de Vigia. */}
           <ThreatPanel
             view={view}
