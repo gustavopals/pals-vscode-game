@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { ART_THEME_IDS } from './art';
+import { bondMoments } from './bonds';
 import { caravanTexts } from './caravans';
 import { councilCards } from './cards';
 import { masterTexts } from './masters';
@@ -61,6 +62,7 @@ import {
 import { ARCHETYPES, hordeUnits } from './enemies';
 import { mapTexts, terrains } from './map';
 import { OBJECTIVE_CONDITION_TYPES } from './objectives';
+import { MARK_SOURCES } from './stories';
 
 const positiveInt = z.number().int().positive();
 const nonNegInt = z.number().int().nonnegative();
@@ -2594,19 +2596,46 @@ export const MapTextsSchema = z.strictObject(
   Object.fromEntries(Object.keys(mapTexts).map((key) => [key, label.regex(/^[^0-9]*$/)])),
 );
 
-/** O que o motor preenche na chegada e na resposta de uma história; o texto não tem lacuna. */
+/** As opções que deixam marca fora das cartas e das histórias, por fonte (`MARK_SOURCES`). */
+const MARK_SOURCE_OPTIONS: Record<keyof typeof MARK_SOURCES, readonly string[]> = {
+  'bond:warm': bondMoments.warm.options.map((option) => option.id),
+  'bond:sour': bondMoments.sour.options.map((option) => option.id),
+  siege: ['fall', 'victory', 'glorious', 'slain'],
+  outpost: ['claimed'],
+};
+const markSource = (cardId: string | undefined) =>
+  cardId !== undefined && Object.hasOwn(MARK_SOURCES, cardId)
+    ? (cardId as keyof typeof MARK_SOURCES)
+    : null;
+
+/**
+ * Os nomes que uma lembrança pode citar; quais, depende da fonte da marca, e quem confere é o
+ * catálogo. O do posto só o dono vê: cabe no texto e nunca na Crônica (E-11).
+ */
+const STORY_TEXT_NAMES: readonly string[] = Object.values(MARK_SOURCES).flat();
+const STORY_CHRONICLE_NAMES = STORY_TEXT_NAMES.filter((name) => name !== 'posto');
+const placeholdersOf = (phrase: string) =>
+  [...phrase.matchAll(placeholderPattern)].map((match) => match[1] ?? '');
+
+/** O que o motor preenche na chegada e na resposta de uma história, além dos nomes da marca. */
 const STORY_PLACEHOLDERS: readonly string[] = ['dia', 'daEstacao', 'feudo', 'ano'];
 const storyChronicle = label.refine(
   (phrase) =>
     phrase.startsWith('No {dia}º dia {daEstacao}, ') &&
     phrase.includes('{feudo}') &&
     phrase.endsWith('.') &&
-    [...phrase.matchAll(placeholderPattern)].every((match) =>
-      STORY_PLACEHOLDERS.includes(match[1] ?? ''),
+    placeholdersOf(phrase).every(
+      (name) => STORY_PLACEHOLDERS.includes(name) || STORY_CHRONICLE_NAMES.includes(name),
     ),
   'frase da Crônica fora do padrão ou com marcador desconhecido',
 );
 const plainSentence = sentence.regex(/^[^{}\d]*$/, 'texto com lacuna ou número');
+const storyText = sentence.refine(
+  (text) =>
+    placeholdersOf(text).every((name) => STORY_TEXT_NAMES.includes(name)) &&
+    /^[^{}\d]*$/.test(text.replace(placeholderPattern, '')),
+  'texto com lacuna desconhecida ou número',
+);
 
 /** Só ganho: um eco nunca tira nada além do custo à vista. */
 const StoryEffectSchema = z.discriminatedUnion('type', [
@@ -2629,7 +2658,9 @@ const uniqueBy = <T>(list: readonly T[], key: (entry: T) => string) =>
 
 const StoryOptionSchema = z.strictObject({
   id: identifier,
-  label: label.regex(INFINITIVE_LABEL, 'verbo no infinitivo, sem números'),
+  label: label
+    .regex(INFINITIVE_LABEL, 'verbo no infinitivo, sem números')
+    .regex(/^[^{}]*$/, 'rótulo com lacuna'),
   cost: resourceAmounts.optional(),
   effects: z
     .array(StoryEffectSchema)
@@ -2653,7 +2684,7 @@ export const StorySchema = z.strictObject({
     .array(
       z.strictObject({
         mark: identifier,
-        text: plainSentence.refine((text) => {
+        text: storyText.refine((text) => {
           const count = sentenceCount(text);
           return count >= 2 && count <= 4;
         }, 'a situação tem de 2 a 4 frases'),
@@ -2675,13 +2706,20 @@ export const StorySchema = z.strictObject({
 
 /**
  * A memória inteira: além de cada história, o que só se vê olhando tudo. A marca aponta para uma
- * opção que existe, de carta ou de história (e então de uma leitura só, para a cadeia saber de onde
- * vem), e alguma leitura a usa; nenhuma história depende de si mesma.
+ * opção que existe, de carta, de história (e então de uma leitura só, para a cadeia saber de onde
+ * vem) ou de `MARK_SOURCES`, e alguma leitura a usa; a leitura só cita os nomes que a fonte da marca
+ * dá; nenhuma história depende de si mesma.
  */
 export const StoryCatalogSchema = z
   .strictObject({
     choiceMarks: z.array(
-      z.strictObject({ id: identifier, cardId: identifier, optionId: identifier }),
+      z.strictObject({
+        id: identifier,
+        cardId: identifier.or(
+          z.custom<string>((id) => typeof id === 'string' && markSource(id) !== null),
+        ),
+        optionId: identifier,
+      }),
     ),
     stories: z.array(StorySchema),
   })
@@ -2697,15 +2735,37 @@ export const StoryCatalogSchema = z
     for (const mark of marks) {
       const card = councilCards.find((entry) => entry.id === mark.cardId);
       const story = stories.find((entry) => entry.id === mark.cardId);
+      const source = markSource(mark.cardId);
       const options =
-        card?.options ?? story?.readings.flatMap((entry): { id: string }[] => entry.options) ?? [];
-      const count = options.filter((option) => option.id === mark.optionId).length;
+        source !== null
+          ? MARK_SOURCE_OPTIONS[source]
+          : (card?.options ?? story?.readings.flatMap((entry) => entry.options) ?? []).map(
+              (option: { id: string }) => option.id,
+            );
+      const count = options.filter((id) => id === mark.optionId).length;
       if (count === 0) fail(`marca de opção que não existe: ${mark.id}`);
       if (count > 1) fail(`marca de opção em mais de uma leitura: ${mark.id}`);
       if (!used.has(mark.id)) fail(`marca que nenhuma leitura usa: ${mark.id}`);
     }
     for (const id of used) {
       if (!marks.some((mark) => mark.id === id)) fail(`leitura de marca que não existe: ${id}`);
+    }
+    // Sem isto a lacuna sairia crua: o motor só preenche os nomes que a fonte da marca guarda.
+    for (const story of stories) {
+      for (const reading of story.readings) {
+        const source = markSource(marks.find((mark) => mark.id === reading.mark)?.cardId);
+        const names: readonly string[] = source === null ? [] : MARK_SOURCES[source];
+        const phrases = [
+          reading.text,
+          reading.arrival,
+          ...reading.options.map((option) => option.chronicle),
+        ];
+        for (const name of new Set(phrases.flatMap(placeholdersOf))) {
+          if (!STORY_PLACEHOLDERS.includes(name) && !names.includes(name)) {
+            fail(`nome que a marca ${reading.mark} não guarda: ${name}`);
+          }
+        }
+      }
     }
     // De que histórias esta depende, direta ou indiretamente.
     const reaches = (from: string, target: string, seen: Set<string>): boolean => {

@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { choiceMarks, councilCards, stories, type Story, type StoryOption } from './index';
+import {
+  choiceMarks,
+  councilCards,
+  MARK_SOURCES,
+  stories,
+  type Story,
+  type StoryOption,
+} from './index';
 import { StoryCatalogSchema, StorySchema } from './schemas';
 
 const readings = stories.flatMap((story) =>
@@ -23,20 +30,20 @@ const spoil = (
 };
 
 describe('os Ecos: o catálogo', () => {
-  it('passa no schema, com doze histórias', () => {
+  it('passa no schema, com pelo menos vinte e quatro histórias', () => {
     expect(issues({ choiceMarks, stories })).toEqual([]);
-    expect(stories).toHaveLength(12);
+    expect(stories.length).toBeGreaterThanOrEqual(24);
   });
 
-  it('lembra de 16 a 24 opções de carta', () => {
+  it('lembra de 16 a 30 opções de carta', () => {
     const fromCards = choiceMarks.filter((mark) =>
       councilCards.some((card) => card.id === mark.cardId),
     );
     expect(fromCards.length).toBeGreaterThanOrEqual(16);
-    expect(fromCards.length).toBeLessThanOrEqual(24);
+    expect(fromCards.length).toBeLessThanOrEqual(30);
   });
 
-  it('distribui a espera, com a maioria em um e dois anos, e encadeia ao menos três', () => {
+  it('distribui a espera, com a maioria em um e dois anos, e encadeia ao menos sete', () => {
     const waits = ([1, 2, 3] as const).map(
       (years) => stories.filter((story) => story.afterYears === years).length,
     );
@@ -47,7 +54,19 @@ describe('os Ecos: o catálogo', () => {
         stories.some((s) => s.id === mark.cardId) ? [mark.cardId] : [],
       ),
     );
-    expect(chained.size).toBeGreaterThanOrEqual(3);
+    expect(chained.size).toBeGreaterThanOrEqual(7);
+  });
+
+  it('a leitura de um laço, de um Cerco ou de um posto diz de quem fala', () => {
+    for (const { name, mark, text } of readings) {
+      const source = choiceMarks.find((entry) => entry.id === mark)!.cardId;
+      const names = Object.hasOwn(MARK_SOURCES, source)
+        ? MARK_SOURCES[source as keyof typeof MARK_SOURCES]
+        : [];
+      for (const word of names) {
+        expect(text, name).toContain(`{${word}}`);
+      }
+    }
   });
 
   it('cada leitura tem texto, chegada e respostas próprias', () => {
@@ -186,8 +205,61 @@ describe('os Ecos: o que o schema recusa', () => {
     expect(bad((d) => (reading(d).text = 'O povo de {feudo} veio. Trouxe pão.'))).toBe(false);
     expect(bad((d) => (reading(d).text = 'Uma frase só.'))).toBe(false);
     expect(bad((d) => (reading(d).arrival = 'Chegou alguém a {feudo}.'))).toBe(false);
-    expect(
-      bad((d) => (reading(d).arrival = 'No {dia}º dia {daEstacao}, {heroi} chegou a {feudo}.')),
-    ).toBe(false);
+    for (const name of ['posto', 'carta', 'heroiFerido']) {
+      expect(
+        bad((d) => (reading(d).arrival = `No {dia}º dia {daEstacao}, {${name}} chegou a {feudo}.`)),
+        name,
+      ).toBe(false);
+    }
+    expect(bad((d) => (reading(d).options[0]!.label = 'Ouvir {heroi}'))).toBe(false);
+    expect(bad((d) => (reading(d).options[0]!.hint = 'Pergunte a {heroi}.'))).toBe(false);
+    expect(bad((d) => (d.title = 'A volta de {heroi}'))).toBe(false);
+  });
+
+  it('marca de laço, Cerco ou posto com opção que não existe', () => {
+    for (const source of Object.keys(MARK_SOURCES)) {
+      const { id } = choiceMarks.find((mark) => mark.cardId === source)!;
+      expect(
+        spoil((d) => (d.choiceMarks.find((mark) => mark.id === id)!.optionId = 'nada')),
+        source,
+      ).toContain(`marca de opção que não existe: ${id}`);
+    }
+    expect(spoil((d) => (d.choiceMarks[0]!.cardId = 'bond:cold'))).not.toEqual([]);
+  });
+
+  it('nome que a fonte da marca não guarda', () => {
+    const readingOf = (d: { stories: Draft<Story>[] }, mark: string) =>
+      d.stories.flatMap((story) => story.readings).find((entry) => entry.mark === mark)!;
+    const refused = (mark: string, name: string) => [
+      spoil((d) => (readingOf(d, mark).text = `Falou-se de {${name}}. E depois não.`)),
+      spoil(
+        (d) =>
+          (readingOf(d, mark).arrival = `No {dia}º dia {daEstacao}, {feudo} lembrou de {${name}}.`),
+      ),
+      spoil(
+        (d) =>
+          (readingOf(d, mark).options[0]!.chronicle =
+            `No {dia}º dia {daEstacao}, {feudo} lembrou de {${name}}.`),
+      ),
+    ];
+    for (const [mark, name] of [
+      ['eddaSheltered', 'heroi'],
+      ['bondToasted', 'rival'],
+      ['siegeFell', 'heroi2'],
+      ['outpostRaised', 'rival'],
+      // A continuação de uma história com nome já não sabe o nome.
+      ['quiteriaLodge', 'rival'],
+    ] as const) {
+      for (const messages of refused(mark, name)) {
+        expect(messages, `${mark}/${name}`).toContain(
+          `nome que a marca ${mark} não guarda: ${name}`,
+        );
+      }
+    }
+    // O posto, só no texto: na Crônica nem a marca dele o deixa entrar.
+    const [text, arrival, chronicle] = refused('outpostRaised', 'posto');
+    expect(text).toEqual([]);
+    expect(arrival).not.toEqual([]);
+    expect(chronicle).not.toEqual([]);
   });
 });
