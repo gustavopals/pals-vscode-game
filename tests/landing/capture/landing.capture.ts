@@ -131,15 +131,25 @@ async function newWorld(browser: Browser, request: APIRequestContext) {
   const still = { caret: 'hide', animations: 'disabled' } as const;
   /**
    * Guarda o recorte pedido, sem ponteiro sobre botão nenhum, e diz o tamanho dele. A `margin` é a
-   * folga em volta, para o que se desenha por fora da caixa, como a moldura dos quadros.
+   * folga em volta, para o que se desenha por fora da caixa, como a moldura dos quadros; `sides`,
+   * a folga só dos lados, para o que vai de borda a borda da aba.
    */
-  const shoot = async (page: Page, name: string, target: Locator, height?: number, margin = 0) => {
+  const shoot = async (
+    page: Page,
+    name: string,
+    target: Locator,
+    {
+      height,
+      margin = 0,
+      sides = margin,
+    }: { height?: number; margin?: number; sides?: number } = {},
+  ) => {
     await page.mouse.move(8, 8);
     const inner = await target.boundingBox();
     const box = inner && {
-      x: inner.x - margin,
+      x: inner.x - sides,
       y: inner.y - margin,
-      width: inner.width + 2 * margin,
+      width: inner.width + 2 * sides,
       height: inner.height + 2 * margin,
     };
     const bottom = (page.viewportSize()?.height ?? 0) - 24;
@@ -289,7 +299,8 @@ test('jogo: o feudo nas quatro estações, as cartas, a equipe, a encruzilhada, 
     const guild = await visit('/#/guilda', 'Guilda', { viewport: { width, height: 2600 } });
     const team = guild.panel.getByRole('list', { name: 'A equipe' });
     await expect(team.locator('svg.portrait')).toHaveCount(4);
-    await shoot(guild.page, name, team);
+    // Com folga: sem ela, as molduras e os botões encostariam na borda da imagem.
+    await shoot(guild.page, name, team, { margin: 10 });
   }
 
   // Os dois irmãos voltaram brigados: a história entre eles, com os dois retratos.
@@ -333,43 +344,46 @@ test('jogo: o feudo nas quatro estações, as cartas, a equipe, a encruzilhada, 
   await comeBack(24 * DAY);
   await panorama('jogo-panorama-outono', 'autumn', 'dusk', 18);
 
-  // Quem conduz a Horda, no alto da aba Exército.
+  // Quem conduz a Horda, na aba Exército. O Cerco marcado vem antes dele: a janela é bem alta.
   for (const [name, width] of [
     ['jogo-rival', 1040],
     ['jogo-rival-estreito', NARROW.width],
   ] as const) {
-    const army = await visit('/#/exercito', 'Exército', { viewport: { width, height: 2600 } });
+    const army = await visit('/#/exercito', 'Exército', { viewport: { width, height: 4200 } });
     const rival = army.panel.locator('.warlord');
     await expect(rival.locator('.war-banner')).toHaveCount(1);
     // A legenda da página conta esta derrota.
     await expect(rival).toContainText('Da última vez, no Ano 2, Pedra Alta caiu.');
-    await shoot(army.page, name, rival, undefined, 8);
+    await shoot(army.page, name, rival, { margin: 8 });
   }
 
-  // Inverno: o painel do Cerco às vésperas da primeira onda; depois, a Horda diante dos portões.
+  // Inverno: a Horda diante dos portões, depois da primeira onda; e o Cerco antes da última.
   await comeBack(18 * DAY);
   await control('siege', { inMinutes: 90 });
-  for (const [name, viewport, shown] of [
-    ['jogo-cerco', { width: 1040, height: 2600 }, 2],
-    ['jogo-cerco-estreito', { width: NARROW.width, height: 2600 }, 1],
-  ] as const) {
-    const army = await visit('/#/exercito', 'Exército', { viewport });
-    const siege = army.page.getByTestId('siege-panel');
-    const waves = siege.locator('.siege-wave');
-    await expect(waves).toHaveCount(3);
-    // Corta logo abaixo da primeira fileira de ondas, antes de a seguinte aparecer.
-    const [panel, first, last] = await Promise.all([
-      siege.boundingBox(),
-      waves.first().boundingBox(),
-      waves.nth(shown - 1).boundingBox(),
-    ]);
-    if (panel === null || first === null || last === null || first.y !== last.y) {
-      throw new Error('As ondas do Cerco mudaram de disposição: reveja o corte da captura.');
-    }
-    await shoot(army.page, name, siege, last.y + last.height - panel.y + 6);
-  }
   await control('advance', { ms: 1.52 * HOUR });
   await panorama('jogo-panorama-inverno', 'winter', 'night', 22, 'siege');
+  await control('advance', { ms: 1.2 * HOUR });
+  for (const [name, viewport] of [
+    ['jogo-cerco', { width: 1280, height: 4200 }],
+    ['jogo-cerco-estreito', { width: NARROW.width, height: 4600 }],
+  ] as const) {
+    const army = await visit('/#/exercito', 'Exército', { viewport, hour: 22 });
+    const siege = army.page.getByTestId('siege-panel');
+    // A legenda da página conta este momento: a segunda onda passou, e a última se junta.
+    await expect(siege.locator('.siege-art')).toHaveAttribute('data-moment', 'longNight');
+    await expect(siege.locator('.siege-heading')).toContainText('A onda 3 chega em');
+    await expect(siege.locator('.siege-wing-cracked')).toHaveCount(3);
+    // Da cena ao relógio. Mais abaixo vêm os presságios, que contam o que há na Horda.
+    const [panel, heading] = await Promise.all([
+      siege.boundingBox(),
+      siege.locator('.siege-heading').boundingBox(),
+    ]);
+    if (panel === null || heading === null) throw new Error('O Cerco mudou de disposição.');
+    await shoot(army.page, name, siege, {
+      height: heading.y + heading.height - panel.y - 1,
+      sides: viewport.width < 720 ? 10 : 16,
+    });
+  }
 
   // Modo discreto: a barra de status vira um contador.
   const quiet = await visit('/#/feudo', 'Feudo', { viewport: { width: 1280, height: 765 } });
@@ -437,7 +451,7 @@ test('jogo: o ano em quatro quadros, na Crônica do Ano', async ({ browser, requ
     await expect(wall).not.toContainText('Faltava comida');
     // O feudo atravessa o Cerco de pé: o último quadro é o maior.
     await expect(wall).toContainText('Inverno Salão do Senhor Nv6');
-    await shoot(chronicle.page, name, wall, undefined, 12);
+    await shoot(chronicle.page, name, wall, { margin: 12 });
   }
   await context.close();
 });

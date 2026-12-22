@@ -284,7 +284,7 @@ test.describe('o ano em quatro estações', () => {
     expect(fork.shown).toBeLessThanOrEqual(314);
     const plan = await size(siege);
     expect(plan.source).toContain(isPhone(page) ? 'jogo-cerco-estreito' : 'jogo-cerco-');
-    expect(plan.natural).toBe(isPhone(page) ? 824 : 1320);
+    expect(plan.natural).toBe(isPhone(page) ? 864 : 1864);
     // As capturas saem em 2×: desenhadas maiores que a metade, ficariam borradas.
     expect(plan.shown).toBeLessThanOrEqual(plan.natural / 2);
     // As cartas, a equipe, os dois heróis, o mapa, o rival, os quadros e os quatro panoramas também carregam, sem passar do tamanho deles.

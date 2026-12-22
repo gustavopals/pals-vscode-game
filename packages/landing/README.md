@@ -54,7 +54,7 @@ A página é o **Almanaque de Pedra Alta**: o ano do jogo contado em quatro esta
 - **Primavera**, "Plante antes de sonhar.": os ofícios e as obras, a fome e o frio, e o Conselho, com a carta "Estrangeira ferida" palavra por palavra, uma carta com cena (captura real) e o tamanho do baralho. Logo depois, uma lembrança do Conselho (captura real): a história que volta para quem acolheu aquela mesma estrangeira.
 - **Verão**, "A estrada rende, e cobra.": os heróis (as fichas de Edda e Rolf e os retratos da equipe, em captura real), as expedições com a encruzilhada (captura real), as três Posturas, os quatro desfechos e os onze destinos, a briga de Edda e Rolf (captura real) e o que se faz dela, o mapa ilustrado (captura real) com os postos que ganham nome e a Oferenda no Santuário, o Mercado com as caravanas e os quatro Mestres.
 - **Outono**, "Ferro, pátio e presságio.": o ferro e o Ferreiro, as cinco tropas do Quartel com quem vence quem, uma formação desenhada pela página (três alas, frente e retaguarda, um comandante por ala), a Defesa ativa, o rival com nome e estandarte (captura real), os presságios, a sabotagem da Fortaleza e o Acampamento.
-- **Inverno**, "Três ondas, uma muralha.": o Cerco do Inverno com o Plano de Batalha (captura real do painel do Cerco), as três ondas pelo nome, a milícia, a fala do rival, os três fins possíveis, a Promessa do Ano, o Renome do ano, a Crônica do Ano com os quatro quadros (captura real), os Feitos e os selos, e o resultado que se copia com link.
+- **Inverno**, "Três ondas, uma muralha.": o Cerco do Inverno com o Plano de Batalha (captura real da cena do Cerco), as três ondas pelo nome, a milícia, a fala do rival, os três fins possíveis, a Promessa do Ano, o Renome do ano, a Crônica do Ano com os quatro quadros (captura real), os Feitos e os selos, e o resultado que se copia com link.
 
 Cada estação abre com uma captura do panorama do feudo: recém-fundado ao amanhecer, crescido de dia, ao entardecer e na noite do Cerco. No celular a mesma imagem é cortada pelos lados (`.shot-panorama`, 2 por 1), e o castelo fica no meio.
 
@@ -114,20 +114,20 @@ Todas saem em 2×; o `width` e o `height` em `index.html` são os do arquivo, e 
 | `jogo-panorama-primavera`, `-verao`, `-outono`, `-inverno` | Só o panorama, um por estação | 1824 × 500 |
 | `jogo-carta`, `jogo-carta-estreito` | A carta "A notícia da primavera", no tema claro | 1520 × 1064 e 824 × 1324 |
 | `jogo-lembranca`, `jogo-lembranca-estreito` | A lembrança “O homem da cicatriz”, no tema claro | 1520 × 1060 e 824 × 1438 |
-| `jogo-equipe`, `jogo-equipe-estreito` | A lista da equipe, com os retratos | 1068 × 1230 e 824 × 1260 |
+| `jogo-equipe`, `jogo-equipe-estreito` | A lista da equipe, com os retratos | 1108 × 1270 e 864 × 1300 |
 | `jogo-laco`, `jogo-laco-estreito` | A história “De quem foi a culpa”, entre Edda e Rolf, no tema claro | 1640 × 944 e 824 × 1756 |
 | `jogo-encruzilhada` | A folha da encruzilhada na aba Guilda | 628 × 1582 |
 | `jogo-mapa` | O mapa e a ficha do posto Vigia do Corvo | 2040 × 1212 |
 | `jogo-mapa-estreito` | Só o mapa, para os celulares | 1342 × 1204 |
-| `jogo-rival`, `jogo-rival-estreito` | Quem conduz a Horda, no alto da aba Exército | 1312 × 272 e 856 × 304 |
+| `jogo-rival`, `jogo-rival-estreito` | Quem conduz a Horda, na aba Exército | 1312 × 272 e 856 × 304 |
 | `jogo-quadros`, `jogo-quadros-estreito` | O ano em quatro quadros, na Crônica do Ano | 1428 × 724 e 812 × 1460 |
-| `jogo-cerco`, `jogo-cerco-estreito` | O painel do Cerco, até as duas primeiras ondas ou até a primeira | 1320 × 1196 e 824 × 1294 |
+| `jogo-cerco`, `jogo-cerco-estreito` | A cena do Cerco antes da última onda, com as alas, o rival e o relógio | 1864 × 1272 e 864 × 1684 |
 
 **Para sair sempre igual**, o roteiro fixa três coisas. A semente da partida é `pedra-alta`. O relógio do servidor fica parado em `FOUNDED_AT` (`tests/landing/capture/server.ts`) e só anda quando o roteiro manda: o brasão e os rostos saem do instante da fundação, e mudar essa data troca os dois. A hora do navegador é fixada em cada captura, porque é ela que dá a luz do panorama: 6 h, 10 h, 18 h e noite.
 
 **O feudo das capturas é montado de fora.** As rotas `/__test/*` do servidor das capturas passam o tempo no motor de verdade (dois anos, com os Cercos deles) e então ajustam o estado: `estate` dá os edifícios, a gente, o estoque e as tropas; `hero`, a equipe; `card`, a carta na mesa; `remember`, uma resposta antiga, que o motor traz de volta sozinho; `bond`, a história entre dois heróis; `map`, a névoa e os postos; `crossroads`, a encruzilhada; `siege`, as ondas marcadas, sem os presságios de outra Horda; `quiet` cala o Conselho e as incursões. Todo estado ajustado passa pela validação do motor. A tela é a do jogo; a partida é que foi arrumada para a foto. Os quatro quadros vêm de um segundo feudo, que cresce uma estação de cada vez; ali `jobs` grava os eventos, que as outras rotas descartam.
 
-O roteiro confere se o que o texto alternativo e a legenda da abertura descrevem (panorama, nome do feudo, tabela, trabalhadores, obra e barra) está à vista. Se a tela mudar de disposição, ele falha, e os textos precisam ser relidos. O recorte do Cerco falha se as duas primeiras ondas deixarem de estar na mesma fileira. As outras capturas são conferidas no olho.
+O roteiro confere se o que o texto alternativo e a legenda da abertura descrevem (panorama, nome do feudo, tabela, trabalhadores, obra e barra) está à vista. Se a tela mudar de disposição, ele falha, e os textos precisam ser relidos. O recorte do Cerco vai da cena ao relógio e falha se o momento não for o da última onda; mais abaixo ficam os presságios, que contam o que há na Horda. As outras capturas são conferidas no olho.
 
 Depois de rodar:
 

@@ -17,7 +17,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[3]
 SOURCE = ROOT / 'packages/landing/test-results/capture'
 TARGET = ROOT / 'packages/landing/src/assets'
-FLAT = {'jogo-cerco', 'jogo-cerco-estreito', 'jogo-discreto-barra'}
+FLAT = {'jogo-discreto-barra'}
 
 names = sys.argv[1:] or sorted(png.stem for png in SOURCE.glob('jogo-*.png'))
 for png in (SOURCE / f'{name}.png' for name in names):
@@ -28,6 +28,6 @@ for png in (SOURCE / f'{name}.png' for name in names):
     else:
         image.save(TARGET / outputs[0], quality=84, method=6)
         outputs.append(png.with_suffix('.avif').name)
-        image.save(TARGET / outputs[1], quality=70, speed=3, subsampling='4:4:4')
+        image.save(TARGET / outputs[1], quality=70, speed=5, subsampling='4:4:4')
     sizes = ', '.join(f'{name} {(TARGET / name).stat().st_size / 1000:.0f} KB' for name in outputs)
     print(f'{image.width} × {image.height}: {sizes}')

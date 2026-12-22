@@ -457,7 +457,7 @@ describe('index.html', () => {
         }
       }
       expect(alt('jogo-laco')).toContain(`a história “${bondMoments.sour.title}”`);
-      const rival = /estandarte vermelho de ([^,]+),/.exec(alt('jogo-rival'))?.[1] ?? '';
+      const rival = /estandarte de ([^,]+),/.exec(alt('jogo-rival'))?.[1] ?? '';
       const [name = '', ...epithet] = rival.split(' ');
       expect(warlords.names).toContain(name);
       expect(warlords.epithets).toContain(epithet.join(' '));
