@@ -211,6 +211,8 @@ control.post('/__test/memory', async (request) => {
   const games = await pool.query<{ id: string; state: GameState }>('select id, state from games');
   for (const { id, state } of games.rows) {
     for (const story of TEST_STORIES.slice(0, tell)) {
+      const number = (state.ids.story ?? 0) + 1;
+      state.ids.story = number;
       state.council.stories.open.push({
         instanceId: `story-${story.id}`,
         storyId: story.id,
