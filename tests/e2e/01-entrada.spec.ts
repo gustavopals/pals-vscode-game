@@ -24,7 +24,9 @@ test.describe('primeira abertura', () => {
     const welcome = page.getByRole('tabpanel', { name: 'Boas-vindas' });
     await expect(welcome.getByRole('textbox')).toHaveCount(2);
     await expect(welcome.getByLabel('Nome do feudo')).toHaveValue('Pedra Alta');
-    await expect(welcome.getByText(/e-mail|senha/i)).toHaveCount(0);
+    // Entrar com nome e senha é opção de quem volta: jogar não pede senha nem e-mail.
+    await expect(welcome.locator('input[type="password"], input[type="email"]')).toHaveCount(0);
+    await expect(welcome.getByText(/e-mail/i)).toHaveCount(0);
     // A dificuldade, o ritmo e o cenário chegam do servidor, já com uma opção marcada em cada grupo.
     await expect(welcome.getByRole('radiogroup')).toHaveCount(3);
     await expect(welcome.getByRole('radio', { checked: true })).toHaveCount(3);
