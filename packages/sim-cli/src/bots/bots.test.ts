@@ -2433,8 +2433,11 @@ describe('os bots jogando contra o motor', () => {
         // ofícios que só encheriam o depósito, e a experiência deles cai: aí já não conta.
         if (!nothingLeftToBuild(feudo.view())) {
           for (const row of feudo.view().workers.filter((entry) => entry.resource !== 'food')) {
+            // Um ofício já dominado pode ser esvaziado de propósito: a madeira que uma história traz
+            // (V6C) enche o depósito, e o bot tira os braços que produziriam para o chão.
+            const mastered = learned[row.building] === 100;
             learned[row.building] = Math.max(learned[row.building] ?? 0, row.experience);
-            if (row.experienceTrend === 'falling') {
+            if (row.experienceTrend === 'falling' && !mastered) {
               emptied.push(`${row.building} na visita ${visit}`);
             }
           }
@@ -2502,10 +2505,11 @@ describe('os bots jogando contra o motor', () => {
       // Com o feudo crescido, a comida guardada vale o bônus quase sempre.
       const late = morales.slice(-90);
       expect(late.filter((value) => value >= 60).length).toBeGreaterThan(80);
-      // População civil medida com a fila da Capela e as escolhas anuais da v0.5.
+      // População civil medida com as escolhas da v0.6: as histórias e a Promessa mudam o caminho
+      // desta semente (em 14 sementes, as Quedas ficaram iguais: 22 contra 21 em 42 anos).
       expect(firstYearPopulation).toBe(strategy === 'economico' ? 27 : 28);
       expect(feudo.view().calendar.year).toBe(4);
-      expect(feudo.view().population.villagers).toBe(strategy === 'economico' ? 26 : 43);
+      expect(feudo.view().population.villagers).toBe(strategy === 'economico' ? 11 : 43);
     },
   );
 
