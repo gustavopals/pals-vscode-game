@@ -42,7 +42,7 @@
   grid-column: 3;
 }
 
-.hero:has(> .portrait-box) > .hero-gear {
+.hero:has(> .portrait-box) > :is(.hero-bond, .hero-gear) {
   grid-column: 2 / -1;
 }
 

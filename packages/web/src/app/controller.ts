@@ -17,6 +17,7 @@ import {
   type LeaderboardResponse,
   type ReturnReport,
   type SeasonChronicleResponse,
+  type YearPortrait,
   type StatsResponse,
   type VersionResponse,
   type ViewState,
@@ -313,6 +314,8 @@ export class Controller {
   selectedChronicleYear: number | null = null;
   yearChronicleDocument: Loadable<string> = { status: 'idle' };
   private yearChronicleRequest = 0;
+  /** Os quatro quadros de cada ano encerrado já lido; vazio para o ano que não os tem. */
+  yearPortraits: ReadonlyMap<number, readonly YearPortrait[]> = new Map();
   server: Loadable<VersionResponse> = { status: 'idle' };
   /** A aba Reino: os totais, o ranking de ouro e o jogador (`GET /stats`, ADR 0021). */
   stats: Loadable<StatsResponse> = { status: 'idle' };
@@ -820,6 +823,7 @@ export class Controller {
     this.selectedChronicleYear = null;
     this.yearChronicleDocument = { status: 'idle' };
     this.yearChronicleRequest += 1;
+    this.yearPortraits = new Map();
     this.seasonChronicle = null;
     this.report = null;
     this.missed = [];
@@ -1201,8 +1205,10 @@ export class Controller {
     }
     for (const event of events) {
       if (
-        (event.type === 'cardAnswered' || event.type === 'storyAnswered') &&
-        this.answering.has(String(event.data.instanceId))
+        (event.type === 'cardAnswered' ||
+          event.type === 'storyAnswered' ||
+          event.type === 'bondDecided') &&
+        this.answering.has(String(event.data.instanceId ?? event.data.bondId))
       ) {
         this.toast({ kind: 'info', icon: eventIcon(event), text: event.text });
       }
@@ -2039,23 +2045,29 @@ export class Controller {
    * veio na recusa toma a tela: a carta que saiu da mesa some.
    */
   answerCard(instanceId: string, optionId: string): Promise<boolean> {
-    return this.answer('answerCard', instanceId, optionId);
+    return this.answer('answerCard', instanceId, { instanceId, optionId });
   }
 
   /** Responde a uma história do Conselho (V6C-T3), pelo mesmo caminho e com a mesma trava. */
   answerStory(instanceId: string, optionId: string): Promise<boolean> {
-    return this.answer('answerStory', instanceId, optionId);
+    return this.answer('answerStory', instanceId, { instanceId, optionId });
   }
 
-  private async answer(
-    type: 'answerCard' | 'answerStory',
+  /** Decide a história entre dois heróis (V6D-T1): o mesmo caminho, com o laço no lugar da carta. */
+  answerBond(bondId: string, optionId: string): Promise<boolean> {
+    return this.answer('answerBond', bondId, { bondId, optionId });
+  }
+
+  private async answer<T extends 'answerCard' | 'answerStory' | 'answerBond'>(
+    type: T,
     instanceId: string,
-    optionId: string,
+    payload: Extract<Command, { type: T }>['payload'],
   ): Promise<boolean> {
-    const send = this.prepare(type, { instanceId, optionId });
+    // O TypeScript não relaciona `T` entre duas funções genéricas; os tipos são os mesmos.
+    const send = this.prepare(type, payload as never);
     let answered = false;
     const options: AttemptOptions = {
-      intents: intentsOf(type, { instanceId, optionId }),
+      intents: intentsOf(type, payload),
       busy: () => this.answering.has(instanceId),
     };
     const attempted = await this.attempt(async () => {
@@ -2073,7 +2085,10 @@ export class Controller {
         // terminou; aqui se diz o que foi feito da ordem, que nunca some em silêncio.
         this.toast({
           kind: 'warning',
-          text: 'A sessão terminou antes de a resposta chegar ao conselho. A carta continua à espera: entre de novo para decidir.',
+          text:
+            type === 'answerBond'
+              ? 'A sessão terminou antes de a resposta chegar à Guilda. A história continua à espera: entre de novo para decidir.'
+              : 'A sessão terminou antes de a resposta chegar ao conselho. A carta continua à espera: entre de novo para decidir.',
         });
       } finally {
         if (this.gameOpening === opening) this.setAnswering(instanceId, false);
@@ -2615,7 +2630,29 @@ export class Controller {
     this.yearChronicleRequest += 1;
     this.yearChronicleDocument = { status: 'idle' };
     this.changes.emit();
+    void this.loadYearPortraits();
     if (year !== null) await this.loadYearChronicle(year);
+  }
+
+  /**
+   * Os quatro quadros do ano que a Crônica do Ano mostra: o escolhido ou o último encerrado. Um ano
+   * encerrado não muda, então cada um é lido uma vez. Sem ligação a seção só não aparece.
+   */
+  private async loadYearPortraits(): Promise<void> {
+    const { gameId } = this.session;
+    const opening = this.gameOpening;
+    const ended = this.view?.calendar.completedYears ?? [];
+    const year = this.selectedChronicleYear ?? ended.at(-1);
+    if (gameId === null || year === undefined || this.yearPortraits.has(year)) return;
+    if (!ended.includes(year)) return;
+    try {
+      const { portraits = [] } = await this.client.getChronicle(gameId, { year, limit: 1 });
+      if (this.gameOpening !== opening || this.session.gameId !== gameId) return;
+      this.yearPortraits = new Map(this.yearPortraits).set(year, portraits);
+      this.changes.emit();
+    } catch (error) {
+      this.log(`Quadros do Ano ${year} indisponíveis: ${describeError(error).message}`);
+    }
   }
 
   async loadYearChronicle(year: number): Promise<string | null> {
@@ -2726,6 +2763,7 @@ export class Controller {
       this.chronicleDocument = { status: 'idle' };
       return null;
     }
+    void this.loadYearPortraits();
     if (this.chronicleDocument.status !== 'ready') {
       this.chronicleDocument = { status: 'loading' };
       this.changes.emit();

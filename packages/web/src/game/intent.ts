@@ -86,6 +86,7 @@ export function intentOf(type: CommandType, payload: Command['payload']): string
     fields.hex ??
     fields.building ??
     fields.instanceId ??
+    fields.bondId ??
     fields.offerId ??
     fields.expeditionId ??
     fields.modelId ??

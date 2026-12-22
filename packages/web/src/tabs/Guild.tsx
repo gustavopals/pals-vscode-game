@@ -3,12 +3,16 @@ import type { ViewState } from '@lotg/protocol';
 import type { Actions } from '../components/actions';
 import { ArsenalPanel } from '../components/ArsenalPanel';
 import { OfflineBanner } from '../components/Banners';
+import { CouncilCard } from '../components/CouncilCard';
 import { ExpeditionsPanel, ReportsPanel } from '../components/ExpeditionsPanel';
 import { Header } from '../components/Header';
 import { HeroesPanel } from '../components/HeroesPanel';
 import { RelicsPanel } from '../components/RelicsPanel';
 import { Icon } from '../components/shared';
 import { TavernPanel } from '../components/TavernPanel';
+import { useFocusAfterAnswer } from '../components/useFocusAfterAnswer';
+import { stockLine } from '../ui/council';
+import { BOND_ANCHOR, bondStoryOf } from '../ui/memory';
 
 /**
  * A aba Guilda (GDD §13.1): de um lado, as expedições (as equipes fora do feudo, com a
@@ -17,7 +21,8 @@ import { TavernPanel } from '../components/TavernPanel';
  * Capela com as relíquias (espólios permanentes das expedições, ao lado do Arsenal para não
  * sobrecarregar a aba do Feudo) e a Taverna. O que é longo fica recolhido em uma linha (a montagem
  * do envio, o percurso, cada relatório, o equipamento de cada herói): a aba se lê de uma vez e
- * abre onde o jogador quer. Recebe o `ViewState` pronto e só o exibe. Sem ligação fica em modo
+ * abre onde o jogador quer. No alto, quando há, a história entre dois heróis que espera a palavra do
+ * senhor (V6D-T1). Recebe o `ViewState` pronto e só o exibe. Sem ligação fica em modo
  * leitura: tudo é o do último estado conhecido, e nenhuma ordem é enviada nem guardada.
  */
 export function GuildTab(props: {
@@ -27,12 +32,16 @@ export function GuildTab(props: {
   retryInSeconds: number | null;
   /** As ordens da Guilda a caminho do servidor (`controller.guildOrders`). */
   busy: ReadonlySet<string>;
+  /** As folhas com resposta a caminho (`controller.answering`). */
+  answering: ReadonlySet<string>;
   /** O relatório que o jogador pediu para ver (`controller.reportInFocus`); `null` sem pedido. */
   focusedReport?: string | null;
   actions: Actions;
 }) {
   const { view, elapsed, actions } = props;
   const disabled = !props.online;
+  const story = bondStoryOf(view);
+  const heading = useFocusAfterAnswer(story === null ? [] : [story.instanceId], props.answering);
   const expeditions = (
     <>
       <ExpeditionsPanel
@@ -52,6 +61,7 @@ export function GuildTab(props: {
         elapsed={elapsed}
         disabled={disabled}
         busy={props.busy}
+        heading={heading}
         actions={actions}
       />
       <ArsenalPanel view={view} disabled={disabled} actions={actions} />
@@ -86,6 +96,22 @@ export function GuildTab(props: {
           enviar, escolher um caminho, equipar, contratar, dispensar ou dar um festival, é preciso a
           ligação.
         </p>
+      )}
+      {story === null ? null : (
+        <section class="bond-story" aria-labelledby={BOND_ANCHOR}>
+          <h2 id={BOND_ANCHOR} tabIndex={-1}>
+            Uma história na Guilda
+          </h2>
+          <p class="muted hint">Em estoque: {stockLine(view)}.</p>
+          <CouncilCard
+            key={story.instanceId}
+            card={story}
+            elapsed={elapsed}
+            readOnly={disabled}
+            answering={props.answering.has(story.instanceId)}
+            actions={actions}
+          />
+        </section>
       )}
       {/*
         Com a Guilda dos Aventureiros de pé, as expedições vêm primeiro (em tela estreita, no

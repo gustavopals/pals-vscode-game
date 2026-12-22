@@ -260,7 +260,7 @@ describe('Postos com nome e Oferenda no Santuário na API (V6A-T4 e V6A-T5)', ()
     expect(thirdParty.status).toBe(200);
     expect(SeasonChronicleResponseSchema.safeParse(thirdParty.body).error).toBeUndefined();
     expect(thirdParty.body.markdown).toContain('Veio de Ferro (-3,0)');
-    expect(thirdParty.body.markdown).not.toContain('Posto Secreto');
+    expect(JSON.stringify(thirdParty.body)).not.toContain('Posto Secreto');
     expect(thirdParty.body.markdown).not.toContain('evil.test');
     expect(thirdParty.body.markdown).not.toContain('<script>');
   });

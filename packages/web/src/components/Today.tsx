@@ -6,7 +6,15 @@ import { coveredTopics, currentBlocks, nextAhead, topEvent } from '../game/retur
 import { cardDeadline, expiresSoon, nextAudience } from '../ui/council';
 import { CROSSROADS_ICON } from '../ui/expeditions';
 import { hasMarket } from '../ui/market';
-import { PROMISE_ICON, storiesOf, STORY_ICON, storyLine, todayRequests } from '../ui/memory';
+import {
+  BOND_SECTION,
+  bondStoryOf,
+  PROMISE_ICON,
+  storiesOf,
+  STORY_ICON,
+  storyLine,
+  todayRequests,
+} from '../ui/memory';
 import { moraleBurdened, moraleIcon, moraleSince } from '../ui/morale';
 import { waveDeadline } from '../ui/siege';
 import { hasVowOffer, isYearTurnVows } from '../ui/vows';
@@ -621,20 +629,37 @@ export function Today(props: {
   );
   const stories = storiesOf(props.view);
   // Uma lembrança não tem prazo: vem depois do que expira, sem sinal de alerta.
-  const story = todayRequests(props.view, elapsed).story ? (
-    <div class="story-line" data-testid="story-line">
+  const asks = todayRequests(props.view, elapsed);
+  const bond = asks.bond ? bondStoryOf(props.view) : null;
+  const storyRow = (id: string, text: string, label: string, panel: string) => (
+    <div class="story-line" data-testid={id}>
       <p>
-        <Icon name={STORY_ICON} /> {storyLine(stories)}
+        <Icon name={STORY_ICON} /> {text}
       </p>
       <button
         type="button"
         class="link"
-        onClick={() => props.actions.run('lords.openPanel', 'council')}
+        onClick={() => props.actions.run('lords.openPanel', panel)}
       >
-        Ouvir a lembrança
+        {label}
       </button>
     </div>
-  ) : null;
+  );
+  const story = (
+    <>
+      {asks.story
+        ? storyRow('story-line', storyLine(stories), 'Ouvir a lembrança', 'council')
+        : null}
+      {bond === null
+        ? null
+        : storyRow(
+            'bond-line',
+            `${bond.origin}: “${bond.title}”.`,
+            'Ouvir a história',
+            BOND_SECTION,
+          )}
+    </>
+  );
   const happened = report === null ? topEvent(props.missed ?? []) : null;
   const glance =
     happened === null ? null : (

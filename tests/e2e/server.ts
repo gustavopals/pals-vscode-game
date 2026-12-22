@@ -211,8 +211,10 @@ control.post('/__test/memory', async (request) => {
   const games = await pool.query<{ id: string; state: GameState }>('select id, state from games');
   for (const { id, state } of games.rows) {
     for (const story of TEST_STORIES.slice(0, tell)) {
+      const number = (state.ids.story ?? 0) + 1;
+      state.ids.story = number;
       state.council.stories.open.push({
-        instanceId: `story-${story.id}`,
+        instanceId: `story-${number}`,
         storyId: story.id,
         markId: TEST_MARK,
         markYear: 1,
@@ -226,6 +228,38 @@ control.post('/__test/memory', async (request) => {
     if (kept && state.promise !== null) {
       state.promise.fulfilledAtMs = state.lastProcessedAt;
     }
+    migrateState(state, { timeScale: state.settings.timeScale });
+    await pool.query('update games set state = $2::jsonb where id = $1', [
+      id,
+      JSON.stringify(state),
+    ]);
+  }
+  return { ok: true };
+});
+
+/**
+ * Os laços (V6D), sem jogar as três jornadas que eles levam: a dupla formada pelos heróis `pair` (pelo
+ * nome) fica com a história aberta (`warm` ou `sour`) ou com o laço já decidido. A resposta, o efeito e
+ * a visão são os do motor.
+ */
+control.post('/__test/bond', async (request) => {
+  const { pair, bond } = request.body as {
+    pair: [string, string];
+    bond: 'warm' | 'sour' | 'companions' | 'rivals';
+  };
+  const games = await pool.query<{ id: string; state: GameState }>('select id, state from games');
+  for (const { id, state } of games.rows) {
+    const heroIds = pair.map(
+      (name) => state.guild.heroes.find((hero) => hero.name === name)!.id,
+    ) as [string, string];
+    const open = bond === 'warm' || bond === 'sour';
+    state.guild.bonds.push({
+      heroIds,
+      journeys: 3,
+      mood: open ? bond : 'warm',
+      status: open ? 'open' : bond,
+      names: open ? null : pair,
+    });
     migrateState(state, { timeScale: state.settings.timeScale });
     await pool.query('update games set state = $2::jsonb where id = $1', [
       id,

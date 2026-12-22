@@ -3,6 +3,7 @@ import type { CurrentSeasonResponse, LeaderboardResponse, SeasonSummary } from '
 import type { Controller, Loadable } from '../app/controller';
 import type { NewGameOptions } from '../game/newGame';
 import { ChronicleDocument } from '../tabs/Chronicle';
+import { YearPortraits } from './YearPortraits';
 import { ordinal, whole } from '../ui/kingdom';
 import type { Actions } from './actions';
 import { formatCountdown, formatNumber } from './format';
@@ -282,6 +283,9 @@ export function SeasonCard(props: SeasonCardProps) {
                   Fechar Crônica
                 </button>
               </div>
+              {chronicle.document.status === 'ready' ? (
+                <YearPortraits portraits={chronicle.document.value.portraits} />
+              ) : null}
               <ChronicleDocument
                 annual
                 embedded

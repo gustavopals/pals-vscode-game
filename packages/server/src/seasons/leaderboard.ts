@@ -13,7 +13,11 @@ import { ApiError, sessionRevoked } from '../api-error';
 import type { AppContext } from '../context';
 import type { Tx } from '../db/client';
 import { accounts, gameEvents, games, type SeasonRow, seasons } from '../db/schema';
-import { buildYearChronicleMarkdown, readYearChronicleRows } from '../games/chronicle';
+import {
+  buildYearChronicleMarkdown,
+  readYearChronicleRows,
+  readYearPortraits,
+} from '../games/chronicle';
 import { NON_TEST_ACCOUNT } from '../stats/service';
 import { SEASON_SCENARIO } from './calendar';
 import { toSeasonSummary } from './service';
@@ -202,6 +206,7 @@ export async function readSeasonChronicle(
     const ended = YearEndedDataSchema.parse(entry.data);
     const rows = await readYearChronicleRows(tx, entry.gameId, entry.endSeq);
     const markdown = buildYearChronicleMarkdown(entry.settlementName, ended.year, rows, ended);
-    return { settlementName: entry.settlementName, position, markdown };
+    const year = await readYearPortraits(tx, entry.gameId, ended.year);
+    return { settlementName: entry.settlementName, position, markdown, ...year };
   }, READ_SNAPSHOT);
 }

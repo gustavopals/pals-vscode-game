@@ -2,6 +2,7 @@ import type { ChronicleResponse, EventsResponse } from '@lotg/protocol';
 
 import type { AppContext } from '../context';
 import { chronicleMarkdown } from './chronicleMarkdown';
+import { readYearPortraits } from './chronicle';
 import { chronicleRows, eventsAfter, toApiEvent } from './repository';
 import { withGameReading } from './service';
 
@@ -32,6 +33,7 @@ export async function readChronicle(
 ): Promise<ChronicleResponse> {
   return withGameReading(ctx, accountId, gameId, async (reading, tx) => ({
     entries: (await chronicleRows(tx, reading.game.id, query)).map(toApiEvent),
+    ...(query.year === undefined ? {} : await readYearPortraits(tx, reading.game.id, query.year)),
   }));
 }
 

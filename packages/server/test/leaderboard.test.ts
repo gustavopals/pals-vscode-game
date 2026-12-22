@@ -226,7 +226,10 @@ describe('Ranking e Crônicas da Temporada (V5G-T2)', () => {
       settlementName: 'Vigia do Leste',
       position: ownPosition,
       markdown: ownExport.body,
+      portraits: expect.any(Array),
     });
+    // Os quadros do vizinho dizem níveis e estado, sem nome de posto nem de gente (E-11).
+    expect(allowed.body.portraits).toHaveLength(4);
     expect(allowed.body.markdown).toContain('Crônica do Ano 1');
     expect(allowed.body.markdown).not.toContain('Crônica do Ano 2');
     expect(allowed.body.markdown).not.toContain('<!-- expedition-');

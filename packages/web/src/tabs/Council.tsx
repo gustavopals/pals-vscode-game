@@ -1,11 +1,11 @@
 import type { ViewState } from '@lotg/protocol';
-import { useLayoutEffect, useRef } from 'preact/hooks';
 
 import type { Actions } from '../components/actions';
 import { OfflineBanner } from '../components/Banners';
 import { CouncilCard } from '../components/CouncilCard';
 import { Header } from '../components/Header';
 import { Icon } from '../components/shared';
+import { useFocusAfterAnswer } from '../components/useFocusAfterAnswer';
 import {
   type CouncilLog,
   councilRecord,
@@ -42,19 +42,8 @@ export function CouncilTab(props: {
   const { council } = view;
   const count = council.pending.length;
   const stories = storiesOf(view);
-  const heading = useRef<HTMLHeadingElement>(null);
-  const answered = useRef<ReadonlySet<string>>(props.answering);
   const open = [...stories, ...council.pending].map((card) => card.instanceId);
-  useLayoutEffect(() => {
-    // A folha respondida saiu da mesa com o botão que tinha o foco: ele vai ao título, sem rolar.
-    const left = [...answered.current].some((id) => !open.includes(id));
-    if (left && [null, document.body].includes(document.activeElement as HTMLElement | null)) {
-      heading.current?.focus({ preventScroll: true });
-    }
-    answered.current = new Set(
-      [...answered.current, ...props.answering].filter((id) => open.includes(id)),
-    );
-  });
+  const heading = useFocusAfterAnswer(open, props.answering);
   const record = councilRecord(props.record.lines);
   const empty = record.length === 0 ? councilRecordEmpty(props.record, props.online) : null;
   const openChronicle = (

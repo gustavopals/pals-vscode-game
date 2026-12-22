@@ -1,4 +1,4 @@
-import type { GameEvent, ViewState } from '@lotg/protocol';
+import type { GameEvent, ViewState, YearPortrait } from '@lotg/protocol';
 
 import { CrestNiche, type CrestPieces } from '../art/Crest';
 import { useArt } from '../art/mode';
@@ -8,6 +8,7 @@ import type { Actions } from './actions';
 import { FeatSeals } from './FeatSeals';
 import { formatNumber } from './format';
 import { Icon } from './shared';
+import { YearPortraits } from './YearPortraits';
 
 /** O documento anual vem pronto do servidor; o seletor apenas escolhe o ano solicitado. */
 export function YearChronicle(props: {
@@ -19,6 +20,8 @@ export function YearChronicle(props: {
   vowLabels?: ReadonlyMap<string, string> | undefined;
   crest?: CrestPieces | undefined;
   feats?: ViewState['feats'];
+  /** Os quadros do ano à vista; ausentes em ano anterior à regra ou de um servidor antigo. */
+  portraits?: readonly YearPortrait[] | undefined;
   actions: Actions;
 }) {
   const years =
@@ -58,6 +61,7 @@ export function YearChronicle(props: {
           {crest === undefined ? null : <p class="muted">Brasão: {crest.description}</p>}
         </div>
       </div>
+      <YearPortraits portraits={props.portraits} crest={crest} />
       {summaries.length === 0 ? null : (
         <div class="year-chronicle-legacy" data-testid="year-chronicle-legacy">
           {summaries.map((entry) => (

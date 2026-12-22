@@ -83,6 +83,7 @@ import {
   EXPEDITIONS_ANCHOR,
   EXPEDITIONS_SECTION,
   heroFitPower,
+  pairLines,
   isPostureOption,
   type Item,
   ITEM_ICON,
@@ -145,7 +146,16 @@ import {
   OBJECTIVES_ANCHOR,
   OBJECTIVES_SECTION,
 } from '../ui/objectives';
-import { PROMISE_ICON, storiesOf, type Story, STORY_ICON } from '../ui/memory';
+import {
+  BOND_ANCHOR,
+  BOND_SECTION,
+  type BondStory,
+  bondStoryOf,
+  PROMISE_ICON,
+  storiesOf,
+  type Story,
+  STORY_ICON,
+} from '../ui/memory';
 import { stripChronicleLinks } from '../tabs/markdown';
 import {
   batchOption,
@@ -258,6 +268,7 @@ const SECTIONS: Record<string, { route: Route; anchor: string }> = {
   [OBJECTIVES_SECTION]: { route: 'fief', anchor: OBJECTIVES_ANCHOR },
   [CONSTRUCTIONS_SECTION]: { route: 'fief', anchor: CONSTRUCTIONS_ANCHOR },
   [TAVERN_SECTION]: { route: 'guild', anchor: TAVERN_ANCHOR },
+  [BOND_SECTION]: { route: 'guild', anchor: BOND_ANCHOR },
   [EXPEDITIONS_SECTION]: { route: 'guild', anchor: EXPEDITIONS_ANCHOR },
   [REPORTS_SECTION]: { route: 'guild', anchor: REPORTS_ANCHOR },
   [ARSENAL_SECTION]: { route: 'guild', anchor: ARSENAL_ANCHOR },
@@ -1046,6 +1057,47 @@ export function createCommands(
     }
   };
 
+  const pickStoryOption = (story: Story | BondStory) =>
+    dialogs.pick<string>({
+      title: story.title,
+      placeholder: 'O que você decide?',
+      detail: [story.origin, story.text],
+      items: story.options.map((option) => ({
+        label: option.label,
+        description: option.effectsText,
+        detail: [optionBlock(option)?.text, option.hint, option.remembered]
+          .filter(Boolean)
+          .join(' '),
+        value: option.id,
+      })),
+    });
+
+  /** "Decidir a história entre dois heróis": como `answerStory`, mas só há uma por vez. */
+  const answerBond = async (arg?: unknown) => {
+    const opening = controller.gameOpening;
+    const view = requireView();
+    if (view === null) {
+      return;
+    }
+    const request = cardRequest(arg);
+    if (request.instanceId !== undefined && request.optionId !== undefined) {
+      await controller.answerBond(request.instanceId, request.optionId);
+      return;
+    }
+    const story = bondStoryOf(view);
+    if (story === null) {
+      controller.toast({
+        kind: 'info',
+        text: 'Nenhuma história entre heróis espera a sua palavra.',
+      });
+      return;
+    }
+    const optionId = await pickStoryOption(story);
+    if (optionId !== undefined && opening === controller.gameOpening) {
+      await controller.answerBond(story.instanceId, optionId);
+    }
+  };
+
   /**
    * "Responder a uma lembrança": o painel manda a história e a opção; a paleta pergunta as duas. Sem
    * prazo, a lista não precisa fechar sozinha: se a história saiu da mesa, quem recusa é o servidor.
@@ -1082,19 +1134,7 @@ export function createCommands(
     if (story === undefined) {
       return;
     }
-    const optionId = await dialogs.pick<string>({
-      title: story.title,
-      placeholder: 'O que você decide?',
-      detail: [story.origin, story.text],
-      items: story.options.map((option) => ({
-        label: option.label,
-        description: option.effectsText,
-        detail: [optionBlock(option)?.text, option.hint, option.remembered]
-          .filter(Boolean)
-          .join(' '),
-        value: option.id,
-      })),
-    });
+    const optionId = await pickStoryOption(story);
     if (optionId !== undefined && opening === controller.gameOpening) {
       await controller.answerStory(story.instanceId, optionId);
     }
@@ -3390,6 +3430,11 @@ export function createCommands(
       const offerSuggested =
         chosen.length === 0 && suggested.length > 0 && suggested.length < eligible.length;
       const suggestedFit = teamFit(destination, suggested);
+      const teamDetail = (line: typeof fit, team: readonly string[]) => {
+        const pairs = pairLines(destination, eligible, team).map(({ text }) => text);
+        const detail = [...(line === null ? [] : [line.text]), ...pairs].join(' ');
+        return detail === '' ? {} : { detail };
+      };
       const picked = await dialogs.pick<string>({
         title: `Enviar expedição: ${destination.label}`,
         placeholder:
@@ -3412,7 +3457,7 @@ export function createCommands(
                     ),
                   )}`,
                   description: 'a equipe sugerida',
-                  ...(suggestedFit === null ? {} : { detail: suggestedFit.text }),
+                  ...teamDetail(suggestedFit, suggested),
                   value: SUGGESTED,
                 },
               ]
@@ -3422,7 +3467,7 @@ export function createCommands(
                 {
                   icon: 'check',
                   label: `Partir com ${names}`,
-                  ...(fit === null ? {} : { detail: fit.text }),
+                  ...teamDetail(fit, chosen),
                   value: DONE,
                 },
               ]
@@ -5304,6 +5349,13 @@ export function createCommands(
       palette: true,
       when: hasGame,
       run: answerStory,
+    },
+    {
+      id: 'lords.answerBond',
+      title: 'Decidir a história entre dois heróis…',
+      palette: true,
+      when: hasGame,
+      run: answerBond,
     },
     {
       id: 'lords.makePromise',

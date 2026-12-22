@@ -172,6 +172,7 @@ function TabContent(props: {
           vowLabels={controller.vowLabels}
           crest={view?.settlement.crest}
           feats={view?.feats}
+          portraits={controller.yearPortraits}
           actions={actions}
         />
       );
@@ -251,6 +252,7 @@ function TabContent(props: {
             online={online}
             retryInSeconds={retryInSeconds}
             busy={controller.guildOrders}
+            answering={controller.answering}
             focusedReport={controller.reportInFocus}
             actions={actions}
           />

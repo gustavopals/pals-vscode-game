@@ -101,7 +101,7 @@
 
 /* --- A cena ao lado do texto; as opções vêm depois, na largura toda ---------- */
 
-.card-lead:has(> .card-scene) {
+.card-lead:has(> .card-scene, > .card-pair) {
   display: flex;
   gap: 28px;
   align-items: flex-start;
@@ -234,6 +234,107 @@
 
   .card-ribbon ~ .card-lead .card-title {
     margin-right: 0;
+  }
+}
+
+/* --- A história entre dois heróis: os retratos no lugar da cena ----------------- */
+
+.card-pair {
+  position: relative;
+  display: flex;
+  flex: none;
+  justify-content: center;
+  padding: 6px 4px 20px;
+}
+
+.card-pair > .portrait-box {
+  width: 116px;
+  height: 145px;
+}
+
+/* A luz do retrato vem da esquerda: espelhar um dos dois a leva para o lado do outro, ou a tira. */
+.card-pair-companions > .portrait-box:first-child {
+  transform: rotate(2.5deg) scaleX(-1);
+}
+
+.card-pair-companions > .portrait-box:nth-child(2) {
+  margin-left: -4px;
+  transform: rotate(-2.5deg);
+}
+
+.card-pair-rivals > .portrait-box:first-child {
+  transform: rotate(-3deg);
+}
+
+.card-pair-rivals > .portrait-box:nth-child(2) {
+  margin-left: 22px;
+  transform: rotate(3deg) scaleX(-1);
+}
+
+.card-pair > .bond-rings {
+  position: absolute;
+  bottom: 0;
+  left: calc(50% - 24px);
+  width: 48px;
+  height: 48px;
+}
+
+.bond-disc {
+  fill: var(--vscode-card-paper);
+  stroke: var(--vscode-card-rule);
+  stroke-width: 2;
+}
+
+.bond-ring,
+.bond-ring-2 {
+  fill: none;
+  stroke: var(--vscode-art-gold-2);
+  stroke-width: 3.6;
+  stroke-linecap: round;
+}
+
+.bond-ring-2 {
+  stroke: var(--vscode-art-bronze-2);
+}
+
+.bond-spark {
+  fill: var(--vscode-card-wax-1);
+}
+
+/* O selo na ficha: o rosto do outro e, no canto, os anéis. */
+.hero-bond {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.hero-bond:has(> .bond-seal) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0;
+}
+
+.bond-seal {
+  position: relative;
+  flex: none;
+  padding-right: 12px;
+}
+
+.bond-seal > .bond-rings {
+  position: absolute;
+  right: 0;
+  bottom: -3px;
+  width: 26px;
+  height: 26px;
+}
+
+@container (max-width: 540px) {
+  .card-lead:has(> .card-pair) {
+    display: block;
+  }
+
+  .card-pair {
+    margin-bottom: 12px;
   }
 }
 

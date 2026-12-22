@@ -164,6 +164,7 @@ describe('RelicsPanel e integração da Capela (V5B-T4)', () => {
         online={true}
         retryInSeconds={null}
         busy={NONE}
+        answering={NONE}
         actions={actions}
       />,
     );

@@ -1,4 +1,4 @@
-import { DIFFICULTY_IDS, SCENARIO_IDS } from '@lotg/content';
+import { DIFFICULTY_IDS, SCENARIO_IDS, SEASON_IDS } from '@lotg/content';
 import { z } from 'zod';
 
 import { CommandSchema } from './commands';
@@ -262,8 +262,28 @@ export const YearChronicleParamsSchema = z.strictObject({
 });
 export type YearChronicleParams = z.infer<typeof YearChronicleParamsSchema>;
 
+/**
+ * O feudo no fim de uma estação, para os quatro quadros da Crônica do Ano. Só traz o que se via de
+ * fora: níveis, fome, o estado dos postos (nunca o nome, E-11) e se havia soldados. `text` é a
+ * legenda pronta.
+ */
+export const YearPortraitSchema = z.strictObject({
+  season: z.enum(SEASON_IDS),
+  seasonLabel: z.string(),
+  text: z.string(),
+  levels: z.record(z.string(), z.number().int().positive()),
+  famine: z.boolean(),
+  outposts: z.array(z.enum(['building', 'active', 'damaged'])),
+  garrison: z.boolean(),
+});
+export type YearPortrait = z.infer<typeof YearPortraitSchema>;
+
 /** As últimas linhas da Crônica, da mais antiga para a mais recente. */
-export const ChronicleResponseSchema = z.strictObject({ entries: z.array(GameEventSchema) });
+export const ChronicleResponseSchema = z.strictObject({
+  entries: z.array(GameEventSchema),
+  /** Só com `year`, e só quando o ano tem os quatro quadros. */
+  portraits: z.array(YearPortraitSchema).optional(),
+});
 export type ChronicleResponse = z.infer<typeof ChronicleResponseSchema>;
 
 // --- Catálogo ---------------------------------------------------------------
@@ -554,5 +574,6 @@ export const SeasonChronicleResponseSchema = z.strictObject({
   settlementName: z.string(),
   position: LeaderboardEntrySchema.shape.position,
   markdown: z.string(),
+  portraits: z.array(YearPortraitSchema).optional(),
 });
 export type SeasonChronicleResponse = z.infer<typeof SeasonChronicleResponseSchema>;

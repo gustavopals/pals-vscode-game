@@ -1,5 +1,7 @@
 import type { ViewState } from '@lotg/protocol';
+import type { RefObject } from 'preact';
 
+import { BondSeal } from '../art/Bond';
 import { HeroPortrait, Portrait, WithoutArt } from '../art/Portrait';
 import { allocateTo, LEAVING_HORIZON_SECONDS } from '../game/beforeLeaving';
 import {
@@ -25,6 +27,7 @@ import {
   rescueDestination,
   slotLine,
 } from '../ui/expeditions';
+import { BOND_ICONS } from '../ui/memory';
 import type { Actions } from './actions';
 import { formatNumber } from './format';
 import { Explained, Icon } from './shared';
@@ -101,6 +104,20 @@ function HeroSheet(props: {
           </span>
         ) : null}
       </p>
+      {hero.bond === undefined ? null : (
+        <p class={`hero-bond hero-bond-${hero.bond.kind}`}>
+          <BondSeal
+            kind={hero.bond.kind}
+            hero={guild.heroes.find(({ id }) => id === hero.bond?.withId)}
+          />
+          <WithoutArt>
+            <Icon name={BOND_ICONS[hero.bond.kind]} />{' '}
+          </WithoutArt>
+          <span>
+            <strong>{hero.bond.label}</strong> <span class="muted">{hero.bond.text}</span>
+          </span>
+        </p>
+      )}
       {/* O que o herói faz como comandante de ala, na frase do servidor (`commanderText`). */}
       <p class="hero-commander-text muted" data-testid="hero-commander-text">
         <Icon name="organization" /> {hero.commanderText}
@@ -333,6 +350,8 @@ export function HeroesPanel(props: {
   disabled: boolean;
   /** As ordens da Guilda a caminho do servidor (`controller.guildOrders`). */
   busy: ReadonlySet<string>;
+  /** O título, para o foco de quem acabou de responder à história dos dois heróis. */
+  heading?: RefObject<HTMLHeadingElement | null>;
   actions: Actions;
 }) {
   const { view, elapsed } = props;
@@ -341,7 +360,7 @@ export function HeroesPanel(props: {
   return (
     <section aria-labelledby="heroes-title">
       {/* Sem herói o título é só "Heróis": quem conta a situação é a frase do servidor, abaixo. */}
-      <h2 id="heroes-title">
+      <h2 id="heroes-title" ref={props.heading ?? null} tabIndex={-1}>
         {guild.heroes.length === 0 ? 'Heróis' : `Heróis · ${heroCount(guild.heroes.length)}`}
       </h2>
       {/* Com equipe e a Guilda dos Aventureiros de pé, a frase é das expedições, e está lá. */}
