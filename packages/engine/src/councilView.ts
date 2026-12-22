@@ -6,6 +6,9 @@ import {
   balance,
   storyTexts,
   councilCardThemes,
+  councilEffectTexts as texts,
+  items,
+  omenTexts,
   type ArtThemeId,
   type CouncilOption,
   type CouncilEffect,
@@ -16,6 +19,9 @@ import {
 
 import { markOf, type Memory, MEMORY } from './choiceMarks';
 import { councilHeroWords } from './councilHeroes';
+import { inventoryHasRoom } from './equipment';
+import { ofBuilding } from './construction';
+import { readyMilitiaCount } from './siegeOrders';
 import { councilOptionCost } from './councilWar';
 import { DAY_MS, isYearBoundary } from './clock';
 import { costView } from './costView';
@@ -123,6 +129,8 @@ function heroText(
   return `${who}, ${when}, com soldo de ${wage}`;
 }
 
+const ratioPercent = ({ num, den }: { num: number; den: number }) => decimal((num * 100) / den);
+
 /**
  * O custo e a consequência conhecida de uma opção, em uma frase: "−40 madeira; +5 de moral por
  * 2 dias de jogo (1 h 20 min)". A duração de um efeito de moral conta dias de jogo, e o tempo
@@ -138,8 +146,79 @@ function effectsText(
   const parts = positiveEntries(councilOptionCost(state, option)).map(
     ([resource, amount]) => `−${thousands(amount)} ${resourceName(resource)}`,
   );
+  if (option.weaponsCost) {
+    parts.push(fillText(texts.weaponsCost, { armas: plural(option.weaponsCost, 'arma', 'armas') }));
+  }
   for (const effect of option.effects) {
-    if (effect.type === 'tavernExtraOffer') {
+    if (effect.type === 'smithySpeed' || effect.type === 'smithyBatch') {
+      const duration = {
+        dias: plural(effect.durationDays, 'dia', 'dias'),
+        prazo: durationText(realSecondsCeil(effect.durationDays * DAY_MS, timeScale)),
+      };
+      if (effect.type === 'smithySpeed') {
+        const { num, den } = effect.factor;
+        parts.push(
+          fillText(texts.smithySpeed, { ...duration, pct: decimal(((num - den) * 100) / den) }),
+        );
+      } else {
+        parts.push(
+          fillText(texts.smithyBatch, {
+            ...duration,
+            armas: plural(effect.extra, 'arma', 'armas'),
+          }),
+        );
+      }
+    } else if (effect.type === 'addItem') {
+      const item = items[effect.itemId];
+      parts.push(
+        fillText(inventoryHasRoom(state) ? texts.addItem : texts.fullInventory, {
+          quantidade: 1,
+          item: item.label,
+          ouro: thousands(item.value),
+        }),
+      );
+    } else if (effect.type === 'trainBoost') {
+      const { num, den } = effect.factor;
+      parts.push(
+        num * 2 === den
+          ? texts.trainHalf
+          : fillText(texts.trainBoost, { pct: decimal(((den - num) * 100) / den) }),
+      );
+    } else if (effect.type === 'startBuilding') {
+      parts.push(
+        fillText(texts.startBuilding, {
+          edificio: ofBuilding(effect.building),
+          nivel: effect.level,
+          pct: ratioPercent(effect.discount),
+        }),
+      );
+    } else if (effect.type === 'omen') {
+      parts.push(fillText(texts.omen[effect.clarity], { onda: omenTexts.waves[effect.wave ?? 1] }));
+    } else if (effect.type === 'threat') {
+      parts.push(fillText(texts.threat, { delta: signed(effect.delta) }));
+    } else if (effect.type === 'scheduleRaid') {
+      parts.push(texts.scheduleRaid);
+    } else if (effect.type === 'repairWall') {
+      parts.push(fillText(texts.repairWall, { pct: ratioPercent(effect.discount) }));
+    } else if (effect.type === 'healWall') {
+      parts.push(fillText(texts.healWall, { pct: ratioPercent(effect.fraction) }));
+    } else if (effect.type === 'revealRaid') {
+      parts.push(texts.revealRaid);
+    } else if (effect.type === 'repairDiscount') {
+      const { num, den } = balance.siege.aftermathRepairFactor;
+      parts.push(
+        fillText(texts.repairDiscount, {
+          pct: decimal(Math.min(100, ((den - num) * 100) / den + effect.points)),
+        }),
+      );
+    } else if (effect.type === 'militiaReady') {
+      const n = readyMilitiaCount(state);
+      parts.push(
+        n === 0
+          ? texts.militiaReadyNone
+          : fillText(n === 1 ? texts.militiaReadyOne : texts.militiaReady, { n }),
+      );
+    } else if (effect.type === 'tavernExtraOffer') {
       parts.push(
         'um candidato a mais na próxima rotação da Taverna; o limite de contratação não muda',
       );
@@ -183,7 +262,7 @@ function effectsText(
       const describe = (effects: readonly CouncilEffect[]) =>
         effects.length === 0
           ? 'nenhum efeito'
-          : effectsText(state, { ...option, cost: {}, effects }, timeScale, heroes);
+          : effectsText(state, { ...option, cost: {}, weaponsCost: 0, effects }, timeScale, heroes);
       parts.push(
         `Na próxima virada de dia: ${chance.num} em ${chance.den} de ${describe(effect.onHit.effects)}; caso contrário, ${describe(effect.onMiss.effects)}`,
       );
@@ -224,7 +303,11 @@ function effectsText(
     } else if (effect.type === 'addWeapons') {
       parts.push(`+${plural(effect.amount, 'arma', 'armas')}`);
     } else if (effect.type === 'addSoldiers') {
-      parts.push(`+${troopText(effect.unit, effect.amount)} no Quartel, já treinado`);
+      parts.push(
+        fillText(effect.amount === 1 ? texts.addSoldiers : texts.addSoldiersPlural, {
+          tropa: troopText(effect.unit, effect.amount),
+        }),
+      );
     } else if (effect.type === 'addMaster') {
       const flags = state.council.flags;
       if (

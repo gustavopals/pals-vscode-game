@@ -139,7 +139,7 @@ const messages: Record<RejectionCode, (params: RejectionParams) => string> = {
   RECRUIT_QUEUE_FULL: ({ count = 0, capacity = maxQueue }) =>
     count === 0
       ? `Já há ${capacity} aldeões a caminho. Espere algum chegar.`
-      : `Só cabem mais ${count} na fila de recrutamento.`,
+      : `Só ${count === 1 ? 'cabe' : 'cabem'} mais ${count} na fila de recrutamento.`,
   HOUSING_FULL: ({ count = 0 }) =>
     count === 0
       ? 'Não há vaga nas Habitações. Melhore as Habitações ou o Salão.'
@@ -174,7 +174,7 @@ const messages: Record<RejectionCode, (params: RejectionParams) => string> = {
     'Esse candidato já não está na Taverna: a lista trocou, ou ele já foi contratado.',
   // `label` é a Taverna com o nível ("Taverna Nv1"); `count`, quantos heróis ela abriga.
   HERO_LIMIT: ({ label = 'Taverna', count = 0, remedy }) =>
-    `A ${label} abriga ${count === 1 ? '1 herói' : `${count} heróis`}, e o feudo já os tem${
+    `A ${label} abriga ${count === 1 ? '1 herói' : `${count} heróis`}, e o feudo já ${count === 1 ? 'o' : 'os'} tem${
       remedy === undefined ? '' : `: ${remedy}`
     }.`,
   // `label` é a estação de agora, com "em": "no Verão".
@@ -276,7 +276,7 @@ const messages: Record<RejectionCode, (params: RejectionParams) => string> = {
   BARRACKS_REQUIRED: ({ note = '' }) =>
     `Erga ${buildings.barracks.article} ${buildings.barracks.label} primeiro: é nele que se treinam soldados.${note}`,
   TRAINING_BUSY: () =>
-    'O pátio já tem um lote em treino: espere ele terminar, ou cancele para pôr outro.',
+    'O Quartel já tem um lote em treino: espere ele terminar, ou cancele para pôr outro.',
   ARMY_LIMIT: ({ count = 0, level = 0, capacity = balance.army.capPerLevel }) =>
     count === 0
       ? `O Quartel Nv${level} já está cheio: o limite é ${capacity} soldados por nível.`
@@ -287,10 +287,12 @@ const messages: Record<RejectionCode, (params: RejectionParams) => string> = {
       : `Faltam ${count} armas: o Ferreiro as forja.`,
   NOT_TRAINING: () => 'Não há lote em treino para cancelar.',
   TRAINING_CHANGED: () =>
-    'O lote do pátio mudou desde que você o viu: nada foi cancelado. Confira o lote de agora.',
+    'O lote em treino mudou desde que você o viu: nada foi cancelado. Confira o lote de agora.',
   INVALID_UNIT: () => 'Essa unidade não existe no Quartel.',
   NOT_ENOUGH_SOLDIERS: ({ count = 0 }) =>
-    count === 0 ? 'Não há soldados dessa unidade.' : `Só há ${count} soldados dessa unidade.`,
+    count === 0
+      ? 'Não há soldados dessa unidade.'
+      : `Só há ${count} ${count === 1 ? 'soldado' : 'soldados'} dessa unidade.`,
   // As formações salvas (GDD §10.8; ADR 0019, decisões 8 e 9).
   FORMATION_NOT_FOUND: () => 'Essa formação não está entre as salvas.',
   FORMATIONS_CAP: ({ count = 0 }) =>

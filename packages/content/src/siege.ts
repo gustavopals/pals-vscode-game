@@ -1,5 +1,6 @@
 /** Textos do motor do Cerco; rascunho ainda não lido pelo autor. */
 export const siegeTexts = {
+  militiaCalledOne: 'No {dia}º dia {daEstacao}, {feudo} convocou um aldeão para a milícia.',
   waves: { 1: 'Os Saqueadores', 2: 'As Feras', 3: 'A Longa Noite' },
   decision: 'Preparar a próxima onda do Cerco',
   defaultFormation: 'Usar a Defesa ativa',

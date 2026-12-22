@@ -174,6 +174,7 @@ export type {
   CouncilOption,
   CouncilOptionRequires,
 } from './council';
+export { councilEffectTexts } from './councilEffectTexts';
 export { councilCards } from './cards';
 export { WAR_RAID_SIZE_IDS, warRaids } from './raidWar';
 export { vigilRules, vigilTexts } from './vigil';
