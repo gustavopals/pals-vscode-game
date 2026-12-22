@@ -54,8 +54,15 @@ pnpm -s sim -- --smoke <url>    # cria conta e a exclui; --keep preserva
 
 Portão rápido (§2): `test:guards` (sentinelas, segundos), `test:fast` (unit sem os
 pesados), `test:changed` (antes do push), `verify:fast` (lint + tipos + fast, ~4 min) e
-`test:matrix` (os quatro pesados, ~25 min: `balance`, `migrations`, `matrix`, `coverage`; CI).
+`test:matrix` (migrações globais, retratos, `balance`, `matrix` e `coverage`).
 `test`/`verify` seguem completos.
+Na CI, quatro fatias de retratos e uma rodada do simulador alimentam `matrix (testes pesados)`.
+Para uma fatia local, use `MIGRATION_SLICE=1/4 nice -n 19 pnpm test:matrix:replays`.
+Sem a variável, todos os retratos rodam. As invariantes globais e FROZEN ficam em `migrations.test.ts`.
+Para sinal, use `nice -n 19 pnpm balance:sample`. Para conferir a base inteira, use
+`nice -n 19 pnpm balance:measure` (até três processos, `--jobs 1` para serializar).
+Só `--apply` atualiza `packages/sim-cli/src/__measured__/baseline.json` após revisão.
+Meça novidade com `nice -n 19 pnpm novelty -- --days 20 --time-scale 3 --seeds 5`.
 Mais comandos nos READMEs dos pacotes e de deploy.
 
 Testes: [servidor §Testes](packages/server/README.md#testes) (banco/reset/relógio,
@@ -205,7 +212,7 @@ Vale o [roadmap §2](docs/roadmap-v0.5.md#2-regime-rápido), aprovado na D-1.
 | --- | --- |
 | Conteúdo | Foco + `test:guards` + motor da mecânica. |
 | Motor/regra | Foco + `test:guards`. |
-| Forma do estado | Acima + `fixtures`, `migrations` (~20 min, fora das sentinelas), teste do passo. |
+| Forma do estado | Acima + `fixtures`, `migrations` e `migration-replays` (fora das sentinelas), teste do passo. |
 | Protocolo | `test:guards`. |
 | Servidor | Integração focada, com banco e filtro **sem** `--`. |
 | App | Teste da aba/módulo + `bundle` + e2e alterado. |

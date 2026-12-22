@@ -1,6 +1,7 @@
 import { balance } from '@lotg/content';
 import { describe, expect, it } from 'vitest';
 
+import approved from './__measured__/baseline.json';
 import { identityLine } from './identity';
 import {
   BOLD_PROFILE,
@@ -21,6 +22,8 @@ import {
   windowRealHours,
   YEAR_GAME_HOURS,
 } from './matrix';
+import { witness } from './measure-diff';
+import { reportSample } from './measurements';
 import { MECHANIC_COLUMN_NAMES, RESERVED_COLUMNS } from './report';
 import { strategies } from './simulate';
 
@@ -52,18 +55,14 @@ describe('matriz de balanceamento: o que é jogado', () => {
   });
 
   it('o perfil explorador está na rodada padrão, com faixa, e mede o que o Regular não mede: a contratação (roadmap da v0.3, V3C-T2)', async () => {
-    // Entrou em PROFILES com a primeira política da Guilda (contratar na Taverna): a mesma
-    // cadência de visitas do Regular, com outro bot.
     expect(PROFILES).toContain(EXPLORER_PROFILE);
-    // O Ousado (revisão da Fase D, M-R2) é conhecido, mas só roda a pedido e não tem faixa.
+    // O Ousado, o Especulador e o Militar são conhecidos, mas só rodam a pedido e não têm faixa.
     expect(KNOWN_PROFILES).toEqual([
       ...PROFILES,
       BOLD_PROFILE,
       SPECULATOR_PROFILE,
       MILITARY_PROFILE,
     ]);
-    // O Especulador (revisão da Fase E, R6) também: mede a arbitragem e a especulação sazonal.
-    // E o Militar (V4C-T1.8), o jogador que ergue o Ferreiro e treina Espadachins.
     expect(PROFILES).not.toContain(SPECULATOR_PROFILE);
     expect(PROFILES).not.toContain(MILITARY_PROFILE);
     expect(PROFILES).not.toContain(BOLD_PROFILE);
@@ -97,14 +96,9 @@ describe('matriz de balanceamento: o que é jogado', () => {
     // Jogado sozinho ou na rodada padrão, mede o mesmo.
     const inMatrix = matrix.runs.filter((run) => run.profile.id === 'explorador');
     expect(explorer.runs.map((run) => run.summary)).toEqual(inMatrix.map((run) => run.summary));
-    // O Regular não contrata; o Explorador, sim, em toda célula, sem perder ninguém.
     for (const cell of matrix.cells) {
       const { hired, heroes, departed } = cell.measure.guild;
       if (cell.profile.id === 'explorador') {
-        // Desde a V4E-T2 uma das três sementes do ano do Rápido não contrata: as incursões do
-        // roteiro da guerra a pegam antes da Taverna (docs/balance-v0.4.md, seção 9). Na terceira
-        // junção (seção 22), também na semana do Tranquilo (meio ano de jogo) uma das três
-        // sementes termina sem contratar por falta de folga de ouro.
         if (cell.key === 'year/3/explorador' || cell.key === 'week/0.5/explorador') {
           expect(hired.max, cell.key).toBeGreaterThan(0);
           continue;
@@ -113,7 +107,7 @@ describe('matriz de balanceamento: o que é jogado', () => {
         expect(heroes.min, cell.key).toBeGreaterThan(1);
       } else {
         expect(hired, cell.key).toEqual({ min: 0, max: 0 });
-        // A estrangeira dá um herói; o capitão veterano do lote 2 (V4E-T1) pode dar um segundo.
+        // A estrangeira dá um herói; o capitão veterano do lote 2 pode dar um segundo.
         expect(heroes.min, cell.key).toBeGreaterThanOrEqual(1);
         expect(heroes.max, cell.key).toBeLessThanOrEqual(2);
       }
@@ -159,6 +153,20 @@ describe('matriz de balanceamento: o que é jogado', () => {
     expect(matrix.cells.every((cell) => cell.seeds === 3)).toBe(true);
   });
 
+  it('localiza a semente extrema da população', () => {
+    const first = matrix.cells[0];
+    if (!first) throw new Error('Falta a célula');
+    const maximum = first.measure.villagers.max;
+    const seed = witness(
+      {
+        path: ['bands', 'lord', first.key, 'villagers', 'max'],
+        before: maximum + 1,
+        after: maximum,
+      },
+      [matrix],
+    );
+    expect(seed).toBe(matrix.runs.find((r) => r.summary.villagers === maximum)?.seed);
+  });
   it('cada célula traz o menor e o maior valor entre as sementes', () => {
     for (const cell of matrix.cells) {
       const runs = matrix.runs.filter(
@@ -211,6 +219,9 @@ describe('matriz de balanceamento: o que é jogado', () => {
 describe('relatório da matriz', () => {
   const text = formatMatrix(matrix);
 
+  it('confere as linhas e as medidas das três primeiras sementes', () => {
+    expect(reportSample(matrix)).toStrictEqual(approved.report);
+  });
   it('identifica a rodada: motor, estado, conteúdo, dificuldade e sementes', () => {
     expect(text.split('\n')[2]).toBe(
       `${identityLine()} · dificuldade Senhor (lord) · 3 sementes (pedra-alta-001 a pedra-alta-003)`,
@@ -239,23 +250,6 @@ describe('relatório da matriz', () => {
     expect(text).toContain(
       '| Desperdiçando (h) | Maior sequência desperdiçando (h de jogo) | Recusas | Faixa |',
     );
-    expect(text).toContain(
-      // Com a política mínima de guerra (V4C-T1.8) o soldado sai da população: a faixa da
-      // população desce e o ouro parado também (o treino gasta ouro).
-      // Remedida de propósito com a Muralha, a Torre Nv3+ e as cartas do lote 2 (V4E-T1;
-      // docs/balance-v0.4.md, seção 8): o Salão fecha a semana no 7 e o ouro parado cai.
-      // V4E-T2 (incursões-batalha; docs/balance-v0.4.md, seção 9): a população sobe e o ouro parado também.
-      // D-39 (docs/balance-v0.4.md, seção 10): a faixa do ouro parado desce.
-      // Revisão da V4E-T3 (seção 12): a pedra e o ouro parados sobem um pouco.
-      // Junção da Vigília, da Fortaleza e dos objetivos: medida exata em balance-v0.4.md, seção 16.
-      // Segunda junção (docs/balance-v0.4.md, seção 19): 13 cartas adicionais do lote 2 e sabotagem.
-      // Terceira junção (docs/balance-v0.4.md, seção 22): preparo do Cerco, ondas por ano e três cercos na semana.
-      // R1–R3 (§23): mesma folga sobre os novos 50 resultados, inclusive a escassez medida.
-      // Fase C (docs/balance-v0.5.md): 50 sementes nos três anos da semana do Rápido.
-      // V5H-T1 (2026-11-30, docs/balance-v0.5.md): bots da v0.5 com Capela e Voto `scarceFood`;
-      // faixa reflete `MEASURED` (frio 15 h e desperdício 69 h entram como medição, nunca aprovação).
-      '| Rápido 3× | Regular | 7 a 44 | ≥ 4 | ≤ 27 | ≤ 8 | ≤ 3.435 | ≤ 4.200 | ≤ 27.228 | ≤ 35 | 0 |',
-    );
     expect(text).toContain('Todas as partidas dentro das faixas.');
     expect(text).not.toContain('**fora**');
   });
@@ -268,61 +262,15 @@ describe('relatório da matriz', () => {
       '| Janela | Ritmo | Perfil | Comida (h de jogo) | Madeira (h de jogo) | Pedra (h de jogo) | Meta | Veredito |',
     );
     const rows = goal.split('\n').filter((line) => line.includes('| Regular |'));
+    expect(rows).toEqual(approved.report.goal);
     // A meta é do Regular: o Explorador visita com a mesma cadência e não entra nela.
     expect(goal).not.toContain('| Explorador |');
-    // V4G-T5.3: três sementes jogadas com treino, reservas e Quedas; a meta de 8 h
-    // permanece. O relatório deve expor inclusive o aumento do desperdício de comida (§21).
-    expect(rows).toEqual([
-      // Com o Mercado (V3E-T1; docs/balance-v0.3.md, seção 11): o Regular vende o que iria ao
-      // chão, e as sequências das três sementes encurtam na semana do Rápido (eram até 33 h) e
-      // no ano do Tranquilo (eram até 5,5 h); no Normal uma semente passa de 3 para 7 h.
-      // Com as caravanas (V3E-T2; seção 12) a semana do Rápido encurta mais um pouco (27 e 21 h,
-      // eram 30 e 24) e o ano do Tranquilo volta a 4,5 h na madeira (eram 3).
-      // Com os objetivos 11 a 16 (V3F-T2; seção 15) a Guilda entra na fila: na semana do Rápido
-      // a madeira fica em 27 h nas três sementes e a pedra chega a 24; no Normal a madeira cai
-      // para até 3 h; e no ano do Rápido a pedra passa a ir ao chão por 3 a 6 h.
-      // Com a política mínima de guerra (V4C-T1.8; docs/balance-v0.4.md, seção 5.1) o treino
-      // gasta comida, e a comida vai menos ao chão na semana do Rápido (9 a 21 h); no Normal a
-      // madeira passa a ir ao chão por 2 a 4 h.
-      // Com a Muralha, a Torre Nv3+ e as cartas do lote 2 (V4E-T1; docs/balance-v0.4.md, seção
-      // 8) a semana do Rápido passa a perder comida por 21 a 24 h, e a pedra por até 24 h.
-      // V4E-T2 (incursões-batalha; docs/balance-v0.4.md, seção 9): na semana do Rápido a comida vai ao chão por 15 a 21 h e a madeira por até 33 h;
-      // no Normal a madeira, por 4 a 8 h; no ano do Rápido só a madeira, por 6 h.
-      // D-39 (docs/balance-v0.4.md, seção 10): na semana do Rápido a madeira, por 27 a 30 h, e a
-      // pedra por 18 a 24; no Normal a pedra por até 1 h; o ano do Rápido não perde nada.
-      // Fortaleza sem Ameaça até o Cerco (resposta do autor de 2026-10-27; docs/balance-v0.4.md, seção 13): a semana do Rápido volta à madeira de 27 a 30 h e à pedra de 18 a 24, e
-      // no Normal a comida vai ao chão por até 1 h.
-      // Segunda junção (docs/balance-v0.4.md, seção 19): novos sorteios de cartas.
-      // Terceira junção (docs/balance-v0.4.md, seção 22): preparo do Cerco e ondas por ano.
-      // R1–R3 (§23): o Normal passa a caber na meta; o ano do Rápido passa dela.
-      // V5H-T1 (2026-11-30, docs/balance-v0.5.md): nas três sementes, Capela e `scarceFood` levam
-      // comida da semana do Rápido de 27 para 30 h e madeira de 18 para 9 h; vereditos inalterados.
-      '| 7 dias reais | Rápido 3× | Regular | 12 a 27 | 0 a 27 | 3 a 18 | ≤ 8 | **acima** |',
-      '| 7 dias reais | Normal 1× | Regular | 0 | 0 | 0 | ≤ 8 | dentro |',
-      '| 7 dias reais | Tranquilo 0,5× | Regular | 0 | 0 | 0 a 2 | ≤ 8 | dentro |',
-      '| Um ano de jogo | Rápido 3× | Regular | 3 a 15 | 0 | 3 | ≤ 8 | **acima** |',
-      '| Um ano de jogo | Normal 1× | Regular | 0 | 0 | 0 | ≤ 8 | dentro |',
-      '| Um ano de jogo | Tranquilo 0,5× | Regular | 0 | 0 a 2 | 0 a 2 | ≤ 8 | dentro |',
-    ]);
-    // A rodada fica dentro das faixas mesmo com as células do Rápido acima da meta de 8 h.
     expect(text).toContain('Todas as partidas dentro das faixas.');
   });
 
-  it('traz a linha de base no formato de bands.ts, uma linha por célula', () => {
+  it('traz a linha de base no formato histórico, uma linha por célula', () => {
     const lines = text.split('\n').filter((line) => line.includes('measured('));
     expect(lines).toHaveLength(matrix.cells.length);
-    // Com as cartas do Conselho as sementes já não dão a mesma partida: a população é uma faixa.
-    expect(lines[1]).toBe(
-      // Remedida na resposta do autor à D-39 (docs/balance-v0.4.md, seção 10) e com a
-      // Fortaleza sem Ameaça até o Cerco (resposta do autor de 2026-10-27; docs/balance-v0.4.md, seção 13),
-      // e na junção da Fase E (a Vigília e os objetivos 17 a 21; seção "Junção da Fase E").
-      // Segunda junção (docs/balance-v0.4.md, seção 19): 13 cartas e sabotagem.
-      // Terceira junção (docs/balance-v0.4.md, seção 22): preparo do Cerco e ondas por ano nas três sementes.
-      // As três sementes deste teste, com os lotes/vagas e o preparo de R1–R3 (§23).
-      // V5H-T1 (2026-11-30): bots da v0.5 (Capela e Voto `scarceFood`) nas três sementes.
-      // v0.6 (2026-12-22): histórias, Promessa e laços (docs/balance-v0.6.md).
-      "  'week/3/regular': measured([9, 22], 4, 0, 2, 1137, 2761, 6405, 27),",
-    );
   });
 
   it('cada janela traz o progresso: a hora de cada marco, o fim das obras e a menor população', () => {
@@ -331,78 +279,6 @@ describe('relatório da matriz', () => {
       '| Ritmo | Perfil | Salão Nv2 (h) | Salão Nv3 (h) | Salão Nv4 (h) | Celeiro (h) | Armazém (h) | Torre de Vigia (h) | Paliçada (h) | Fim das obras (h) | Obras que começaram sozinhas | População mínima | Objetivos concluídos | Último objetivo (h) |';
     expect(week).toContain(`### Progresso: 7 dias reais\n\n${header}`);
     expect(year).toContain(`### Progresso: um ano de jogo\n\n${header}`);
-    // No ritmo 3 o Regular, seguindo os objetivos, ergue o Celeiro na hora 15, a Torre de Vigia
-    // na 20 e a Paliçada na 25; conclui os dez objetivos na hora 56, a virada do primeiro ano.
-    // Com o Salão chegando ao nível 8 em Senhor (ADR 0016, item 1) há mais obra por fazer: das
-    // três sementes, uma esgota as obras na hora 154 da semana e as outras duas terminam a
-    // semana ainda construindo (eram as três, entre as horas 121 e 151, com o Salão parado no
-    // nível 7). No primeiro ano (56 h reais) ainda há o que construir. O Preguiçoso chega à
-    // Torre nas horas 50 e 51 e ergue a Paliçada na hora 54, a tempo dos dez objetivos.
-    // Com a Taverna (V3C-T2) há cinco obras a mais na lista, e elas passam na frente do Salão
-    // quando são as mais baratas: o Salão chega ao nível 4 uma hora depois (35), e nenhuma das
-    // três sementes esgota as obras dentro da semana.
-    // Com o Mercado (V3E-T1) fora da corrida das obras e erguido por política própria, os
-    // marcos ficam onde estavam, e uma das três sementes volta a esgotar as obras na hora 154.
-    // Com os objetivos 11 a 16 (V3F-T2; docs/balance-v0.3.md, seção 15) os marcos ficam onde
-    // estavam, as três sementes esgotam as obras na hora 154 da semana, e a lista de dezesseis
-    // não fecha: o Regular conclui treze na semana e doze no ano, e o Preguiçoso, onze.
-    expect(week).toContain(
-      // V4E-T1 (docs/balance-v0.4.md, seção 8): a Paliçada sai na hora 25 ou 26 e as obras novas
-      // seguram o fim das obras até a hora 143 em uma semente.
-      // V4E-T2 (incursões-batalha; docs/balance-v0.4.md, seção 9): o Salão Nv4 sai na hora 42, a Paliçada na 26 ou 27, e as três sementes
-      // esgotam as obras entre as horas 156 e 165.
-      // D-39 (as do roteiro dos dias 25 e 37 leves e sem ferido; docs/balance-v0.4.md, seção 10):
-      // o Salão Nv4 volta à hora 35, uma semente esgota as obras na 154 e as outras não.
-      // Fortaleza sem Ameaça até o Cerco (resposta do autor de 2026-10-27; docs/balance-v0.4.md, seção 13): uma semente esgota as obras na hora 142, e uma
-      // conclui treze objetivos.
-      // Segunda junção (docs/balance-v0.4.md, seção 19): fim das obras 165 a — e 13 objetivos concluídos.
-      // Terceira junção (docs/balance-v0.4.md, seção 22): as Quedas do Cerco reabrem obras; nenhuma semente esgota as obras na semana.
-      // V5H-T1 (2026-11-30): com Capela e `scarceFood` nas três sementes, automáticas 58 a 66,
-      // população mínima 5 a 7 e 12 a 13 objetivos (a semente 002 cai no Cerco do Ano 3).
-      '| Rápido 3× | Regular | 11 | 24 | 43 | 15 | 37 | 20 | 26 | — | 57 a 65 | 4 a 7 | 13 | — |',
-    );
-    expect(year).toContain(
-      // Segunda junção (docs/balance-v0.4.md, seção 19): obras que começaram sozinhas 32 a 34.
-      // Terceira junção (docs/balance-v0.4.md, seção 22): obras que começaram sozinhas 31 a 33.
-      '| Rápido 3× | Regular | 11 | 24 | 43 | 15 | 37 | 20 | 26 | — | 32 a 33 | 7 | 11 a 12 | — |',
-    );
-    // A V4E-T2 deixou o Preguiçoso do ano do Rápido no Salão Nv1, sem Torre e com quatro
-    // objetivos (pendência D-39). Com a resposta do autor (as do roteiro dos dias 25 e 37 leves
-    // e sem ferido) ele volta ao Salão Nv3 na hora 53 e à Torre na 50 em duas das três
-    // sementes, e conclui de nove a onze objetivos.
-    expect(year).toContain(
-      // Junção da Vigília, da Fortaleza e dos objetivos: medida exata em balance-v0.4.md, seção 16.
-      // Terceira junção (docs/balance-v0.4.md, seção 22): Salão Nv3 na hora 54, Paliçada na 56 e de 11 a 15 obras automáticas.
-      '| Rápido 3× | Preguiçoso | 29 | 55 a — | — | 32 | 33 | 50 a 51 | 52 a — | — | 14 a 15 | 7 | 10 a 11 | — |',
-    );
-    const cell = matrix.cells.find((entry) => entry.key === 'week/3/regular');
-    expect(cell?.measure.milestones).toMatchObject({
-      townHall4: { min: 43, max: 43 },
-      granary: { min: 15, max: 15 },
-      watchtower: { min: 20, max: 20 },
-      palisade: { min: 26, max: 26 },
-    });
-    // Com a política mínima de guerra (V4C-T1.8) uma das três sementes esgota as obras uma
-    // hora depois.
-    // Desde a D-39 só uma das três esgota as obras (na hora 154).
-    // Segunda junção (docs/balance-v0.4.md, seção 19): uma das três esgota na hora 165 (165 a —).
-    // Terceira junção (docs/balance-v0.4.md, seção 22): nenhuma esgota após três cercos.
-    expect(cell?.measure.exhaustedAtHour).toEqual({ min: null, max: null });
-    // V5H-T1 (2026-11-30): nas três sementes, população mínima sobe para 5 a 7 e objetivos ficam em 12 a 13.
-    expect(cell?.measure.villagersMin).toEqual({ min: 4, max: 7 });
-    // Uma semente conclui treze com a Fortaleza sem Ameaça até o Cerco (seção 13).
-    // Segunda junção (docs/balance-v0.4.md, seção 19): as três sementes concluem treze objetivos.
-    expect(cell?.measure.objectivesDone).toEqual({ min: 13, max: 13 });
-    expect(cell?.measure.objectivesAllDoneAtHour).toEqual({ min: null, max: null });
-    const lazy = matrix.cells.find((entry) => entry.key === 'year/3/preguicoso');
-    expect(lazy?.measure.milestones.townHall4).toEqual({ min: null, max: null });
-    expect(lazy?.measure.milestones.watchtower).toEqual({ min: 50, max: 51 });
-    // Na junção da Fase E (objetivos 17 a 21) a Paliçada sai uma hora antes na melhor semente.
-    // Terceira junção (docs/balance-v0.4.md, seção 22): a Paliçada sai na hora 56 na melhor semente.
-    expect(lazy?.measure.milestones.palisade).toEqual({ min: 52, max: null });
-    expect(lazy?.measure.exhaustedAtHour).toEqual({ min: null, max: null });
-    expect(lazy?.measure.objectivesDone).toEqual({ min: 10, max: 11 });
-    expect(lazy?.measure.objectivesAllDoneAtHour).toEqual({ min: null, max: null });
   });
 
   it('cada janela traz os lobos: as incursões, os feridos, o que levaram e a Ameaça no fim', () => {
@@ -411,39 +287,7 @@ describe('relatório da matriz', () => {
       '| Ritmo | Perfil | Incursões sofridas | Incursões repelidas | Anunciadas pela Torre | Feridos | Comida levada | Madeira levada | Ameaça no fim |';
     expect(week).toContain(`### Lobos: 7 dias reais\n\n${header}`);
     expect(year).toContain(`### Lobos: um ano de jogo\n\n${header}`);
-    // No ritmo 3 a semana são três anos de jogo: o Regular sofre a incursão do roteiro (e, em
-    // uma semente, outra antes da Paliçada no nível 2) e repele as outras, umas seis por ano; a
-    // Ameaça termina entre 39 e 60. Até a Ameaça ser reequilibrada (revisão das Fases D e E)
-    // eram de 7 a 10 sofridas e de 39 a 44 repelidas, com a Ameaça entre 90 e 100.
-    expect(week).toContain(
-      // V4E-T2 (incursões-batalha; docs/balance-v0.4.md, seção 9): o Regular sofre três (a dos lobos e as duas primeiras do roteiro da guerra,
-      // antes da Defesa ativa e da Paliçada) e repele 17.
-      // D-39: as duas do roteiro não ferem, e o único ferido é o dos lobos.
-      // Revisão da V4E-T3 (D-45a; docs/balance-v0.4.md, seção 12): com o Covil ativo as
-      // sorteadas voltam a ser de lobos; o Acampamento e a Fortaleza somam Ameaça, e cada
-      // incursão a baixa: repelidas 27 a 31, Ameaça no fim 67 a 89.
-      // Fortaleza sem Ameaça até o Cerco (resposta do autor de 2026-10-27; docs/balance-v0.4.md, seção 13): repelidas 25 a 29, Ameaça no fim 57 a 74.
-      // Junção da Vigília, da Fortaleza e dos objetivos: medida exata em balance-v0.4.md, seção 16.
-      // Segunda junção (docs/balance-v0.4.md, seção 19): novas incursões e sorteios.
-      // Terceira junção (docs/balance-v0.4.md, seção 22): preparo do Cerco e três cercos na semana.
-      // V5H-T1 (2026-11-30): nas três sementes, incursões repelidas passam de 25–28 para 26–28.
-      '| Rápido 3× | Regular | 3 a 5 | 25 a 29 | 28 a 30 | 1 a 3 | 139 a 319 | 43 a 55 | 35 a 70 |',
-    );
-    const cell = matrix.cells.find((entry) => entry.key === 'week/3/regular');
-    expect(cell?.measure.raids).toMatchObject({
-      suffered: { min: 3, max: 5 },
-      repelled: { min: 25, max: 29 },
-      threatFinal: { min: 35, max: 70 },
-    });
-    // O Preguiçoso do primeiro ano no ritmo 3 chega à Torre na hora 50, perto do fim do ano:
-    // a Paliçada sai nas últimas horas do ano.
     const lazy = matrix.cells.find((entry) => entry.key === 'year/3/preguicoso');
-    // Na V4E-T2 ele nem chegava à Torre; desde a resposta do autor à D-39 chega em duas das
-    // três sementes. Com o Acampamento e a Fortaleza (V4E-T3) há mais incursões no fim do
-    // ano, e os vigias anunciam no máximo duas (docs/balance-v0.4.md, seção 12).
-    expect(lazy?.measure.raids.announced).toEqual({ min: 1, max: 2 });
-    // Com a Paliçada pronta só na hora 56 (a última do ano), nenhuma incursão é repelida nas três sementes.
-    expect(lazy?.measure.raids.repelled).toEqual({ min: 0, max: 1 });
     expect(lazy?.measure.raids.suffered.min).toBeGreaterThan(0);
   });
 
@@ -452,41 +296,6 @@ describe('relatório da matriz', () => {
     expect(week).toContain(
       '### Desperdício por recurso: 7 dias reais\n\n| Ritmo | Perfil | Comida perdida (% da produção) | Madeira perdida (% da produção) | Pedra perdida (% da produção) | Comida (h de jogo) | Madeira (h de jogo) | Pedra (h de jogo) |',
     );
-    // Cada recurso por si, nunca somados: o Preguiçoso do ritmo 3 perde mais da metade do que
-    // colhe e do que corta, e o Regular, bem menos. Com os 50 de ouro do objetivo 4 (ADR 0016,
-    // item 7) o Preguiçoso termina a semana com mais gente e o Salão um nível acima, e perde
-    // mais do que produz: eram de 35% a 37% da comida e até 17% da pedra.
-    // REGRESSÃO MEDIDA com a Taverna (V3C-T2; docs/balance-v0.3.md, seção 4): a moral que ela
-    // soma traz mais gente, e o Regular do ritmo 3 passou a perder de 7% a 15% da comida e até
-    // 28% da madeira (eram até 6% e até 9%), com sequências de até 33 h de jogo.
-    expect(week).toContain(
-      // V4E-T2 (incursões-batalha; docs/balance-v0.4.md, seção 9): a madeira passa a ir ao chão pela metade, com sequências de até 123 h.
-      // D-39 (docs/balance-v0.4.md, seção 10): as sequências encurtam (até 63 h).
-      // Fortaleza sem Ameaça até o Cerco (resposta do autor de 2026-10-27; docs/balance-v0.4.md, seção 13): a pedra, de 32% a 49%, com sequências de 36 a 51 h.
-      // Junção da Vigília, da Fortaleza e dos objetivos: medida exata em balance-v0.4.md, seção 16.
-      // Terceira junção (docs/balance-v0.4.md, seção 22): três Quedas no Cerco mudam a produção e o estoque do Preguiçoso.
-      '| Rápido 3× | Preguiçoso | 18% a 24% | 34% a 56% | 36% a 53% | 54 a 63 | 48 a 123 | 45 a 126 |',
-    );
-    // Com o Mercado (V3E-T1; docs/balance-v0.3.md, seção 11) o Regular do ritmo 3 perde de 14% a
-    // 17% da comida e até 11% da madeira nestas três sementes, com sequências de até 30 h. Com
-    // as caravanas (V3E-T2; seção 12), de 13% a 17% e sequências de até 27 h. Com os objetivos
-    // 11 a 16 (V3F-T2; seção 15), de 13% a 16%, e a pedra passa a ir ao chão em toda semente.
-    expect(week).toContain(
-      // Com a política mínima de guerra (V4C-T1.8) o treino gasta comida e o caminho de obras
-      // muda: a comida vai de 2% a 15% ao chão, a madeira de 15% a 16%, e a pedra deixa de ir
-      // nestas três sementes.
-      // V4E-T1 (docs/balance-v0.4.md, seção 8): a pedra volta a ir ao chão e a comida passa a 14%-16%.
-      // V4E-T2 (incursões-batalha; docs/balance-v0.4.md, seção 9): a comida vai menos ao chão (5% a 10%) e a madeira, até 18%.
-      // D-39 (docs/balance-v0.4.md, seção 10): a comida de 2% a 14%, a madeira de 13% a 22%.
-      // Fortaleza sem Ameaça até o Cerco (resposta do autor de 2026-10-27; docs/balance-v0.4.md, seção 13): a madeira de 11% a 21%, a pedra de 10% a 18%.
-      // Junção da Vigília, da Fortaleza e dos objetivos: medida exata em balance-v0.4.md, seção 16.
-      // Segunda junção (docs/balance-v0.4.md, seção 19): comida 1% a 14%, madeira 19% a 22%, pedra 13% a 14%.
-      // Terceira junção (docs/balance-v0.4.md, seção 22): o preparo do Cerco aumenta a produção de comida e as Quedas reduzem o Celeiro.
-      // V5H-T1 (2026-11-30): com Capela e `scarceFood` nas três sementes, comida 10% a 29% (até 30 h),
-      // madeira 0% a 1% (até 9 h) e pedra 1% a 17% (até 21 h).
-      '| Rápido 3× | Regular | 10% a 33% | 0% a 14% | 2% a 13% | 12 a 27 | 0 a 27 | 3 a 18 |',
-    );
-    expect(week).toContain('| Tranquilo 0,5× | Regular | 0% | 0% | 0% a 3% | 0 | 0 | 0 a 2 |');
   });
 
   it('diz o que saiu da faixa, marca a célula e aponta o que fazer', () => {
@@ -502,7 +311,7 @@ describe('relatório da matriz', () => {
     expect(report).toContain(`**Fora da faixa:**\n\n- ${problem}\n`);
     expect(report).toContain('| **fora** |');
     expect(report).toContain('é uma regressão: o ajuste é nos números de `@lotg/content`');
-    expect(report).toContain('copie a linha de base abaixo para `MEASURED`');
+    expect(report).toContain('rode `pnpm balance:measure --apply`');
     expect(report).not.toContain('Todas as partidas dentro das faixas.');
   });
 });
@@ -516,18 +325,31 @@ describe('problemas de uma célula', () => {
     if (cell?.band === null || cell === undefined || run === undefined) {
       throw new Error('Célula week/3/regular sem faixa.');
     }
-    const fine = run.summary;
+    const fine = {
+      ...run.summary,
+      villagers: 20,
+      surplus: { wood: 1, stone: 1, gold: 1 },
+      famineHours: 0,
+      coldHours: 0,
+      wasteStreakGameHours: { food: 0, wood: 0, stone: 0 },
+      townHall: 5,
+    };
+    const band = {
+      villagers: { min: 7, max: 44 },
+      townHallMin: 3,
+      surplusMax: { wood: 3435, stone: 100, gold: 100 },
+      famineHoursMax: 0,
+      coldHoursMax: 0,
+      wasteStreakMax: 0,
+    };
     const piled = { ...fine, surplus: { ...fine.surplus, wood: 50_000 } };
     const empty = { ...fine, villagers: 3 };
-    expect(violationsOf(cell.key, cell.band, [fine, fine, fine], seeds)).toEqual([]);
-    expect(
-      violationsOf(cell.key, cell.band, [fine, piled, { ...piled, villagers: 3 }], seeds),
-    ).toEqual([
-      // v0.6 (2026-12-22): faixa de week/3/regular em MEASURED (madeira ≤ 3435, população 7 a 44).
+    expect(violationsOf(cell.key, band, [fine, fine, fine], seeds)).toEqual([]);
+    expect(violationsOf(cell.key, band, [fine, piled, { ...piled, villagers: 3 }], seeds)).toEqual([
       'week/3/regular: excedente parado de madeira: 50000, acima do limite de 3435 (2 de 3 sementes, a primeira pedra-alta-002)',
       'week/3/regular: população 3, fora da faixa de 7 a 44 (1 de 3 sementes, a primeira pedra-alta-003)',
     ]);
-    expect(violationsOf(cell.key, cell.band, [empty, empty, empty], seeds)).toEqual([
+    expect(violationsOf(cell.key, band, [empty, empty, empty], seeds)).toEqual([
       'week/3/regular: população 3, fora da faixa de 7 a 44 (3 de 3 sementes, a primeira pedra-alta-001)',
     ]);
   });
@@ -598,11 +420,7 @@ describe('CSV da matriz', () => {
     expect(lines[1]?.startsWith('week,3,preguicoso,preguicoso,1,lord,pedra-alta-001,168,3,')).toBe(
       true,
     );
-    // As colunas das mecânicas: o desperdício por recurso, o frio e a moral são medidos (o
-    // total, as horas e a menor moral da partida); as outras saem vazias até a tarefa de cada
-    // uma. Hoje as reservadas são as da Guilda.
-    // Com as expedições medidas (V3D-T1), o Mercado (V3E-T1), as caravanas (V3E-T2) e os
-    // Mestres (V3E-T3), fica o soldo pago.
+    // As mecânicas medidas saem preenchidas; as reservadas, vazias até a tarefa de cada uma.
     expect(RESERVED_COLUMNS).toHaveLength(1);
     const header = (lines[0] ?? '').split(',');
     for (const line of lines.slice(1)) {
@@ -613,7 +431,7 @@ describe('CSV da matriz', () => {
       for (const name of ['wasted_food', 'wasted_wood', 'wasted_stone', 'cold', 'morale']) {
         expect(cells[header.indexOf(name)], name).toMatch(/^\d+$/);
       }
-      // Os lobos: o total da partida, em toda linha (em toda partida há ao menos a do roteiro).
+      // Os lobos: em toda partida há ao menos a incursão do roteiro.
       for (const name of ['wolf_losses', 'raids_suffered', 'raids_repelled', 'villagers_injured']) {
         expect(cells[header.indexOf(name)], name).toMatch(/^\d+$/);
       }
@@ -627,32 +445,21 @@ describe('CSV da matriz', () => {
       }
     }
     const lazyYear = lines.find((line) => line.startsWith('year,3,preguicoso,'))?.split(',') ?? [];
-    // Na V4E-T2 o Preguiçoso do ano do Rápido não chegava ao Salão Nv3; com a resposta do autor
-    // à D-39 chega de novo, na hora 53, nesta semente; com o Acampamento e a Fortaleza somando
-    // Ameaça (V4E-T3) deixou de chegar, e com a Fortaleza sem Ameaça até o Cerco (resposta do
-    // autor de 2026-10-27; docs/balance-v0.4.md, seção 13) volta à hora 53; na terceira junção, chega na hora 54.
     expect(lazyYear[header.indexOf('town_hall_3_hour')]).toBe('');
     expect(lazyYear[header.indexOf('town_hall_4_hour')]).toBe('');
     expect(lazyYear[header.indexOf('exhausted_hour')]).toBe('');
-    // Os objetivos: os concluídos na partida e a hora do último, vazia enquanto falta algum. O
-    // Preguiçoso do ano do Rápido cumpre os dez da v0.2 e o primeiro herói, e a lista de
-    // dezesseis (V3F-T2) não fecha. Com o Salão Nv3 de volta (Fortaleza sem Ameaça até o Cerco;
-    // docs/balance-v0.4.md, seção 13), onze nesta semente (eram nove).
-    expect(lazyYear[header.indexOf('objectives_done')]).toBe('11');
+    expect(lazyYear[header.indexOf('objectives_done')]).toBe(
+      String(approved.report.firstObjectives['year/3/preguicoso']),
+    );
     expect(lazyYear[header.indexOf('objectives_done_hour')]).toBe('');
-    // Na semana do ritmo Tranquilo o inverno ainda não chegou: dos dez da v0.2 falta um, e o
-    // primeiro herói e a Guilda já caíram.
     const short = lines.find((line) => line.startsWith('week,0.5,regular,'))?.split(',');
-    expect(short?.[header.indexOf('objectives_done')]).toBe('11');
+    expect(short?.[header.indexOf('objectives_done')]).toBe(
+      String(approved.report.firstObjectives['week/0.5/regular']),
+    );
     expect(short?.[header.indexOf('objectives_done_hour')]).toBe('');
   });
 
   it('a semente muda o resultado: o Conselho sorteia, e as 50 sementes trabalham', () => {
-    // Até a Fase C nada do que os bots alcançam sorteava (a moral só sorteia com 80 ou mais, ou
-    // com 25 ou menos), e as partidas de uma célula eram todas iguais. Com o Conselho, a carta
-    // que chega primeiro depende da semente, e a resposta do bot mexe um pouco no feudo: há
-    // mais resultados diferentes do que células, e nenhuma célula tem tantos quanto sementes
-    // (as cartas de hoje são poucas e pesam pouco).
     const withoutSeed = new Set(
       lines.slice(1).map((line) =>
         line
@@ -686,9 +493,6 @@ describe('as expedições na matriz (revisão da Fase D, M-D2 e M-R2)', () => {
     expect(totals?.crossroadsWithoutVisit.runs).toBe(2);
     expect(totals?.crossroadsWithVisit.extraVisits).toBeGreaterThan(0);
     expect(totals?.crossroadsWithVisit.player).toBeGreaterThan(0);
-    // Com duas sessões por dia e o prazo de 12 h reais (resposta do autor de 2026-10-06; eram 6 h,
-    // e então o jogador não decidia nenhuma sem a visita extra), a Postura ainda decide a maior
-    // parte do que sobra, mas uma sessão do dia cai às vezes dentro do prazo.
     expect(totals?.crossroadsWithoutVisit.player).toBeGreaterThanOrEqual(0);
     expect(totals?.crossroadsWithoutVisit.posture).toBeGreaterThan(0);
     expect((totals?.crossroads.player ?? 0) + (totals?.crossroads.posture ?? 0)).toBe(

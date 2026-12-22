@@ -281,11 +281,13 @@ export type MatrixCell = {
 export type MatrixOptions = {
   /** Sementes da rodada; o padrão são as 50 fixas. */
   seeds?: readonly string[];
-  /** Dificuldade das partidas; o padrão, e a única com faixas, é `lord`. */
+  /** Na amostra com extremos, preservar a alternância das 50 sementes. */
+  seedIndices?: readonly number[];
+  /** Dificuldade das partidas; o padrão é `lord`. */
   difficulty?: DifficultyId;
   /** Ritmos da rodada; o padrão são os que o conteúdo oferece. */
   timeScales?: readonly number[];
-  /** Perfis da rodada; o padrão são os três de `PROFILES`. */
+  /** Perfis da rodada; o padrão são os quatro de `PROFILES`. */
   profiles?: readonly Profile[];
 };
 
@@ -687,7 +689,11 @@ export function speculationTable(cells: readonly MatrixCell[]): string | null {
   );
 }
 
-function expeditionTotalsOf(profile: Profile, summaries: Summary[]): ExpeditionTotals {
+function expeditionTotalsOf(
+  profile: Profile,
+  summaries: Summary[],
+  seedIndices?: readonly number[],
+): ExpeditionTotals {
   const totals: ExpeditionTotals = {
     sent: 0,
     byModel: {},
@@ -703,7 +709,7 @@ function expeditionTotalsOf(profile: Profile, summaries: Summary[]): ExpeditionT
     totals.heroIdleHours += expeditions.heroIdleHours;
     totals.crossroads.player += expeditions.crossroadsByPlayer;
     totals.crossroads.posture += expeditions.crossroadsByPosture;
-    const side = playsCrossroadsVisit(profile, index)
+    const side = playsCrossroadsVisit(profile, seedIndices?.[index] ?? index)
       ? totals.crossroadsWithVisit
       : totals.crossroadsWithoutVisit;
     side.player += expeditions.crossroadsByPlayer;
@@ -745,7 +751,7 @@ function optionalRangeOf(values: Array<number | null>): OptionalRange {
   };
 }
 
-function measureOf(summaries: Summary[]): CellMeasure {
+export function measureOf(summaries: Summary[]): CellMeasure {
   const range = (pick: (summary: Summary) => number) => rangeOf(summaries.map(pick));
   const optional = (pick: (summary: Summary) => number | null) =>
     optionalRangeOf(summaries.map(pick));
@@ -872,13 +878,11 @@ export async function runMatrix(options: MatrixOptions = {}): Promise<MatrixResu
   const profiles = options.profiles ?? PROFILES;
   const played = new Map<string, Summary>();
   const runs: MatrixRun[] = [];
-  const cells: MatrixCell[] = [];
 
   for (const window of WINDOWS) {
     for (const timeScale of timeScales) {
       const realHours = windowRealHours(window.id, timeScale);
       for (const profile of profiles) {
-        const summaries: Summary[] = [];
         for (const [seedIndex, seed] of seeds.entries()) {
           const id = `${timeScale}/${profile.id}/${realHours}/${seed}`;
           let summary = played.get(id);
@@ -892,37 +896,63 @@ export async function runMatrix(options: MatrixOptions = {}): Promise<MatrixResu
                 sessionsPerDay: profile.sessionsPerDay,
                 timeScale,
                 difficulty,
-                crossroadsVisit: playsCrossroadsVisit(profile, seedIndex),
+                crossroadsVisit: playsCrossroadsVisit(
+                  profile,
+                  options.seedIndices?.[seedIndex] ?? seedIndex,
+                ),
               }),
             );
             played.set(id, summary);
           }
-          summaries.push(summary);
+
           runs.push({ window: window.id, timeScale, profile, seed, realHours, summary });
         }
-        const key = cellKey(window.id, timeScale, profile.id);
-        const band = bandFor(key, difficulty);
-        cells.push({
-          key,
-          window: window.id,
-          timeScale,
-          paceLabel: paceLabelOf(timeScale),
-          profile,
-          realHours,
-          gameYears: gameYearsIn(realHours, timeScale),
-          seeds: seeds.length,
-          measure: measureOf(summaries),
-          expeditions: expeditionTotalsOf(profile, summaries),
-          market: marketTotalsOf(summaries),
-          masters: masterTotalsOf(summaries),
-          siege: siegeTotalsOf(summaries),
-          band,
-          violations: band === null ? [] : violationsOf(key, band, summaries, seeds),
-        });
       }
     }
   }
+  return matrixFromRuns(difficulty, seeds, runs, options.seedIndices);
+}
 
+/** Agrega também prefixos de uma rodada, sem jogar as sementes de novo. */
+export function matrixFromRuns(
+  difficulty: DifficultyId,
+  seeds: readonly string[],
+  runs: MatrixRun[],
+  seedIndices?: readonly number[],
+): MatrixResult {
+  const groups = new Map<CellKey, MatrixRun[]>();
+  for (const run of runs) {
+    const key = cellKey(run.window, run.timeScale, run.profile.id);
+    const group = groups.get(key) ?? [];
+    group.push(run);
+    groups.set(key, group);
+  }
+  const cells: MatrixCell[] = [];
+  for (const [key, group] of groups) {
+    const first = group[0];
+    if (!first || group.length !== seeds.length || group.some((r, i) => r.seed !== seeds[i]))
+      throw new Error('Sementes inconsistentes em ' + key);
+    const { window, timeScale, profile, realHours } = first;
+    const summaries = group.map((run) => run.summary);
+    const band = bandFor(key, difficulty);
+    cells.push({
+      key,
+      window,
+      timeScale,
+      paceLabel: paceLabelOf(timeScale),
+      profile,
+      realHours,
+      gameYears: gameYearsIn(realHours, timeScale),
+      seeds: seeds.length,
+      measure: measureOf(summaries),
+      expeditions: expeditionTotalsOf(profile, summaries, seedIndices),
+      market: marketTotalsOf(summaries),
+      masters: masterTotalsOf(summaries),
+      siege: siegeTotalsOf(summaries),
+      band,
+      violations: band === null ? [] : violationsOf(key, band, summaries, seeds),
+    });
+  }
   return {
     identity: IDENTITY,
     difficulty,
@@ -993,10 +1023,7 @@ function wasteTitle(id: WasteResource): string {
   return `Desperdício de ${balance.resources[id].label.toLowerCase()}`;
 }
 
-/**
- * As linhas da tabela `MEASURED` de `src/bands.ts` com o que esta rodada mediu. Servem para
- * atualizar a linha de base de propósito, depois de conferir o que mudou; nada as grava sozinho.
- */
+/** Formato histórico dos relatórios de balanceamento. */
 function baselineLines(cells: MatrixCell[]): string {
   return cells
     .map(({ key, measure }) => {
@@ -1314,7 +1341,7 @@ export function formatMatrix(result: MatrixResult): string {
           '',
           ...violations.map((text) => `- ${text}`),
           '',
-          'Se a mudança não era para mexer na economia, é uma regressão: o ajuste é nos números de `@lotg/content`, nunca no bot. Se era, confira o que mudou, copie a linha de base abaixo para `MEASURED` e registre a rodada em `docs/balance-v0.2.md`.',
+          'Se a mudança não era para mexer na economia, é uma regressão: o ajuste é nos números de `@lotg/content`, nunca no bot. Se era, confira o que mudou, rode `pnpm balance:measure --apply` e registre a rodada.',
         ].join('\n');
 
   const goal = wasteGoalCells(result.cells);
@@ -1354,7 +1381,7 @@ export function formatMatrix(result: MatrixResult): string {
     '',
     '## Linha de base medida nesta rodada',
     '',
-    'No formato da tabela `MEASURED` de `packages/sim-cli/src/bands.ts`:',
+    'Formato histórico de comparação por célula:',
     '',
     '```ts',
     baselineLines(result.cells),
