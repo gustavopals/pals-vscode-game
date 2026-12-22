@@ -9,6 +9,15 @@ Anos com nome (V7B). Estado 51, protocolo 4 por adição.
 - **Do Ano 3 em diante, cada ano tem nome:** oito nomes, 24 cartas próprias, 32 opções que só existem naquele ano e oito histórias que voltam cinco anos depois (ADR 0027).
 - **A carta velha descansa um ano**, e nenhuma sai duas vezes no mesmo ano. Os Anos 1 e 2 não mudam.
 
+## [0.7.1] — 2026-12-22
+
+Os anos têm nome. Estado 51, protocolo 4 por adição. Partida em andamento recebe os nomes no próximo ano novo.
+
+- **Anos com nome:** do Ano 3 em diante, cada ano tem nome, emblema, três cartas próprias, opções que só existem nele e sinais no feudo. A resposta do outono pode voltar anos depois numa história. Carta respondida num ano descansa no seguinte (ADR 0027).
+- **Tropa com fome:** Hoje avisa quando os soldados comem mais do que o campo dá e oferece dispensar.
+- **Primeira tela** refeita, com o feudo ilustrado e as escolhas já no recomendado.
+- Três frases do Sino corrigidas. O Ano 1 e a Temporada não mudam.
+
 ## [0.7.0] — 2026-12-22
 
 O Sino Submerso. Estado 50, protocolo 4 por adição. Partida em andamento recebe as regras novas no ano seguinte.

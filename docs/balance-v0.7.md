@@ -38,3 +38,10 @@ Amostra de 10 sementes, perfil econômico, ritmo Rápido, medida na implementaç
 | Rei de Ferro | 10% → 50% | 7% → 43% | 0% → 30% |
 
 Não medido: Camponês e os ritmos Normal e Tranquilo nos anos longos.
+
+## Anos com nome (0.7.1)
+
+Medido de novo em 2026-12-22, com o estado 51. Só a semana do ritmo Rápido muda, porque é a única que chega ao Ano 3. As
+variações são pequenas e nos dois sentidos: a pior fome do Regular em Senhor vai de 9 h a 11 h, e a do Explorador em
+Camponês, de 60 h a 56 h. Novidade em 6 partidas de 30 dias a 3×: de 7% para 41% nos dias 11 a 20, e de 3% para 16% nos
+dias 21 a 30.
