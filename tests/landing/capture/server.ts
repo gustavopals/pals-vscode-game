@@ -283,10 +283,11 @@ control.post('/__test/crossroads', () =>
 /**
  * Põe o feudo às vésperas do Cerco do Inverno: as três ondas marcadas para daqui a pouco, no ano
  * corrente. O painel, o Plano, as batalhas e o
- * que a tela diz são os do jogo.
+ * que a tela diz são os do jogo. Com `chief: false` quem conduz a Horda fica no acampamento, e a
+ * vitória é a de quem o vê ir embora.
  */
 control.post('/__test/siege', async (request) => {
-  const { inMinutes } = request.body as { inMinutes: number };
+  const { inMinutes, chief = true } = request.body as { inMinutes: number; chief?: boolean };
   return edit((state) => {
     // Os presságios falavam das ondas que o motor preparou, e não das que entram aqui.
     state.horde.omens = [];
@@ -294,7 +295,7 @@ control.post('/__test/siege', async (request) => {
     const waves = [
       ['raider', 'raider', 'banditArcher'],
       ['wolf', 'ogre', 'wolf'],
-      ['blackKnight', 'warlord', 'skeleton'],
+      ['blackKnight', chief ? 'warlord' : 'raider', 'skeleton'],
     ] as const;
     const line = (unit: string) => (unit === 'banditArcher' ? 'back' : 'front');
     state.siege = {

@@ -1,8 +1,8 @@
 /*
- * A página, na ordem em que se lê: a faixa do alto, a abertura, o índice das estações, o modo
- * de usar, as quatro estações, o fecho e o cólofon. Nenhuma cor aqui: só as variáveis de
- * tokens.css. Cada trecho troca os sete papéis (--ground, --text, --soft, --accent, --strip,
- * --rule, --shadow) e o resto da folha só fala neles.
+ * A página, na ordem em que se lê: a faixa do alto, a abertura com o panorama, o modo de usar, as
+ * quatro estações, o fecho e o cólofon. Nenhuma cor aqui: só as variáveis de tokens.css. Cada trecho
+ * troca os sete papéis (--ground, --text, --soft, --accent, --strip, --rule, --shadow) e o resto da
+ * folha só fala neles.
  */
 
 /* ---------- Peças comuns ---------- */
@@ -31,6 +31,12 @@ h2 em {
   font-weight: 400;
 }
 
+button {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
 .action {
   display: flex;
   flex-wrap: wrap;
@@ -38,23 +44,29 @@ h2 em {
   gap: 1rem 1.5rem;
 }
 
-.cta {
+.cta,
+.moment-next button {
   display: inline-block;
-  padding: 0.8rem 1.7rem;
+  border: 0;
   background: var(--text);
   color: var(--ground);
-  box-shadow: 0.4rem 0.4rem 0 var(--accent);
   font-family: var(--font-display);
-  font-size: 1.3rem;
   font-weight: 600;
   text-decoration: none;
-  white-space: nowrap;
   transition:
     transform 0.12s ease-out,
     box-shadow 0.12s ease-out;
 }
 
-.cta:hover {
+.cta {
+  padding: 0.8rem 1.7rem;
+  box-shadow: 0.4rem 0.4rem 0 var(--accent);
+  font-size: 1.3rem;
+  white-space: nowrap;
+}
+
+.cta:hover,
+.moment-next button:hover {
   box-shadow: 0.15rem 0.15rem 0 var(--accent);
   transform: translate(0.25rem, 0.25rem);
 }
@@ -62,25 +74,26 @@ h2 em {
 .assurance {
   max-width: 17rem;
   color: var(--soft);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   line-height: 1.4;
 }
 
-/* Tudo o que o jogo diz, palavra por palavra, sai na letra de largura fixa, em uma tira. */
+/* Tudo o que o jogo diz, palavra por palavra, sai na letra de largura fixa. */
 .said {
   max-width: 40rem;
-  margin-top: 1.25rem;
+  margin-top: 1.5rem;
   padding: 0.9rem 1.1rem 1rem;
   border-left: 3px solid var(--accent);
   background: var(--strip);
 }
 
 .said figcaption,
-.list-title {
+.list-title,
+.reply-title {
   color: var(--soft);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
@@ -93,7 +106,7 @@ h2 em {
   display: grid;
   gap: 0.55rem;
   font-family: var(--font-game);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   line-height: 1.55;
 }
 
@@ -101,20 +114,15 @@ h2 em {
   color: var(--accent);
 }
 
-.note,
 .shot figcaption,
-.card figcaption,
-.formation figcaption,
 .screen figcaption,
-.quiet-bar figcaption,
-.arch figcaption {
+.icons figcaption,
+.phone figcaption,
+.siege-note,
+.year-note {
   color: var(--soft);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   line-height: 1.45;
-}
-
-.list-title {
-  margin-top: 1.5rem;
 }
 
 /* ---------- A faixa do alto: a marca, as estações e o botão ---------- */
@@ -147,6 +155,21 @@ h2 em {
   font-weight: 600;
   letter-spacing: -0.01em;
   white-space: nowrap;
+}
+
+/* Não encolhe: se faltar lugar, o teste de larguras precisa ver a marca encostar no botão. */
+.brand {
+  flex: none;
+}
+
+@media (max-width: 22.49rem) {
+  .brand {
+    font-size: 1.0625rem;
+  }
+
+  .brand img {
+    display: none;
+  }
 }
 
 .year-nav {
@@ -185,7 +208,7 @@ h2 em {
   white-space: nowrap;
 }
 
-/* A faixa veste a estação em que a leitura está; quem põe `data-season` é src/main.ts. */
+/* A faixa veste a estação em que a leitura está; quem põe `data-season` é src/bar.ts. */
 :root[data-season='spring'] {
   --bar-ground: var(--spring);
   --bar-accent: var(--moss);
@@ -218,163 +241,9 @@ h2 em {
   }
 }
 
-/* ---------- Abertura: o título, o convite e a tela do jogo ---------- */
+/* ---------- As cores de cada estação ---------- */
 
-.opening {
-  display: grid;
-  gap: 2.5rem;
-  max-width: var(--page);
-  margin: 0 auto;
-  padding: clamp(1.75rem, 5vw, 3.5rem) var(--gutter) clamp(3rem, 7vw, 5rem);
-}
-
-.opening-text {
-  min-width: 0;
-}
-
-.opening h1 {
-  max-width: 14ch;
-  margin-top: 0.75rem;
-  font-size: clamp(2.6rem, 8.4vw, 6.75rem);
-  line-height: 0.96;
-}
-
-.lede {
-  max-width: 34rem;
-  margin-top: 1.5rem;
-  font-size: 1.125rem;
-}
-
-.opening .action {
-  margin-top: 1.75rem;
-}
-
-.phone-note {
-  margin-top: 1.25rem;
-  color: var(--soft);
-  font-size: 0.8125rem;
-}
-
-.screen {
-  min-width: 0;
-}
-
-.screen img {
-  width: 100%;
-  border: 1px solid var(--rule);
-  box-shadow: 0.6rem 0.6rem 0 var(--accent);
-}
-
-.screen figcaption {
-  max-width: 34rem;
-  margin-top: 1.4rem;
-}
-
-@media (min-width: 48rem) {
-  .phone-note {
-    display: none;
-  }
-}
-
-@media (min-width: 64rem) {
-  .opening {
-    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
-    grid-template-rows: auto auto auto auto 1fr;
-    gap: 0 3.5rem;
-  }
-
-  /* O título atravessa a página; o convite fica embaixo dele, ao lado da tela. */
-  .opening-text {
-    display: contents;
-  }
-
-  .opening .kicker,
-  .opening h1 {
-    grid-column: 1 / -1;
-  }
-
-  .opening h1 {
-    max-width: 17ch;
-  }
-
-  .lede,
-  .opening .action {
-    grid-column: 1;
-  }
-
-  .lede {
-    margin-top: 2.75rem;
-  }
-
-  .screen {
-    grid-column: 2;
-    grid-row: 3 / span 3;
-    margin-top: 2.75rem;
-  }
-
-  .screen img {
-    box-shadow: 0.9rem 0.9rem 0 var(--accent);
-  }
-}
-
-/* ---------- O índice: as quatro estações, do claro ao escuro ---------- */
-
-.calendar {
-  border-block: 1px solid var(--rule);
-}
-
-.calendar ol {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.calendar li {
-  background: var(--ground);
-  color: var(--text);
-}
-
-.calendar a {
-  display: grid;
-  gap: 0.1rem;
-  height: 100%;
-  padding: 1.1rem var(--gutter) 1.3rem;
-  text-decoration: none;
-}
-
-.calendar a:focus-visible {
-  outline-offset: -6px;
-}
-
-.calendar-number {
-  color: var(--accent);
-  font-family: var(--font-display);
-  font-size: 2.5rem;
-  font-style: italic;
-  font-weight: 300;
-  line-height: 1;
-}
-
-.calendar-name {
-  margin-top: 0.4rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-
-.calendar-line {
-  font-family: var(--font-display);
-  font-size: 1.125rem;
-  line-height: 1.25;
-}
-
-.calendar a:hover .calendar-line {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
-}
-
-.calendar-spring,
+.year-spring,
 .season-spring {
   --ground: var(--spring);
   --accent: var(--moss);
@@ -382,7 +251,7 @@ h2 em {
   --shadow: var(--moss);
 }
 
-.calendar-summer,
+.year-summer,
 .season-summer {
   --ground: var(--summer);
   --accent: var(--ochre);
@@ -390,7 +259,7 @@ h2 em {
   --shadow: var(--ochre);
 }
 
-.calendar-autumn,
+.year-autumn,
 .season-autumn {
   --ground: var(--autumn);
   --text: var(--cream);
@@ -401,7 +270,7 @@ h2 em {
   --shadow: var(--amber);
 }
 
-.calendar-winter,
+.year-winter,
 .season-winter {
   --ground: var(--winter);
   --text: var(--snow);
@@ -412,373 +281,644 @@ h2 em {
   --shadow: var(--ice);
 }
 
+/* ---------- Abertura: a frase, o convite e o feudo de borda a borda ---------- */
+
+.opening-text {
+  max-width: var(--page);
+  margin: 0 auto;
+  padding: clamp(1.5rem, 4vw, 2.25rem) var(--gutter) clamp(1.5rem, 3vw, 2rem);
+}
+
+.opening h1 {
+  margin-top: 0.6rem;
+  font-size: clamp(2.75rem, 11.5vw, 5.75rem);
+  line-height: 0.95;
+}
+
+.opening h1 em {
+  display: block;
+}
+
+.opening-side {
+  display: grid;
+  gap: 1.35rem;
+  margin-top: 1.25rem;
+}
+
+.lede {
+  max-width: 34rem;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+.views {
+  background: var(--strip);
+}
+
+.views img {
+  width: 100%;
+}
+
+.year-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.year-strip li {
+  background: var(--ground);
+  color: var(--text);
+}
+
+.year-strip li,
+.year-strip button {
+  display: grid;
+  gap: 0.15rem;
+  align-content: start;
+}
+
+.year-strip li:not(:has(button)),
+.year-strip button {
+  padding: 0.8rem var(--gutter) 1rem;
+}
+
+.year-strip button {
+  height: 100%;
+  border: 0;
+  border-top: 5px solid var(--ground);
+  background: var(--ground);
+  text-align: left;
+}
+
+.year-strip button:hover .year-name {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+/* A estação à vista: um filete grosso, encostado no panorama. */
+.year-strip button[aria-pressed='true'] {
+  border-top-color: var(--accent);
+}
+
+.year-strip button:focus-visible {
+  outline-offset: -8px;
+}
+
+.year-name {
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-style: italic;
+  line-height: 1.1;
+}
+
+.year-line {
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.year-note {
+  max-width: var(--page);
+  margin: 0 auto;
+  padding: 0.9rem var(--gutter) 0;
+}
+
 @media (min-width: 48rem) {
-  .calendar ol {
+  .year-strip {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
-  .calendar a {
-    padding: 1.5rem 1.75rem 1.75rem;
-  }
-
-  .calendar-number {
-    font-size: 3.25rem;
+  .year-strip li:not(:has(button)),
+  .year-strip button {
+    padding-inline: 1.5rem;
   }
 }
 
-/* ---------- Modo de usar: três tempos, e a discrição ---------- */
+@media (min-width: 64rem) {
+  .opening-text {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: 3rem;
+    align-items: end;
+  }
+
+  .opening-side {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    margin: 0 0 0.35rem;
+  }
+
+  /* Ao lado do botão, e não embaixo dele: a tira das estações sobe para a primeira tela. */
+  .opening .assurance {
+    max-width: 13rem;
+  }
+}
+
+/* ---------- Modo de usar: mande, suma, volte ---------- */
 
 .manual {
+  display: grid;
+  gap: 3rem;
   max-width: var(--page);
   margin: 0 auto;
-  padding: clamp(3rem, 8vw, 6rem) var(--gutter);
+  padding: clamp(3.5rem, 8vw, 6.5rem) var(--gutter) clamp(3rem, 7vw, 5.5rem);
 }
 
 .manual h2,
 .dawn h2 {
-  max-width: 18ch;
   margin-top: 0.75rem;
-  font-size: clamp(2.1rem, 5.6vw, 4.25rem);
+  font-size: clamp(2.3rem, 6vw, 4.25rem);
   line-height: 1;
 }
 
+.manual h2 em,
+.dawn h2 em {
+  display: block;
+}
+
 .beats {
-  display: grid;
-  gap: 2rem;
-  margin-top: 2.75rem;
-  counter-reset: beat;
+  margin-top: 2rem;
 }
 
 .beats li {
-  padding-top: 1rem;
+  display: grid;
+  grid-template-columns: 6.25rem minmax(0, 1fr);
+  gap: 1rem;
+  align-items: baseline;
+  padding: 1rem 0;
   border-top: 1px solid var(--rule);
-  counter-increment: beat;
-}
-
-.beats h3::before {
-  display: block;
-  color: var(--accent);
-  font-size: 2.75rem;
-  font-style: italic;
-  font-weight: 300;
-  line-height: 1.1;
-  content: counter(beat);
 }
 
 .beats h3 {
-  font-size: 1.5rem;
-  line-height: 1.15;
+  color: var(--accent);
+  font-size: 1.75rem;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1;
 }
 
-.beats p {
-  max-width: 24rem;
-  margin-top: 0.6rem;
+.screen img {
+  width: 100%;
+  box-shadow: 0.7rem 0.7rem 0 var(--accent);
 }
 
-.quiet {
-  display: grid;
-  gap: 0.75rem 3rem;
-  margin-top: 3.5rem;
-  padding: 1.75rem clamp(1.1rem, 3vw, 2rem) 2rem;
-  border: 1px solid var(--rule);
-  background: var(--strip);
+.screen figcaption {
+  margin-top: 1.4rem;
 }
 
-.quiet h3 {
+.icons img {
+  width: 100%;
+}
+
+.icons figcaption {
+  max-width: var(--measure);
+  margin-top: 1rem;
+}
+
+.icons figcaption span {
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-style: italic;
+  line-height: 1;
+}
+
+.hunt {
+  position: relative;
+  max-width: 34rem;
+  padding: 1.5rem 1.5rem 1.6rem;
+  border: 1px solid var(--ink);
+  background: var(--linen);
+  box-shadow: 0.45rem 0.45rem 0 var(--ink);
+}
+
+.hunt h3 {
   font-size: 1.75rem;
   font-style: italic;
   font-weight: 400;
   line-height: 1.1;
 }
 
-.quiet p {
-  max-width: var(--measure);
-}
-
-.quiet-bar {
-  margin-top: 0.75rem;
-}
-
-/* A barra do jogo é uma faixa muito comprida: mostra-se o começo dela, na altura que tem. */
-.quiet-bar img {
-  width: 100%;
-  height: 1.5625rem;
-  border: 1px solid var(--rule);
-  object-fit: cover;
-  object-position: left center;
-}
-
-.quiet-bar figcaption {
+.hunt p {
   margin-top: 0.5rem;
 }
 
-@media (min-width: 48rem) {
-  .beats {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 2.5rem;
-  }
-
-  .quiet {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+@media (min-width: 64rem) {
+  .manual {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: 3.5rem;
     align-items: start;
   }
 
-  .quiet-bar {
+  .manual > .icons {
+    grid-column: 1 / -1;
+    margin-top: 1rem;
+  }
+
+  /* O aviso fica ao lado da legenda dos ícones, que é curta. */
+  .icons figcaption {
+    max-width: 26rem;
+    min-height: 5rem;
+  }
+
+  .manual > .hunt {
+    grid-column: 2;
+    justify-self: end;
+    margin-top: -7.5rem;
+  }
+}
+
+/* ---------- As estações: o que têm em comum ---------- */
+
+.season {
+  padding: clamp(3.5rem, 9vw, 7rem) var(--gutter);
+  background: var(--ground);
+  color: var(--text);
+}
+
+.season-head,
+.entry {
+  max-width: calc(var(--page) - 2 * var(--gutter));
+  margin-inline: auto;
+}
+
+.season-number {
+  display: block;
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: clamp(5.5rem, 24vw, 7rem);
+  font-style: italic;
+  font-weight: 300;
+  line-height: 0.85;
+}
+
+.season-head .kicker {
+  margin-top: 1rem;
+}
+
+.season h2 {
+  margin-top: 0.5rem;
+  font-size: clamp(2.6rem, 8.4vw, 6rem);
+  line-height: 0.96;
+}
+
+.season-lede {
+  max-width: 34rem;
+  margin-top: 1.25rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.1875rem, 2vw, 1.4375rem);
+  line-height: 1.4;
+}
+
+.entry {
+  display: grid;
+  gap: 1.75rem;
+  margin-top: clamp(4rem, 9vw, 7rem);
+}
+
+.entry > * {
+  min-width: 0;
+}
+
+.entry h3 {
+  font-size: clamp(1.875rem, 4.4vw, 2.75rem);
+  line-height: 1.06;
+}
+
+.entry-text > p {
+  max-width: var(--measure);
+  margin-top: 0.9rem;
+}
+
+.shot img {
+  box-shadow: 0.6rem 0.6rem 0 var(--shadow);
+}
+
+.shot figcaption {
+  max-width: var(--measure);
+  margin-top: 1.3rem;
+}
+
+@media (min-width: 64rem) {
+  .season-head {
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 1fr);
+    column-gap: 2rem;
+  }
+
+  .season-head > * {
+    grid-column: 2;
+  }
+
+  .season-number {
+    grid-row: 1 / span 3;
+    grid-column: 1;
+    font-size: 13rem;
+    line-height: 0.8;
+  }
+
+  .season-head .kicker {
+    margin-top: 0;
+  }
+
+  .entry {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 2rem;
+    align-items: center;
+  }
+
+  .entry > * {
     grid-column: 1 / -1;
   }
 }
 
-/* ---------- As estações: a coluna do arco e a coluna do texto ---------- */
-
-.season {
-  background: var(--ground);
-  color: var(--text);
-  padding: clamp(3rem, 8vw, 6.5rem) var(--gutter);
-}
-
-.season-side,
-.season-body {
-  max-width: var(--page);
-  margin: 0 auto;
-}
-
-.season-side {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1.5rem;
-  margin-bottom: 1.75rem;
-}
-
-.season-number {
-  color: var(--accent);
-  font-family: var(--font-display);
-  font-size: clamp(5.5rem, 22vw, 9rem);
-  font-style: italic;
-  font-weight: 300;
-  line-height: 0.8;
-}
-
-.arch {
-  width: min(42vw, 11rem);
-}
-
-/* A mesma pintura das quatro estações, vista por uma janela em arco: cada estação, a sua fatia. */
-.arch picture {
-  display: block;
-  overflow: hidden;
-  aspect-ratio: 3 / 4;
-  border: 1px solid var(--rule);
-  border-radius: 999px 999px 0 0;
-  box-shadow: 0.45rem 0.45rem 0 var(--shadow);
-}
-
-.arch img {
-  width: 100%;
-  max-width: none;
-  height: 100%;
-  object-fit: cover;
-}
-
-.arch-spring {
-  object-position: 0% 50%;
-}
-
-.arch-summer {
-  object-position: 31% 50%;
-}
-
-.arch-autumn {
-  object-position: 67% 50%;
-}
-
-.arch-winter {
-  object-position: 100% 50%;
-}
-
-.arch figcaption {
-  margin-top: 0.9rem;
-  font-size: 0.75rem;
-}
-
-.season-body {
-  min-width: 0;
-}
-
-.season h2 {
-  max-width: 16ch;
-  margin-top: 0.6rem;
-  font-size: clamp(2.3rem, 6.4vw, 4.75rem);
-  line-height: 0.98;
-}
-
-.season-lede {
-  max-width: 32rem;
-  margin-top: 1.25rem;
-  font-family: var(--font-display);
-  font-size: 1.3125rem;
-  line-height: 1.4;
-}
-
-/* O panorama do jogo abre cada estação. No celular a janela é mais alta e mostra o meio dele. */
-.shot-panorama {
-  margin-top: 2rem;
-}
-
-.shot-panorama img {
-  width: 100%;
-  aspect-ratio: 2 / 1;
-  object-fit: cover;
-}
-
-@media (min-width: 48rem) {
-  .shot-panorama img {
-    aspect-ratio: auto;
-  }
-}
-
-.entry {
-  margin-top: 3.25rem;
-  padding-top: 1.1rem;
-  border-top: 1px solid var(--rule);
-}
-
-.entry h3 {
-  font-size: 1.75rem;
-  line-height: 1.15;
-}
-
-.entry p {
-  max-width: var(--measure);
-}
-
-.entry > p,
-.split-text > p {
-  margin-top: 0.85rem;
-}
-
-.entry > h3 + p,
-.split-text > p:first-child {
-  margin-top: 0.6rem;
-}
-
-@media (min-width: 64rem) {
-  .season {
-    display: grid;
-    grid-template-columns:
-      minmax(var(--gutter), 1fr) 15rem minmax(0, calc(var(--page) - 19rem))
-      minmax(var(--gutter), 1fr);
-    column-gap: 4rem;
-    padding-inline: 0;
-  }
-
-  .season-side {
-    position: sticky;
-    top: calc(var(--topbar) + 2rem);
-    display: block;
-    grid-column: 2;
-    align-self: start;
-    width: 100%;
-    margin: 0;
-  }
-
-  .arch {
-    width: 100%;
-    margin-top: 1.75rem;
-  }
-
-  .season-number {
-    font-size: 9.5rem;
-  }
-
-  .season-body {
-    grid-column: 3;
-    width: 100%;
-    margin: 0;
-  }
-}
-
-/* ---------- Primavera: a carta do Conselho ---------- */
+/* ---------- Primavera: a carta que se responde, o Conselho e a Promessa ---------- */
 
 /* A carta é sempre papel, em qualquer estação: uma folha pousada sobre o chão dela. */
 .card {
+  --ground: var(--paper);
   --text: var(--ink);
   --soft: var(--ink-soft);
+  --strip: var(--linen);
 
-  max-width: 36rem;
-  margin-top: 1.5rem;
-  padding: 1.5rem clamp(1.1rem, 3vw, 1.75rem) 1.4rem;
+  display: grid;
+  gap: 1.25rem 1.75rem;
+  padding: clamp(1.1rem, 3vw, 2rem);
   border: 1px solid var(--ink);
+  outline: 1px solid var(--moss);
+  outline-offset: -0.5rem;
   background: var(--paper);
-  box-shadow: 0.55rem 0.55rem 0 var(--shadow);
+  box-shadow: 0.7rem 0.7rem 0 var(--shadow);
   color: var(--ink);
+}
+
+.card-scene {
+  width: min(11rem, 48vw);
+  margin: 0.4rem 0 0 0.4rem;
+}
+
+/* O arco das cartas do jogo, com o filete duplo. */
+.card-scene img {
+  border-radius: 50% 50% 2px 2px / 40% 40% 2px 2px;
+  box-shadow:
+    0 0 0 3px var(--paper),
+    0 0 0 5px var(--moss);
+}
+
+.card-words {
+  align-self: center;
 }
 
 .card-title {
   font-family: var(--font-display);
-  font-size: 1.625rem;
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
   font-style: italic;
-  line-height: 1.15;
+  line-height: 1.1;
 }
 
 .card-text {
   margin-top: 0.75rem;
   font-family: var(--font-game);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   line-height: 1.6;
 }
 
 .card-options {
   display: grid;
-  gap: 0.6rem;
-  margin-top: 1.1rem;
+  gap: 0.8rem;
 }
 
-.card-options li {
-  padding: 0.6rem 0.8rem 0.7rem;
+.card-options li:not(:has(button)),
+.card-options button {
+  padding: 0.75rem 1rem 0.85rem;
   border: 1px solid var(--ink);
+}
+
+.card-options button {
+  width: 100%;
+  height: 100%;
+  background: var(--linen);
+  text-align: left;
+}
+
+.card-options button:hover {
+  border-color: var(--moss);
+  background: var(--sward);
+}
+
+.card-options button[aria-pressed='true'] {
+  border-color: var(--moss);
+  background: var(--sward);
+  box-shadow: inset 0 0 0 2px var(--moss);
 }
 
 .option-label {
   display: block;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+  font-weight: 600;
+  line-height: 1.25;
 }
 
 .option-hint {
   display: block;
-  margin-top: 0.15rem;
+  margin-top: 0.25rem;
   color: var(--ink-soft);
   font-family: var(--font-game);
-  font-size: 0.78125rem;
+  font-size: 0.8125rem;
   line-height: 1.5;
 }
 
-.card figcaption {
-  margin-top: 1.1rem;
+.replies {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.reply {
+  display: grid;
+  gap: 0.45rem;
+  padding: 1rem 1.1rem 1.1rem;
+  border-left: 3px solid var(--moss);
+  background: var(--linen);
+}
+
+.reply-title:not(:first-child) {
+  margin-top: 0.75rem;
+}
+
+.reply-coda {
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
 }
 
 @media (min-width: 40rem) {
+  .card {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .card-options,
+  .replies {
+    grid-column: 1 / -1;
+  }
+
   .card-options {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-/* ---------- Verão: fichas, encruzilhada, destinos e Mestres ---------- */
-
-.sheets {
-  display: grid;
-  gap: 1rem;
-  max-width: 40rem;
-  margin-top: 1.5rem;
+.promises {
+  border-top: 1px solid var(--rule);
 }
 
-.sheet {
-  padding: 1rem 1.1rem 1.1rem;
-  border: 1px solid var(--rule);
-  background: var(--strip);
+.promises li {
+  display: grid;
+  gap: 0.1rem 1.5rem;
+  align-items: baseline;
+  padding: 0.85rem 0 0.95rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.promise-label {
+  font-family: var(--font-game);
+  font-size: 0.9375rem;
+}
+
+.promise-title {
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-style: italic;
+  line-height: 1.2;
+}
+
+@media (min-width: 40rem) {
+  .promises li {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .entry-knock {
+    align-items: start;
+  }
+
+  .entry-knock > .entry-text {
+    grid-column: 1 / span 4;
+    padding-top: 1rem;
+  }
+
+  .entry-knock > .card {
+    grid-column: 5 / -1;
+  }
+
+  .entry-council > .entry-text {
+    grid-column: 1 / span 4;
+  }
+
+  .entry-council > .shot {
+    grid-column: 5 / -1;
+  }
+
+  .entry-memory > .shot {
+    grid-column: 1 / span 8;
+  }
+
+  .entry-memory > .entry-text {
+    grid-column: 9 / -1;
+  }
+
+  .entry-promise > .entry-text {
+    grid-column: 1 / span 5;
+  }
+
+  .entry-promise > .promises {
+    grid-column: 6 / -1;
+  }
+}
+
+/* ---------- Os escondidos: um botão invisível sobre cada um ---------- */
+
+.hide {
+  position: relative;
+}
+
+.spot {
+  position: absolute;
+  width: max(2.75rem, 9%);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 3px solid transparent;
+  border-radius: 50%;
+  background: none;
+  transform: translate(-50%, -50%);
+}
+
+.spot:focus-visible {
+  outline-color: var(--accent);
+}
+
+.spot[aria-pressed='true'] {
+  border-color: var(--vermilion);
+  box-shadow: 0 0 0 3px var(--paper);
+  cursor: default;
+}
+
+.spot-cat {
+  top: 49.5%;
+  left: 19.8%;
+}
+
+.spot-fox {
+  top: 74%;
+  left: 58%;
+}
+
+.spot-snowman {
+  top: 81.5%;
+  left: 77.9%;
+}
+
+/* Nas telas estreitas a carta e os quadros são outras capturas, com os bichos em outro lugar. */
+@media (max-width: 47.99rem) {
+  .spot-cat {
+    top: 22.2%;
+    left: 20.7%;
+  }
+
+  .spot-snowman {
+    top: 91%;
+    left: 56.4%;
+  }
+}
+
+.found {
+  max-width: var(--measure);
+  font-family: var(--font-display);
+  font-size: 1.3125rem;
+  font-style: italic;
+  line-height: 1.35;
+}
+
+.found:not(:empty) {
+  margin-top: 0.6rem;
+}
+
+/* ---------- Verão: os rostos, os laços, a encruzilhada e o mapa ---------- */
+
+.faces {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem 1.25rem;
+}
+
+/* O retrato já traz a moldura em arco: o canto de fora dela fica do lado de fora. */
+.faces img {
+  width: 100%;
+  border-radius: 50% 50% 0 0 / 40% 40% 0 0;
 }
 
 .sheet-name {
+  margin-top: 0.9rem;
   font-family: var(--font-display);
   font-size: 1.75rem;
   font-weight: 600;
@@ -788,130 +928,21 @@ h2 em {
 .sheet-class {
   margin-top: 0.2rem;
   color: var(--accent);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.trait-text,
+.face-note {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
 }
 
 .trait-text {
-  margin-top: 0.6rem;
   font-family: var(--font-game);
   font-size: 0.8125rem;
-  line-height: 1.55;
-}
-
-.note {
-  margin-top: 0.9rem;
-}
-
-.split {
-  display: grid;
-  gap: 2rem;
-  margin-top: 0.6rem;
-}
-
-.split-text {
-  min-width: 0;
-}
-
-.shot {
-  min-width: 0;
-}
-
-.split .shot {
-  justify-self: start;
-}
-
-.shot img {
-  border: 1px solid var(--rule);
-  box-shadow: 0.6rem 0.6rem 0 var(--shadow);
-}
-
-.shot figcaption {
-  max-width: 20rem;
-  margin-top: 1.2rem;
-}
-
-.shot-panorama figcaption,
-.shot-card figcaption,
-.shot-team figcaption,
-.shot-map figcaption,
-.shot-bond figcaption,
-.shot-rival figcaption,
-.shot-portraits figcaption {
-  max-width: var(--measure);
-}
-
-.shot-crossroads img {
-  width: 19.625rem;
-}
-
-/* A captura do Cerco fica no tamanho em que o jogo a desenha, ou na largura que houver. */
-.shot-siege {
-  margin-top: 1.5rem;
-}
-
-.shot-siege img {
-  width: 41.25rem;
-}
-
-/* As telas do jogo ficam no tamanho em que ele as desenha, ou na largura que houver. */
-.shot-card img {
-  width: 47.5rem;
-}
-
-.shot-team img {
-  width: 33.375rem;
-}
-
-.shot-bond img {
-  width: 51.25rem;
-}
-
-.shot-rival img {
-  width: 41rem;
-}
-
-.shot-portraits img {
-  width: 44.625rem;
-}
-
-.shot-map img {
-  width: 100%;
-}
-
-.shot-card,
-.shot-team,
-.shot-map,
-.shot-bond,
-.shot-rival,
-.shot-portraits {
-  margin-top: 1.5rem;
-}
-
-.postures {
-  display: grid;
-  gap: 0.85rem;
-  max-width: var(--measure);
-  margin-top: 1.25rem;
-  padding: 1rem 1.1rem 1.1rem;
-  border-left: 3px solid var(--accent);
-  background: var(--strip);
-}
-
-.postures dt {
-  font-family: var(--font-display);
-  font-size: 1.1875rem;
-  font-weight: 600;
-  line-height: 1.2;
-}
-
-.postures dd {
-  margin-top: 0.15rem;
-  font-family: var(--font-game);
-  font-size: 0.8125rem;
-  line-height: 1.55;
 }
 
 .outcomes,
@@ -919,19 +950,19 @@ h2 em {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-top: 0.85rem;
+  margin-top: 1rem;
 }
 
 .outcomes li {
-  padding: 0.15rem 0.65rem 0.2rem;
+  padding: 0.2rem 0.75rem 0.25rem;
   border: 1px solid var(--text);
   font-family: var(--font-game);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
 }
 
 /* Do melhor ao pior, sem cor a mais: cheio, contornado, tracejado e, no Desastre, invertido. */
 .outcome-full {
-  border-width: 2px;
+  box-shadow: inset 0 0 0 1px var(--text);
   font-weight: 700;
 }
 
@@ -939,188 +970,291 @@ h2 em {
   border-style: dashed;
 }
 
-.outcome-disaster {
+.outcomes .outcome-disaster {
   background: var(--text);
   color: var(--ground);
+  transform: rotate(-4deg);
 }
 
-.destinations {
-  max-width: 44rem;
-  margin-top: 0.5rem;
-  font-family: var(--font-game);
-  font-size: 0.8125rem;
+.shot-crossroads img {
+  width: 19.625rem;
 }
 
-.destinations li {
-  padding: 0.4rem 0;
-  border-bottom: 1px dotted var(--rule);
-  break-inside: avoid;
+/* A metade do arquivo, que sai em 2×: maior que isso a letra borra. */
+.shot-portraits {
+  max-width: 44.6rem;
 }
 
-.masters {
-  display: grid;
-  gap: 0.35rem;
-  max-width: var(--measure);
-  margin-top: 1.1rem;
-  font-family: var(--font-game);
-  font-size: 0.8125rem;
+.shot-map {
+  width: 100%;
+  max-width: 63.75rem;
+  margin-inline: auto;
 }
 
-.master-name {
-  font-family: var(--font-display);
-  font-size: 1.1875rem;
-  font-weight: 600;
+.shot-map img {
+  width: 100%;
 }
 
-@media (min-width: 40rem) {
-  .sheets {
+@media (min-width: 48rem) {
+  .faces {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2rem;
+  }
+
+  .faces li:nth-child(even) {
+    margin-top: 3rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .entry-faces > .entry-text {
+    grid-column: 1 / span 7;
+  }
+
+  .entry-faces > .faces {
+    grid-column: 1 / -1;
+  }
+
+  .entry-bond > .entry-text {
+    grid-column: 1 / span 4;
+  }
+
+  .entry-bond > .shot {
+    grid-column: 5 / -1;
+  }
+
+  .entry-fork > .shot {
+    grid-column: 2 / span 4;
+  }
+
+  .entry-fork > .entry-text {
+    grid-column: 7 / -1;
+  }
+
+  .entry-map > .entry-text {
+    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2rem;
+    align-items: end;
   }
 }
 
-@media (min-width: 52rem) {
-  .split {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 2.75rem;
-    align-items: start;
-  }
+/* ---------- Outono: o rival, os presságios e as tropas ---------- */
 
-  .split .shot {
-    justify-self: end;
-  }
+.banner {
+  justify-self: center;
+  width: min(13rem, 52vw);
 }
 
-/* ---------- Outono: tropas, formação e presságios ---------- */
+.speeches {
+  display: grid;
+  gap: 1.1rem;
+  margin-top: 1.5rem;
+}
+
+.speeches dt {
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+
+.speeches dd {
+  margin-top: 0.15rem;
+  color: var(--accent);
+  font-family: var(--font-game);
+  font-size: clamp(1rem, 1.7vw, 1.25rem);
+  line-height: 1.45;
+}
 
 .units {
-  display: grid;
-  max-width: var(--measure);
-  margin-top: 1.1rem;
   border-top: 1px solid var(--rule);
 }
 
 .units li {
   display: grid;
-  grid-template-columns: 7.5rem minmax(0, 1fr);
+  grid-template-columns: 8.5rem minmax(0, 1fr);
   gap: 0.75rem;
   align-items: baseline;
-  padding: 0.45rem 0 0.5rem;
+  padding: 0.55rem 0 0.65rem;
   border-bottom: 1px solid var(--rule);
 }
 
 .unit-name {
   font-family: var(--font-display);
-  font-size: 1.1875rem;
+  font-size: 1.375rem;
   font-weight: 600;
 }
 
 .unit-rule {
   font-family: var(--font-game);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
 }
 
-.formation {
-  max-width: 44rem;
-  margin-top: 1.5rem;
+.shot-night img {
+  width: 100%;
 }
 
-.wings {
-  display: grid;
-  gap: 0.6rem;
-}
+@media (min-width: 64rem) {
+  .banner {
+    width: 100%;
+    max-width: 17rem;
+  }
 
-.wings li {
-  padding: 0.85rem 1rem 1rem;
-  border: 1px solid var(--rule);
-  background: var(--strip);
-}
+  .entry-rival > .banner {
+    grid-column: 1 / span 4;
+  }
 
-.wing-name {
-  margin-bottom: 0.5rem;
-  color: var(--accent);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
+  .entry-rival > .entry-text {
+    grid-column: 5 / -1;
+  }
 
-.post,
-.commander {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.3rem 0;
-  border-top: 1px dotted var(--rule);
-  font-family: var(--font-game);
-  font-size: 0.8125rem;
-}
+  .entry-omens > .shot {
+    grid-column: 1 / span 7;
+  }
 
-.post-line {
-  color: var(--soft);
-  font-family: var(--font-text);
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
+  .entry-omens > .entry-text {
+    grid-column: 8 / -1;
+  }
 
-.formation figcaption {
-  margin-top: 0.8rem;
-}
+  .entry-troops > .entry-text {
+    grid-column: 1 / span 6;
+  }
 
-@media (min-width: 40rem) {
-  .wings {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .entry-troops > .units {
+    grid-column: 7 / -1;
   }
 }
 
-/* ---------- Inverno: as ondas, os três fins e os Feitos ---------- */
+/* ---------- Inverno: o Cerco em sete momentos ---------- */
+
+.siege {
+  max-width: 80rem;
+  margin: clamp(2.5rem, 6vw, 4rem) auto 0;
+}
 
 .waves {
   display: grid;
-  gap: 0.6rem;
-  margin-top: 1.25rem;
+  gap: 0.25rem 2rem;
+  max-width: calc(var(--page) - 2 * var(--gutter));
+  margin: 0 auto 1rem;
   counter-reset: wave;
 }
 
 .waves li {
   display: flex;
   align-items: center;
-  gap: 0.9rem;
+  gap: 0.75rem;
+  color: var(--soft);
   font-family: var(--font-display);
-  font-size: 1.5rem;
-  font-weight: 560;
-  line-height: 1.1;
+  font-size: 1.3125rem;
   counter-increment: wave;
 }
 
 .waves li::before {
   display: grid;
   flex: none;
-  width: 2.25rem;
-  height: 2.25rem;
-  border: 1px solid var(--accent);
-  color: var(--accent);
-  font-family: var(--font-game);
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid currentcolor;
+  border-radius: 50%;
   font-size: 1rem;
-  font-weight: 400;
   place-items: center;
   content: counter(wave);
 }
 
+/* A onda que vem aí acende; a que passou fica riscada. */
+.waves li[data-state='next'] {
+  color: var(--ember);
+}
+
+.waves li[data-state='past'] {
+  text-decoration: line-through;
+}
+
+.moments {
+  display: grid;
+  gap: 2.5rem;
+  margin-inline: calc(-1 * var(--gutter));
+}
+
+.moment img {
+  width: 100%;
+  background: var(--pitch);
+}
+
+.moment-line {
+  max-width: 48rem;
+  margin: 1.1rem auto 0;
+  padding: 0 var(--gutter);
+  font-family: var(--font-game);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.moment-next {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  max-width: 48rem;
+  margin: 1.25rem auto 0;
+  padding: 0 var(--gutter);
+}
+
+.moment-next button {
+  min-height: 2.75rem;
+  padding: 0.6rem 1.35rem 0.7rem;
+  box-shadow: 0.35rem 0.35rem 0 var(--accent);
+  font-size: 1.125rem;
+}
+
+/* Recomeçar é o caminho de quem já viu o fim. */
+.moment-next [data-go='before'] {
+  background: var(--strip);
+  box-shadow: inset 0 0 0 1px var(--rule);
+  color: var(--text);
+}
+
+.moment-next [data-go='before']:hover {
+  box-shadow: inset 0 0 0 2px var(--accent);
+  transform: none;
+}
+
+.siege-note {
+  max-width: calc(48rem - 2 * var(--gutter));
+  margin: 2rem auto 0;
+}
+
+/* A legenda mais comprida reserva o lugar dos botões: eles não fogem de baixo do ponteiro. */
+[data-siege][data-ready] .moment-line {
+  min-height: 9.6em;
+}
+
+@media (min-width: 40rem) {
+  .waves {
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+  }
+
+  [data-siege][data-ready] .moment-line {
+    min-height: 4.8em;
+  }
+}
+
+@media (min-width: 80rem) {
+  .moments {
+    margin-inline: 0;
+  }
+}
+
 .endings {
   display: grid;
-  gap: 0.5rem;
-  max-width: 40rem;
-  margin-top: 1.1rem;
+  gap: 0.6rem;
   font-family: var(--font-game);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   line-height: 1.5;
 }
 
 .endings li {
-  padding: 0.7rem 1rem 0.75rem;
+  padding: 0.8rem 1.1rem 0.9rem;
   border-left: 3px solid var(--accent);
   background: var(--strip);
 }
@@ -1134,49 +1268,142 @@ h2 em {
   color: var(--ember);
 }
 
+.list-title {
+  letter-spacing: 0.02em;
+  font-size: 1rem;
+  text-transform: none;
+}
+
 .feats li {
   padding: 0.2rem 0.85rem 0.3rem;
   border: 1px solid var(--accent);
   border-radius: 999px;
   font-family: var(--font-display);
-  font-size: 1.0625rem;
+  font-size: 1.125rem;
   font-style: italic;
 }
 
-/* ---------- O fecho: o papel volta ---------- */
+@media (min-width: 64rem) {
+  .entry-endings > .entry-text {
+    grid-column: 1 / span 5;
+  }
+
+  .entry-endings > .endings {
+    grid-column: 6 / -1;
+  }
+
+  .entry-year > .entry-text {
+    grid-column: 1 / span 4;
+  }
+
+  .entry-year > .shot {
+    grid-column: 5 / -1;
+  }
+}
+
+/* ---------- O fecho: as perguntas do povo e o botão ---------- */
 
 .dawn {
+  display: grid;
+  gap: 3rem;
   max-width: var(--page);
   margin: 0 auto;
   padding: clamp(3.5rem, 9vw, 7rem) var(--gutter) clamp(3rem, 7vw, 5rem);
 }
 
-.dawn-body {
-  display: grid;
-  gap: 2rem;
-  margin-top: 2rem;
+.questions {
+  margin-top: 2.25rem;
 }
 
-.dawn-text {
-  display: grid;
-  gap: 0.85rem;
+.questions > div {
+  padding: 1.1rem 0 1.2rem;
+  border-top: 1px solid var(--rule);
+}
+
+.questions dt {
+  font-family: var(--font-display);
+  font-size: 1.4375rem;
+  font-weight: 560;
+  line-height: 1.2;
+}
+
+.questions dd {
   max-width: var(--measure);
+  margin-top: 0.35rem;
+}
+
+/* A barra do jogo é uma faixa muito comprida: mostra-se o começo dela, na altura que tem. */
+.quiet-bar {
+  display: block;
+  margin-top: 0.8rem;
+}
+
+.quiet-bar img {
+  width: 100%;
+  height: 1.5625rem;
+  object-fit: cover;
+  object-position: left center;
+}
+
+.phone {
+  justify-self: center;
+  width: min(19rem, 100%);
+}
+
+.phone img {
+  width: 100%;
+  border: 0.6rem solid var(--ink);
+  border-radius: 1.75rem;
+  box-shadow: 0.7rem 0.7rem 0 var(--accent);
+}
+
+.phone figcaption {
+  margin-top: 1.4rem;
+}
+
+.farewell {
+  display: grid;
+  gap: 1.5rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--rule);
+}
+
+.farewell-line {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5.4vw, 3.75rem);
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 
 .horizon {
-  max-width: 44rem;
-  margin-top: 3.5rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--rule);
   color: var(--soft);
   font-size: 0.9375rem;
 }
 
-@media (min-width: 52rem) {
-  .dawn-body {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 4rem;
-    align-items: end;
+@media (min-width: 64rem) {
+  .dawn {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    column-gap: 4rem;
+    align-items: center;
+  }
+
+  .farewell {
+    grid-column: 1 / -1;
+  }
+}
+
+/*
+ * Sem JavaScript não há o que tocar: as quatro estações aparecem em sequência, e o aviso dos
+ * escondidos, que pede um toque, sai de cena.
+ */
+@media (scripting: none) {
+  .view[hidden] {
+    display: block !important;
+  }
+
+  .hunt {
+    display: none;
   }
 }
 
@@ -1217,8 +1444,4 @@ h2 em {
   max-width: 14ch;
   font-size: clamp(2.6rem, 8.4vw, 6rem);
   line-height: 0.96;
-}
-
-.lost .lede {
-  margin-top: 0;
 }

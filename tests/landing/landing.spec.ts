@@ -9,6 +9,7 @@ import { DEFAULT_SITE } from '../../packages/landing/src/site';
  */
 
 const GAME = DEFAULT_SITE.gameUrl;
+const TITLE = 'O inverno vem aí. E traz catapulta.';
 const SEASONS = [
   { id: 'primavera', season: 'spring', name: 'Primavera' },
   { id: 'verao', season: 'summer', name: 'Verão' },
@@ -76,7 +77,11 @@ test.describe('primeira visita', () => {
     expect(loaded.sort()).toEqual(['Fraunces italic', 'Fraunces normal', 'Instrument Sans normal']);
 
     const broken = await page.evaluate(() =>
-      [...document.images].filter((image) => image.naturalWidth === 0).map((image) => image.src),
+      // As cenas guardadas (as outras estações, os outros momentos do Cerco) só vêm quando alguém as
+      // pede; os testes de "o que se mexe" provam que chegam.
+      [...document.images]
+        .filter((image) => image.closest('[hidden]') === null && image.naturalWidth === 0)
+        .map((image) => image.src),
     );
     expect(broken).toEqual([]);
   });
@@ -105,20 +110,20 @@ test.describe('primeira visita', () => {
     expect(ran.style).not.toBe('7px');
   });
 
-  test('o título diz o que o jogo é, na letra dos títulos, com o inverno em itálico', async ({
+  test('o título avisa do inverno, na letra dos títulos, com a catapulta em itálico', async ({
     page,
   }) => {
     await page.goto('/');
     await page.evaluate(() => document.fonts.ready);
     await expect(page).toHaveTitle('Lords of the Guild: um ano inteiro para preparar um inverno');
     const title = page.getByRole('heading', { level: 1 });
-    await expect(title).toHaveText('Um ano inteiro para preparar um inverno.');
+    await expect(title).toHaveText(TITLE);
     expect(await title.evaluate((element) => getComputedStyle(element).fontFamily)).toContain(
       'Fraunces',
     );
-    const winter = title.locator('em');
-    await expect(winter).toHaveText('um inverno.');
-    expect(await winter.evaluate((element) => getComputedStyle(element).fontStyle)).toBe('italic');
+    const threat = title.locator('em');
+    await expect(threat).toHaveText('E traz catapulta.');
+    expect(await threat.evaluate((element) => getComputedStyle(element).fontStyle)).toBe('italic');
     // O texto corrido é da outra família.
     expect(
       await page.locator('.lede').evaluate((element) => getComputedStyle(element).fontFamily),
@@ -150,10 +155,10 @@ test.describe('primeira visita', () => {
     page,
   }) => {
     await page.goto('/');
-    const capture = page.getByRole('img', { name: /Captura real do jogo, na aba Feudo/ });
+    const capture = page.getByRole('img', { name: /o panorama no verão/ });
     await expect(capture).toBeInViewport();
     expect(await capture.evaluate((image: HTMLImageElement) => image.currentSrc)).toContain(
-      isPhone(page) ? 'jogo-feudo-estreito' : 'jogo-feudo-',
+      isPhone(page) ? 'jogo-panorama-verao-estreito' : 'jogo-panorama-verao-',
     );
     if (!isPhone(page)) {
       expect(await capture.evaluate((image: HTMLImageElement) => image.currentSrc)).not.toContain(
@@ -164,27 +169,23 @@ test.describe('primeira visita', () => {
 });
 
 test.describe('o ano em quatro estações', () => {
-  test('o índice leva a cada estação, e o título dela não some atrás da faixa', async ({
+  test('a faixa do alto leva a cada estação, e o título dela não some atrás dela', async ({
     page,
   }) => {
+    test.skip(isPhone(page), 'no celular a faixa não traz as estações');
     await page.goto('/');
-    const calendar = page.getByRole('navigation', { name: 'O ano em quatro estações' });
-    await expect(calendar.getByRole('link')).toHaveCount(4);
-    const columns = await calendar
-      .locator('ol')
-      .evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(' ').length);
-    expect(columns).toBe(isPhone(page) ? 2 : 4);
+    const bar = page.getByRole('navigation', { name: 'As estações do ano' });
 
     for (const entry of SEASONS) {
-      await calendar.getByRole('link', { name: new RegExp(entry.name) }).click();
+      await bar.getByRole('link', { name: entry.name }).click();
       await expect(page).toHaveURL(new RegExp(`#${entry.id}$`));
       const section = page.locator(`#${entry.id}`);
       await expect(section.getByRole('heading', { level: 2 })).toBeInViewport();
-      const [top, bar] = await Promise.all([
+      const [top, edge] = await Promise.all([
         section.evaluate((element) => element.getBoundingClientRect().top),
         page.locator('.topbar').evaluate((element) => element.getBoundingClientRect().bottom),
       ]);
-      expect(top).toBeGreaterThanOrEqual(bar);
+      expect(top).toBeGreaterThanOrEqual(edge);
       await page.evaluate(() => window.scrollTo(0, 0));
     }
   });
@@ -235,76 +236,34 @@ test.describe('o ano em quatro estações', () => {
     }
   });
 
-  test('cada estação tem a sua janela da pintura, com a legenda de arte conceitual', async ({
-    page,
-  }) => {
+  test('nenhuma captura é desenhada maior do que tem nitidez para mostrar', async ({ page }) => {
     await page.goto('/');
     await scrollThrough(page);
-    const arches = page.locator('.arch');
-    await expect(arches).toHaveCount(4);
-    await expect(arches.locator('figcaption')).toHaveText(
-      SEASONS.map(() => 'Arte conceitual, gerada por IA.'),
+    const shown = await page.locator('main img').evaluateAll((images) =>
+      (images as HTMLImageElement[])
+        .filter((image) => image.getClientRects().length > 0)
+        .map((image) => ({
+          source: image.currentSrc,
+          natural: image.naturalWidth,
+          drawn: image.getBoundingClientRect().width,
+          cropped: getComputedStyle(image).objectFit === 'cover',
+        })),
     );
-    // A mesma pintura, quatro fatias diferentes, da esquerda para a direita.
-    const slices = await arches
-      .locator('img')
-      .evaluateAll((images) =>
-        images.map((image) => parseFloat(getComputedStyle(image).objectPosition)),
-      );
-    expect(slices).toHaveLength(4);
-    expect([...slices].sort((a, b) => a - b)).toEqual(slices);
-    expect(new Set(slices).size).toBe(4);
-    const loaded = await arches.locator('img').evaluateAll((images) =>
-      images.map((image) => ({
-        source: (image as HTMLImageElement).currentSrc,
-        width: (image as HTMLImageElement).naturalWidth,
-      })),
-    );
-    for (const image of loaded) {
-      expect(image.source).toContain('pedra-alta-estacoes-');
-      expect(image.width).toBeGreaterThan(0);
+    expect(shown.length).toBeGreaterThanOrEqual(17);
+    for (const { source, natural, drawn, cropped } of shown) {
+      expect(natural, source).toBeGreaterThan(0);
+      if (cropped) continue;
+      // Tela com letra: metade do arquivo, que sai em 2×. As cenas de borda a borda são só desenho
+      // e aguentam até uma vez e meia menos que isso.
+      const scene = /panorama|cerco|noite|estandarte/.test(source);
+      expect(drawn, source).toBeLessThanOrEqual(natural / (scene ? 1.3 : 2) + 1);
     }
-  });
-
-  test('as capturas da encruzilhada e do Cerco carregam, e nenhuma passa do tamanho do jogo', async ({
-    page,
-  }) => {
-    await page.goto('/');
-    await scrollThrough(page);
-    const crossroads = page.locator('.shot-crossroads img');
-    const siege = page.locator('.shot-siege img');
-    const size = (image: typeof crossroads) =>
-      image.evaluate((element: HTMLImageElement) => ({
-        natural: element.naturalWidth,
-        shown: element.getBoundingClientRect().width,
-        source: element.currentSrc,
-      }));
-    const fork = await size(crossroads);
-    expect(fork.natural).toBe(628);
-    expect(fork.shown).toBeLessThanOrEqual(314);
-    const plan = await size(siege);
-    expect(plan.source).toContain(isPhone(page) ? 'jogo-cerco-estreito' : 'jogo-cerco-');
-    expect(plan.natural).toBe(isPhone(page) ? 824 : 1320);
-    // As capturas saem em 2×: desenhadas maiores que a metade, ficariam borradas.
-    expect(plan.shown).toBeLessThanOrEqual(plan.natural / 2);
-    // As cartas, a equipe, os dois heróis, o mapa, o rival, os quadros e os quatro panoramas também carregam, sem passar do tamanho deles.
-    const others = page.locator('.shot:not(.shot-siege, .shot-crossroads) img');
-    await expect(others).toHaveCount(11);
-    for (const image of await others.all()) {
-      const shot = await size(image);
-      expect(shot.natural, shot.source).toBeGreaterThan(0);
-      expect(shot.shown, shot.source).toBeLessThanOrEqual(shot.natural / 2);
-    }
-    // A carta do Conselho, as fichas, as tropas, as alas e as ondas estão lá.
-    await expect(page.locator('.card-title')).toHaveText('Estrangeira ferida');
-    await expect(page.locator('.sheet')).toHaveCount(2);
+    await expect(page.locator('.sheet, .face')).toHaveCount(4);
     await expect(page.locator('.units li')).toHaveCount(5);
-    await expect(page.locator('.wings > li')).toHaveCount(3);
     await expect(page.locator('.waves li')).toHaveCount(3);
-    await expect(page.locator('.masters li')).toHaveCount(4);
   });
 
-  test('sem JavaScript a página é a mesma, com a faixa do alto sempre em papel', async ({
+  test('sem JavaScript tudo aparece, e não sobra botão que não faz nada', async ({
     browser,
     baseURL,
   }, testInfo) => {
@@ -315,17 +274,114 @@ test.describe('o ano em quatro estações', () => {
     });
     const page = await context.newPage();
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      'Um ano inteiro para preparar um inverno.',
-    );
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(TITLE);
     await expect(page.getByRole('link', { name: 'Jogar agora' }).first()).toHaveAttribute(
       'href',
       GAME,
     );
+    // As quatro estações, as duas respostas da carta e os sete momentos do Cerco, em sequência.
+    await expect(page.locator('.view:visible')).toHaveCount(4);
+    await expect(page.locator('.reply:visible')).toHaveCount(2);
+    await expect(page.locator('.moment:visible')).toHaveCount(7);
+    await expect(page.locator('button:visible')).toHaveCount(0);
+    await expect(page.getByText('Aviso do vigia')).toBeHidden();
+    expect(await lowContrast(page)).toEqual([]);
     await page.goto('/#inverno');
     await expect(page.locator('#inverno').getByRole('heading', { level: 2 })).toBeInViewport();
     await expect(page.locator('html')).not.toHaveAttribute('data-season');
     await context.close();
+  });
+});
+
+test.describe('o que se mexe', () => {
+  test('o panorama muda de estação ao toque, sem empurrar a página', async ({ page }) => {
+    await page.goto('/');
+    const height = () => page.evaluate(() => document.documentElement.scrollHeight);
+    const before = await height();
+    for (const entry of SEASONS) {
+      const button = page.getByRole('button', { name: new RegExp(`^${entry.name}`) });
+      await button.click();
+      await expect(button).toHaveAttribute('aria-pressed', 'true');
+      await expect(page.locator('.year-strip [aria-pressed="true"]')).toHaveCount(1);
+      const view = page.locator('.view:visible');
+      await expect(view).toHaveCount(1);
+      await expect(view).toHaveAttribute('data-view', entry.season);
+      await expect
+        .poll(() => view.locator('img').evaluate((image: HTMLImageElement) => image.naturalWidth))
+        .toBeGreaterThan(0);
+    }
+    expect(await height()).toBe(before);
+  });
+
+  test('a carta responde o que foi escolhido, e deixa mudar de ideia', async ({ page }) => {
+    await page.goto('/');
+    const replies = page.locator('.reply:visible');
+    await expect(replies).toHaveCount(0);
+    await page.getByRole('button', { name: /^Acolher a estrangeira/ }).click();
+    await expect(replies).toHaveCount(1);
+    await expect(replies).toContainText('Edda jurou a espada ao feudo que a acolheu.');
+    await expect(page.locator('.reply-coda')).toBeVisible();
+    expect(await lowContrast(page)).toEqual([]);
+    await page.getByRole('button', { name: /^Cuidar e deixar partir/ }).click();
+    await expect(replies).toHaveCount(1);
+    await expect(replies).toContainText('à frente de três mulas carregadas.');
+  });
+
+  test('o Cerco vai pelo teclado, momento a momento, até os três fins', async ({ page }) => {
+    await page.goto('/');
+    const moment = page.locator('.moment:visible');
+    await expect(moment).toHaveCount(1);
+    await page.getByRole('button', { name: 'Esperar a noite' }).focus();
+    const steps = [
+      ['sighted', 'next,ahead,ahead'],
+      ['beasts', 'past,next,ahead'],
+      ['longNight', 'past,past,next'],
+      ['victory', 'past,past,past'],
+    ] as const;
+    for (const [name, waves] of steps) {
+      await page.keyboard.press('Enter');
+      await expect(moment).toHaveAttribute('data-moment', name);
+      // O foco segue para o botão da cena nova, e a cena dela carrega.
+      await expect(moment.locator('button').first()).toBeFocused();
+      const states = await page
+        .locator('.waves li')
+        .evaluateAll((items) => items.map((item) => (item as HTMLElement).dataset.state));
+      expect(states.join()).toBe(waves);
+      await expect
+        .poll(() => moment.locator('img').evaluate((image: HTMLImageElement) => image.naturalWidth))
+        .toBeGreaterThan(0);
+      expect(await lowContrast(page), name).toEqual([]);
+    }
+    for (const [button, name] of [
+      ['Ulfrida cai', 'slain'],
+      ['O portão cede', 'fall'],
+    ] as const) {
+      await page.getByRole('button', { name: 'Ver outro fim' }).click();
+      await page.getByRole('button', { name: button }).click();
+      await expect(moment).toHaveAttribute('data-moment', name);
+    }
+    await page.getByRole('button', { name: 'Recomeçar o Cerco' }).click();
+    await expect(moment).toHaveAttribute('data-moment', 'before');
+  });
+
+  test('os três escondidos contam os que faltam, em qualquer ordem', async ({ page }) => {
+    await page.goto('/');
+    const lines = [
+      ['Olhar de perto a aldeia na neve', 'O guarda de neve.', 'Faltam 2.'],
+      ['Olhar de perto o tapete da lareira', 'O gato.', 'Falta um.'],
+      ['Olhar de perto a ponte', 'A raposa.', 'Os três!'],
+    ] as const;
+    for (const [spot, found, missing] of lines) {
+      const button = page.getByRole('button', { name: spot });
+      await button.click();
+      await expect(button).toHaveAttribute('aria-pressed', 'true');
+      const box = await button.boundingBox();
+      // Alvo de dedo, em qualquer tela.
+      expect(Math.min(box?.width ?? 0, box?.height ?? 0)).toBeGreaterThanOrEqual(44);
+      const line = page.locator('.found').filter({ hasText: found });
+      await expect(line).toBeVisible();
+      await expect(line).toContainText(missing);
+    }
   });
 });
 
@@ -347,8 +403,6 @@ test.describe('em qualquer tela', () => {
             const box = element.getBoundingClientRect();
             return box.width > 0 && (box.right > window.innerWidth + 0.5 || box.left < -0.5);
           })
-          // A pintura é maior que a janela em arco de propósito: o arco a corta.
-          .filter((element) => !element.closest('.arch picture'))
           .map((element) => `${element.tagName}.${element.className}`),
       );
       expect(wide, `passa da borda a ${width} px`).toEqual([]);
@@ -389,7 +443,9 @@ test.describe('em qualquer tela', () => {
         const box = element.getBoundingClientRect();
         const bar = document.querySelector('.topbar')?.getBoundingClientRect();
         return {
-          name: (element.textContent ?? '').replace(/\s+/g, ' ').trim(),
+          name: (element.getAttribute('aria-label') ?? element.textContent ?? '')
+            .replace(/\s+/g, ' ')
+            .trim(),
           visible: element.matches(':focus-visible'),
           outline: `${style.outlineStyle} ${style.outlineWidth}`,
           underBar:
@@ -405,19 +461,23 @@ test.describe('em qualquer tela', () => {
       expect(stop.outline, `${stop.name}: anel de foco`).toMatch(/^solid [3-9]px$/);
       expect(stop.underBar, `${stop.name}: escondido atrás da faixa do alto`).toBe(false);
     }
-    const calendar = [
-      'I Primavera Plantar, erguer, decidir.',
-      'II Verão Heróis, estrada e balcão.',
-      'III Outono Ferro, pátio e presságio.',
-      'IV Inverno Três ondas contra a muralha.',
-    ];
     // No computador a faixa do alto traz as quatro estações; no celular, só o botão.
     expect(stops).toEqual([
       'Pular para o conteúdo',
       ...(isPhone(page) ? [] : SEASONS.map((entry) => entry.name)),
       'Jogar agora',
       'Jogar agora',
-      ...calendar,
+      // A tira das estações, a carta, os escondidos e o Cerco: tudo o que se toca, na ordem da leitura.
+      'Primavera Um salão de madeira, poucas casas e muita opinião.',
+      'Verão Trigo alto, cofre cheio. Ninguém fala em neve.',
+      'Outono Bonito, não é? É o último aviso.',
+      'Inverno Bem que eu avisei da catapulta.',
+      'Acolher a estrangeira Uma espada leal fica no feudo, e toda espada cobra soldo.',
+      'Cuidar e deixar partir Ela paga o cuidado em moedas, e diz que o irmão virá agradecer.',
+      'Olhar de perto o tapete da lareira',
+      'Olhar de perto a ponte',
+      'Esperar a noite',
+      'Olhar de perto a aldeia na neve',
       'Jogar agora',
       'licenças',
     ]);
@@ -461,9 +521,7 @@ test.describe('o resto do site', () => {
     await expect(page.getByRole('link', { name: 'Jogar agora' })).toHaveAttribute('href', GAME);
     expect(await lowContrast(page)).toEqual([]);
     await page.getByRole('link', { name: 'Voltar ao começo' }).click();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      'Um ano inteiro para preparar um inverno.',
-    );
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(TITLE);
     expect(problems).toEqual([]);
   });
 
@@ -474,7 +532,7 @@ test.describe('o resto do site', () => {
     await page.goto('/');
     const meta = (property: string) =>
       page.locator(`meta[property="${property}"]`).getAttribute('content');
-    expect(await meta('og:title')).toBe('Um ano inteiro para preparar um inverno.');
+    expect(await meta('og:title')).toBe(TITLE);
     expect(await meta('og:url')).toBe(`${DEFAULT_SITE.siteUrl}/`);
     expect(await meta('og:image')).toBe(`${DEFAULT_SITE.siteUrl}/og.png`);
 

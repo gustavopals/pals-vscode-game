@@ -16,9 +16,8 @@ família, com o aviso de direitos autorais de cada uma.
 Imagens
 -------
 
-A pintura de Pedra Alta é arte conceitual gerada por IA para o projeto. As capturas de tela
-são do próprio jogo e mostram os ícones Codicons, sob a licença Creative Commons Atribuição
-4.0 (CC BY 4.0): https://github.com/microsoft/vscode-codicons
+As capturas de tela são do próprio jogo e mostram os ícones Codicons, sob a licença Creative
+Commons Atribuição 4.0 (CC BY 4.0): https://github.com/microsoft/vscode-codicons
 
 
 ======================================= Fraunces =======================================
