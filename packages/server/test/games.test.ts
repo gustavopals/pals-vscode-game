@@ -24,6 +24,7 @@ import {
 } from '@lotg/protocol';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { bellEnvelope } from '../src/games/bellEnvelope';
 import {
   call,
   countRows,
@@ -2027,9 +2028,15 @@ describe('concorrência (F2-T6.7)', () => {
       ]);
       expect(left.status).toBe(200);
       expect(left.body).toEqual(right.body);
-      expect((await snapshot(server, parallel.game.id)).state).toEqual(
-        (await snapshot(server, sequential.game.id)).state,
-      );
+      // Só o envelope do sino difere: ele sai do id de cada partida (ADR 0025).
+      const [parallelState, sequentialState] = [parallel, sequential].map(async ({ game }) => {
+        const state = (await snapshot(server, game.id)).state as { bell: { envelope: string } };
+        expect(state.bell.envelope).toBe(
+          bellEnvelope(server.ctx.config.recoveryCodeSecret, game.id),
+        );
+        return { ...state, bell: { ...state.bell, envelope: null } };
+      });
+      expect(await parallelState).toEqual(await sequentialState);
       const strip = (events: EventRow[]) =>
         events.map((event) => ({ ...event, at: event.at.toISOString() }));
       expect(strip(parallelEvents)).toEqual(strip(await eventRows(server, sequential.game.id)));
