@@ -61,7 +61,13 @@ export function bellView(state: GameState): BellView | undefined {
             title: bellDecision.title,
             text: bellDecision.text,
             options: BELL_TRUTHS.map((id) => ({ id, ...bellDecision.options[id] })),
-            wait: bellDecision.wait,
+            wait: {
+              label: bellDecision.wait.label,
+              hint:
+                sheets.length < bellSheets.length
+                  ? bellDecision.wait.hint
+                  : bellDecision.wait.fullHint,
+            },
           },
         }
       : {}),

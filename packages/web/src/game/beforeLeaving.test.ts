@@ -83,6 +83,16 @@ describe('antes de partir', () => {
         fullInSeconds: null,
       });
 
+    it('com a tropa comendo mais do que o campo dá, explica e oferece dispensar', () => {
+      const view = hungry(9 * HOUR);
+      const text = 'A tropa come 80 por hora, e o campo dá 30.';
+      expect(only({ ...view, army: { ...view.army, hungerText: text } })).toMatchObject({
+        id: 'food',
+        text: `A comida acaba em 9 h: saldo de −5/h. ${text}`,
+        command: { id: 'lords.disbandSoldiers', label: 'Dispensar soldados' },
+      });
+    });
+
     it('acaba antes de um dia: diz em quanto tempo, o saldo e leva à Fazenda', () => {
       expect(only(hungry(9 * HOUR))).toEqual({
         id: 'food',

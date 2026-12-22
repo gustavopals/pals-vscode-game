@@ -185,6 +185,7 @@ export { enemies, prowlingTileOrder, raidSizes, startingTiles, tileTypes } from 
 export type { EnemyDef, RaidSizeDef, TileTypeDef } from './tiles';
 
 export { campaignTexts } from './campaign';
+export { armyHungerText } from './units';
 
 export { siegeTexts } from './siege';
 export {

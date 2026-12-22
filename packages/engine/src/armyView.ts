@@ -9,6 +9,7 @@ import {
   tileTypes,
   UNIT_IDS,
   units,
+  armyHungerText,
   warCouncilTexts,
 } from '@lotg/content';
 
@@ -28,6 +29,9 @@ import { decimal, fillText, plural } from './format';
 import { formationEditorView, formationViews } from './formationsView';
 import { armyReportsView } from './battleReportView';
 import { armyPreviewView } from './warCouncilView';
+import { consumptionRate, netRates } from './economy';
+import { freeVillagers } from './population';
+import { seasonAt } from './clock';
 import type { ArmyView, BuildingId, GameState, UnitId } from './types';
 import { MILLI, paceScaled, realSecondsCeil } from './units';
 
@@ -73,6 +77,33 @@ export function armyEffect(
     return `Treina soldados, um lote de até ${paceScaled(rules.batchMax, timeScale)} por vez: até ${cap} soldados, que comem ${decimal(rules.foodPerSoldierPerHour.num / rules.foodPerSoldierPerHour.den)} de ${food} por hora.`;
   }
   return `Cabem ${cap} soldados; cada um leva ${trainingPercent(targetLevel)}% do tempo do nível 1 para treinar.`;
+}
+
+/**
+ * A tropa que come mais do que o campo dá, com a comida caindo e nenhum braço livre para a Fazenda:
+ * a saída é dispensar soldados, que voltam a ser aldeões. No inverno e no Cerco não se sugere
+ * baixar as armas. Na fome, compara-se com o que o campo daria sem ela.
+ */
+function hungerText(state: GameState, timeScale: number): string | undefined {
+  const net = netRates(state).food;
+  const besieged = state.siege !== null && state.siege.result === null;
+  if (
+    net >= 0 ||
+    besieged ||
+    freeVillagers(state) > 0 ||
+    seasonAt(state.lastProcessedAt).id === 'winter'
+  ) {
+    return undefined;
+  }
+  const { num, den } =
+    state.settlement.famine === null ? { num: 1, den: 1 } : balance.famine.productionMultiplier;
+  const field = Math.floor(((net + consumptionRate(state)) * den) / num);
+  const troops = soldierFoodRate(state);
+  if (troops <= field) {
+    return undefined;
+  }
+  const perHour = (milli: number) => decimal(Math.round((milli * timeScale) / MILLI));
+  return fillText(armyHungerText, { tropa: perHour(troops), campo: perHour(field) });
 }
 
 function armyText(state: GameState): string {
@@ -129,7 +160,9 @@ export function armyView(state: GameState, timeScale: number): ArmyView {
   });
   const noFormationBlock =
     assaultFormations.length === 0 ? attackCampBlock(state, undefined) : null;
+  const hungry = hungerText(state, timeScale);
   return {
+    ...(hungry === undefined ? {} : { hungerText: hungry }),
     warCouncilTitle: warCouncilTexts.title,
     campaign:
       campaign === null

@@ -130,3 +130,7 @@ export const unitTexts = {
   reserveSoldier: ', contando {soldados}, que come mais',
   reserveSoldiers: ', contando {soldados}, que comem mais',
 } as const;
+
+/** A tropa que come mais do que o campo dá, sem braço livre; ver `hungerText` no motor. */
+export const armyHungerText =
+  'A tropa come {tropa} por hora, e o campo dá {campo}. Soldado dispensado volta a ser aldeão.';

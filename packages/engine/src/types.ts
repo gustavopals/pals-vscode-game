@@ -2935,6 +2935,8 @@ export type ArmyView = {
   cap: number;
   /** A comida de todos os soldados por hora real, com sinal de consumo: "15/h (10 soldados)". */
   foodText: string;
+  /** A tropa come mais do que o campo dá, sem braço livre: o aviso e a saída. Ausente se não. */
+  hungerText?: string | undefined;
   units: Array<{
     id: UnitId;
     label: string;

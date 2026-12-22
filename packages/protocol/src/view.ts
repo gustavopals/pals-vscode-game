@@ -1059,6 +1059,7 @@ const ArmySchema = z.strictObject({
   ),
   cap: z.number(),
   foodText: z.string(),
+  hungerText: z.string().optional(),
   units: z.array(
     z.strictObject({
       id: unitId,

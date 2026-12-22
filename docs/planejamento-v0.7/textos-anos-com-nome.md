@@ -1,7 +1,7 @@
 # Os textos dos anos com nome
 
-Para o autor ler. É tudo o que os anos com nome dizem ao jogador, na ordem em que aparece. Nada aqui foi
-aprovado ainda: marque o que mudar, e o texto do jogo muda junto.
+É tudo o que os anos com nome dizem ao jogador, na ordem em que aparece. Textos aprovados pelo autor em
+2026-12-22.
 
 **Como funciona.** Do Ano 3 em diante, cada ano tem um nome. No fim do outono anterior vem um sinal, que não
 diz qual é. Na virada, o ano ganha o nome. Durante o ano chegam três cartas próprias, e quatro cartas velhas

@@ -140,6 +140,12 @@ const SEE_WORKERS: LeavingItem['command'] = {
   label: 'Ver os trabalhadores',
 };
 
+/** Dispensar pergunta a unidade e a quantidade antes de mandar a ordem. */
+const DISBAND: LeavingItem['command'] = {
+  id: 'lords.disbandSoldiers',
+  label: 'Dispensar soldados',
+};
+
 /**
  * A fome em andamento, ou a comida que acaba antes de um dia. O prazo atravessa a virada de
  * estação (`runsOutIn`): a comida que cresce no outono e acaba no começo do inverno entra aqui,
@@ -150,7 +156,11 @@ function foodItem(view: ViewState): LeavingItem | null {
   if (food === undefined) {
     return null;
   }
-  const command = allocateTo(view, 'food');
+  const { hungerText } = view.army;
+  // Sem braço livre e com a tropa comendo mais do que o campo dá, a saída está no Quartel.
+  const command: LeavingItem['command'] =
+    hungerText === undefined ? allocateTo(view, 'food') : DISBAND;
+  const why = hungerText === undefined ? '' : ` ${hungerText}`;
   if (view.famine !== null) {
     const lasts = `A fome já dura ${formatApprox(view.famine.secondsElapsed)}`;
     if (view.famine.endsInSeconds !== null) {
@@ -166,7 +176,7 @@ function foodItem(view: ViewState): LeavingItem | null {
     return {
       id: 'food',
       severity: 'danger',
-      text: `${lasts}: saldo de comida de ${formatRate(food.perHour)}.`,
+      text: `${lasts}: saldo de comida de ${formatRate(food.perHour)}.${why}`,
       command,
     };
   }
@@ -181,14 +191,14 @@ function foodItem(view: ViewState): LeavingItem | null {
       severity: urgency(runsOut),
       text:
         `${next.label} em ${formatApprox(next.secondsUntil)}: ` +
-        `o saldo de comida passa a ${formatRate(next.food.perHour)}, e ela acaba em ${formatApprox(runsOut)}.`,
+        `o saldo de comida passa a ${formatRate(next.food.perHour)}, e ela acaba em ${formatApprox(runsOut)}.${why}`,
       command,
     };
   }
   return {
     id: 'food',
     severity: urgency(runsOut),
-    text: `A comida acaba em ${formatApprox(runsOut)}: saldo de ${formatRate(food.perHour)}.`,
+    text: `A comida acaba em ${formatApprox(runsOut)}: saldo de ${formatRate(food.perHour)}.${why}`,
     command,
   };
 }

@@ -305,6 +305,8 @@ export const bellDecision = {
   wait: {
     label: 'Esperar mais uma noite',
     hint: 'O sino não tem pressa. O caderno ainda tem folhas em branco.',
+    /** Com as dez folhas no caderno, não há mais o que esperar dele. */
+    fullHint: 'O sino não tem pressa.',
   },
 } as const;
 
@@ -368,7 +370,7 @@ export const bellEndings: Record<BellTruth, BellEnding> = {
     chronicle:
       'No {dia}º dia {daEstacao}, o sino do lago subiu em {feudo}. Belmira deu quatro toques e, depois de pensar, mais um.',
     yearly: [
-      'Belmira deu os quatro toques em todas as noites sem vento, e em duas com vento, por teimosia.',
+      'Belmira deu os quatro toques em quase todas as noites sem vento, e em duas com vento, por teimosia.',
       'Quiseram pôr um corrimão na escada do campanário. Belmira aceitou, para os outros.',
       'Belmira fez anos. Pediu que não dissessem quantos, e a aldeia combinou noventa e um.',
       'Um viajante perguntou por que quatro toques. Belmira contou a história inteira, e ele perdeu a carroça.',
@@ -394,7 +396,7 @@ export const bellEndings: Record<BellTruth, BellEnding> = {
     mark: 'raft',
     rightEntry:
       'O pregoeiro chamou o dono do sino em três vales. Só veio um homem, de noite, com um gancho debaixo da capa e a cara de quem já ensaiou.',
-    body: 'Bastião é moleiro. O avô dele roubou o sino da aldeia da outra margem, por causa de uma noiva, de uma aposta ou das duas coisas. Levou-o de trenó pelo lago gelado e chegou até a metade. O neto tenta pescá-lo há anos, nas noites em que o vento não lhe leva o barco, para o devolver antes que alguém dê pela falta. A outra margem deu pela falta no dia seguinte. Só esperava que alguém pedisse desculpa.',
+    body: 'Bastião é moleiro. O avô dele roubou o sino da aldeia da outra margem, por causa de uma noiva, de uma aposta com três amigos ou das duas coisas. Levou-o de trenó pelo lago gelado e chegou até a metade. O neto tenta pescá-lo há anos, nas noites em que o vento não lhe leva o barco, para o devolver antes que alguém dê pela falta. A outra margem deu pela falta no dia seguinte. Só esperava que alguém pedisse desculpa.',
     chronicle:
       'No {dia}º dia {daEstacao}, Bastião pediu desculpa em nome do avô. A outra margem aceitou antes do fim da frase, porque estava frio.',
     yearly: [
