@@ -236,6 +236,10 @@ const INFORMATIVE: ReadonlyArray<GameEvent['type']> = [
   'cardExpired',
   // O que uma opção escondia aconteceu: é quando o jogador descobre a consequência da escolha.
   'cardEffectApplied',
+  // Uma lembrança do Conselho bateu à porta (os Ecos): sem prazo e sem decisão pendente, é só
+  // notícia, em "Todas". A resposta, o rival, a Promessa e o título cumprido são registro da
+  // Crônica e não avisam.
+  'storyArrived',
   // O festival acabou: a moral deixa de contá-lo na próxima virada.
   'festivalEnded',
   // As expedições (GDD §9.2): a equipe que voltou (a frase diz o que trouxe; o aviso leva ao
@@ -315,6 +319,7 @@ const ICONS: Partial<Record<GameEvent['type'], string>> = {
   cardAnswered: COUNCIL_ICON,
   cardExpired: COUNCIL_ICON,
   cardEffectApplied: COUNCIL_ICON,
+  storyArrived: COUNCIL_ICON,
   // O que os vigias contam leva o olho da Ameaça, o mesmo do painel e da árvore.
   threatRose: THREAT_ICON,
   // A incursão tem o ícone dela, do alarme dos vigias ao relato do ataque; a que a paliçada

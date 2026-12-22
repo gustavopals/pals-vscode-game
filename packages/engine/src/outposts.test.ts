@@ -245,9 +245,15 @@ describe('postos avançados', () => {
   it('migra o v45 por adição e só aceita postos com identidade, hexágono e prazo coerentes', () => {
     expect(migrateState(v45, { timeScale: 1 })).toEqual({
       ...v45,
-      schemaVersion: 47,
-      rules: { renown: 2 },
+      schemaVersion: 48,
+      rules: { renown: 2, memory: 2 },
       offering: null,
+      promise: null,
+      council: { ...v45.council, marks: [], stories: { open: [], told: [], nextAtMs: 0 } },
+      horde: {
+        ...v45.horde,
+        warlord: { generation: 1, sinceYear: 2, encounters: 0, last: null, slainYear: null },
+      },
       migratedAtMs: v45.lastProcessedAt,
       ids: { ...v45.ids, outpost: 0 },
       map: { ...v45.map, outposts: [] },

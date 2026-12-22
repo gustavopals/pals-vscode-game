@@ -9,6 +9,7 @@ import { stateV41 } from './migrations/v41';
 import { recruitmentBlock, recruitmentDurationMs } from './population';
 import { seasonAt } from './clock';
 import {
+  beforeMemory,
   beforeRenown,
   mapBeforeGrid,
   accept,
@@ -180,10 +181,11 @@ it('a guarda atual aceita o lote ampliado sem afrouxar as guardas históricas ou
   const serialized = JSON.stringify(result.state);
   expect(currentShape(result.state, '')).toBeNull();
   expect(JSON.stringify(result.state)).toBe(serialized);
-  const { vows: currentVows, ...previousState } = beforeRenown(result.state);
+  const memoryless = beforeMemory(result.state);
+  const { vows: currentVows, ...previousState } = beforeRenown(memoryless);
   expect(currentVows.taken).toEqual([]);
   const { expeditionUnlocks, ...oldMap } = mapBeforeGrid(result.state.map);
-  const { previousYearFormation, ...oldHorde } = result.state.horde;
+  const { previousYearFormation, ...oldHorde } = memoryless.horde;
   expect(previousYearFormation).toBeNull();
   const previousSettlement = JSON.parse(JSON.stringify(result.state.settlement));
   delete previousSettlement.relics;

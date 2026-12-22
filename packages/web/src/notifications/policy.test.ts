@@ -344,6 +344,26 @@ describe('política de notificações', () => {
       expect(isDecision(event('cardExpired'))).toBe(false);
     });
 
+    it('a lembrança que chega avisa só em "todas"; a resposta, o rival e a Promessa nunca', () => {
+      const quiet = [
+        'storyAnswered',
+        'warlordSpoke',
+        'warlordRose',
+        'promiseMade',
+        'promiseKept',
+      ] as const;
+      const events = [event('storyArrived', 1), ...quiet.map((type, i) => event(type, i + 2))];
+      expect(
+        decideNotifications(input({ level: 'all', events })).show.map((entry) => entry.type),
+      ).toEqual(['storyArrived']);
+      expect(decideNotifications(input({ level: 'essential', events })).show).toEqual([]);
+      expect(
+        decideNotifications(input({ level: 'all', discreetMode: true, events })),
+      ).toMatchObject({ show: [], badge: 0 });
+      expect(eventIcon(event('storyArrived'))).toBe('law');
+      expect(isDecision(event('storyArrived'))).toBe(false);
+    });
+
     it('nos níveis silencioso e discreto, nada', () => {
       expect(decideNotifications(input({ level: 'silent', events: council })).show).toEqual([]);
       expect(

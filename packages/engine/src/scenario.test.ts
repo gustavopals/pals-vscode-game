@@ -1,3 +1,4 @@
+import { choiceMarks } from '@lotg/content';
 import { describe, expect, it } from 'vitest';
 
 import weekV44 from './__golden__/scenario-7-days.json';
@@ -55,6 +56,13 @@ describe('cenário golden de 7 dias', () => {
         text: 'Os escribas de Pedra Alta do Norte registram um novo Feito no ano 1: Nenhum Passo Atrás.',
       },
     ];
+    // V6C-T1: o rival fala quando a Vigília é marcada; nada do que ele diz entra nas contas.
+    const warlordSpoke = {
+      type: 'warlordSpoke',
+      atMs: 96 * HOUR,
+      text: 'No 1º dia do Outono, um mensageiro da Horda trouxe a Pedra Alta do Norte as palavras de Vorgan Sem Trono: "Dizem que há fumaça nas suas chaminés. Vim ver de perto."',
+      data: { generation: 1, year: 1 },
+    };
     const eventsWithMap = weekV44.events.flatMap((event) => {
       const revealed = revelations.find(({ atMs }) => atMs === event.atMs);
       const earned = earnedFeats.find(
@@ -69,20 +77,29 @@ describe('cenário golden de 7 dias', () => {
           ? [{ type: 'featEarned', atMs: earned.atMs, text: earned.text, data: earned.data }]
           : []),
       ];
+      if (event.type === 'siegeScheduled' && event.atMs === warlordSpoke.atMs)
+        extras.push(warlordSpoke as never);
       return [event, ...extras];
     });
     const featStatsByDay: Record<number, Record<string, number>> = {
       1: {},
-      2: { 'streak:wordGiven': 1 },
-      3: { 'house:wordGiven': 1, 'streak:wordGiven': 3 },
-      4: { 'chronicle:scarcity': 1, 'house:wordGiven': 1, 'streak:wordGiven': 3 },
+      2: { 'chronicle:cardsAnswered': 2, 'streak:wordGiven': 1 },
+      3: { 'chronicle:cardsAnswered': 4, 'house:wordGiven': 1, 'streak:wordGiven': 3 },
+      4: {
+        'chronicle:cardsAnswered': 4,
+        'chronicle:scarcity': 1,
+        'house:wordGiven': 1,
+        'streak:wordGiven': 3,
+      },
       5: {
+        'chronicle:cardsAnswered': 5,
         'chronicle:scarcity': 1,
         'house:wordGiven': 1,
         'streak:noStepBack': 1,
         'streak:wordGiven': 3,
       },
       6: {
+        'chronicle:cardsAnswered': 6,
         'chronicle:scarcity': 1,
         'house:noStepBack': 1,
         'house:wordGiven': 1,
@@ -111,12 +128,48 @@ describe('cenário golden de 7 dias', () => {
         );
         return {
           ...day,
-          eventsSoFar: day.eventsSoFar + seen.length + featsSoFar.length,
+          eventsSoFar:
+            day.eventsSoFar +
+            seen.length +
+            featsSoFar.length +
+            (warlordSpoke.atMs <= day.state.lastProcessedAt ? 1 : 0),
           state: {
             ...day.state,
-            schemaVersion: 47,
-            rules: { renown: 1 },
+            schemaVersion: 48,
+            rules: { renown: 1, memory: 1 },
             offering: null,
+            promise: null,
+            council: {
+              ...day.state.council,
+              // V6C-T2: as cartas já resolvidas até ali, pela tabela do conteúdo.
+              marks: weekV44.events
+                .filter(
+                  ({ type, atMs }) =>
+                    // O retrato do dia vem depois do que expira naquele instante e antes da ordem dada nele.
+                    (type === 'cardAnswered' && atMs < day.state.lastProcessedAt) ||
+                    (type === 'cardExpired' && atMs <= day.state.lastProcessedAt),
+                )
+                .flatMap(({ data }) =>
+                  choiceMarks
+                    .filter(
+                      ({ cardId, optionId }) =>
+                        cardId === data.cardId && optionId === data.optionId,
+                    )
+                    .map(({ id }) => ({ id, year: 1 })),
+                ),
+              stories: { open: [], told: [], nextAtMs: 0 },
+            },
+            horde: {
+              ...day.state.horde,
+              // O Cerco do roteiro cai no sétimo dia: é o primeiro encontro com o rival.
+              warlord: {
+                generation: 1,
+                sinceYear: 1,
+                encounters: day.day === 7 ? 1 : 0,
+                last: day.day === 7 ? { year: 1, result: 'fall' } : null,
+                slainYear: null,
+              },
+            },
             stats: {
               ...day.state.stats,
               ...(day.state.stats.yearScore === undefined

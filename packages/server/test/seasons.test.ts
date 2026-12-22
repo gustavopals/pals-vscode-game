@@ -119,7 +119,7 @@ describe('Temporadas no servidor (V5G-T1)', () => {
         state.rules.renown = 2;
       });
     await server.pool.query(
-      "update games set schema_version=46, state=jsonb_set(state - 'rules' - 'offering', '{schemaVersion}', '46') where id=$1",
+      "update games set schema_version=46, state=jsonb_set(state - 'rules' - 'offering' - 'promise' #- '{council,marks}' #- '{council,stories}' #- '{horde,warlord}', '{schemaVersion}', '46') where id=$1",
       [b],
     );
     clock.advance(56 * HOUR);

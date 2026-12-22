@@ -94,11 +94,24 @@ export function outpostYard() {
 }
 
 /** Retira os campos de raiz da v47 ao montar uma entrada histórica. */
-export function beforeRenown(state: GameState) {
+export function beforeRenown<T extends { rules: object; offering: unknown }>(state: T) {
   const { rules, offering, ...rest } = state;
   void rules;
   void offering;
   return rest;
+}
+
+/**
+ * Retira os campos da v48 (memória do Conselho, rival e Promessa) ao montar uma entrada histórica.
+ * Mantém `rules.renown`, que vem da v47.
+ */
+export function beforeMemory(state: GameState) {
+  const { promise, rules, council, horde, ...rest } = state;
+  const { memory, ...oldRules } = rules;
+  const { marks, stories, ...oldCouncil } = council;
+  const { warlord, ...oldHorde } = horde;
+  void [promise, memory, marks, stories, warlord];
+  return { ...rest, rules: oldRules, council: oldCouncil, horde: oldHorde };
 }
 
 /** Campos gravados nas versões 42–44, para construir entradas históricas. */
