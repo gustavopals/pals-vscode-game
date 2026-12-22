@@ -1,7 +1,17 @@
 import { DIFFICULTY_IDS } from '@lotg/content';
 import { describe, expect, it } from 'vitest';
 
-import { type Band, bandFor, cellKey, checkBand, SLACK } from './bands';
+import approved from './__measured__/baseline.json';
+import {
+  type Band,
+  type CellKey,
+  bandOf,
+  bandFor,
+  baselineFor,
+  cellKey,
+  checkBand,
+  SLACK,
+} from './bands';
 import type { Summary } from './report';
 import { noSieges } from './simulate';
 
@@ -217,56 +227,51 @@ describe('conferência de uma partida contra a faixa', () => {
 describe('faixas a partir da linha de base medida', () => {
   it('a folga é pequena e explícita: 10% na população, 5% nos tetos', () => {
     expect(SLACK).toEqual({ villagersPercent: 10, ceilingPercent: 5 });
-    // Regular, 7 dias reais, ritmo 3, em Senhor, com a política mínima de guerra (V4C-T1.8): de 66 a 76 (antes dela, de 75 a 85
-    // aldeões conforme a semente, Salão Nv8 em toda semente, até 5.200 de madeira e 5.138 de
-    // pedra no Armazém, até 200.203 de ouro parado (com as obras esgotadas o bot manda todo
-    // mundo para a Mina, e desde o Mercado, V3E-T1, vende o que iria ao chão) e até 30 h de jogo
-    // seguidas com um recurso indo ao chão.
-    // Remedida de propósito (V4E-T1, docs/balance-v0.4.md, seção 8): a Muralha, a Torre acima do
-    // nível 2 e as oito cartas do lote 2 mudam o sorteio e a fila de obras; o Salão fecha a
-    // semana no 7 e o ouro parado cai de 200 mil para 114 mil.
-    // Remedida de novo com as incursões-batalha (V4E-T2, seção 9): com a Defesa ativa o Regular
-    // perde menos gente e fecha a semana com 72 a 84 aldeões; o ouro parado sobe para 132 mil.
-    // E com a resposta do autor à D-39 (seção 10: as do roteiro dos dias 25 e 37 leves e sem
-    // ferido): de 70 a 84 aldeões, e o ouro parado cai para 111 mil.
-    // Com a Fortaleza sem Ameaça até o Cerco (resposta do autor à D-43, seção 13): de 70 a 84
-    // aldeões, o ouro parado cai para 107.745, a pedra para 5.097, e a maior sequência
-    // desperdiçando sobe de 30 para 33 h de jogo.
-    // Junção: 72–84 aldeões e até 5.069 de pedra; aplique a mesma folga de 10%/5%
-    // (docs/balance-v0.4.md, seção 16). O ouro máximo e a sequência continuam iguais.
-    // Segunda junção (docs/balance-v0.4.md, seção 19): 71–84 aldeões (faixa de 63 a 93),
-    // até 5.439 de pedra e 110.380 de ouro parado com as treze cartas e a sabotagem.
-    // Terceira junção (docs/balance-v0.4.md, seção 22): 19–45 aldeões (faixa de 17 a 50),
-    // Salão Nv3, até 3 h de fome e 1 h de frio, e sequência de até 81 h após três cercos e o preparo militar.
-    // R1–R3 (§23): mais tropas preservadas e vagas no Rápido, com menos braços civis;
-    // a escassez aumenta e a fila militar muda os estoques. A folga continua a mesma.
-    // Fase C (docs/balance-v0.5.md): a semana do Rápido inclui os Cercos dos Anos 2 e 3.
-    // V5H-T1 (2026-11-30, docs/balance-v0.5.md): bots com Capela e Voto `scarceFood`; frio sobe
-    // para 15 h e desperdício de comida para 69 h (classe b, registrados apenas como medição),
-    // com a mesma folga de 10%/5%.
-    // v0.6 (2026-12-22, docs/balance-v0.6.md): com histórias, Promessa e laços o frio cai para 7 h e o
-    // desperdício para 33 h; a fome de 25 h é de uma semente só.
-    expect(bandFor(cellKey('week', 3, 'regular'))).toEqual({
-      villagers: { min: 7, max: 44 },
+    expect(
+      bandOf({
+        villagers: { min: 9, max: 39 },
+        townHall: 4,
+        famineHours: 13,
+        coldHours: 2,
+        surplus: { wood: 201, stone: 200, gold: 19 },
+        wasteStreak: 8.5,
+      }),
+    ).toEqual({
+      villagers: { min: 8, max: 43 },
       townHallMin: 4,
-      famineHoursMax: 27,
-      coldHoursMax: 8,
-      surplusMax: { wood: 3_435, stone: 4_200, gold: 27_228 },
-      wasteStreakMax: 35,
+      famineHoursMax: 14,
+      coldHoursMax: 3,
+      surplusMax: { wood: 212, stone: 210, gold: 20 },
+      wasteStreakMax: 9,
     });
   });
 
   it('há faixa nas três dificuldades, cada uma com a sua medida, e só nos ritmos medidos', () => {
     const cell = cellKey('week', 3, 'regular');
     expect(bandFor(cell, 'lord')).toEqual(bandFor(cell));
-    // V5H-T1 (2026-11-30, docs/balance-v0.5.md): 50 sementes nas três dificuldades com os bots
-    // da v0.5; em Camponês o Salão mínimo cai de 5 para 4 (classe b, apenas medição).
-    expect(bandFor(cell, 'peasant')?.townHallMin).toBe(4);
-    expect(bandFor(cell, 'ironKing')?.townHallMin).toBe(4);
-    expect(bandFor(cell, 'peasant')?.surplusMax.stone).toBe(5_250);
-    expect(bandFor(cell, 'ironKing')?.surplusMax.stone).toBe(3_519);
     for (const difficulty of DIFFICULTY_IDS) {
-      expect(bandFor(cell, difficulty), difficulty).not.toBeNull();
+      const ceiling = (n: number) => Math.ceil((n * 105) / 100);
+      const keys = Object.keys(approved.bands[difficulty]) as CellKey[];
+      expect(keys).toHaveLength(24);
+      for (const key of keys) {
+        const measured = baselineFor(key, difficulty);
+        if (!measured) throw new Error('Sem faixa');
+        expect(bandFor(key, difficulty), `${difficulty} ${key}`).toEqual({
+          villagers: {
+            min: Math.floor((measured.villagers.min * 90) / 100),
+            max: Math.ceil((measured.villagers.max * 110) / 100),
+          },
+          townHallMin: measured.townHall,
+          famineHoursMax: ceiling(measured.famineHours),
+          coldHoursMax: ceiling(measured.coldHours),
+          surplusMax: {
+            wood: ceiling(measured.surplus.wood),
+            stone: ceiling(measured.surplus.stone),
+            gold: ceiling(measured.surplus.gold),
+          },
+          wasteStreakMax: ceiling(measured.wasteStreak),
+        });
+      }
       expect(bandFor(cellKey('week', 2, 'regular'), difficulty), difficulty).toBeNull();
     }
   });

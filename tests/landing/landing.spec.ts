@@ -583,6 +583,10 @@ test.describe('o resto do site', () => {
  */
 function lowContrast(page: Page): Promise<string[]> {
   return page.evaluate(() => {
+    // A faixa troca de cor aos poucos com a estação: vale a cor em que ela para, não a do caminho.
+    for (const change of document.getAnimations()) {
+      if (change instanceof CSSTransition) change.finish();
+    }
     type Rgba = [number, number, number, number];
     const parse = (value: string): Rgba => {
       const parts = value.match(/[\d.]+/g)?.map(Number) ?? [0, 0, 0, 0];

@@ -172,8 +172,8 @@ O ESLint impede que `engine`, `content` e `protocol` importem `fastify`, `pg` ou
 | Comando | O que faz |
 | --- | --- |
 | `pnpm verify` | Executa lint, checagem de tipos e toda a suíte unitária |
-| `pnpm verify:fast` | Portão rápido local: lint, tipos e `test:fast` (sem os 4 arquivos pesados da matriz) |
-| `pnpm test` / `pnpm test:fast` / `pnpm test:matrix` | Executa a suíte unitária completa / rápida / os 4 arquivos pesados (`balance`, `migrations`, `matrix`, `coverage`) |
+| `pnpm verify:fast` | Portão rápido local: lint, tipos e `test:fast` (sem os 5 arquivos pesados da matriz) |
+| `pnpm test` / `pnpm test:fast` / `pnpm test:matrix` | Executa a suíte unitária completa / rápida / os 5 arquivos pesados (`balance`, `migrations`, `migration-replays`, `matrix`, `coverage`) |
 | `pnpm test:guards` / `pnpm test:changed` | Executa as 11 sentinelas entre pacotes / os testes unitários afetados pelo diff contra `main` |
 | `pnpm --filter @lotg/engine test` | Executa apenas os testes do motor |
 | `pnpm typecheck` | Confere os tipos em todos os pacotes |
