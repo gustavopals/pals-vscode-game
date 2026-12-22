@@ -221,6 +221,8 @@ function effectsText(
             : `revela à Guilda ${label ?? target}`,
         );
       }
+    } else if (effect.type === 'addWeapons') {
+      parts.push(`+${plural(effect.amount, 'arma', 'armas')}`);
     } else if (effect.type === 'addSoldiers') {
       parts.push(`+${troopText(effect.unit, effect.amount)} no Quartel, já treinado`);
     } else if (effect.type === 'addMaster') {

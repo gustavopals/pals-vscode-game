@@ -1,4 +1,4 @@
-import { storyRules, storyTexts, type Story } from '@lotg/content';
+import { stories, storyRules, storyTexts, type Story } from '@lotg/content';
 import { describe, expect, it } from 'vitest';
 
 import { advanceTo } from './advance';
@@ -188,6 +188,34 @@ describe('a visão', () => {
       deriveViewState(plain, plain.lastProcessedAt),
     );
   });
+});
+
+it('nas histórias de verdade, todo ganho está escrito na opção', () => {
+  for (const { id, readings } of stories) {
+    for (const reading of readings) {
+      const draft = yearDay(5, 3, [[reading.mark, 1]]);
+      draft.council.stories.open = [
+        { instanceId: 'story-1', storyId: id, markId: reading.mark, markYear: 1, arrivedAtMs: 0 },
+      ];
+      const [view] = storiesView(draft, 1);
+      reading.options.forEach(({ effects }, index) => {
+        const { effectsText } = view!.options[index]!;
+        for (const effect of effects) {
+          if (effect.type === 'addWeapons') {
+            expect(effectsText).toContain(`+${effect.amount} arma`);
+          }
+          if (effect.type === 'morale') {
+            expect(effectsText).toContain(`+${effect.amount} de moral`);
+          }
+          if (effect.type === 'resources') {
+            for (const amount of Object.values(effect.amounts)) {
+              expect(effectsText).toContain(`+${amount} `);
+            }
+          }
+        }
+      });
+    }
+  }
 });
 
 it('a lembrança cita quem viveu a história, e o posto só na visão do dono', () => {
