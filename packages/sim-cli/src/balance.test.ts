@@ -166,8 +166,9 @@ describe('faixas de balanceamento por ritmo (roadmap da v0.2, V2B-T4)', () => {
     // desvio aceito pelo autor em 2026-12-02 (docs/balance-v0.5.md)
     // A Capela e o treino tiram braços da Mina no Tranquilo. Votos e postos pesam no Rápido.
     expect(Object.entries(arrears).filter(([, [, max]]) => (max ?? 0) > 0)).toEqual([
-      ['week/3/dedicado', [0, 4.3]],
-      ['week/3/explorador', [0, 24]],
+      // Remedido na v0.6 (2026-12-22, docs/balance-v0.6.md): as histórias, a Promessa e os laços mudam o caminho no Rápido.
+      ['week/3/regular', [0, 8.4]],
+      ['week/3/explorador', [0, 23.4]],
       ['week/1/preguicoso', [21, 21]],
       ['year/1/preguicoso', [21, 21]],
       ['year/0.5/regular', [0, 35.9]],
@@ -224,13 +225,18 @@ describe('faixas de balanceamento por ritmo (roadmap da v0.2, V2B-T4)', () => {
     // O caminho com Votos, postos e expedições lendárias muda a folga de soldo em Senhor
     // e reduz o atraso de Camponês/003 de 10,2 h para 3,9 h.
     expect(explorerArrears).toEqual([
-      'peasant week/3/explorador pedra-alta-003: 3.9',
-      'lord week/3/explorador pedra-alta-008: 4.7',
-      'lord week/3/explorador pedra-alta-030: 11.8',
-      'lord week/3/explorador pedra-alta-038: 3.6',
+      // Remedido na v0.6 (2026-12-22, docs/balance-v0.6.md): treze atrasos em vez de nove, nenhum chega às 24 h em que um herói partiria.
+      'peasant week/3/explorador pedra-alta-001: 4.8',
+      'lord week/3/explorador pedra-alta-008: 10.4',
+      'lord week/3/explorador pedra-alta-018: 10.5',
+      'lord week/3/explorador pedra-alta-019: 5.8',
+      'lord week/3/explorador pedra-alta-024: 10.4',
+      'lord week/3/explorador pedra-alta-032: 2.1',
+      'lord week/3/explorador pedra-alta-036: 8.4',
+      'lord week/3/explorador pedra-alta-038: 12.1',
       'lord week/3/explorador pedra-alta-040: 3.3',
-      'lord week/3/explorador pedra-alta-041: 5.8',
-      'lord week/3/explorador pedra-alta-046: 24',
+      'lord week/3/explorador pedra-alta-046: 23.4',
+      'lord week/3/explorador pedra-alta-048: 7.4',
       'ironKing week/3/explorador pedra-alta-002: 8.1',
       'ironKing year/3/explorador pedra-alta-002: 4.1',
     ]);
@@ -358,9 +364,11 @@ describe('faixas de balanceamento por ritmo (roadmap da v0.2, V2B-T4)', () => {
       // desvio aceito pelo autor em 2026-12-02 (docs/balance-v0.5.md)
       // Regular: Capela e obras consomem lenha. Dedicado: treino e Voto afetam a comida.
       // Explorador: os gastos com postos antecipam a fome na semente 001.
-      'lord/week/3/regular': [0, 9, 0, 15, 0, 2],
+      // Remedido na v0.6 (2026-12-22, docs/balance-v0.6.md): as 25 h são de uma semente (009), em que o robô treinou
+      // 40 soldados e ficou com 3 aldeões; nas outras 49 o máximo continua 9 h. O frio cai de 15 para 7 h.
+      'lord/week/3/regular': [0, 25, 0, 7, 0, 2],
       'lord/week/3/dedicado': [0, 3, 0, 6, 0, 0],
-      'lord/week/3/explorador': [0, 14, 0, 9, 0, 3],
+      'lord/week/3/explorador': [0, 11, 0, 8, 0, 3],
       'lord/year/3/regular': [0, 5, 0, 7, 0, 1],
       // desvio aceito pelo autor em 2026-12-02 (docs/balance-v0.5.md)
       // A Capela, o treino e o recrutamento consomem as reservas do primeiro inverno da 035.
@@ -402,10 +410,10 @@ describe('faixas de balanceamento por ritmo (roadmap da v0.2, V2B-T4)', () => {
         ),
     );
     expect(losses).toEqual([
+      // Remedido na v0.6 (2026-12-22, docs/balance-v0.6.md): uma perda a menos (Explorador, semente 001).
       'lord/week/3/regular/pedra-alta-017:2',
       'lord/week/3/regular/pedra-alta-036:2',
       'lord/week/3/regular/pedra-alta-043:1',
-      'lord/week/3/explorador/pedra-alta-001:1',
       'lord/week/3/explorador/pedra-alta-009:1',
       'lord/week/3/explorador/pedra-alta-036:3',
       'lord/year/3/regular/pedra-alta-036:1',
@@ -658,7 +666,7 @@ describe('faixas de balanceamento por ritmo (roadmap da v0.2, V2B-T4)', () => {
     expect(Math.max(...finals)).toBe(100);
     // desvio aceito pelo autor em 2026-12-02 (docs/balance-v0.5.md)
     // O caminho de Cercos e incursões da v0.5 desloca um resultado acima do limiar.
-    expect(finals.filter((value) => value >= 80).length).toBe(89);
+    expect(finals.filter((value) => value >= 80).length).toBe(87);
     expect(Math.min(...finals)).toBeLessThan(balance.threat.raidChanceAbove);
   });
 
@@ -729,14 +737,15 @@ describe('faixas de balanceamento por ritmo (roadmap da v0.2, V2B-T4)', () => {
     expect(matrix.runs.every((run) => run.summary.commandsAccepted > 5)).toBe(true);
   });
 
-  it('a fome do Regular fica no Rápido: até 9 h na semana e 5 h no primeiro ano', () => {
+  it('a fome do Regular fica no Rápido: até 25 h na semana, em uma semente, e 5 h no primeiro ano', () => {
     const regular = matrix.cells.filter((cell) => cell.profile.id === 'regular');
     expect(regular).toHaveLength(WINDOWS.length * paces.length);
     for (const cell of regular) {
       // R1–R3 (§23): o lote e as vagas maiores consomem reservas antes da visita seguinte.
       // Fase C: o máximo na janela de três anos passa de 13 h para 9 h.
+      // v0.6: 25 h na semente 009 (treino demais para 3 aldeões); as outras continuam em até 9 h.
       // A faixa conserva 5% de folga; a ausência de fome no Normal/Tranquilo continua cobrada.
-      const maximum = cell.timeScale === 3 ? (cell.window === 'week' ? 9 : 5) : 0;
+      const maximum = cell.timeScale === 3 ? (cell.window === 'week' ? 25 : 5) : 0;
       expect(cell.measure.famineHours, cell.key).toEqual({ min: 0, max: maximum });
       expect(cell.band?.famineHoursMax, cell.key).toBe(Math.ceil((maximum * 105) / 100));
     }
@@ -866,9 +875,9 @@ describe('faixas de balanceamento por ritmo (roadmap da v0.2, V2B-T4)', () => {
     // Rápido desce para 69 h, mas o primeiro ano sobe para 15 h. A meta segue em 8 h.
     // Fase C: a semana do Rápido cai para 42 h com os Cercos dos Anos 2 e 3.
     // desvio aceito pelo autor em 2026-12-02 (docs/balance-v0.5.md)
-    // A semente 044 ainda assume Comida escassa no Ano 3 e desperdiça comida por 69 h.
+    // Remedido na v0.6 (2026-12-22, docs/balance-v0.6.md): a semana do Rápido cai de 69 para 33 h.
     expect(over).toEqual({
-      'week/3/regular': 69,
+      'week/3/regular': 33,
       'year/3/regular': 15,
     });
     expect(goal.filter(({ met }) => met).map(({ cell }) => cell.key)).toEqual([

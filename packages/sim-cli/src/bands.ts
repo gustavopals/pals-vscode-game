@@ -136,14 +136,16 @@ function measured(
  */
 // Colunas: população (menor e maior), Salão, horas de fome, horas de frio, madeira, pedra e ouro
 // parados, e a maior sequência desperdiçando um recurso, em horas de jogo.
-// Remedição v0.5 (V5H-T1c, 2026-12-02): estado v46, conteúdo 353136e056ff42a6,
+// Remedição v0.6 (Fases C e D, 2026-12-22): estado v49, as mesmas 50 sementes. Mudaram poucas células,
+// quase todas do Rápido na semana, para os dois lados; veja docs/balance-v0.6.md.
+// A anterior foi a da v0.5 (V5H-T1c, 2026-12-02): estado v46, conteúdo 353136e056ff42a6,
 // 50 sementes por célula em cada dificuldade. Veja o antes/depois em docs/balance-v0.5.md.
 const MEASURED: Record<DifficultyId, Partial<Record<CellKey, Baseline>>> = {
   peasant: {
     'week/3/preguicoso': measured([28, 39], 4, 0, 0, 4250, 4250, 15481, 75),
-    'week/3/regular': measured([5, 44], 4, 8, 8, 2750, 4870, 40752, 39),
-    'week/3/dedicado': measured([3, 9], 4, 0, 6, 5386, 3453, 35129, 15),
-    'week/3/explorador': measured([3, 41], 3, 8, 9, 2846, 5000, 22334, 54),
+    'week/3/regular': measured([6, 30], 4, 8, 8, 3378, 5000, 42602, 60),
+    'week/3/dedicado': measured([3, 8], 5, 0, 8, 5761, 3351, 32084, 15),
+    'week/3/explorador': measured([3, 40], 3, 11, 7, 4157, 4180, 51149, 45),
     'week/1/preguicoso': measured([25, 27], 2, 0, 0, 753, 2356, 2295, 32),
     'week/1/regular': measured([14, 44], 5, 0, 0, 1998, 1241, 6125, 7),
     'week/1/dedicado': measured([4, 44], 5, 0, 0, 2137, 1893, 12471, 2),
@@ -167,9 +169,9 @@ const MEASURED: Record<DifficultyId, Partial<Record<CellKey, Baseline>>> = {
   },
   lord: {
     'week/3/preguicoso': measured([17, 35], 2, 0, 0, 3400, 3400, 10885, 126),
-    'week/3/regular': measured([8, 32], 4, 9, 15, 3400, 3856, 25049, 69),
-    'week/3/dedicado': measured([3, 15], 5, 3, 6, 4415, 4847, 52542, 18),
-    'week/3/explorador': measured([5, 34], 4, 14, 9, 3792, 3758, 32430, 33),
+    'week/3/regular': measured([8, 40], 4, 25, 7, 3271, 4000, 25931, 33),
+    'week/3/dedicado': measured([3, 11], 5, 3, 6, 4342, 5030, 48233, 27),
+    'week/3/explorador': measured([5, 34], 4, 11, 8, 3469, 4000, 48087, 33),
     'week/1/preguicoso': measured([24, 28], 3, 0, 0, 1414, 1814, 1031, 31),
     'week/1/regular': measured([14, 52], 5, 0, 0, 3400, 1606, 7529, 7),
     'week/1/dedicado': measured([5, 43], 5, 0, 0, 2479, 1352, 13821, 3),
@@ -189,13 +191,13 @@ const MEASURED: Record<DifficultyId, Partial<Record<CellKey, Baseline>>> = {
     'year/0.5/preguicoso': measured([43, 52], 4, 0, 0, 3400, 2306, 6870, 8),
     'year/0.5/regular': measured([7, 58], 4, 0, 3, 2609, 2246, 16044, 3),
     'year/0.5/dedicado': measured([4, 51], 4, 0, 0, 1948, 1888, 16925, 0.5),
-    'year/0.5/explorador': measured([5, 59], 4, 0, 0, 3197, 2342, 14921, 4),
+    'year/0.5/explorador': measured([5, 59], 4, 0, 0, 3400, 2347, 14921, 4),
   },
   ironKing: {
     'week/3/preguicoso': measured([16, 45], 2, 10, 0, 3200, 3200, 26940, 126),
-    'week/3/regular': measured([7, 36], 4, 8, 7, 2888, 3506, 40104, 36),
-    'week/3/dedicado': measured([6, 31], 5, 2, 4, 3534, 3618, 103321, 21),
-    'week/3/explorador': measured([3, 32], 4, 12, 11, 3680, 3680, 49652, 33),
+    'week/3/regular': measured([4, 36], 4, 14, 15, 3158, 3351, 33407, 33),
+    'week/3/dedicado': measured([6, 31], 5, 2, 4, 3130, 3504, 65284, 21),
+    'week/3/explorador': measured([3, 46], 4, 10, 9, 3107, 2540, 35015, 33),
     'week/1/preguicoso': measured([24, 27], 2, 0, 0, 688, 1488, 2567, 36),
     'week/1/regular': measured([15, 44], 3, 0, 0, 1526, 1678, 5724, 6),
     'week/1/dedicado': measured([10, 35], 4, 0, 0, 2083, 1473, 9227, 2),
@@ -213,9 +215,9 @@ const MEASURED: Record<DifficultyId, Partial<Record<CellKey, Baseline>>> = {
     'year/1/dedicado': measured([10, 35], 4, 0, 0, 2083, 1473, 9227, 2),
     'year/1/explorador': measured([5, 45], 4, 0, 0, 2094, 1616, 6869, 9),
     'year/0.5/preguicoso': measured([41, 50], 4, 0, 0, 2720, 1760, 5899, 8.5),
-    'year/0.5/regular': measured([15, 59], 4, 0, 0, 1294, 1714, 17862, 2),
+    'year/0.5/regular': measured([15, 59], 4, 0, 0, 1293, 1714, 17862, 2),
     'year/0.5/dedicado': measured([5, 53], 4, 0, 0, 2076, 1750, 18014, 0),
-    'year/0.5/explorador': measured([5, 55], 5, 0, 0, 2860, 1821, 17464, 3),
+    'year/0.5/explorador': measured([5, 54], 5, 0, 0, 2831, 1821, 17464, 3),
   },
 };
 

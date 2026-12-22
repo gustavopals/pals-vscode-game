@@ -297,7 +297,7 @@ describe('relatório da matriz', () => {
       // R1–R3 (§23): o Normal passa a caber na meta; o ano do Rápido passa dela.
       // V5H-T1 (2026-11-30, docs/balance-v0.5.md): nas três sementes, Capela e `scarceFood` levam
       // comida da semana do Rápido de 27 para 30 h e madeira de 18 para 9 h; vereditos inalterados.
-      '| 7 dias reais | Rápido 3× | Regular | 12 a 30 | 0 a 9 | 3 a 21 | ≤ 8 | **acima** |',
+      '| 7 dias reais | Rápido 3× | Regular | 12 a 27 | 0 a 27 | 3 a 18 | ≤ 8 | **acima** |',
       '| 7 dias reais | Normal 1× | Regular | 0 | 0 | 0 | ≤ 8 | dentro |',
       '| 7 dias reais | Tranquilo 0,5× | Regular | 0 | 0 | 0 a 2 | ≤ 8 | dentro |',
       '| Um ano de jogo | Rápido 3× | Regular | 3 a 15 | 0 | 3 | ≤ 8 | **acima** |',
@@ -320,7 +320,8 @@ describe('relatório da matriz', () => {
       // Terceira junção (docs/balance-v0.4.md, seção 22): preparo do Cerco e ondas por ano nas três sementes.
       // As três sementes deste teste, com os lotes/vagas e o preparo de R1–R3 (§23).
       // V5H-T1 (2026-11-30): bots da v0.5 (Capela e Voto `scarceFood`) nas três sementes.
-      "  'week/3/regular': measured([8, 27], 6, 0, 2, 598, 2730, 25049, 30),",
+      // v0.6 (2026-12-22): histórias, Promessa e laços (docs/balance-v0.6.md).
+      "  'week/3/regular': measured([9, 22], 4, 0, 2, 1137, 2761, 6405, 27),",
     );
   });
 
@@ -358,7 +359,7 @@ describe('relatório da matriz', () => {
       // Terceira junção (docs/balance-v0.4.md, seção 22): as Quedas do Cerco reabrem obras; nenhuma semente esgota as obras na semana.
       // V5H-T1 (2026-11-30): com Capela e `scarceFood` nas três sementes, automáticas 58 a 66,
       // população mínima 5 a 7 e 12 a 13 objetivos (a semente 002 cai no Cerco do Ano 3).
-      '| Rápido 3× | Regular | 11 | 24 | 43 | 15 | 37 | 20 | 26 | — | 58 a 66 | 5 a 7 | 12 a 13 | — |',
+      '| Rápido 3× | Regular | 11 | 24 | 43 | 15 | 37 | 20 | 26 | — | 57 a 65 | 4 a 7 | 13 | — |',
     );
     expect(year).toContain(
       // Segunda junção (docs/balance-v0.4.md, seção 19): obras que começaram sozinhas 32 a 34.
@@ -426,7 +427,7 @@ describe('relatório da matriz', () => {
       // Segunda junção (docs/balance-v0.4.md, seção 19): novas incursões e sorteios.
       // Terceira junção (docs/balance-v0.4.md, seção 22): preparo do Cerco e três cercos na semana.
       // V5H-T1 (2026-11-30): nas três sementes, incursões repelidas passam de 25–28 para 26–28.
-      '| Rápido 3× | Regular | 3 a 5 | 26 a 28 | 28 a 30 | 1 a 3 | 139 a 319 | 43 a 55 | 57 a 85 |',
+      '| Rápido 3× | Regular | 3 a 5 | 25 a 29 | 28 a 30 | 1 a 3 | 139 a 319 | 43 a 55 | 35 a 70 |',
     );
     const cell = matrix.cells.find((entry) => entry.key === 'week/3/regular');
     expect(cell?.measure.raids).toMatchObject({
@@ -483,7 +484,7 @@ describe('relatório da matriz', () => {
       // Terceira junção (docs/balance-v0.4.md, seção 22): o preparo do Cerco aumenta a produção de comida e as Quedas reduzem o Celeiro.
       // V5H-T1 (2026-11-30): com Capela e `scarceFood` nas três sementes, comida 10% a 29% (até 30 h),
       // madeira 0% a 1% (até 9 h) e pedra 1% a 17% (até 21 h).
-      '| Rápido 3× | Regular | 10% a 29% | 0% a 1% | 1% a 17% | 12 a 30 | 0 a 9 | 3 a 21 |',
+      '| Rápido 3× | Regular | 10% a 33% | 0% a 14% | 2% a 13% | 12 a 27 | 0 a 27 | 3 a 18 |',
     );
     expect(week).toContain('| Tranquilo 0,5× | Regular | 0% | 0% | 0% a 3% | 0 | 0 | 0 a 2 |');
   });
