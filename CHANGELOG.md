@@ -13,7 +13,7 @@ Anos com nome (V7B). Estado 51, protocolo 4 por adição.
 
 Os anos têm nome. Estado 51, protocolo 4 por adição. Partida em andamento recebe os nomes no próximo ano novo.
 
-- **Anos com nome:** do Ano 3 em diante, cada ano tem nome, emblema, três cartas próprias, opções que só existem nele e sinais no feudo. A resposta do outono pode voltar anos depois numa história. Carta respondida num ano descansa no seguinte (ADR 0027).
+- **Anos com nome:** do Ano 3 em diante, cada ano tem nome, emblema, três cartas próprias, opções que só existem nele e sinais no feudo. A resposta do outono pode voltar anos depois numa história. A carta sorteada num ano descansa no seguinte, salvo a que ganhou opção do ano (ADR 0027).
 - **Tropa com fome:** Hoje avisa quando os soldados comem mais do que o campo dá e oferece dispensar.
 - **Primeira tela** refeita, com o feudo ilustrado e as escolhas já no recomendado.
 - Três frases do Sino corrigidas. O Ano 1 e a Temporada não mudam.

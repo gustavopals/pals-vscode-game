@@ -22,7 +22,7 @@ export const NEWS_ENTRIES: readonly NewsEntry[] = [
       'Descubra que ano é este: do terceiro em diante, cada um ganha nome, emblema e três cartas próprias, e o feudo muda de cara com ele.',
       'Repare no sinal do outono. Ele diz que vem alguma coisa, mas não diz o quê.',
       'Responda com calma: a escolha do outono pode voltar, anos depois, numa história.',
-      'Veja menos cartas repetidas. A que apareceu num ano descansa no seguinte.',
+      'Veja menos cartas repetidas. Quase toda carta que apareceu num ano descansa no seguinte.',
       'Em Hoje, saiba quando a tropa come mais do que o campo dá, com o botão para devolver soldados à lavoura.',
       'Comece um feudo novo por uma tela mais bonita e mais curta.',
       'Em um feudo já em andamento, os nomes começam no próximo ano novo, do terceiro em diante.',
