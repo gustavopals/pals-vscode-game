@@ -49,7 +49,8 @@ describe('medida de desempenho das ausências longas (roadmap da v0.2, V2C-T7.4)
     // cercos nos 7 dias jogados), a partida entra na ausência com 37 aldeões e volta com 49 (§22).
     // R1–R3: a partida retorna com 39, após treino ampliado e Cercos.
     // Fase C: escala/memória/Trolls dos anos seguintes mudam as batalhas; medido 41.
-    expect(villagers('fim', 3)).toBe(41);
+    // Fase C da v0.6: as histórias e a Promessa mudam as ordens do bot; medido 38.
+    expect(villagers('fim', 3)).toBe(38);
   });
 
   it('o estado e a visão ficam nos tetos medidos das ausências curtas', () => {
@@ -65,7 +66,8 @@ describe('medida de desempenho das ausências longas (roadmap da v0.2, V2C-T7.4)
       // medidas de 1/3 dias); teto com 5% e arredondamento ao próximo kB.
       // Fase C: máximo 30.394 bytes; os mesmos 5% e arredondamento ao kB seguinte.
       // Na semente desta medição a grade v45 acrescenta 4.216 bytes ao JSON do estado.
-      expect(measure.stateBytes).toBeLessThan(32_000 + 4_216);
+      // Fase C da v0.6: marcas, histórias, rival e os relatórios de outro caminho; medido 37.492, com 5%.
+      expect(measure.stateBytes).toBeLessThan(40_000);
       // O estado retém o log de rodadas; a visão resume relatórios. A antiga
       // proporção de 3× não é um contrato do motor nem um limite de tamanho.
       expect(measure.viewBytes).toBeGreaterThan(measure.stateBytes);
@@ -75,7 +77,8 @@ describe('medida de desempenho das ausências longas (roadmap da v0.2, V2C-T7.4)
       // Fase C: máximo 79.045 bytes, incluindo oferta dos Votos e relatórios novos.
       // A projeção dos 91 hexágonos acrescenta 3.719 bytes ao JSON da visão.
       // v0.6 Fase A: catálogo de Feitos, conta do ano, brasão e Oferenda; medido 88.123, com 5%.
-      expect(measure.viewBytes).toBeLessThan(89_000 + 3_719);
+      // Fase C da v0.6: rival, Promessa e histórias à espera; medido 97.320, com 5%.
+      expect(measure.viewBytes).toBeLessThan(103_000);
     }
   });
 

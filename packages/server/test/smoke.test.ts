@@ -179,6 +179,8 @@ describe('fluxo completo: conta → partida → comandos → view → eventos', 
       ['seasonChanged', 'Chega o Outono a Pedra Alta.'],
       // V4G: o Cerco do Inverno marcado no outono, lutado sem exército e perdido.
       ['siegeScheduled', 'No 1º dia do Outono, Pedra Alta marcou a Vigília do Cerco do Inverno.'],
+      // O rival (V6C): o nome sai da fundação, que muda a cada partida.
+      ['warlordSpoke', expect.stringContaining('um mensageiro da Horda trouxe a Pedra Alta')],
       ['seasonChanged', 'Chega o Inverno a Pedra Alta.'],
       [
         'battleFought',
