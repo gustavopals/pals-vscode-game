@@ -133,7 +133,7 @@ function missingText(state: GameState, condition: ObjectiveCondition): string | 
       return null;
     case 'heroCount':
       if (state.guild.arriving.length > 0) {
-        return 'O herói prometido já está a caminho do feudo.';
+        return 'Quem o feudo acolheu já está a caminho.';
       }
       return tavernLevel(state) < 1
         ? tavernRequired(state).message

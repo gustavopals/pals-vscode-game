@@ -180,6 +180,7 @@ export const equipmentTexts = {
   repairIntact: '{item} está inteiro.',
   repairBusy: 'A forja está ocupada: espere o trabalho dela terminar.',
   repairNoSmithy: 'Sem o Ferreiro não há reparo.',
+  repairOneIron: 'Falta {faltam} de ferro para o reparo de {item}.',
   repairNoIron: 'Faltam {faltam} de ferro para o reparo de {item}.',
   /** O termo do poder de quem leva um item gasto: `{item}` é o nome dele. */
   breakdownWorn: '{item} gasto, sem bônus',

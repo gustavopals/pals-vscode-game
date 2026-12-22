@@ -87,9 +87,14 @@ export function shortfallText(state: GameState, formation: Formation): string {
   const missing = formationShortfall(state, formation);
   return missing.length === 0
     ? formationTexts.noShortfall
-    : fillText(formationTexts.shortfall, {
-        tropa: joinList(missing.map((entry) => troopText(entry.unit, entry.missing))),
-      });
+    : fillText(
+        missing.length === 1 && missing[0]?.missing === 1
+          ? formationTexts.shortfallOne
+          : formationTexts.shortfall,
+        {
+          tropa: joinList(missing.map((entry) => troopText(entry.unit, entry.missing))),
+        },
+      );
 }
 
 /** Os heróis que a formação nomeia, uma vez cada. */

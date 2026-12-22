@@ -1988,7 +1988,7 @@ export function createCommands(
           kind: 'info',
           text:
             army.training !== null
-              ? `Já há um lote no pátio: ${trainingEndsLine(army.training, 0)}. É um lote por vez.`
+              ? `O Quartel já tem um lote em treino: ${trainingEndsLine(army.training, 0)}. É um lote por vez.`
               : army.text,
           actions: [seeArmy],
         });
@@ -2128,7 +2128,7 @@ export function createCommands(
     if (now.lotKey !== training.lotKey) {
       controller.toast({
         kind: 'info',
-        text: 'O lote do pátio mudou com a pergunta aberta: nada foi enviado. Confira de novo.',
+        text: 'O lote em treino mudou com a pergunta aberta: nada foi enviado. Confira de novo.',
         actions: [seeArmy],
       });
       return;

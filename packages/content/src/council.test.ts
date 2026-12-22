@@ -206,7 +206,7 @@ describe('Conselho: o catálogo', () => {
       ['hordeSpy', 'O espião da Horda'],
       ['raidersAskPassage', 'Saqueadores pedem passagem'],
       ['crackedWall', 'A muralha rachada'],
-      ['warCouncil', 'Conselho de Guerra'],
+      ['warCouncil', 'A mesa dos comandantes'],
       ['afterTheStorm', 'Depois da tempestade'],
       ['siegeEve', 'A véspera'],
       ['whitePaws', 'Pegadas brancas'],

@@ -121,10 +121,13 @@ function repairOffer(state: GameState, timeScale: number): SmithyView['repairOff
         heroi: heroName,
       });
     } else if (missing > 0) {
-      blockedReason = fillText(equipmentTexts.repairNoIron, {
-        faltam: missing,
-        item: def.label,
-      });
+      blockedReason = fillText(
+        missing === 1 ? equipmentTexts.repairOneIron : equipmentTexts.repairNoIron,
+        {
+          faltam: missing,
+          item: def.label,
+        },
+      );
     }
     items.push({
       itemId: item.id,

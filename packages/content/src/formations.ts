@@ -43,6 +43,7 @@ export const formationTexts = {
   heroInjured: 'ainda se recupera de um ferimento',
   heroCaptive: 'está em cativeiro',
   heroEscort: 'escolta uma caravana',
+  shortfallOne: 'Falta {tropa} para preencher todos os postos.',
   shortfall: 'Faltam {tropa} para preencher todos os postos.',
   noShortfall: 'O feudo tem soldados para todos os postos.',
 } as const;
