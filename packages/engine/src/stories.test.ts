@@ -1,4 +1,4 @@
-import type { Story } from '@lotg/content';
+import { storyRules, type Story } from '@lotg/content';
 import { describe, expect, it } from 'vitest';
 
 import { advanceTo } from './advance';
@@ -40,6 +40,8 @@ const story = (id: string, afterYears: 1 | 2 | 3, marks: string[]): Story => ({
     ],
   })),
 });
+
+const WAIT = storyRules.intervalDays;
 
 const memory: Memory = {
   marks: [
@@ -97,12 +99,12 @@ describe('a chegada', () => {
   it('espera o intervalo e o lugar; nenhuma se perde nem se repete', () => {
     let { state } = turn(yearDay(2, 3, [['abrigou', 1]]));
     const start = state.lastProcessedAt;
-    expect(turn(state, start + 2 * DAY).events).toEqual([]);
-    state = turn(state, start + 3 * DAY).state;
+    expect(turn(state, start + (WAIT - 1) * DAY).events).toEqual([]);
+    state = turn(state, start + WAIT * DAY).state;
     expect(state.council.stories.open.map((entry) => entry.storyId)).toEqual(['a', 'b']);
-    expect(turn(state, start + 9 * DAY).events).toEqual([]);
+    expect(turn(state, start + 3 * WAIT * DAY).events).toEqual([]);
     answerStory(state, 'story-1', 'take', start, [], memory);
-    state = turn(state, start + 9 * DAY).state;
+    state = turn(state, start + 3 * WAIT * DAY).state;
     expect(state.council.stories.open.map((entry) => entry.storyId)).toEqual(['b', 'c']);
     expect(state.council.stories.told).toEqual(['a', 'b', 'c']);
     expect(turn(yearDay(5, 3, [])).events).toEqual([]);
