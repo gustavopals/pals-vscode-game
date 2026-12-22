@@ -2,12 +2,14 @@
 
 Uso, da raiz do repositório, depois de `pnpm capture:landing` (precisa do Pillow 11.3 ou mais novo):
 
-    python3 tests/landing/capture/convert.py
+    python3 tests/landing/capture/convert.py                         # todas
+    python3 tests/landing/capture/convert.py jogo-feudo jogo-rival   # só estas
 
 As telas com desenho saem em AVIF e em WebP com perda, para quem não lê AVIF; as que são só texto
 e linha saem em WebP sem perda, que nelas é menor.
 """
 
+import sys
 from pathlib import Path
 
 from PIL import Image
@@ -17,7 +19,8 @@ SOURCE = ROOT / 'packages/landing/test-results/capture'
 TARGET = ROOT / 'packages/landing/src/assets'
 FLAT = {'jogo-cerco', 'jogo-cerco-estreito', 'jogo-discreto-barra'}
 
-for png in sorted(SOURCE.glob('jogo-*.png')):
+names = sys.argv[1:] or sorted(png.stem for png in SOURCE.glob('jogo-*.png'))
+for png in (SOURCE / f'{name}.png' for name in names):
     image = Image.open(png).convert('RGB')
     outputs = [png.with_suffix('.webp').name]
     if png.stem in FLAT:

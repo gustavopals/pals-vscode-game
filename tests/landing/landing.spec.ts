@@ -271,8 +271,8 @@ test.describe('o ano em quatro estações', () => {
   }) => {
     await page.goto('/');
     await scrollThrough(page);
-    const crossroads = page.getByRole('img', { name: /Captura real do jogo, na aba Guilda/ });
-    const siege = page.getByRole('img', { name: /Captura real do jogo, na aba Exército/ });
+    const crossroads = page.locator('.shot-crossroads img');
+    const siege = page.locator('.shot-siege img');
     const size = (image: typeof crossroads) =>
       image.evaluate((element: HTMLImageElement) => ({
         natural: element.naturalWidth,
@@ -287,11 +287,9 @@ test.describe('o ano em quatro estações', () => {
     expect(plan.natural).toBe(isPhone(page) ? 824 : 1320);
     // As capturas saem em 2×: desenhadas maiores que a metade, ficariam borradas.
     expect(plan.shown).toBeLessThanOrEqual(plan.natural / 2);
-    // A carta, a equipe, o mapa e os quatro panoramas também carregam, sem passar do tamanho deles.
-    const others = page.locator(
-      '.shot-card img, .shot-team img, .shot-map img, .shot-panorama img',
-    );
-    await expect(others).toHaveCount(7);
+    // As cartas, a equipe, os dois heróis, o mapa, o rival, os quadros e os quatro panoramas também carregam, sem passar do tamanho deles.
+    const others = page.locator('.shot:not(.shot-siege, .shot-crossroads) img');
+    await expect(others).toHaveCount(11);
     for (const image of await others.all()) {
       const shot = await size(image);
       expect(shot.natural, shot.source).toBeGreaterThan(0);

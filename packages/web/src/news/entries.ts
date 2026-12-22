@@ -11,6 +11,26 @@ export type NewsEntry = {
 
 /** Uma crônica por versão, da mais nova para a mais antiga. */
 export const NEWS_ENTRIES: readonly NewsEntry[] = [
+  // Data prevista: confira-a no dia do deploy. Fonte: CHANGELOG.md.
+  {
+    version: '0.6.0',
+    title: 'Histórias que voltam',
+    date: '2026-12-23',
+    status: 'published',
+    introduction:
+      'Alguém bateu à porta e citou uma resposta antiga. O feudo ganhou rosto, memória e heróis que discutem à mesa.',
+    changes: [
+      'Responda ao Conselho sabendo que ele guarda algumas escolhas. Uma decisão antiga pode voltar anos depois, em uma história sem prazo e sem castigo.',
+      'Acompanhe quem viaja junto na mesma equipe. Quando dois heróis voltarem com uma história, brinde, reconcilie, separe ou deixe que disputem.',
+      'Conheça pelo nome e pelo estandarte quem conduz a Horda. Leia o que esse rival lembra do último Cerco.',
+      'Prometa ao povo, na primavera, como o ano será lembrado. Cumprir dá um título na Crônica; não cumprir não custa nada.',
+      'Veja o feudo mudar no panorama com a estação, a hora e as obras. Abra o mapa ilustrado, conheça o rosto de cada herói e leia as cartas com cena. No modo discreto, os desenhos somem.',
+      'Acompanhe o Renome enquanto o ano corre e busque novos Feitos, cada um com o seu selo.',
+      'Dê nome aos postos avançados. Leve uma oferenda ao Santuário e escolha a bênção.',
+      'Reveja o ano encerrado em quatro quadros na Crônica do Ano. Copie o resultado com um link que abre a mesma prova.',
+      'Em um feudo já em andamento, as lembranças, o rival, a promessa, os laços e os quadros começam com o ano novo.',
+    ],
+  },
   // Publicada por decisão do autor de 2026-12-02, com a data do deploy (2026-12-14). Fonte: CHANGELOG.md.
   {
     version: '0.5.0',

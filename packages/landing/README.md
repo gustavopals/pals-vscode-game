@@ -51,10 +51,10 @@ Os testes de unidade leem as páginas e as folhas de estilo como texto: polític
 
 A página é o **Almanaque de Pedra Alta**: o ano do jogo contado em quatro estações, e o chão escurece com ele. Papel claro na abertura, verde pálido na Primavera, trigo no Verão, vinho no Outono e noite no Inverno; depois do Inverno, o papel volta ("Depois do inverno, outra primavera."). O título é "Um ano inteiro para preparar um inverno.", e cada estação conta o que o jogador faz nela:
 
-- **Primavera**, "Plante antes de sonhar.": os ofícios e as obras, a fome e o frio, e o Conselho, com a carta "Estrangeira ferida" palavra por palavra, uma carta com cena (captura real) e o tamanho do baralho.
-- **Verão**, "A estrada rende, e cobra.": os heróis (as fichas de Edda e Rolf e os retratos da equipe, em captura real), as expedições com a encruzilhada (captura real), as três Posturas, os quatro desfechos e os onze destinos, o mapa ilustrado (captura real) com os postos que ganham nome e a Oferenda no Santuário, o Mercado com as caravanas e os quatro Mestres.
-- **Outono**, "Ferro, pátio e presságio.": o ferro e o Ferreiro, as cinco tropas do Quartel com quem vence quem, uma formação desenhada pela página (três alas, frente e retaguarda, um comandante por ala), a Defesa ativa, os presságios, a sabotagem da Fortaleza e o Acampamento.
-- **Inverno**, "Três ondas, uma muralha.": o Cerco do Inverno com o Plano de Batalha (captura real do painel do Cerco), as três ondas pelo nome, a milícia, os três fins possíveis, o Renome do ano, a Crônica do Ano com os Feitos e os selos, e o resultado que se copia com link.
+- **Primavera**, "Plante antes de sonhar.": os ofícios e as obras, a fome e o frio, e o Conselho, com a carta "Estrangeira ferida" palavra por palavra, uma carta com cena (captura real) e o tamanho do baralho. Logo depois, uma lembrança do Conselho (captura real): a história que volta para quem acolheu aquela mesma estrangeira.
+- **Verão**, "A estrada rende, e cobra.": os heróis (as fichas de Edda e Rolf e os retratos da equipe, em captura real), as expedições com a encruzilhada (captura real), as três Posturas, os quatro desfechos e os onze destinos, a briga de Edda e Rolf (captura real) e o que se faz dela, o mapa ilustrado (captura real) com os postos que ganham nome e a Oferenda no Santuário, o Mercado com as caravanas e os quatro Mestres.
+- **Outono**, "Ferro, pátio e presságio.": o ferro e o Ferreiro, as cinco tropas do Quartel com quem vence quem, uma formação desenhada pela página (três alas, frente e retaguarda, um comandante por ala), a Defesa ativa, o rival com nome e estandarte (captura real), os presságios, a sabotagem da Fortaleza e o Acampamento.
+- **Inverno**, "Três ondas, uma muralha.": o Cerco do Inverno com o Plano de Batalha (captura real do painel do Cerco), as três ondas pelo nome, a milícia, a fala do rival, os três fins possíveis, a Promessa do Ano, o Renome do ano, a Crônica do Ano com os quatro quadros (captura real), os Feitos e os selos, e o resultado que se copia com link.
 
 Cada estação abre com uma captura do panorama do feudo: recém-fundado ao amanhecer, crescido de dia, ao entardecer e na noite do Cerco. No celular a mesma imagem é cortada pelos lados (`.shot-panorama`, 2 por 1), e o castelo fica no meio.
 
@@ -74,6 +74,7 @@ A página só diz do jogo o que o jogo diz de si. `src/page.test.ts` pega as for
 - a carta do Conselho mostrada não for a "Estrangeira ferida" palavra por palavra (título, texto, rótulo e pista de cada opção), ou o número de cartas dito não for o de `councilCards`;
 - as fichas dos heróis não disserem a classe, o traço e a frase do traço de `namedHeroes` e `heroTraits`; as Posturas, os destinos e os desfechos não forem os de `expeditionPostures`, `expeditionModels` e `expeditionOutcomes`; os Mestres não forem os quatro de `masters` com o ofício de origem;
 - as tropas não forem as cinco de `units`, com a frase de quem vence quem; a formação desenhada puser uma tropa na linha em que ela não combate ou o mesmo herói em duas alas; um presságio não for um dos vagos de `omenTexts`; as ondas, os três fins do Cerco e os Feitos não forem os de `siegeTexts`, `yearChronicleTexts` e `feats`;
+- a lembrança mostrada não for a de quem acolheu a estrangeira, alguma história do Conselho deixar de ter uma resposta sem custo, a história dos dois heróis, o nome do rival ou a fala dele não forem os de `stories`, `bondMoments` e `warlords`;
 - um edifício citado não existir no conteúdo com o mesmo nome;
 - o texto disser "cada semana é um ano" ou der horas para um dia, estação ou ano de jogo (o ritmo é do servidor, [ADR 0011](../../docs/decisions/0011-ritmo-3x-no-mvp.md)), falar em "grátis", em multijogador, em ranking ou no GitHub;
 - a primeira imagem da página não for a captura real do jogo, uma captura não se disser captura, uma pintura não se disser arte conceitual;
@@ -83,11 +84,13 @@ O que os testes não alcançam e quem edita precisa manter:
 
 - **As outras formas de dizer a mesma coisa.** Uma expressão regular não pega "um ano de jogo dura 56 horas", "não custa nada" ou o nome de outro editor. Promessa de duração, preço, multijogador e marca de editor continuam proibidos, com ou sem teste. O título fala em "um ano inteiro": é o ano do jogo, e a página não diz quanto ele dura.
 - **Nenhum número de regra no texto** (custos, taxas, prazos). As capturas mostram números porque são a tela do jogo; a página não os repete. As contagens que o texto traz ("cinco tropas", "três ondas", o tamanho do baralho) são de coisas que a página lista pelo nome ou que um teste confere.
-- **O texto corrido é da página, e não é conferido palavra por palavra.** Ele parafraseia o que o jogo faz (a Paliçada que pode repelir sem batalha, o Plano que vale com o jogador fora, a Horda que guarda a formação, a milícia cujas baixas são permanentes, a Queda que não encerra a partida). O mesmo vale para o que as Fases A e B da v0.6 trouxeram: o panorama, os retratos, o mapa, os postos com nome, a Oferenda, o Renome e o link do resultado (que leva a terra, e nunca o feudo). Quando uma regra dessas mudar, o parágrafo muda junto.
+- **O texto corrido é da página, e não é conferido palavra por palavra.** Ele parafraseia o que o jogo faz (a Paliçada que pode repelir sem batalha, o Plano que vale com o jogador fora, a Horda que guarda a formação, a milícia cujas baixas são permanentes, a Queda que não encerra a partida). O mesmo vale para o que a v0.6 trouxe: o panorama, os retratos, o mapa, os postos com nome, a Oferenda, o Renome, o link do resultado (que leva a terra, e nunca o feudo), as lembranças sem prazo, os laços e as rixas, o rival, a Promessa do Ano e os quatro quadros. Quando uma regra dessas mudar, o parágrafo muda junto.
 - **Som e movimento.** O jogo não tem som. O panorama se mexe de leve, e a página diz isso: não volte a escrever que o jogo "não tem animação". No modo discreto os desenhos somem.
 - **As cenas das cartas são por tema**, e não uma por carta: não prometa uma cena para cada uma.
+- **As lembranças não vêm de toda escolha.** O Conselho guarda algumas, e o jogo avisa quais. Não prometa que tudo volta, nem conte outras histórias além da que a captura mostra: elas são surpresa. O prazo também varia: umas voltam no ano seguinte, outras anos depois.
+- **O rival é só história.** Ele não muda a força da Horda, e a página não pode sugerir que mude.
 - **A pintura é arte conceitual**, gerada por IA, e a página diz isso em cada janela e no cólofon. O jogo tem a cara das capturas, e é com uma captura que a página abre. As capturas mostram os ícones do app (Codicons, CC BY 4.0): o crédito fica no cólofon e em `public/licencas.txt`.
-- **O que ainda não existe** só pode aparecer num parágrafo "No horizonte", sem data. Hoje ele está vazio e foi retirado: a guerra e o Cerco saíram com a v0.4; relíquias, Legado, o mapa desenhado, os postos avançados e as Temporadas, com a v0.5. O que as Fases A e B da v0.6 entregaram entrou direto nas estações; o que falta da v0.6 (cartas que lembram, rival com nome, Promessa do Ano, laços entre heróis) não é citado. Para prometer algo novo, volte com "No horizonte, sem data: …" e ajuste `page.test.ts`.
+- **O que ainda não existe** só pode aparecer num parágrafo "No horizonte", sem data. Hoje ele está vazio e foi retirado: a guerra e o Cerco saíram com a v0.4; relíquias, Legado, o mapa desenhado, os postos avançados e as Temporadas, com a v0.5. O que a v0.6 entregou entrou direto nas estações. Para prometer algo novo, volte com "No horizonte, sem data: …" e ajuste `page.test.ts`.
 - **Nada de terceiros**: nenhuma letra, script, imagem ou medição de audiência de outra origem. A política de conteúdo barra, e o GDD §18.1 proíbe telemetria.
 
 ## Capturas do jogo
@@ -110,21 +113,25 @@ Todas saem em 2×; o `width` e o `height` em `index.html` são os do arquivo, e 
 | `jogo-discreto-barra` | A barra de status no modo discreto | 2560 × 50 |
 | `jogo-panorama-primavera`, `-verao`, `-outono`, `-inverno` | Só o panorama, um por estação | 1824 × 500 |
 | `jogo-carta`, `jogo-carta-estreito` | A carta "A notícia da primavera", no tema claro | 1520 × 1064 e 824 × 1324 |
+| `jogo-lembranca`, `jogo-lembranca-estreito` | A lembrança “O homem da cicatriz”, no tema claro | 1520 × 1060 e 824 × 1438 |
 | `jogo-equipe`, `jogo-equipe-estreito` | A lista da equipe, com os retratos | 1068 × 1230 e 824 × 1260 |
+| `jogo-laco`, `jogo-laco-estreito` | A história “De quem foi a culpa”, entre Edda e Rolf, no tema claro | 1640 × 944 e 824 × 1756 |
 | `jogo-encruzilhada` | A folha da encruzilhada na aba Guilda | 628 × 1582 |
 | `jogo-mapa` | O mapa e a ficha do posto Vigia do Corvo | 2040 × 1212 |
 | `jogo-mapa-estreito` | Só o mapa, para os celulares | 1342 × 1204 |
+| `jogo-rival`, `jogo-rival-estreito` | Quem conduz a Horda, no alto da aba Exército | 1312 × 272 e 856 × 304 |
+| `jogo-quadros`, `jogo-quadros-estreito` | O ano em quatro quadros, na Crônica do Ano | 1428 × 724 e 812 × 1460 |
 | `jogo-cerco`, `jogo-cerco-estreito` | O painel do Cerco, até as duas primeiras ondas ou até a primeira | 1320 × 1196 e 824 × 1294 |
 
 **Para sair sempre igual**, o roteiro fixa três coisas. A semente da partida é `pedra-alta`. O relógio do servidor fica parado em `FOUNDED_AT` (`tests/landing/capture/server.ts`) e só anda quando o roteiro manda: o brasão e os rostos saem do instante da fundação, e mudar essa data troca os dois. A hora do navegador é fixada em cada captura, porque é ela que dá a luz do panorama: 6 h, 10 h, 18 h e noite.
 
-**O feudo das capturas é montado de fora.** As rotas `/__test/*` do servidor das capturas passam o tempo no motor de verdade (dois anos, com os Cercos deles) e então ajustam o estado: `estate` dá os edifícios, a gente, o estoque e as tropas; `hero`, a equipe; `card`, a carta na mesa; `map`, a névoa e os postos; `crossroads`, a encruzilhada; `siege`, as ondas marcadas, sem os presságios de outra Horda; `quiet` cala o Conselho e as incursões. Todo estado ajustado passa pela validação do motor. A tela é a do jogo; a partida é que foi arrumada para a foto.
+**O feudo das capturas é montado de fora.** As rotas `/__test/*` do servidor das capturas passam o tempo no motor de verdade (dois anos, com os Cercos deles) e então ajustam o estado: `estate` dá os edifícios, a gente, o estoque e as tropas; `hero`, a equipe; `card`, a carta na mesa; `remember`, uma resposta antiga, que o motor traz de volta sozinho; `bond`, a história entre dois heróis; `map`, a névoa e os postos; `crossroads`, a encruzilhada; `siege`, as ondas marcadas, sem os presságios de outra Horda; `quiet` cala o Conselho e as incursões. Todo estado ajustado passa pela validação do motor. A tela é a do jogo; a partida é que foi arrumada para a foto. Os quatro quadros vêm de um segundo feudo, que cresce uma estação de cada vez; ali `jobs` grava os eventos, que as outras rotas descartam.
 
 O roteiro confere se o que o texto alternativo e a legenda da abertura descrevem (panorama, nome do feudo, tabela, trabalhadores, obra e barra) está à vista. Se a tela mudar de disposição, ele falha, e os textos precisam ser relidos. O recorte do Cerco falha se as duas primeiras ondas deixarem de estar na mesma fileira. As outras capturas são conferidas no olho.
 
 Depois de rodar:
 
-1. Converter os PNG para `src/assets/`: `python3 tests/landing/capture/convert.py` (precisa do Pillow 11.3 ou mais novo, que não é dependência do repositório; leva cerca de um minuto). Espere terminar antes de qualquer outro passo: uma nova execução do roteiro ou `pnpm test:e2e:landing` apaga a pasta com os PNG.
+1. Converter os PNG para `src/assets/`: `python3 tests/landing/capture/convert.py` (ou só as que mudaram, pelo nome: `convert.py jogo-feudo jogo-rival`; precisa do Pillow 11.3 ou mais novo, que não é dependência do repositório; leva cerca de um minuto). Espere terminar antes de qualquer outro passo: uma nova execução do roteiro ou `pnpm test:e2e:landing` apaga a pasta com os PNG.
 2. Rodar `pnpm capture:landing -g prévia`, para a imagem da prévia do link (`public/og.png`) usar a captura nova. A prévia é composta com a própria página: o título, a marca, a aba Feudo sem a árvore e a tira das quatro estações.
 3. Olhar o resultado: `pnpm test:e2e:landing` grava a página inteira, em computador e em celular, em `packages/landing/test-results/`.
 
