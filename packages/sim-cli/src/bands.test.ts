@@ -244,13 +244,15 @@ describe('faixas a partir da linha de base medida', () => {
     // V5H-T1 (2026-11-30, docs/balance-v0.5.md): bots com Capela e Voto `scarceFood`; frio sobe
     // para 15 h e desperdício de comida para 69 h (classe b, registrados apenas como medição),
     // com a mesma folga de 10%/5%.
+    // v0.6 (2026-12-22, docs/balance-v0.6.md): com histórias, Promessa e laços o frio cai para 7 h e o
+    // desperdício para 33 h; a fome de 25 h é de uma semente só.
     expect(bandFor(cellKey('week', 3, 'regular'))).toEqual({
-      villagers: { min: 7, max: 36 },
+      villagers: { min: 7, max: 44 },
       townHallMin: 4,
-      famineHoursMax: 10,
-      coldHoursMax: 16,
-      surplusMax: { wood: 3_570, stone: 4_049, gold: 26_302 },
-      wasteStreakMax: 73,
+      famineHoursMax: 27,
+      coldHoursMax: 8,
+      surplusMax: { wood: 3_435, stone: 4_200, gold: 27_228 },
+      wasteStreakMax: 35,
     });
   });
 
@@ -261,8 +263,8 @@ describe('faixas a partir da linha de base medida', () => {
     // da v0.5; em Camponês o Salão mínimo cai de 5 para 4 (classe b, apenas medição).
     expect(bandFor(cell, 'peasant')?.townHallMin).toBe(4);
     expect(bandFor(cell, 'ironKing')?.townHallMin).toBe(4);
-    expect(bandFor(cell, 'peasant')?.surplusMax.stone).toBe(5_114);
-    expect(bandFor(cell, 'ironKing')?.surplusMax.stone).toBe(3_682);
+    expect(bandFor(cell, 'peasant')?.surplusMax.stone).toBe(5_250);
+    expect(bandFor(cell, 'ironKing')?.surplusMax.stone).toBe(3_519);
     for (const difficulty of DIFFICULTY_IDS) {
       expect(bandFor(cell, difficulty), difficulty).not.toBeNull();
       expect(bandFor(cellKey('week', 2, 'regular'), difficulty), difficulty).toBeNull();

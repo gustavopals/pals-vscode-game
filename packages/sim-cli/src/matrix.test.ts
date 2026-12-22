@@ -254,7 +254,7 @@ describe('relatório da matriz', () => {
       // Fase C (docs/balance-v0.5.md): 50 sementes nos três anos da semana do Rápido.
       // V5H-T1 (2026-11-30, docs/balance-v0.5.md): bots da v0.5 com Capela e Voto `scarceFood`;
       // faixa reflete `MEASURED` (frio 15 h e desperdício 69 h entram como medição, nunca aprovação).
-      '| Rápido 3× | Regular | 7 a 36 | ≥ 4 | ≤ 10 | ≤ 16 | ≤ 3.570 | ≤ 4.049 | ≤ 26.302 | ≤ 73 | 0 |',
+      '| Rápido 3× | Regular | 7 a 44 | ≥ 4 | ≤ 27 | ≤ 8 | ≤ 3.435 | ≤ 4.200 | ≤ 27.228 | ≤ 35 | 0 |',
     );
     expect(text).toContain('Todas as partidas dentro das faixas.');
     expect(text).not.toContain('**fora**');
@@ -389,10 +389,10 @@ describe('relatório da matriz', () => {
     // Terceira junção (docs/balance-v0.4.md, seção 22): nenhuma esgota após três cercos.
     expect(cell?.measure.exhaustedAtHour).toEqual({ min: null, max: null });
     // V5H-T1 (2026-11-30): nas três sementes, população mínima sobe para 5 a 7 e objetivos ficam em 12 a 13.
-    expect(cell?.measure.villagersMin).toEqual({ min: 5, max: 7 });
+    expect(cell?.measure.villagersMin).toEqual({ min: 4, max: 7 });
     // Uma semente conclui treze com a Fortaleza sem Ameaça até o Cerco (seção 13).
     // Segunda junção (docs/balance-v0.4.md, seção 19): as três sementes concluem treze objetivos.
-    expect(cell?.measure.objectivesDone).toEqual({ min: 12, max: 13 });
+    expect(cell?.measure.objectivesDone).toEqual({ min: 13, max: 13 });
     expect(cell?.measure.objectivesAllDoneAtHour).toEqual({ min: null, max: null });
     const lazy = matrix.cells.find((entry) => entry.key === 'year/3/preguicoso');
     expect(lazy?.measure.milestones.townHall4).toEqual({ min: null, max: null });
@@ -432,8 +432,8 @@ describe('relatório da matriz', () => {
     const cell = matrix.cells.find((entry) => entry.key === 'week/3/regular');
     expect(cell?.measure.raids).toMatchObject({
       suffered: { min: 3, max: 5 },
-      repelled: { min: 26, max: 28 },
-      threatFinal: { min: 57, max: 85 },
+      repelled: { min: 25, max: 29 },
+      threatFinal: { min: 35, max: 70 },
     });
     // O Preguiçoso do primeiro ano no ritmo 3 chega à Torre na hora 50, perto do fim do ano:
     // a Paliçada sai nas últimas horas do ano.
@@ -523,12 +523,12 @@ describe('problemas de uma célula', () => {
     expect(
       violationsOf(cell.key, cell.band, [fine, piled, { ...piled, villagers: 3 }], seeds),
     ).toEqual([
-      // V5H-T1 (2026-11-30): faixa de week/3/regular em MEASURED (madeira ≤ 3570, população 7 a 36).
-      'week/3/regular: excedente parado de madeira: 50000, acima do limite de 3570 (2 de 3 sementes, a primeira pedra-alta-002)',
-      'week/3/regular: população 3, fora da faixa de 7 a 36 (1 de 3 sementes, a primeira pedra-alta-003)',
+      // v0.6 (2026-12-22): faixa de week/3/regular em MEASURED (madeira ≤ 3435, população 7 a 44).
+      'week/3/regular: excedente parado de madeira: 50000, acima do limite de 3435 (2 de 3 sementes, a primeira pedra-alta-002)',
+      'week/3/regular: população 3, fora da faixa de 7 a 44 (1 de 3 sementes, a primeira pedra-alta-003)',
     ]);
     expect(violationsOf(cell.key, cell.band, [empty, empty, empty], seeds)).toEqual([
-      'week/3/regular: população 3, fora da faixa de 7 a 36 (3 de 3 sementes, a primeira pedra-alta-001)',
+      'week/3/regular: população 3, fora da faixa de 7 a 44 (3 de 3 sementes, a primeira pedra-alta-001)',
     ]);
   });
 });
