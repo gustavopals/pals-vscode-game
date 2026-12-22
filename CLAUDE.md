@@ -1,7 +1,7 @@
 # CLAUDE.md
 
-> **v0.4.0 publicada em 2026-11-17: estado 42, protocolo 4.**
-> Plano atual: [roadmap da v0.5](docs/roadmap-v0.5.md), “Mundo e Legado”.
+> **v0.5.0 publicada em 2026-12-14: estado 46, protocolo 4.**
+> Plano atual: [roadmap da v0.6](docs/roadmap-v0.6.md), “Histórias que voltam”.
 
 ## O que é
 
@@ -9,14 +9,13 @@
 motor determinístico TypeScript, servidor Fastify/PostgreSQL autoritativo, app web.
 
 - [GDD](GAME_DESIGN.md): arquitetura (§14), aceite (§16.2), escopo (§18).
-- [Roadmap v0.5](docs/roadmap-v0.5.md): regime (§2), decisões (§4), contratos (§5), tarefas (§6), registro (§11).
+- [Roadmap v0.6](docs/roadmap-v0.6.md): decisões (§4), contratos (§5), tarefas (§6), registro (§10). O regime rápido é o do [roadmap v0.5](docs/roadmap-v0.5.md) (§2).
 - [Arquitetura](docs/architecture.md), [ADRs](docs/decisions/README.md), [histórico/conferência](docs/historico.md). Planos anteriores são históricos; leia as seções da tarefa.
 
-**Publicação e trabalho.** A v0.4.0 está publicada (CHANGELOG, `333df054`).
-Raiz, oito pacotes e constantes públicas: 0.4.0; Fases A–G publicadas com estado 46 (G, Temporadas, em `96d8f7b2`). v0.6 em desenvolvimento (A=47, C=48, D=49): `CURRENT_SCHEMA_VERSION = 49`
+**Publicação e trabalho.** A v0.5.0 está publicada (CHANGELOG). A v0.6 vai ao ar por partes: A (estado 47),
+B (visual), C e D juntas (48 e 49). Raiz, pacotes e constantes públicas: 0.6.0; `CURRENT_SCHEMA_VERSION = 49`
 (`engine/src/migrations.ts`), `PROTOCOL_VERSION = 4` (`protocol/src/index.ts`).
 Confira `server`, `protocol` e `builtAt` em `/v1/version` para identificar produção.
-Novidades registra 0.4.0 como publicada em 2026-11-17.
 
 Coolify e domínio próprio: ADRs 0009/0012 e [deploy/README.md](deploy/README.md).
 GitHub permanece desligado, testado só com simulado: não ligar/remover sem pedido;
@@ -90,7 +89,7 @@ Landing sem pacotes do jogo; testes podem conferir conteúdo.
 3. Recursos em milésimos inteiros; avanço por segmentos, com divisão de intervalo exata (Motor).
 4. Ação do jogador: comando validado, idempotente por `commandId`.
 5. Bibliotecas permitidas: TypeScript, esbuild, Vitest, fast-check, zod, Preact, Fastify e plugins oficiais `@fastify/*`, `pg`, Drizzle, `jose`, `pino`, `tsx`, Vite, `@preact/preset-vite`, `@vscode/codicons`, `@playwright/test`, ESLint e Prettier (ADR 0008). Hash/HMAC com `node:crypto` só no servidor; não instalar `argon2`. Qualquer outra dependência exige ADR aprovado.
-6. **Não antecipar mecânicas nem estruturas vazias.** Base v0.4: economia/Conselho, Guilda/expedições, Mercado/Mestres, ferro/exército/Horda/Cerco, Crônica anual/Reino/Novidades. A tela de Votos permite escolher os desafios do ano e a aba Reino mostra o Legado da conta. O mapa gráfico está publicado. A Fase F permite reivindicar postos e produzir ferro no Veio de Ferro; a Fase G abre a Temporada semanal com ranking e Crônicas. **Ainda não existem:** plantas e mercado entre jogadores; outras lacunas da base estão no README do motor, “O que ainda não existe”. v0.5 por fase: B Capela/relíquias; C Ano 2/Trolls/Votos; D sementes/Legado; E mapa; F postos; G Temporadas. Plantas ficam fora (§10). Só implementar a fase da tarefa, sem bloquear evolução do GDD. Fora de Rei de Ferro, morte de herói só com o Voto Heróis mortais (Fase C).
+6. **Não antecipar mecânicas nem estruturas vazias.** Base v0.4: economia/Conselho, Guilda/expedições, Mercado/Mestres, ferro/exército/Horda/Cerco, Crônica anual/Reino/Novidades. A tela de Votos permite escolher os desafios do ano e a aba Reino mostra o Legado da conta. O mapa gráfico está publicado. A Fase F permite reivindicar postos e produzir ferro no Veio de Ferro; a Fase G abre a Temporada semanal com ranking e Crônicas. A v0.6 traz Renome ao vivo, Feitos de coleção, Oferenda, Ecos, rival com nome, Promessa do Ano e laços entre heróis. **Ainda não existem:** Academia, plantas, mistério de vários anos e mercado entre jogadores (v0.7 ou depois; roadmap da v0.6, §9); outras lacunas da base estão no README do motor, “O que ainda não existe”. Só implementar a fase da tarefa, sem bloquear evolução do GDD. Fora de Rei de Ferro, morte de herói só com o Voto Heróis mortais (Fase C).
 7. Desvio do GDD: ADR em `docs/decisions/`, aprovação do autor. D-1 aprovada; D-2…D-31 valem com recomendação (§4), sem nova espera ou escolha inventada. Hospedagem/OAuth App/nome/ícone/privacidade são do autor. Resposta datada prevalece; hipótese não é aprovação.
 8. Mudança de regra atualiza golden e GDD. Mecânica nova traz dados em `content`, recusa legível, evento na Crônica, explicação na visão e teste.
 
