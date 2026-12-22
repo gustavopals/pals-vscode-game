@@ -490,6 +490,16 @@ describe('o pacote do app', () => {
     expect(code).not.toMatch(/discards|rightEntry|guessedRight|bellEnvelope/);
   });
 
+  it('não leva nome, carta nem sinal dos anos: o ano que vem é segredo até a virada (V7B-T1)', () => {
+    const { namedYears } = content;
+    const secret = [
+      ...phrases(namedYears),
+      ...namedYears.flatMap(({ title, cards }) => [title, ...cards.map(({ card }) => card.title)]),
+    ];
+    expect(secret.length).toBeGreaterThan(200);
+    expect(secret.filter((phrase) => code.includes(phrase))).toEqual([]);
+  });
+
   it('não leva pesos, custos ou textos de cenários de mapa nem do Santuário (V5E-T4)', () => {
     const markers = [
       'terrainWeights:{',

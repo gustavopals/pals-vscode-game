@@ -44,7 +44,7 @@ describe('os Ecos: o catálogo', () => {
   });
 
   it('distribui a espera, com a maioria em um e dois anos, e encadeia ao menos sete', () => {
-    const waits = ([1, 2, 3] as const).map(
+    const waits = ([1, 2, 3, 5] as const).map(
       (years) => stories.filter((story) => story.afterYears === years).length,
     );
     expect(Math.min(...waits)).toBeGreaterThan(0);

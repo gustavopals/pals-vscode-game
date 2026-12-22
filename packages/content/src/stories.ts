@@ -43,7 +43,7 @@ export type Story = {
   readonly title: string;
   readonly theme: ArtThemeId;
   /** Anos de jogo entre a escolha e a história. */
-  readonly afterYears: 1 | 2 | 3;
+  readonly afterYears: 1 | 2 | 3 | 5;
   /** Uma por escolha possível; vale a da escolha mais antiga que ainda não teve esta história. */
   readonly readings: readonly StoryReading[];
 };
@@ -134,6 +134,23 @@ export const choiceMarks: readonly ChoiceMark[] = [
   { id: 'quiteriaLodge', cardId: 'leftByTheHorde', optionId: 'lodge' },
   { id: 'sistersTable', cardId: 'insideTheWall', optionId: 'dine' },
   { id: 'anselmoBench', cardId: 'insideTheWall', optionId: 'bench' },
+  // Da carta de outono de cada ano com nome (v0.7): voltam cinco anos depois.
+  { id: 'wolfKid', cardId: 'whoHowledFirst', optionId: 'kid' },
+  { id: 'wolfTalk', cardId: 'whoHowledFirst', optionId: 'talk' },
+  { id: 'fairMessage', cardId: 'leftByTheFair', optionId: 'message' },
+  { id: 'fairScales', cardId: 'leftByTheFair', optionId: 'scales' },
+  { id: 'ratGift', cardId: 'fatRat', optionId: 'gift' },
+  { id: 'ratWarden', cardId: 'fatRat', optionId: 'warden' },
+  { id: 'pondClosed', cardId: 'fenceInTheWater', optionId: 'pond' },
+  { id: 'millerInvited', cardId: 'fenceInTheWater', optionId: 'invite' },
+  { id: 'endFeasted', cardId: 'dayAfterTheEnd', optionId: 'feast' },
+  { id: 'endFields', cardId: 'dayAfterTheEnd', optionId: 'fields' },
+  { id: 'porterHired', cardId: 'groomsMiracle', optionId: 'porter' },
+  { id: 'groomSecret', cardId: 'groomsMiracle', optionId: 'secret' },
+  { id: 'horseBarefoot', cardId: 'kingsHorse', optionId: 'barefoot' },
+  { id: 'horseShod', cardId: 'kingsHorse', optionId: 'donkeys' },
+  { id: 'cradlePlanks', cardId: 'nineCradles', optionId: 'planks' },
+  { id: 'cradleManger', cardId: 'nineCradles', optionId: 'manger' },
 ];
 
 /**
@@ -2010,6 +2027,477 @@ export const stories: readonly Story[] = [
             hint: 'Com calma, e com o queijo na mão.',
             chronicle:
               'No {dia}º dia {daEstacao}, o senhor de {feudo} explicou às três aldeias que o sol era um queijo. Ouviram com atenção e, na dúvida, continuam semeando depois dele.',
+          },
+        ],
+      },
+    ],
+  },
+  // Os Ecos tardios (v0.7): a carta de outono de cada ano com nome, cinco anos depois.
+  {
+    id: 'grayAtTheCouncil',
+    title: 'O cinzento da última fila',
+    theme: 'wilds',
+    afterYears: 5,
+    readings: [
+      {
+        mark: 'wolfKid',
+        text: 'O lobo velho comeu o cabrito que o feudo lhe mandou e não esqueceu o endereço. Anos depois há um lobo novo, de focinho cinzento, sentado na última fila do Conselho. Não incomoda. Só levanta uma orelha quando alguém mente, e a reunião de hoje durou metade.',
+        arrival:
+          'No {dia}º dia {daEstacao}, um lobo cinzento sentou-se na última fila do Conselho de {feudo}.',
+        options: [
+          {
+            id: 'chair',
+            label: 'Dar-lhe cadeira e jantar',
+            cost: { food: 40 },
+            effects: [{ type: 'morale', amount: 20, durationDays: 4 }],
+            hint: 'A aldeia dorme bem com ele à mesa. O tesoureiro, menos.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} deu cadeira e jantar ao lobo cinzento. Ele come no chão e usa a cadeira para o rabo.',
+          },
+          {
+            id: 'ledger',
+            label: 'Pedir que ouça o tesoureiro',
+            effects: [{ type: 'resources', amounts: { gold: 130 } }],
+            hint: 'Bastam duas orelhas e uma pergunta sobre a adega.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} leu as contas em voz alta diante do lobo. À terceira orelha levantada, o tesoureiro lembrou-se de uma bolsa.',
+          },
+        ],
+      },
+      {
+        mark: 'wolfTalk',
+        text: 'Ninguém soube o que o senhor e o lobo velho conversaram naquela manhã, à porta do feudo. Hoje a serra mandou resposta. São seis lobos sentados em fila diante do portão, e o do meio traz uma bota, que põe no chão com cuidado e empurra com o focinho.',
+        arrival:
+          'No {dia}º dia {daEstacao}, seis lobos trouxeram uma bota ao portão de {feudo} e sentaram-se à espera.',
+        options: [
+          {
+            id: 'follow',
+            label: 'Seguir a fila até a serra',
+            effects: [
+              { type: 'revealDestination' },
+              { type: 'morale', amount: 10, durationDays: 2 },
+            ],
+            hint: 'A bota tem dono, ou teve, e a fila já se virou para partir.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} mandou seguir os lobos até a serra. Acharam o par da bota e um caminho que não estava em mapa nenhum. O dono, não.',
+          },
+          {
+            id: 'trade',
+            label: 'Dar pela bota um bom assado',
+            cost: { food: 50 },
+            effects: [{ type: 'resources', amounts: { gold: 150 } }],
+            hint: 'Dentro dela há qualquer coisa que tilinta.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} trocou a bota por um assado. Estava cheia de moedas até o tornozelo, e os lobos acharam que quem perdeu foi ele.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'boysAccounts',
+    title: 'As contas do menino',
+    theme: 'market',
+    afterYears: 5,
+    readings: [
+      {
+        mark: 'fairScales',
+        text: 'Duarte, o menino que a feira esqueceu, tem hoje barba e a balança mais honesta de três vales. Consertou-a aqui, com uma faca de cozinha, no outono em que esperava a mãe. A feira voltou à estrada, passou perto, e uma vendedora de fitas mandou perguntar se ainda há quem espere.',
+        arrival:
+          'No {dia}º dia {daEstacao}, Duarte pendurou na praça de {feudo} a balança que consertou em menino.',
+        options: [
+          {
+            id: 'square',
+            label: 'Emprestar-lhe a praça por um dia',
+            cost: { food: 40 },
+            effects: [{ type: 'morale', amount: 20, durationDays: 4 }],
+            hint: 'Ele quer que ela o encontre no mesmo lugar.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} emprestou a praça a Duarte. A vendedora de fitas chegou à tarde, pesou-se na balança e disse que estava mais leve do que na véspera.',
+          },
+          {
+            id: 'taxSacks',
+            label: 'Pedir que pese os sacos do imposto',
+            effects: [{ type: 'resources', amounts: { gold: 130 } }],
+            hint: 'A balança do rei também pesa a favor de quem recebe.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} pediu a Duarte que pesasse os sacos do imposto. Sobraram dois, e o cobrador pediu para ficar com a balança, por via das dúvidas.',
+          },
+        ],
+      },
+      {
+        mark: 'fairMessage',
+        text: 'O recado que o feudo mandou atrás da feira levou anos para ter resposta. Veio hoje, escrito numa fita azul de onze passos, porque a mãe de Duarte não sabia ser breve. No fim da fita há um nó, e no nó, uma chave.',
+        arrival:
+          'No {dia}º dia {daEstacao}, chegou a {feudo} uma fita azul de onze passos, com uma carta escrita de ponta a ponta.',
+        options: [
+          {
+            id: 'read',
+            label: 'Lê-la em voz alta na praça',
+            effects: [{ type: 'morale', amount: 15, durationDays: 4 }],
+            hint: 'Duarte segura uma ponta. A aldeia segura o resto.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} mandou ler na praça a fita da mãe de Duarte. Quem segurava o meio soube das coisas antes de quem segurava o fim, e chorou-se por turnos.',
+          },
+          {
+            id: 'key',
+            label: 'Mandar Duarte com a chave',
+            cost: { food: 50 },
+            effects: [{ type: 'resources', amounts: { gold: 100 } }, { type: 'revealDestination' }],
+            hint: 'Ela abre um baú, a três dias daqui, e ele já sabe andar sozinho.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, Duarte saiu de {feudo} com a chave e um farnel. Voltou com um baú de fitas vendidas, um caminho novo e a mãe, que achou a praça mais estreita.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'ratDynasty',
+    title: 'A casa do rato gordo',
+    theme: 'harvest',
+    afterYears: 5,
+    readings: [
+      {
+        mark: 'ratGift',
+        text: 'O conde a quem o feudo mandou o rato gordo deu-lhe almofada, sino e nome de família. Hoje chegou uma carruagem pequena, puxada por dois furões, com um rato de colete e um convite para o batizado. O padrinho, diz o papel, é o senhor.',
+        arrival:
+          'No {dia}º dia {daEstacao}, uma carruagem puxada por furões trouxe a {feudo} um convite de batizado.',
+        options: [
+          {
+            id: 'cheese',
+            label: 'Mandar um queijo de padrinho',
+            cost: { food: 40 },
+            effects: [{ type: 'resources', amounts: { gold: 150 } }],
+            hint: 'O conde retribui presente com presente, e é exagerado.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} mandou um queijo ao batizado. O conde respondeu com uma bolsa de ouro e pediu que, da próxima vez, o queijo viesse antes da cerimônia.',
+          },
+          {
+            id: 'host',
+            label: 'Fazer o batizado aqui',
+            effects: [{ type: 'morale', amount: 15, durationDays: 4 }],
+            hint: 'Os gatos ficam em casa, por educação.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, batizaram-se em {feudo} onze ratinhos, com o senhor por padrinho. Os gatos assistiram da janela e portaram-se como parentes pobres.',
+          },
+        ],
+      },
+      {
+        mark: 'ratWarden',
+        text: 'O rato gordo que o feudo nomeou guarda do depósito morreu velho, de colete, com o serviço em dia. O filho apresentou-se esta manhã para o cargo. Trouxe referências, que são três espigas sem mofo, e uma reclamação sobre a goteira do canto.',
+        arrival:
+          'No {dia}º dia {daEstacao}, o filho do rato gordo apresentou-se em {feudo} para o lugar do pai.',
+        options: [
+          {
+            id: 'appoint',
+            label: 'Dar-lhe posse com cerimônia',
+            effects: [{ type: 'morale', amount: 10, durationDays: 4 }],
+            hint: 'Ele jurou sobre uma broa, e depois comeu a broa.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} deu posse ao filho do rato gordo. O gato mais velho segurou a vela, e viu-se que estava comovido.',
+          },
+          {
+            id: 'drip',
+            label: 'Consertar a goteira do canto',
+            cost: { wood: 30 },
+            effects: [{ type: 'resources', amounts: { food: 140 } }],
+            hint: 'Ele tem razão. O pai já dizia.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} mandou consertar a goteira que o rato apontou. Atrás dos sacos molhados havia outros, secos, que ninguém contava desde o tempo do pai dele.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'grandchildOfTheFish',
+    title: 'O peixe que voltou',
+    theme: 'harvest',
+    afterYears: 5,
+    readings: [
+      {
+        mark: 'pondClosed',
+        text: 'No viveiro que o feudo cercou no meio do rio nasceu um peixe que já não cabe nele. Encosta à cerca todas as tardes e olha para fora. As crianças o chamam de Bispo, e o velho Gaspar vem todo domingo dizer que o avô desse peixe era dele.',
+        arrival:
+          'No {dia}º dia {daEstacao}, o maior peixe do viveiro de {feudo} encostou à cerca e não quis sair de lá.',
+        options: [
+          {
+            id: 'open',
+            label: 'Abrir a cerca ao Bispo',
+            effects: [{ type: 'morale', amount: 20, durationDays: 3 }],
+            hint: 'As crianças pediram. Gaspar também, mas de rede na mão.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} mandou abrir a cerca, e o Bispo saiu devagar, como quem sai da missa. Na tarde seguinte estava de volta, com mais dois.',
+          },
+          {
+            id: 'widen',
+            label: 'Alargar o viveiro',
+            cost: { wood: 50 },
+            effects: [{ type: 'resources', amounts: { food: 160 } }],
+            hint: 'Onde cabe o Bispo cabe uma diocese.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} mandou alargar o viveiro. O Bispo deu a volta inteira, encostou à cerca nova e olhou para fora outra vez.',
+          },
+        ],
+      },
+      {
+        mark: 'millerInvited',
+        text: 'O velho Gaspar nunca esqueceu o peixe que lhe virou as costas diante de todos. Voltou hoje com um balde. Diz que o apanhou rio acima, que pediram desculpa um ao outro e que o peixe quer ver o lugar onde aconteceu.',
+        arrival:
+          'No {dia}º dia {daEstacao}, o moleiro Gaspar trouxe a {feudo} um peixe num balde, para uma visita.',
+        options: [
+          {
+            id: 'ceremony',
+            label: 'Recebê-los com as honras do caso',
+            cost: { food: 30 },
+            effects: [{ type: 'morale', amount: 20, durationDays: 4 }],
+            hint: 'Todos se lembram. Os que não se lembram já ouviram contar melhor.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} recebeu o moleiro Gaspar e o peixe. Houve discurso, houve lágrimas, e o peixe foi solto de frente para o público.',
+          },
+          {
+            id: 'flour',
+            label: 'Pedir a farinha da reconciliação',
+            effects: [{ type: 'resources', amounts: { food: 120 } }],
+            hint: 'Quem faz as pazes não regateia.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} pediu a Gaspar farinha pelas pazes. Ele deu seis sacos e ficou de conversa com o balde até anoitecer.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'worldEndsAgain',
+    title: 'O fim do mundo, outra vez',
+    theme: 'hearth',
+    afterYears: 5,
+    readings: [
+      {
+        mark: 'endFeasted',
+        text: 'Desde o ano em que o feudo festejou o mundo que sobrou, a festa repete-se, cada vez com menos gente que se lembre do motivo. Este ano os mais novos perguntaram o que se comemora. Os velhos reuniram-se, discutiram a tarde inteira e mandaram perguntar ao senhor.',
+        arrival:
+          'No {dia}º dia {daEstacao}, a aldeia de {feudo} perguntou ao senhor o que se festeja no dia do mundo que sobrou.',
+        options: [
+          {
+            id: 'tell',
+            label: 'Contar a história com ceia',
+            cost: { food: 60 },
+            effects: [{ type: 'morale', amount: 20, durationDays: 4 }],
+            hint: 'Ela melhora muito com a barriga cheia.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} contou como o mundo não acabou. Os mais novos acharam o fim fraco e pediram que, da próxima vez, ele acabasse um pouco.',
+          },
+          {
+            id: 'stalls',
+            label: 'Alugar a praça às barracas',
+            effects: [{ type: 'resources', amounts: { gold: 120 } }],
+            hint: 'Festa sem motivo é a que mais vende.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} alugou a praça no dia do mundo que sobrou. Vendeu-se até um pedaço da estrela, que era de queijo.',
+          },
+        ],
+      },
+      {
+        mark: 'endFields',
+        text: 'A colheita que a aldeia fez de roupa de festa, no dia seguinte ao fim do mundo, foi a mais bem-vestida de que há notícia. Pegou. Hoje ninguém daqui colhe sem sapato engraxado, e uma aldeia vizinha veio aprender como se faz.',
+        arrival:
+          'No {dia}º dia {daEstacao}, uma aldeia inteira veio a {feudo} aprender a colher de roupa de festa.',
+        options: [
+          {
+            id: 'lesson',
+            label: 'Pôr a visita a colher conosco',
+            effects: [{ type: 'resources', amounts: { food: 140 } }],
+            hint: 'Aprende-se fazendo. No nosso campo, de preferência.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} pôs a aldeia vizinha a colher no nosso campo. Foram embora cansados, elegantes e muito agradecidos.',
+          },
+          {
+            id: 'ball',
+            label: 'Emendar a colheita num baile',
+            cost: { food: 40 },
+            effects: [{ type: 'morale', amount: 20, durationDays: 3 }],
+            hint: 'Já estão todos vestidos.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} mandou emendar a colheita num baile. Dançou-se entre os feixes, e achou-se trigo nos sapatos até o inverno.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'crutchesOnTheDoor',
+    title: 'As muletas na porta',
+    theme: 'hearth',
+    afterYears: 5,
+    readings: [
+      {
+        mark: 'porterHired',
+        text: 'O homem das muletas carregou peregrinos na fila do estábulo até o último ir embora. Chama-se Jacinto, soube-se depois, e nunca mais largou o ofício. Voltou hoje, com ombros de touro e uma velha às costas, que garante ter sido curada de tanto rir pelo caminho.',
+        arrival:
+          'No {dia}º dia {daEstacao}, Jacinto, o das muletas, chegou a {feudo} com uma velha às costas.',
+        options: [
+          {
+            id: 'stay',
+            label: 'Oferecer aos dois a mesa do Salão',
+            cost: { food: 40 },
+            effects: [{ type: 'morale', amount: 20, durationDays: 4 }],
+            hint: 'A velha conta melhor do que ele, e conta tudo.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} sentou Jacinto e a velha à mesa do Salão. Ela contou como ele fingia ser coxo, e riu tanto que teve de ser carregada para a cama.',
+          },
+          {
+            id: 'carry',
+            label: 'Pedir a Jacinto uma mão na pedreira',
+            effects: [{ type: 'resources', amounts: { stone: 110 } }],
+            hint: 'Para quem carregou a fila inteira, pedra não reclama.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, Jacinto passou o dia na pedreira de {feudo}. Falou com cada pedra, por hábito, e perguntou-lhes de onde vinham.',
+          },
+        ],
+      },
+      {
+        mark: 'groomSecret',
+        text: 'O cavalariço Nicolau guardou anos a fio o segredo do homem das muletas, e isso o deixou curvado. Hoje pediu para falar. Tem uma lista: é o segredo dele e mais dezesseis, que os peregrinos lhe foram contando ao ver que ele era de confiança.',
+        arrival:
+          'No {dia}º dia {daEstacao}, o cavalariço Nicolau pediu ao senhor de {feudo} licença para esvaziar os segredos.',
+        options: [
+          {
+            id: 'hear',
+            label: 'Escutar tudo no estábulo, com vinho',
+            cost: { food: 30 },
+            effects: [
+              { type: 'revealDestination' },
+              { type: 'morale', amount: 15, durationDays: 3 },
+            ],
+            hint: 'Um dos segredos é um lugar. Os outros são ótimos.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} ouviu os segredos de Nicolau até de madrugada. O cavalariço saiu dali um palmo mais alto, e o cavalo, muito impressionado.',
+          },
+          {
+            id: 'box',
+            label: 'Dar-lhe a caixa das velas para guardar',
+            effects: [{ type: 'resources', amounts: { gold: 130 } }],
+            hint: 'Ele sempre soube onde ela estava. É o segredo número três.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, Nicolau entregou ao senhor de {feudo} a caixa das velas do ano dos peregrinos. Disse que a guardava dos ladrões e que nunca ninguém lhe perguntou.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'kingWalksHome',
+    title: 'O rei veio a pé',
+    theme: 'court',
+    afterYears: 5,
+    readings: [
+      {
+        mark: 'horseBarefoot',
+        text: 'O cavalo do rei, que saiu daqui descalço, nunca mais aceitou ferradura. A corte achou bonito e imitou. Hoje parou diante do portão um duque sem sapatos, com os pés em estado de fazer pena, que veio agradecer a moda e perguntar se alguém tem um banco.',
+        arrival:
+          'No {dia}º dia {daEstacao}, um duque descalço bateu ao portão de {feudo} e pediu um banco.',
+        options: [
+          {
+            id: 'boots',
+            label: 'Vender-lhe um par de botas',
+            effects: [{ type: 'resources', amounts: { gold: 140 } }],
+            hint: 'Ele paga o que for, desde que seja segredo.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} vendeu ao duque um par de botas de lavrador. Ele chorou ao calçá-las e saiu do feudo pela porta de trás.',
+          },
+          {
+            id: 'basin',
+            label: 'Dar-lhe bacia, banco e jantar',
+            cost: { food: 40 },
+            effects: [{ type: 'morale', amount: 20, durationDays: 4 }],
+            hint: 'Não é todo dia que um duque fica do nosso tamanho.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} deu bacia e jantar ao duque descalço. Ele ajudou a lavar a louça, partiu três tigelas e foi muito aplaudido.',
+          },
+        ],
+      },
+      {
+        mark: 'horseShod',
+        text: 'O cavalo do rei gastou as ferraduras do burro até o fio e não quis outras. Mandaram-no de volta, com os mesmos dois criados, agora mais velhos. O burro do moleiro ouviu os cascos na estrada, ergueu a cabeça e foi para o portão sozinho.',
+        arrival:
+          'No {dia}º dia {daEstacao}, o cavalo do rei voltou a {feudo} atrás do burro do moleiro.',
+        options: [
+          {
+            id: 'forge',
+            label: 'Ferrar os dois na mesma tarde',
+            cost: { wood: 30 },
+            effects: [{ type: 'resources', amounts: { gold: 150 } }],
+            hint: 'Os criados trouxeram a bolsa do rei e nenhuma vontade de regatear.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o ferreiro de {feudo} ferrou na mesma tarde o cavalo do rei e o burro do moleiro. Os dois compararam os pés e partiram juntos até a ponte.',
+          },
+          {
+            id: 'pasture',
+            label: 'Deixá-los pastar juntos',
+            effects: [{ type: 'morale', amount: 15, durationDays: 4 }],
+            hint: 'O rei pode esperar. Ele tem outros onze.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} deixou o cavalo do rei no pasto com o burro. Os criados arregaçaram as mangas e, ao fim da semana, já sabiam ordenhar.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'nineOfTheSameAge',
+    title: 'Os nove da mesma idade',
+    theme: 'hearth',
+    afterYears: 5,
+    readings: [
+      {
+        mark: 'cradlePlanks',
+        text: 'Os nove berços que o feudo mandou fazer ficaram pequenos no mesmo mês. São nove crianças da mesma idade, quatro atendem por João, e desde ontem ninguém acha o sino da capela, a escada do pedreiro nem o bode. Do palheiro vem um repique abafado.',
+        arrival:
+          'No {dia}º dia {daEstacao}, sumiram de {feudo} um sino, uma escada e um bode, e ninguém achou as nove crianças para perguntar.',
+        options: [
+          {
+            id: 'join',
+            label: 'Subir ao palheiro com merenda',
+            cost: { food: 30 },
+            effects: [{ type: 'morale', amount: 20, durationDays: 4 }],
+            hint: 'Estão armando um navio. Falta quem o comande.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} subiu ao palheiro e achou um navio com sino, mastro e bode. Foi nomeado grumete, por falta de experiência.',
+          },
+          {
+            id: 'cradles',
+            label: 'Trocar os berços velhos pelo sino',
+            effects: [{ type: 'resources', amounts: { wood: 110 } }],
+            hint: 'Eles já não cabem, e nove berços dão boa tábua.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, as nove crianças de {feudo} devolveram o sino e entregaram os berços para tábua. O bode preferiu ficar com elas.',
+          },
+        ],
+      },
+      {
+        mark: 'cradleManger',
+        text: 'Os nove que dormiram numa manjedoura só nunca aprenderam direito quem é filho de quem. Jantam cada dia numa casa e chamam de mãe quem estiver com a panela. Hoje vieram os nove ao Salão, em fila por altura, pedir uma coisa: um cão, a dividir por todos.',
+        arrival:
+          'No {dia}º dia {daEstacao}, nove crianças pediram ao senhor de {feudo} um cão, a dividir por todas.',
+        options: [
+          {
+            id: 'dog',
+            label: 'Dar o cão e o que ele come',
+            cost: { food: 40 },
+            effects: [{ type: 'morale', amount: 20, durationDays: 4 }],
+            hint: 'O do ferreiro teve seis. Um deles já segue a fila.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} deu um cão às nove crianças. Chama-se João, para não complicar, e janta em nove casas.',
+          },
+          {
+            id: 'errands',
+            label: 'Trocar o cão por um dia de recados',
+            effects: [{ type: 'resources', amounts: { gold: 110 } }],
+            hint: 'Nove crianças chegam a todas as portas antes do boato.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, as nove crianças de {feudo} levaram num dia os recados de um mês. O cão foi com elas, entregou dois e comeu um.',
           },
         ],
       },

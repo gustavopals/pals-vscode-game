@@ -63,6 +63,7 @@ import { ARCHETYPES, hordeUnits } from './enemies';
 import { mapTexts, terrains } from './map';
 import { OBJECTIVE_CONDITION_TYPES } from './objectives';
 import { MARK_SOURCES } from './stories';
+import { namedYears } from './years';
 
 const positiveInt = z.number().int().positive();
 const nonNegInt = z.number().int().nonnegative();
@@ -2681,7 +2682,7 @@ export const StorySchema = z.strictObject({
   id: identifier,
   title: label.regex(/^\p{Lu}[^{}\d]*[^.{}\d]$/u),
   theme: z.enum(ART_THEME_IDS),
-  afterYears: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+  afterYears: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(5)]),
   readings: z
     .array(
       z.strictObject({
@@ -2705,6 +2706,8 @@ export const StorySchema = z.strictObject({
     .min(1)
     .refine((list) => uniqueBy(list, (reading) => reading.mark), 'duas leituras da mesma marca'),
 });
+
+const yearCouncilCards = namedYears.flatMap((year) => year.cards.map((entry) => entry.card));
 
 /**
  * A memória inteira: além de cada história, o que só se vê olhando tudo. A marca aponta para uma
@@ -2731,11 +2734,12 @@ export const StoryCatalogSchema = z
     if (!uniqueBy(marks, (mark) => `${mark.cardId}/${mark.optionId}`)) {
       fail('duas marcas para a mesma opção');
     }
-    if (!uniqueBy([...councilCards, ...stories], (entry) => entry.id)) fail('id repetido');
-    if (!uniqueBy([...councilCards, ...stories], (entry) => entry.title)) fail('título repetido');
+    const cards = [...councilCards, ...yearCouncilCards];
+    if (!uniqueBy([...cards, ...stories], (entry) => entry.id)) fail('id repetido');
+    if (!uniqueBy([...cards, ...stories], (entry) => entry.title)) fail('título repetido');
     const used = new Set(stories.flatMap((story) => story.readings.map((entry) => entry.mark)));
     for (const mark of marks) {
-      const card = councilCards.find((entry) => entry.id === mark.cardId);
+      const card = cards.find((entry) => entry.id === mark.cardId);
       const story = stories.find((entry) => entry.id === mark.cardId);
       const source = markSource(mark.cardId);
       const options =
@@ -2781,5 +2785,83 @@ export const StoryCatalogSchema = z
     };
     for (const story of stories) {
       if (reaches(story.id, story.id, new Set())) fail(`cadeia em círculo: ${story.id}`);
+    }
+  });
+
+/** O que uma opção do ano pode fazer: o de um eco e a cura pela metade, e os sinais de rotina. */
+const YearEffectSchema = z.union([
+  StoryEffectSchema,
+  z.strictObject({ type: z.literal('healHero'), mode: z.literal('half') }),
+  z.strictObject({
+    type: z.enum(['setFlag', 'clearFlag']),
+    flag: z.string().regex(/^routine\./, 'uma opção do ano só mexe nos sinais de rotina'),
+  }),
+]);
+const yearOption = CouncilOptionSchema.refine(
+  (option) =>
+    option.hidden === undefined &&
+    option.weaponsCost === undefined &&
+    option.effects.every((effect) => YearEffectSchema.safeParse(effect).success),
+  'a opção do ano só dá ganho à vista',
+);
+/** Frase da virada e do sinal: a do nome começa pelo ano, a do sinal pelo dia. */
+const YearCardSchema = z.strictObject({
+  theme: z.enum(ART_THEME_IDS),
+  card: CouncilCardSchema.refine(
+    (card) =>
+      card.weight === 0 &&
+      card.scripted === undefined &&
+      card.requires === undefined &&
+      card.options.every((option) => yearOption.safeParse(option).success),
+    'a carta do ano tem peso zero, nenhum requisito e só ganho à vista',
+  ),
+});
+
+export const NamedYearSchema = z
+  .strictObject({
+    id: identifier,
+    title: label.regex(/^Ano d[aeo]s? \p{Lu}[^.{}\d]*$/u),
+    text: plainSentence,
+    chronicle: chronicleTemplate.refine(
+      (text) => text.includes('{feudo}') && text.includes('Ano {ano}') && text.endsWith('.'),
+    ),
+    sign: z.strictObject({ text: plainSentence, chronicle: storyChronicle }),
+    cards: z.tuple([YearCardSchema, YearCardSchema, YearCardSchema]),
+    twists: z
+      .array(
+        z.strictObject({
+          cardId: identifier,
+          replaces: identifier.nullable(),
+          option: yearOption,
+        }),
+      )
+      .length(4)
+      .refine((list) => uniqueBy(list, (twist) => twist.cardId), 'duas opções na mesma carta'),
+  })
+  .superRefine((year, context) => {
+    const fail = (message: string) => context.addIssue({ code: 'custom', message });
+    if (year.sign.text.includes(year.title)) fail('o sinal diz o nome do ano');
+    for (const twist of year.twists) {
+      const card = councilCards.find((entry) => entry.id === twist.cardId);
+      if (card === undefined) {
+        fail(`carta que não existe: ${twist.cardId}`);
+        continue;
+      }
+      if (Object.values(card.autoResolve).includes(twist.replaces ?? '')) {
+        fail(`${card.id}: a opção que o conselho aplica sozinho não pode sair`);
+      }
+      const others = card.options.filter((option) => option.id !== twist.replaces);
+      if (
+        twist.replaces === null ? card.options.length !== 2 : others.length === card.options.length
+      ) {
+        fail(`${card.id}: a opção do ano não tem lugar`);
+      }
+      if (
+        others.some(
+          (option) => option.id === twist.option.id || option.label === twist.option.label,
+        )
+      ) {
+        fail(`${card.id}: opção repetida`);
+      }
     }
   });

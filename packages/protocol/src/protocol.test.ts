@@ -70,6 +70,9 @@ import {
   bellRules,
   bellSheets,
   bellTexts,
+  namedYears,
+  yearRules,
+  yearTexts,
   bondMoments,
   bondRules,
   bondTexts,
@@ -2969,6 +2972,9 @@ describe('contentHash', () => {
         bellRules,
         bellSheets,
         bellTexts,
+        namedYears,
+        yearRules,
+        yearTexts,
         bondMoments,
         bondRules,
         bondTexts,
@@ -3039,6 +3045,7 @@ describe('contentHash', () => {
       'masters',
       'moraleBandTemplates',
       'namedHeroes',
+      'namedYears',
       'objectives',
       'offerings',
       'omenTexts',
@@ -3071,6 +3078,8 @@ describe('contentHash', () => {
       'warRaids',
       'warlords',
       'yearChronicleTexts',
+      'yearRules',
+      'yearTexts',
     ]);
     // V5B-T3: mudar o prêmio fixo ou um modelo lendário também muda o hash.
     expect(parsed.expeditionModels).toEqual(expeditionModels);
