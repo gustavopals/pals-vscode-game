@@ -144,7 +144,10 @@ describe('fluxo completo: conta → partida → comandos → view → eventos', 
     expect(days).toHaveLength(85);
     // A Crônica não traz nenhuma (ADR 0007): ficam as viradas de estação e de ano.
     expect(all.body.entries).toEqual(
-      events.body.events.filter((event) => event.type !== 'dayStarted'),
+      // Os quadros do fim de estação (V6D) também ficam só em /events e nos quatro do ano.
+      events.body.events.filter(
+        (event) => event.type !== 'dayStarted' && event.type !== 'seasonPortrait',
+      ),
     );
     const story = all.body.entries.map((entry) => [entry.type, entry.text]);
     // O Conselho pede audiência a cada 4 dias de jogo, e ninguém responde: a mesa enche com
