@@ -17,6 +17,7 @@ import * as content from '../../content/src/index';
 const ALLOWED_CONTENT_EXPORTS: readonly string[] = [
   'BUILDING_IDS',
   'BLESSING_IDS',
+  'BOND_KINDS',
   'RELIC_IDS',
   'TERRAIN_IDS',
   'VOW_IDS',
