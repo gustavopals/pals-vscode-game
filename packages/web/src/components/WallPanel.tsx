@@ -25,6 +25,8 @@ export function WallPanel(props: {
   disabled: boolean;
   busy?: boolean;
   reviewed?: string | null;
+  /** A tabela das alas já está na tela (o Cerco): aqui ela não se repete. */
+  wingsShown?: boolean;
   actions: Actions;
 }) {
   const { defense, elapsed, actions } = props;
@@ -62,11 +64,13 @@ export function WallPanel(props: {
         <p>
           <Icon name={DEFENSE_ICON} /> <strong>{wall.levelLabel}</strong>
         </p>
-        <ul class="threat-wall-hp" aria-label="A vida da muralha, por ala" data-testid="wall-hp">
-          {(['left', 'center', 'right'] as const).map((wing) => (
-            <li key={wing}>{wall.hpText[wing]}</li>
-          ))}
-        </ul>
+        {props.wingsShown === true ? null : (
+          <ul class="threat-wall-hp" aria-label="A vida da muralha, por ala" data-testid="wall-hp">
+            {(['left', 'center', 'right'] as const).map((wing) => (
+              <li key={wing}>{wall.hpText[wing]}</li>
+            ))}
+          </ul>
+        )}
         {repairing === null ? (
           <p class="muted" data-testid="wall-offer">
             {offer.text}

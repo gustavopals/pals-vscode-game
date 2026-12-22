@@ -1054,7 +1054,7 @@ As listas de escolha permitem jogar inteiramente pelo teclado: `Alocar trabalhad
 
 ### 13.7 Acessibilidade e tema
 
-Navegação por teclado em todas as superfícies (ordem lógica, foco visível, foco preso dentro de diálogos e da paleta), ARIA nos grids, nada comunicado só por cor (ícones e texto acompanham), `prefers-reduced-motion` respeitado (animações são zero por padrão, com uma exceção na `[v0.6]`: movimento leve só no panorama do feudo, desligável, nenhum no modo discreto nem com movimento reduzido ([ADR 0023](docs/decisions/0023-regras-da-v0.6.md))), números formatados em pt-BR, textos sem truncamento em larguras a partir de 480 px.
+Navegação por teclado em todas as superfícies (ordem lógica, foco visível, foco preso dentro de diálogos e da paleta), ARIA nos grids, nada comunicado só por cor (ícones e texto acompanham), `prefers-reduced-motion` respeitado (animações são zero por padrão, com uma exceção na `[v0.6]`: movimento leve só no panorama do feudo e, na `[v0.7]`, também na cena do Cerco, desligável, nenhum no modo discreto nem com movimento reduzido ([ADR 0023](docs/decisions/0023-regras-da-v0.6.md))), números formatados em pt-BR, textos sem truncamento em larguras a partir de 480 px.
 
 Três temas, escolhidos pelo jogador e lembrados no navegador: escuro (padrão), claro e alto contraste. Na primeira visita vale `prefers-color-scheme`. Os temas são conjuntos de valores para as variáveis `--vscode-*`; nenhum componente tem cor fixa.
 

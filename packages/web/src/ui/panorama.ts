@@ -89,19 +89,37 @@ function panoramaMood(view: ViewState): PanoramaMood {
   return view.famine === null ? 'peace' : 'famine';
 }
 
-const WINGS = ['left', 'center', 'right'] as const;
+export const WINGS = ['left', 'center', 'right'] as const;
 
-/**
- * O estado de uma ala, lido da frase da muralha ("Ala esquerda: 40 de 120 de vida."). Uma frase de
- * outra forma vale como muralha inteira: a cena nunca inventa um estrago.
- */
-function wingState(text: string): WingState {
-  const [, hp, full] = /(\d+) de (\d+)/.exec(text) ?? [];
-  if (hp === undefined || full === undefined || Number(hp) >= Number(full)) {
+type Wall = ViewState['threat']['defense']['wall'];
+
+/** A vida de uma ala em número: a da visão ou, nas visões guardadas de antes dela, a da frase. */
+export function wingLife(
+  wall: Wall,
+  wing: (typeof WINGS)[number],
+): [hp: number, max: number] | null {
+  const known = wall.wings?.find((entry) => entry.wing === wing);
+  if (known !== undefined) {
+    return [known.hp, known.maxHp];
+  }
+  const [, hp, full] = /(\d+) de (\d+)/.exec(wall.hpText[wing]) ?? [];
+  return hp === undefined || full === undefined ? null : [Number(hp), Number(full)];
+}
+
+/** O estado de uma ala. Sem número, vale como inteira: a cena nunca inventa um estrago. */
+export function wingState(wall: Wall, wing: (typeof WINGS)[number]): WingState {
+  const life = wingLife(wall, wing);
+  if (life === null || life[0] >= life[1]) {
     return 'whole';
   }
-  return Number(hp) === 0 ? 'breached' : 'cracked';
+  return life[0] === 0 ? 'breached' : 'cracked';
 }
+
+export const wingStates = (wall: Wall): Record<(typeof WINGS)[number], WingState> => ({
+  left: wingState(wall, 'left'),
+  center: wingState(wall, 'center'),
+  right: wingState(wall, 'right'),
+});
 
 function outposts(view: ViewState): OutpostState[] {
   return view.map.hexes.flatMap((hex) =>
@@ -127,11 +145,7 @@ export function panoramaProps(
       ...view.constructions.queues.flatMap((work) => (work === null ? [] : [work.building])),
       ...(wall.repairOffer.repairingInSeconds === null ? [] : [view.threat.defense.building]),
     ],
-    wall: {
-      left: wingState(wall.hpText.left),
-      center: wingState(wall.hpText.center),
-      right: wingState(wall.hpText.right),
-    },
+    wall: wingStates(wall),
     outposts: outposts(view),
     garrison: view.army.total > 0,
     banner: {
@@ -184,8 +198,8 @@ export function panoramaDetails(view: ViewState): string {
   );
   const works = view.constructions.queues.flatMap((work) => (work === null ? [] : [work.label]));
   const { wall } = view.threat.defense;
-  const damage = WINGS.map((wing) => wall.hpText[wing]).filter(
-    (text) => wingState(text) !== 'whole',
+  const damage = WINGS.filter((wing) => wingState(wall, wing) !== 'whole').map(
+    (wing) => wall.hpText[wing],
   );
   const posts = outposts(view);
   const postText = (['active', 'building', 'damaged'] as const).flatMap((state) => {
