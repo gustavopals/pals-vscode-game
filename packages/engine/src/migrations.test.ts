@@ -248,6 +248,7 @@ function stripComposition(copy: Draft): void {
   delete copy.council?.marks;
   delete copy.council?.stories;
   delete copy.horde?.warlord;
+  delete copy.guild?.bonds;
   delete copy.stats?.renownRecord;
   // Terceira junção: comparações com formas anteriores removem só os campos posteriores.
   delete copy.army?.campaign;
@@ -2646,6 +2647,77 @@ const FROZEN: Record<string, string> = {
   'state-v47-warehouse-full.json': 'c7f5397c',
   'state-v47-week-scripted.json': '886c2437',
   'state-v47-white-wolf-window.json': 'a45476cd',
+  'state-v48-campaign-defeated.json': '2e9a832e',
+  'state-v48-campaign-marching.json': '16e47eef',
+  'state-v48-campaign-returning.json': '1032753e',
+  'state-v48-caravan-escort.json': 'cc562370',
+  'state-v48-caravan.json': '89a1d337',
+  'state-v48-chapel.json': 'e55bf5fe',
+  'state-v48-cold.json': '409cea30',
+  'state-v48-construction.json': '3211cc75',
+  'state-v48-council-encounters.json': 'aa5e855b',
+  'state-v48-council-hidden.json': '0007c44f',
+  'state-v48-council-risk.json': 'f9f9ec34',
+  'state-v48-council.json': '75deaae0',
+  'state-v48-crafts.json': 'daeb61dc',
+  'state-v48-den-cleared.json': '507b5e48',
+  'state-v48-expedition-crossroads.json': 'bafcb9ae',
+  'state-v48-expedition-returning.json': 'e3565d9c',
+  'state-v48-expedition.json': '09ed5e69',
+  'state-v48-famine-3x.json': '2e3cf010',
+  'state-v48-famine-ended.json': 'be7220f7',
+  'state-v48-famine-half.json': 'f40239a3',
+  'state-v48-famine-resumed.json': '650f6f2e',
+  'state-v48-famine-smithy.json': 'eae29d77',
+  'state-v48-famine.json': 'a3de7263',
+  'state-v48-fresh.json': 'b5a6d3c3',
+  'state-v48-guild.json': '0126cb14',
+  'state-v48-hero-captured.json': '07b98182',
+  'state-v48-hero-injured.json': '920d14d1',
+  'state-v48-hero-promised.json': '53e228b3',
+  'state-v48-horde-omens-exact.json': 'e330bf4b',
+  'state-v48-horde-omens-partial.json': 'd36ba385',
+  'state-v48-horde-omens-vague.json': '4ddbf4bd',
+  'state-v48-horde-previous-year.json': 'c89ac29e',
+  'state-v48-housing-full.json': 'f732acd6',
+  'state-v48-iron-king-half.json': '55959b2b',
+  'state-v48-iron-ridge.json': '8236eeed',
+  'state-v48-market-council-effects.json': 'a2f8b655',
+  'state-v48-market-opening.json': 'bacfc497',
+  'state-v48-market.json': '156f4654',
+  'state-v48-master-waiting.json': '436fb7b5',
+  'state-v48-masters.json': 'f4bfaa97',
+  'state-v48-migrated-3x.json': 'a05c018d',
+  'state-v48-migrated-iron-king-caravan.json': 'b080aef2',
+  'state-v48-migrated-iron-king-half.json': '707ae9b1',
+  'state-v48-migrated-peasant-3x.json': '37a8cf18',
+  'state-v48-morale.json': 'a79ae55b',
+  'state-v48-objectives.json': 'eba8b529',
+  'state-v48-outposts.json': 'de090979',
+  'state-v48-palisade.json': '86ad798e',
+  'state-v48-peasant-3x.json': 'd9f3f2b8',
+  'state-v48-queues.json': '385dcdbf',
+  'state-v48-raid-announced.json': '72ee303a',
+  'state-v48-raid.json': '15b1f035',
+  'state-v48-relics.json': 'be5a8f34',
+  'state-v48-siege-between-waves.json': '77288d24',
+  'state-v48-siege-ended.json': '59c5d14e',
+  'state-v48-siege-scheduled.json': '254bea6e',
+  'state-v48-smithy-forging.json': '577a8ab5',
+  'state-v48-storage.json': '8f38329f',
+  'state-v48-tavern-busy.json': 'cd6ffe23',
+  'state-v48-tavern.json': 'bcce9f18',
+  'state-v48-threat.json': '11074774',
+  'state-v48-trolls.json': '04213d3a',
+  'state-v48-vigil-fixed-offset.json': 'ad013c24',
+  'state-v48-vows-active.json': '3c8d41cb',
+  'state-v48-vows-next-year.json': '7492238e',
+  'state-v48-wage-arrears-ended.json': '7f48549f',
+  'state-v48-wage-arrears-resumed.json': 'f66ec347',
+  'state-v48-wage-arrears.json': '0867bd62',
+  'state-v48-warehouse-full.json': 'b6997935',
+  'state-v48-week-scripted.json': '3c977d3b',
+  'state-v48-white-wolf-window.json': 'c6eb3ae4',
 };
 
 /** Um herói como o motor o grava: o ponto de partida dos estados estragados de propósito. */
@@ -5477,7 +5549,12 @@ describe('versão 12 → 13', () => {
       // quem chegou até ele), e o gerador só tem os fluxos fixos.
       const month = Math.round(30 * DAY_REAL * state.settings.timeScale);
       const later = advanceTo(state, state.lastProcessedAt + month).state;
-      expect(besidesPrizes(later.ids, {})).toEqual({ outpost: 0, hero: 1 });
+      // As histórias que voltam (`story`) só contam lembranças contadas, sem sorteio.
+      expect({ ...besidesPrizes(later.ids, {}), story: undefined }).toEqual({
+        outpost: 0,
+        hero: 1,
+        story: undefined,
+      });
       for (const stream of Object.keys(later.rng)) {
         expect(RNG_STREAMS).toContain(stream);
       }

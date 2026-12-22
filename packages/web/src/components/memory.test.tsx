@@ -42,7 +42,16 @@ describe('a lembrança do Conselho', () => {
     const remembered = 'O povo guarda esta.';
     const html = sheet({ ...mealCard, options: [{ ...first!, remembered }, ...rest] });
     expect(html.split(remembered)).toHaveLength(2);
-    expect(sheet(mealCard)).not.toContain('card-remembered');
+    // As opções que o Conselho não lembra não levam o aviso (o conteúdo de hoje lembra a maioria).
+    const plain = {
+      ...mealCard,
+      options: mealCard.options.map((option) => {
+        const copy: Record<string, unknown> = { ...option };
+        delete copy.remembered;
+        return copy as typeof option;
+      }),
+    };
+    expect(sheet(plain)).not.toContain('card-remembered');
   });
 });
 

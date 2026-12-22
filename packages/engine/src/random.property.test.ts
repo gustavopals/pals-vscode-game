@@ -495,8 +495,9 @@ describe('divisão de intervalo com fluxos de entidade que nascem e morrem', () 
     // passado e não nasce. As outras três nasceram, e só a última ainda vive. No caminho o feudo
     // recebeu a carta da estrangeira, que ninguém respondeu: o conselho a acolheu, e o herói
     // dela tem o identificador dele, igual nos dois caminhos.
-    // As batalhas das incursões (V4E-T2.3) contam em `ids` à parte: fora desta conta.
-    expect({ ...direct.state.ids, battle: undefined }).toEqual({
+    // As batalhas das incursões (V4E-T2.3) e as histórias que voltam contam em `ids` à parte: fora
+    // desta conta.
+    expect({ ...direct.state.ids, battle: undefined, story: undefined }).toEqual({
       outpost: 0,
       expedition: 2,
       caravan: 1,

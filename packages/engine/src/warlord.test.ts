@@ -70,10 +70,13 @@ describe('o rival', () => {
       const bare = (run: ReturnType<typeof play>) => {
         const { warlord, ...horde } = run.state.horde;
         void warlord;
-        const { rules, ...rest } = run.state;
+        const { rules, council, ...rest } = run.state;
         void rules;
+        // A lembrança do rival morto (`siegeSlain`, com o nome dele) só existe com a regra ligada.
+        const { marks, ...kept } = council;
+        void marks;
         return {
-          state: { ...rest, horde },
+          state: { ...rest, council: kept, horde },
           events: run.events.filter(
             (event) => event.type !== 'warlordSpoke' && event.type !== 'warlordRose',
           ),

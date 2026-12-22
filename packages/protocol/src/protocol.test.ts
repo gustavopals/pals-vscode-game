@@ -61,6 +61,9 @@ import {
   promiseRules,
   promiseTexts,
   warlords,
+  bondMoments,
+  bondRules,
+  bondTexts,
   crestMetals,
   crestPartitions,
   moraleBandTemplates,
@@ -2342,6 +2345,7 @@ describe('ViewStateSchema', () => {
 
   it('os eventos que ficam fora da Crônica são a virada de dia, o fecho do desperdício e o nó de expedição que deu certo', () => {
     expect(CHRONICLE_HIDDEN_EVENT_TYPES).toEqual([
+      'seasonPortrait',
       'dayStarted',
       'storageWasted',
       'expeditionNodeResolved',
@@ -2551,7 +2555,9 @@ describe('contratos da API', () => {
         .map((name) => name.trim())
         .filter((name) => name !== '' && !name.startsWith('type '));
       expect(
-        imported.filter((name) => !/^[A-Z_]+_IDS$/.test(name) && name !== 'EVENT_TYPES'),
+        imported.filter(
+          (name) => !/^[A-Z_]+_IDS$/.test(name) && name !== 'EVENT_TYPES' && name !== 'BOND_KINDS',
+        ),
         file,
       ).toEqual([]);
       expect(source, file).not.toMatch(/import\s+\*\s+as\s+\w+\s+from\s+'@lotg\/content'/);
@@ -2942,6 +2948,9 @@ describe('contentHash', () => {
         promiseRules,
         promiseTexts,
         warlords,
+        bondMoments,
+        bondRules,
+        bondTexts,
       }),
     ]);
   });
@@ -2956,6 +2965,9 @@ describe('contentHash', () => {
     expect(Object.keys(parsed)).toEqual([
       'artThemes',
       'balance',
+      'bondMoments',
+      'bondRules',
+      'bondTexts',
       'buildings',
       'caravanTemplates',
       'choiceMarks',

@@ -1,7 +1,11 @@
 import { expect, it } from 'vitest';
 import original from './__fixtures__/state-v47-outposts.json';
-import { migrateState, currentShape } from './migrations';
-import { newGame } from './test-helpers';
+import { migrateState } from './migrations';
+import { stateV48 } from './migrations/v48';
+import { beforeBonds, newGame } from './test-helpers';
+
+/** A forma da versão 48, que é a que estes retratos têm: o passo 48 → 49 vem depois. */
+const currentShape = stateV48;
 
 it('v48 preserva o retrato v47, abre a memória, o rival e a Promessa no ano seguinte', () => {
   const before = {
@@ -12,7 +16,8 @@ it('v48 preserva o retrato v47, abre a memória, o rival e a Promessa no ano seg
   const snapshot = JSON.parse(JSON.stringify(before));
   const state = migrateState(before, { timeScale: 1 });
   expect(before).toEqual(snapshot);
-  expect(state).toEqual({
+  // O passo 48 → 49 vem depois: a comparação tira o que só a v49 grava.
+  expect({ ...beforeBonds(state), schemaVersion: 48 }).toEqual({
     ...before,
     schemaVersion: 48,
     migratedAtMs: before.lastProcessedAt,
@@ -39,7 +44,7 @@ it('v48 preserva o retrato v47, abre a memória, o rival e a Promessa no ano seg
 });
 
 it('v48 confere a forma exata das marcas, das histórias, do rival e da Promessa', () => {
-  const state = migrateState(original, { timeScale: 1 });
+  const state = { ...beforeBonds(migrateState(original, { timeScale: 1 })), schemaVersion: 48 };
   const marks = [
     { id: 'a', year: 1 },
     { id: 'b', year: 2 },

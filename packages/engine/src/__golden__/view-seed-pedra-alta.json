@@ -22790,7 +22790,8 @@
               "locked": false,
               "lockedReason": null,
               "effectsText": "−40 comida; +10 de moral por 2 dias de jogo (1 h 20 min)",
-              "hint": "Barriga cheia, ânimo alto."
+              "hint": "Barriga cheia, ânimo alto.",
+              "remembered": "O Conselho vai lembrar desta escolha."
             },
             {
               "id": "bread",
@@ -22800,7 +22801,8 @@
               "locked": false,
               "lockedReason": null,
               "effectsText": "Sem custo e sem efeito imediato.",
-              "hint": "Nem festa, nem queixa."
+              "hint": "Nem festa, nem queixa.",
+              "remembered": "O Conselho vai lembrar desta escolha."
             },
             {
               "id": "refuse",
@@ -22810,7 +22812,8 @@
               "locked": false,
               "lockedReason": null,
               "effectsText": "+15 pedra; −5 de moral por 4 dias de jogo (2 h 40 min)",
-              "hint": "A tarde rende mais pedra, e a obra guarda a mágoa."
+              "hint": "A tarde rende mais pedra, e a obra guarda a mágoa.",
+              "remembered": "O Conselho vai lembrar desta escolha."
             }
           ]
         }
@@ -42258,7 +42261,8 @@
               "locked": false,
               "lockedReason": null,
               "effectsText": "−40 comida; +10 de moral por 2 dias de jogo (4 h)",
-              "hint": "Barriga cheia, ânimo alto."
+              "hint": "Barriga cheia, ânimo alto.",
+              "remembered": "O Conselho vai lembrar desta escolha."
             },
             {
               "id": "bread",
@@ -42268,7 +42272,8 @@
               "locked": false,
               "lockedReason": null,
               "effectsText": "Sem custo e sem efeito imediato.",
-              "hint": "Nem festa, nem queixa."
+              "hint": "Nem festa, nem queixa.",
+              "remembered": "O Conselho vai lembrar desta escolha."
             },
             {
               "id": "refuse",
@@ -42278,7 +42283,8 @@
               "locked": false,
               "lockedReason": null,
               "effectsText": "+15 pedra; −5 de moral por 4 dias de jogo (8 h)",
-              "hint": "A tarde rende mais pedra, e a obra guarda a mágoa."
+              "hint": "A tarde rende mais pedra, e a obra guarda a mágoa.",
+              "remembered": "O Conselho vai lembrar desta escolha."
             }
           ]
         }

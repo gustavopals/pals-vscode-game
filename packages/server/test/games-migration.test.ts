@@ -354,7 +354,7 @@ function beforeSecondJoin<T>(state: T): T {
     };
     map?: Record<string, unknown>;
     market?: Record<string, unknown>;
-    guild?: { tavern?: Record<string, unknown> };
+    guild?: { tavern?: Record<string, unknown>; bonds?: unknown };
     council?: {
       pending?: Array<Record<string, unknown>>;
       delayed?: Array<Record<string, unknown>>;
@@ -376,6 +376,7 @@ function beforeSecondJoin<T>(state: T): T {
   delete copy.council?.marks;
   delete copy.council?.stories;
   delete copy.horde?.warlord;
+  delete copy.guild?.bonds;
   delete copy.stats?.renownRecord;
   delete copy.map?.expeditionUnlocks;
   expect(copy.map?.outposts).toEqual([]);

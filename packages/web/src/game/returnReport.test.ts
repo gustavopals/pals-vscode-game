@@ -249,7 +249,8 @@ describe('os três blocos: cada tipo de evento no bloco certo', () => {
       event('settlementRenamed', 'O feudo passou a se chamar Vila Nova.'),
       // A carta que chegou e ainda espera aparece em "Você ainda pode decidir", pela visão.
       event('cardDrawn', 'O conselho pediu audiência: A vez de repartir.'),
-      // Os Ecos, o rival e a Promessa são registro da Crônica, não desfecho do feudo.
+      // Os Ecos, o rival e a Promessa feita são registro da Crônica, não desfecho do feudo; a
+      // Promessa cumprida é notícia boa do feudo e entra em "prosperou".
       event('storyArrived', 'Uma lembrança bateu à porta.'),
       event('storyAnswered', 'O feudo decidiu.'),
       event('warlordSpoke', 'Um mensageiro da Horda trouxe palavras.'),
@@ -258,7 +259,11 @@ describe('os três blocos: cada tipo de evento no bloco certo', () => {
       event('promiseKept', 'O feudo cumpriu a Promessa do Ano.'),
     ];
     const report = buildReturnReport(calm, calm, events, 6 * HOUR);
-    expect(report.blocks).toEqual({ prospered: [], cost: [], pending: [] });
+    expect(report.blocks).toEqual({
+      prospered: [{ text: 'O feudo cumpriu a Promessa do Ano.', topic: 'promise' }],
+      cost: [],
+      pending: [],
+    });
     expect(report.highlights).toEqual(events.slice(1).map((entry) => entry.text));
   });
 

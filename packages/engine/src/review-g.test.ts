@@ -91,6 +91,7 @@ describe('V4G-T5.1 · limites do Cerco', () => {
     delete historical.council.marks;
     delete historical.council.stories;
     delete historical.horde.warlord;
+    delete historical.guild.bonds;
     delete historical.settlement.buildings.chapel;
     delete historical.siege;
     delete historical.settlement.militia;

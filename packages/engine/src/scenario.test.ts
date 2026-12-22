@@ -81,6 +81,55 @@ describe('cenário golden de 7 dias', () => {
         extras.push(warlordSpoke as never);
       return [event, ...extras];
     });
+    // V6D-T3: o quadro do feudo, gravado antes da virada de cada estação (e do fecho do ano).
+    const portrait = (
+      atMs: number,
+      season: string,
+      levels: string,
+      famine: number,
+      name = 'Pedra Alta do Norte',
+    ) => ({
+      type: 'seasonPortrait',
+      atMs,
+      text: `O feudo de ${name} ao fim da estação.`,
+      data: { year: 1, season, levels, famine, outposts: '', garrison: 0 },
+    });
+    const portraits = [
+      portrait(
+        48 * HOUR,
+        'spring',
+        'townHall:2,farm:2,lumberMill:2,quarry:2,goldMine:1,housing:3,warehouse:1,watchtower:1',
+        0,
+        'Pedra Alta',
+      ),
+      portrait(
+        96 * HOUR,
+        'summer',
+        'townHall:3,farm:2,lumberMill:2,quarry:3,goldMine:2,housing:4,granary:1,warehouse:1,watchtower:1,palisade:1',
+        1,
+      ),
+      portrait(
+        144 * HOUR,
+        'autumn',
+        'townHall:3,farm:3,lumberMill:4,quarry:3,goldMine:2,housing:4,granary:2,warehouse:1,watchtower:2,palisade:2',
+        0,
+      ),
+      portrait(
+        168 * HOUR,
+        'winter',
+        'townHall:2,farm:3,lumberMill:4,quarry:4,goldMine:3,housing:3,granary:2,warehouse:1,watchtower:2,palisade:2',
+        0,
+      ),
+    ];
+    const portraitsBy = (atMs: number) => portraits.filter((one) => one.atMs <= atMs).length;
+    const eventsWithPortraits = [...eventsWithMap];
+    for (const one of portraits) {
+      const at = eventsWithPortraits.findIndex(
+        (event) =>
+          event.atMs === one.atMs && (event.type === 'seasonChanged' || event.type === 'yearEnded'),
+      );
+      eventsWithPortraits.splice(at, 0, one as never);
+    }
     const featStatsByDay: Record<number, Record<string, number>> = {
       1: {},
       2: { 'chronicle:cardsAnswered': 2, 'streak:wordGiven': 1 },
@@ -115,7 +164,7 @@ describe('cenário golden de 7 dias', () => {
     };
     expect({ orders, days, events }).toEqual({
       ...weekV44,
-      events: eventsWithMap,
+      events: eventsWithPortraits,
       days: weekV44.days.map((day) => {
         const seen = revelations.filter(({ atMs }) => atMs <= day.state.lastProcessedAt);
         const featsSoFar = earnedFeats.filter(({ atMs }) => atMs < day.state.lastProcessedAt);
@@ -130,13 +179,15 @@ describe('cenário golden de 7 dias', () => {
           ...day,
           eventsSoFar:
             day.eventsSoFar +
+            portraitsBy(day.state.lastProcessedAt) +
             seen.length +
             featsSoFar.length +
             (warlordSpoke.atMs <= day.state.lastProcessedAt ? 1 : 0),
           state: {
             ...day.state,
-            schemaVersion: 48,
-            rules: { renown: 1, memory: 1 },
+            schemaVersion: 49,
+            rules: { renown: 1, memory: 1, bonds: 1 },
+            guild: { ...day.state.guild, bonds: [] },
             offering: null,
             promise: null,
             council: {
@@ -155,7 +206,15 @@ describe('cenário golden de 7 dias', () => {
                       ({ cardId, optionId }) =>
                         cardId === data.cardId && optionId === data.optionId,
                     )
-                    .map(({ id }) => ({ id, year: 1 })),
+                    .map(({ id }) => ({ id, year: 1, names: [] as string[] })),
+                )
+                // V6D-T1: a Queda do Cerco também fica na memória, com o nome do rival.
+                .concat(
+                  weekV44.events.some(
+                    ({ type, atMs }) => type === 'siegeFell' && atMs <= day.state.lastProcessedAt,
+                  )
+                    ? [{ id: 'siegeFell', year: 1, names: ['Vorgan Sem Trono'] }]
+                    : [],
                 ),
               stories: { open: [], told: [], nextAtMs: 0 },
             },
@@ -537,6 +596,7 @@ describe('cenário golden de 7 dias', () => {
         },
       ],
       arriving: [],
+      bonds: [],
       wageArrears: null,
       lastWageArrears: null,
       ...NO_TAVERN,

@@ -26,7 +26,8 @@ describe('Fase C: passo 43 → 44', () => {
     expect(migrated).toEqual({
       ...old,
       schemaVersion: CURRENT_SCHEMA_VERSION,
-      rules: { renown: 2, memory: 2 },
+      rules: { renown: 2, memory: 2, bonds: 2 },
+      guild: { ...old.guild, bonds: [] },
       offering: null,
       promise: null,
       council: { ...old.council, marks: [], stories: { open: [], told: [], nextAtMs: 0 } },

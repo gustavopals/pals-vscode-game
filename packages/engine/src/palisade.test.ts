@@ -126,7 +126,12 @@ describe('o que cada nível da Paliçada segura (ADR 0014, decisão 11)', () => 
       expect(fenced.state.settlement.buildings.palisade).toBe(level);
       expect(fenced.state.map).toEqual(without.state.map);
       expect(fenced.state.settlement.resources).toEqual(without.state.settlement.resources);
-      expect(fenced.events).toEqual(without.events);
+      // O retrato da estação (V6D) lista os níveis do feudo, e a Paliçada entra nessa lista: só
+      // ele difere, e só nos níveis.
+      const apart = (events: typeof without.events) =>
+        events.filter((event) => event.type !== 'seasonPortrait');
+      expect(apart(fenced.events)).toEqual(apart(without.events));
+      expect(fenced.events.length).toBe(without.events.length);
     }
   });
 });

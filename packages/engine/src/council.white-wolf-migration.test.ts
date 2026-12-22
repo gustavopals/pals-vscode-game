@@ -41,7 +41,12 @@ describe('versão 41 → 42: prazos das expedições liberadas por carta', () =>
         ...before,
         ids: { ...before.ids, outpost: 0 },
         schemaVersion: CURRENT_SCHEMA_VERSION,
-        rules: { renown: before.clock.year + 1, memory: before.clock.year + 1 },
+        rules: {
+          renown: before.clock.year + 1,
+          memory: before.clock.year + 1,
+          bonds: before.clock.year + 1,
+        },
+        guild: { ...before.guild, bonds: [] },
         offering: null,
         promise: null,
         council: {
@@ -119,6 +124,7 @@ describe('versão 41 → 42: prazos das expedições liberadas por carta', () =>
     delete old.council.marks;
     delete old.council.stories;
     delete old.horde.warlord;
+    delete old.guild.bonds;
     delete old.settlement.buildings.chapel;
     expect(stateV41(old, '')).toBeNull();
     expect(stateV41({ ...state, schemaVersion: 41 }, '')).not.toBeNull();

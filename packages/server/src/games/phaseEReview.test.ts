@@ -62,6 +62,7 @@ it('9. o pacote de produção não leva números, memória, ondas ou textos esco
     'DIFFICULTY_IDS',
     'ENEMY_IDS',
     'EVENT_TYPES',
+    'BOND_KINDS',
     'ITEM_SLOT_IDS',
     'MARKET_RESOURCE_IDS',
     'MORALE_BAND_IDS',
