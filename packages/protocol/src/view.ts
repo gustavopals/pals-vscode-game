@@ -422,6 +422,10 @@ const CouncilOptionSchema = z.strictObject({
   remembered: z.string().optional(),
   /** "Só no Ano da Feira.": a opção que o ano com nome pôs nesta carta. */
   year: z.string().optional(),
+  /** Só na carta de vizinho: o que cada casa acha, com a mesma frase que fecha `effectsText`. */
+  regard: z
+    .array(z.strictObject({ house: z.string(), pleased: z.boolean(), text: z.string() }))
+    .optional(),
 });
 
 /** As peças de um brasão. Os identificadores são texto livre: peça nova não derruba app antigo. */
@@ -440,6 +444,8 @@ const StorySchema = z.strictObject({
   origin: z.string(),
   /** Só na carta de vizinho: as casas que a mandaram. */
   houses: z.array(z.string()).optional(),
+  /** Só na carta de vizinho: a pintura dela; a tela que não a tem usa o tema. */
+  scene: z.string().optional(),
   text: z.string(),
   options: z.array(CouncilOptionSchema),
 });
@@ -1689,6 +1695,10 @@ export const ViewStateSchema = z.strictObject({
           crest: CrestSchema,
           person: z.string(),
           about: z.string(),
+          /** O rosto: "ford", "ford-aged" ou "ford-heir"; desconhecido, a tela fica só com o brasão. */
+          face: z.string().optional(),
+          /** Quem escrevia antes, depois da herança. */
+          before: z.strictObject({ person: z.string(), face: z.string() }).optional(),
           regard: z.string(),
           last: z.strictObject({ title: z.string(), year: z.int().positive() }),
         }),

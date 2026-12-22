@@ -3,7 +3,7 @@ import { storyTexts } from '@lotg/content';
 import { markWords, MEMORY, type Memory } from './choiceMarks';
 import { optionView } from './councilView';
 import { fillText } from './format';
-import { letterOf, letterOrigin, openLetters, regardText } from './neighbors';
+import { letterOf, letterOrigin, openLetters, regardView } from './neighbors';
 import { asCouncilOption, readingOf, storyOf } from './stories';
 import type { GameState, StoryView } from './types';
 
@@ -47,10 +47,16 @@ export function storiesView(
         theme: letter.theme,
         origin: letterOrigin(houses),
         houses: [...houses],
+        scene: letter.id,
         text: letter.text,
         options: letter.options.map((option) => {
           const view = optionView(state, asCouncilOption(option), timeScale);
-          return { ...view, effectsText: [view.effectsText, ...regardText(option)].join('; ') };
+          const regard = regardView(option);
+          return {
+            ...view,
+            effectsText: [view.effectsText, ...regard.map(({ text }) => text)].join('; '),
+            ...(regard.length === 0 ? {} : { regard }),
+          };
         }),
       },
     };

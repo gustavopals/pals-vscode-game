@@ -1829,6 +1829,8 @@ export type CouncilOptionView = {
   remembered?: string | undefined;
   /** "Só no Ano da Feira.": a opção que o ano com nome pôs nesta carta. */
   year?: string | undefined;
+  /** Só na carta de vizinho: o que cada casa acha, com a mesma frase que fecha `effectsText`. */
+  regard?: { house: string; pleased: boolean; text: string }[] | undefined;
 };
 
 /** Os anos com nome: o de agora, os que passaram e, no fim do outono, o sinal do que vem. */
@@ -1850,6 +1852,10 @@ export type NeighborsView = {
     /** Quem responde pela casa hoje, e quem é. */
     person: string;
     about: string;
+    /** Qual rosto mostrar: "ford", "ford-aged" quando envelhece, "ford-heir" quando alguém herda. */
+    face?: string | undefined;
+    /** Quem escrevia antes, depois da herança. */
+    before?: { person: string; face: string } | undefined;
     /** A estima em palavras, nunca em número. */
     regard: string;
     /** A última carta em que a casa entrou, com o ano. */
@@ -1867,6 +1873,8 @@ export type StoryView = {
   origin: string;
   /** Só na carta de vizinho: as casas que a mandaram. */
   houses?: string[] | undefined;
+  /** Só na carta de vizinho: qual pintura é a dela; a tela que não a tem usa o tema. */
+  scene?: string | undefined;
   text: string;
   options: CouncilOptionView[];
 };

@@ -14,7 +14,7 @@ import { calendarAt, yearOf } from './clock';
 import { crestOf } from './crest';
 import { fillText } from './format';
 import { seededNumber } from './secretSeed';
-import type { GameState, NeighborsView } from './types';
+import type { CouncilOptionView, GameState, NeighborsView } from './types';
 
 /**
  * As casas vizinhas (v0.7, Fase C; ADR 0028). Quatro casas que escrevem duas cartas por ano, do Ano 4
@@ -134,11 +134,15 @@ export function settleLetter(draft: GameState, instanceId: string, option: Lette
   }
 }
 
-/** "a Casa do Vau se agrada; a Casa dos Cem Degraus se ofende": o que a opção muda, sempre à vista. */
-export const regardText = (option: LetterOption): string[] =>
-  (Object.entries(option.regard ?? {}) as [HouseId, number][]).map(([house, change]) =>
-    fillText(change > 0 ? houseTexts.pleased : houseTexts.offended, { casa: houseOf(house).name }),
-  );
+/** "a Casa do Vau se agrada", "a Casa dos Cem Degraus se ofende": o que a opção muda, sempre à vista. */
+export const regardView = (option: LetterOption): NonNullable<CouncilOptionView['regard']> =>
+  (Object.entries(option.regard ?? {}) as [HouseId, number][]).map(([house, change]) => ({
+    house,
+    pleased: change > 0,
+    text: fillText(change > 0 ? houseTexts.pleased : houseTexts.offended, {
+      casa: houseOf(house).name,
+    }),
+  }));
 
 /** "Carta da Casa do Vau.": quem escreveu. */
 export function letterOrigin(from: readonly HouseId[]): string {
@@ -171,6 +175,8 @@ export function neighborsView(state: GameState): NeighborsView | undefined {
         crest: crestOf(house.crest),
         person: person.name,
         about: !succeeded && aged ? house.elder.aged : person.about,
+        face: succeeded ? `${house.id}-heir` : aged ? `${house.id}-aged` : house.id,
+        ...(succeeded ? { before: { person: house.elder.name, face: `${house.id}-aged` } } : {}),
         regard: fillText(houseTexts.regard[regardOf(state, house.id) + houseRules.maxRegard]!, {
           nome: person.name,
         }),

@@ -263,6 +263,23 @@ describe('a resposta', () => {
     expect(answer(done.state, 'him')).toMatchObject({ ok: false, code: 'STORY_NOT_OPEN' });
   });
 
+  it('cada opção diz à parte o que cada casa acha, com a mesma frase do efeito', () => {
+    const [story] = see(open('meetFordSteps')).council.stories!;
+    expect(story!.scene).toBe('meetFordSteps');
+    expect(story!.options[0]!.regard).toEqual([
+      { house: 'ford', pleased: true, text: 'a Casa do Vau se agrada' },
+      { house: 'steps', pleased: false, text: 'a Casa dos Cem Degraus se ofende' },
+    ]);
+    const { options } = see(open('fordInspector')).council.stories![0]!;
+    expect(options.map((option) => option.regard?.length)).toEqual([1, undefined, 1]);
+    for (const { effectsText, regard = [] } of [...story!.options, ...options]) {
+      expect(regard.filter(({ text }) => !effectsText.endsWith(text)).length).toBeLessThan(2);
+      expect(effectsText.split('; ')).toEqual(
+        expect.arrayContaining(regard.map(({ text }) => text)),
+      );
+    }
+  });
+
   it('recusa sem mudar nada', () => {
     const state = open('fordToll');
     state.settlement.resources.gold = 0;
@@ -368,9 +385,15 @@ describe('a névoa', () => {
       ['fordChair', 5],
       ['fordChapter', 8],
     ];
+    const face = (state: GameState) => see(state).neighbors!.houses[0]!.face;
+    expect(face(yearDay(6, 80, [['fordToll', 4]]))).toBe('ford');
+    expect(face(yearDay(7, 1, [['fordToll', 4]]))).toBe('ford-aged');
+    expect(see(yearDay(7, 1, [['fordToll', 4]])).neighbors!.houses[0]!.before).toBeUndefined();
     expect(see(yearDay(8, 30, sent)).neighbors!.houses[0]).toMatchObject({
       person: 'Constança',
       about: ford!.heir.about,
+      face: 'ford-heir',
+      before: { person: 'Dona Perpétua', face: 'ford-aged' },
     });
   });
 });

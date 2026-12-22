@@ -444,6 +444,8 @@ Regras em `neighbors.ts`, textos em `content/src/neighbors/` ([ADR 0028](../../d
 - **A leitura** (`warm` ou `cold`) é decidida na chegada: magoada só com estima abaixo de zero.
 - **Névoa:** a visão (`neighbors`) mostra só quem já escreveu, com a estima em palavras. Herdeiro, casas que faltam e carta por vir não saem.
 
+**Para a tela:** a visão manda `scene` (o id da carta) e `regard` por opção em `council.stories[]`, e `face` e `before` em `neighbors.houses[]`. São opcionais e só dizem o que o texto já diz.
+
 **Uma carta nova:** o texto em `content/src/neighbors/`; `UPDATE_GOLDEN=1 pnpm --filter @lotg/content test -- neighbors` confere e regrava [textos-vizinhos.md](../../docs/planejamento-v0.7/textos-vizinhos.md). Id publicado não muda.
 
 **Ecos tardios (V7C-T2).** As histórias de `afterYears: 5`, das cartas de outono dos anos com nome, seguem a mesma alternância com as casas; `neighbors.test.ts` percorre as 16 respostas.
