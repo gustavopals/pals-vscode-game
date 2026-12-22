@@ -2570,6 +2570,16 @@ table.ranking tr.ranking-mine td:first-child {
   overflow: visible;
 }
 
+/* Só as terras conhecidas: o que passa do quadro não vaza para cima da ficha. */
+.hex-map-svg.framed {
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+.map-frame-toggle {
+  margin-bottom: 8px;
+}
+
 .hex-cell {
   cursor: pointer;
 }

@@ -10,7 +10,7 @@ import { OfflineBanner } from '../components/Banners';
 import { Cost } from '../components/ConstructionsPanel';
 import { Header } from '../components/Header';
 import { HexMap, type MapPainting } from '../components/HexMap';
-import { Icon } from '../components/shared';
+import { Icon, useTouch } from '../components/shared';
 import { blockedReason, durationLine } from '../ui/expeditions';
 import {
   activeThreatSites,
@@ -24,6 +24,7 @@ import {
   hexTitle,
   isExploredHex,
   isHomeHex,
+  isKnownHex,
   isSightedHex,
   MAP_ICON,
   OUTPOST_STATUS_ICONS,
@@ -560,6 +561,10 @@ export function MapTab(props: {
   const disabled = !props.online;
   const [selectedKey, setSelectedKey] = useState<string | null>(() => defaultHexKey(map.hexes));
   const sheetTitleRef = useRef<HTMLHeadingElement>(null);
+  const touch = useTouch();
+  const [whole, setWhole] = useState(false);
+  // Com o reino todo conhecido, os dois quadros seriam o mesmo.
+  const canFrame = touch && !map.hexes.every(isKnownHex);
 
   const activeKey =
     selectedKey !== null && map.hexes.some((hex) => hexKey(hex.q, hex.r) === selectedKey)
@@ -595,7 +600,9 @@ export function MapTab(props: {
             <Icon name={MAP_ICON} /> Mapa do reino
           </h2>
           <p class="muted map-hint">
-            Use as setas para percorrer os hexágonos e Enter para abrir a ficha.
+            {touch
+              ? 'Toque em uma terra para ver a ficha.'
+              : 'Use as setas para percorrer os hexágonos e Enter para abrir a ficha.'}
           </p>
         </div>
         {knownLands && (
@@ -615,9 +622,20 @@ export function MapTab(props: {
                   .join('; ')}
               </p>
             )}
+            {canFrame ? (
+              <button
+                type="button"
+                class="secondary map-frame-toggle"
+                aria-pressed={whole}
+                onClick={() => setWhole(!whole)}
+              >
+                <Icon name={whole ? 'zoom-in' : 'zoom-out'} /> Ver o reino inteiro
+              </button>
+            ) : null}
             <div class={painting === null ? 'map-layout' : 'map-layout map-layout-painted'}>
               <HexMap
                 map={map}
+                framed={canFrame && !whole}
                 selectedKey={activeKey}
                 activeThreats={threats}
                 painting={painting}
