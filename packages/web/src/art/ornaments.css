@@ -23,21 +23,21 @@
   height: 22px;
 }
 
-.banner-cloth {
+.tab-banner .banner-cloth {
   fill: var(--art-field);
 }
 
-.banner-shade {
+.tab-banner .banner-shade {
   fill: var(--vscode-art-shadow);
   opacity: 0.25;
 }
 
-.banner-fold {
+.tab-banner .banner-fold {
   fill: var(--vscode-art-shadow);
   opacity: 0.22;
 }
 
-.banner-trim {
+.tab-banner .banner-trim {
   fill: none;
   stroke: var(--vscode-art-gold-2);
   stroke-width: 1.4;

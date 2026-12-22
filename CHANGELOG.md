@@ -16,6 +16,7 @@ O rosto da guerra. Só o app e campos opcionais da visão: estado 49, protocolo 
 - **No panorama:** a catapulta do Cerco à vista, o estandarte tombado maior e a miniatura do Salão no porte do nível de destino.
 - **Primeira hora:** objetivos à frente, o prazo do Conselho na cena da fundação e menos ruído em Hoje.
 - O aviso de um acontecimento sai sozinho depois de 45 s à vista; o erro com "Tentar de novo" continua fixo.
+- **Página de apresentação refeita:** o panorama troca de estação, uma carta do Conselho responde, o Cerco avança até o fim escolhido e há três bichos escondidos.
 
 ## [0.6.1] — 2026-12-22
 

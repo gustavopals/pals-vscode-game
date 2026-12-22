@@ -130,3 +130,10 @@ describe('a cena do Cerco', () => {
     });
   });
 });
+
+it('a flâmula das abas não repinta o estandarte do rival: cada folha cuida do seu', () => {
+  expect(sheet('art.css')).toMatch(/\n\.banner-cloth \{\s*fill: var\(--vscode-art-gules\)/);
+  for (const [selector] of sheet('ornaments.css').matchAll(/[^\n]*\.banner-(?!disc)[a-z]+ \{/g)) {
+    expect(selector).toMatch(/^\.tab-banner /);
+  }
+});
