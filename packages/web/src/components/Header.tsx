@@ -1,5 +1,6 @@
 import type { ViewState } from '@lotg/protocol';
 
+import { TabBanner } from '../art/TabBanner';
 import { GameIcon } from '../art/GameIcon';
 import { Crest } from '../art/Crest';
 import { useArt } from '../art/mode';
@@ -134,7 +135,12 @@ function Heroes(props: { view: ViewState; elapsed: number }) {
 }
 
 /** O cabeçalho da aba Feudo: nome, calendário, o que a estação muda, população e moral. */
-export function Header(props: { view: ViewState; elapsed: number }) {
+export function Header(props: {
+  view: ViewState;
+  elapsed: number;
+  /** O ícone da aba, na flâmula; sem ele (Hoje e Feudo têm o panorama), não há flâmula. */
+  banner?: string;
+}) {
   const { view, elapsed } = props;
   const { calendar, population, settlement } = view;
   const { crest } = settlement;
@@ -142,6 +148,7 @@ export function Header(props: { view: ViewState; elapsed: number }) {
   return (
     <header class={art ? 'header header-crest' : 'header'}>
       {art ? <Crest crest={crest} /> : null}
+      {props.banner === undefined ? null : <TabBanner id={props.banner} crest={crest} />}
       <div class="title-row">
         <h1>{settlement.name}</h1>
         <p class="subtitle">

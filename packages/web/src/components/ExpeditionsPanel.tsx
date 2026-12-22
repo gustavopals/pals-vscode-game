@@ -1,6 +1,7 @@
 import type { ViewState } from '@lotg/protocol';
 import { useState } from 'preact/hooks';
 
+import { EmptyScene } from '../art/EmptyScene';
 import { GameIcon } from '../art/GameIcon';
 import { ArtMode } from '../art/mode';
 import { HeroPortrait } from '../art/Portrait';
@@ -359,9 +360,14 @@ export function ExpeditionsPanel(props: {
         está de pé; antes disso ela fala da equipe, e quem a mostra é o painel dos heróis.
       */}
       {expeditionsOwnText(guild) ? (
-        <p class="tavern-now">
-          <GameIcon id="guild" codicon={GUILD_ICON} /> {guild.text}
-        </p>
+        <div class={guild.expeditions.length === 0 ? 'empty-state' : undefined}>
+          {guild.expeditions.length === 0 ? (
+            <EmptyScene id="expedition" season={view.calendar.season} />
+          ) : null}
+          <p class="tavern-now">
+            <GameIcon id="guild" codicon={GUILD_ICON} /> {guild.text}
+          </p>
+        </div>
       ) : null}
       {guild.built ? null : <Raise view={view} disabled={props.disabled} actions={props.actions} />}
       {guild.expeditions.length === 0 ? null : (

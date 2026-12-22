@@ -1,5 +1,6 @@
 import type { StatsResponse, ViewState } from '@lotg/protocol';
 
+import { TabBanner } from '../art/TabBanner';
 import { GameIcon } from '../art/GameIcon';
 import type { Loadable } from '../app/controller';
 import { PromisePanel } from '../components/PromisePanel';
@@ -175,6 +176,7 @@ export function KingdomTab(props: {
   const { stats, actions, yearProgress } = props;
   return (
     <div class="document kingdom">
+      <TabBanner id="kingdom" crest={props.crest} />
       <h1>
         <GameIcon id="kingdom" codicon="graph" /> Reino
       </h1>

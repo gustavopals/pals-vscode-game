@@ -1,3 +1,4 @@
+import type { ComponentChild } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
 
@@ -13,9 +14,12 @@ import {
   UNIT_IDS,
 } from '../../../content/src/index';
 import { GAME_ROUTES } from '../app/router';
+import { EmptyScene, emptyScene } from './EmptyScene';
 import { GameIcon } from './GameIcon';
 import { GAME_ICONS } from './gameIcons';
 import { ArtMode } from './mode';
+import { TabBanner } from './TabBanner';
+import { WorkSeal } from './WorkSeal';
 
 const sheets = import.meta.glob<string>('../theme/themes.css', {
   query: '?inline',
@@ -104,6 +108,42 @@ describe('a família de ícones do jogo', () => {
       for (const tint of tints) {
         expect(contrast(ink, color(`gameIcon-${tint}`)), `${theme} ${tint}`).toBeGreaterThan(2.2);
       }
+    }
+  });
+});
+
+describe('os enfeites das abas', () => {
+  const discreet = (node: ComponentChild) =>
+    renderToString(<ArtMode.Provider value={false}>{node}</ArtMode.Provider>);
+
+  it('a flâmula leva as cores do feudo e o ícone da aba, e é só enfeite', () => {
+    const crest = { colors: { field: 'gules', figure: 'gold' } } as never;
+    const banner = renderToString(<TabBanner id="market" crest={crest} />);
+    expect(banner).toContain('crest-field-gules');
+    expect(banner).toContain('data-icon="market"');
+    expect(banner).toContain('aria-hidden="true"');
+    expect(renderToString(<TabBanner id="news" />)).toContain('crest-field-azure');
+    expect(discreet(<TabBanner id="market" crest={crest} />)).toBe('');
+  });
+
+  it('o lacre da obra pronta dá lugar ao codicon, ou a nada, no modo discreto', () => {
+    expect(renderToString(<WorkSeal />)).toContain('work-seal');
+    expect(discreet(<WorkSeal codicon="tools" />)).toContain('codicon-tools');
+    expect(discreet(<WorkSeal />)).toBe('');
+  });
+
+  it('as quatro telas vazias têm pintura nas quatro estações, sem cor nem estilo embutidos', async () => {
+    for (const id of ['heroes', 'wagon', 'expedition', 'council'] as const) {
+      for (const season of SEASON_IDS) {
+        const scene = await emptyScene(id, season).load();
+        expect(scene?.look).toContain(`pan-${season}`);
+        expect(scene?.body.length).toBeGreaterThan(2000);
+        expect(scene?.body).not.toMatch(/NaN|undefined|#[0-9a-f]{6}|style=/);
+      }
+      expect(renderToString(<EmptyScene id={id} season="winter" />)).toContain(
+        `data-scene="${id}"`,
+      );
+      expect(discreet(<EmptyScene id={id} season="winter" />)).toBe('');
     }
   });
 });

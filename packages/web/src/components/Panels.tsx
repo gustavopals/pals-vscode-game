@@ -1,5 +1,7 @@
 import type { GameEvent, ViewState } from '@lotg/protocol';
 
+import { WorkSeal } from '../art/WorkSeal';
+import { isWorkFinished } from '../notifications/policy';
 import { GameIcon } from '../art/GameIcon';
 import { reportOf } from '../ui/expeditions';
 import { capitalize } from '../ui/format';
@@ -184,6 +186,7 @@ export function ChroniclePanel(props: {
             const report = reportOf(props.guild, event);
             return (
               <li key={event.seq}>
+                {isWorkFinished(event) ? <WorkSeal /> : null}
                 {event.text}
                 {report === null ? null : (
                   <>

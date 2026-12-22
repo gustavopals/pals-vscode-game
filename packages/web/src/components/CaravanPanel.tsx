@@ -1,6 +1,7 @@
 import type { ViewState } from '@lotg/protocol';
 import { useRef, useState } from 'preact/hooks';
 
+import { EmptyScene } from '../art/EmptyScene';
 import { GameIcon } from '../art/GameIcon';
 import { formatDuration } from '../ui/format';
 import {
@@ -391,6 +392,12 @@ export function CaravanPanel(props: {
         Caravanas
       </h2>
       <OnTheRoad view={view} elapsed={props.elapsed} />
+      {market.caravans.length === 0 ? (
+        <div class="empty-state">
+          <EmptyScene id="wagon" season={view.calendar.season} />
+          <p class="muted">Nenhuma caravana na estrada.</p>
+        </div>
+      ) : null}
       {offer.available ? (
         <SendForm
           view={view}

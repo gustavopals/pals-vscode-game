@@ -1,6 +1,7 @@
 import type { ViewState } from '@lotg/protocol';
 import type { RefObject } from 'preact';
 
+import { EmptyScene } from '../art/EmptyScene';
 import { GameIcon } from '../art/GameIcon';
 import { BondSeal } from '../art/Bond';
 import { HeroPortrait, Portrait, WithoutArt } from '../art/Portrait';
@@ -366,9 +367,12 @@ export function HeroesPanel(props: {
       </h2>
       {/* Com equipe e a Guilda dos Aventureiros de pé, a frase é das expedições, e está lá. */}
       {expeditionsOwnText(guild) ? null : (
-        <p class={empty ? 'guild-empty' : 'muted hint'}>
-          {empty ? <GameIcon id="guild" codicon={GUILD_ICON} /> : null} {guild.text}
-        </p>
+        <div class={empty ? 'guild-empty empty-state' : undefined}>
+          {empty ? <EmptyScene id="heroes" season={view.calendar.season} /> : null}
+          <p class={empty ? undefined : 'muted hint'}>
+            {empty ? <GameIcon id="guild" codicon={GUILD_ICON} /> : null} {guild.text}
+          </p>
+        </div>
       )}
       <Wage view={view} elapsed={elapsed} disabled={props.disabled} actions={props.actions} />
       {guild.heroes.length === 0 ? null : (

@@ -83,7 +83,7 @@ export function GuildTab(props: {
   );
   return (
     <div class="panel">
-      <Header view={view} elapsed={elapsed} />
+      <Header view={view} elapsed={elapsed} banner="guild" />
       <OfflineBanner
         online={props.online}
         retryInSeconds={props.retryInSeconds}

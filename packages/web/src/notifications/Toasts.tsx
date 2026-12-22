@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'preact/hooks';
 
 import type { Toast } from '../app/controller';
+import { WorkSeal } from '../art/WorkSeal';
 import { Icon } from '../components/shared';
+import { WORK_ICON } from './policy';
 
 /** Um aviso sem botões some sozinho depois deste tempo. */
 export const TOAST_TIMEOUT_MS = 8000;
@@ -29,7 +31,11 @@ function ToastItem(props: { toast: Toast; onDismiss: (id: number) => void }) {
       // Um erro interrompe o leitor de tela; o resto espera a vez.
       role={toast.kind === 'error' ? 'alert' : 'status'}
     >
-      <Icon name={toast.icon ?? ICONS[toast.kind]} />
+      {toast.icon === WORK_ICON ? (
+        <WorkSeal codicon={WORK_ICON} />
+      ) : (
+        <Icon name={toast.icon ?? ICONS[toast.kind]} />
+      )}
       <span>{toast.text}</span>
       <button
         type="button"

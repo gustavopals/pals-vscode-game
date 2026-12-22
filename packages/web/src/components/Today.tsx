@@ -1,6 +1,7 @@
 import type { GameEvent, ReturnReport, ReturnReportItem, ViewState } from '@lotg/protocol';
 import type { ComponentChildren } from 'preact';
 
+import { WorkSeal } from '../art/WorkSeal';
 import { GameIcon } from '../art/GameIcon';
 import { beforeLeaving, leavingItems, type LeavingSeverity } from '../game/beforeLeaving';
 import { coveredTopics, currentBlocks, nextAhead, topEvent } from '../game/returnReport';
@@ -113,6 +114,7 @@ function ReportBlock(props: {
             if (action === undefined) {
               return (
                 <li key={index} class="report-line">
+                  {item.topic === 'construction' ? <WorkSeal /> : null}
                   {item.text}
                 </li>
               );

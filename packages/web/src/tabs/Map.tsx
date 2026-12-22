@@ -582,7 +582,7 @@ export function MapTab(props: {
 
   return (
     <div class="panel map-panel">
-      <Header view={view} elapsed={elapsed} />
+      <Header view={view} elapsed={elapsed} banner="map" />
       <OfflineBanner
         online={props.online}
         retryInSeconds={props.retryInSeconds}

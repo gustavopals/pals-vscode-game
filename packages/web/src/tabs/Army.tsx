@@ -123,7 +123,7 @@ export function ArmyTab(props: {
   const disabled = !props.online;
   return (
     <div class="panel">
-      <Header view={view} elapsed={elapsed} />
+      <Header view={view} elapsed={elapsed} banner="army" />
       <OfflineBanner
         online={props.online}
         retryInSeconds={props.retryInSeconds}

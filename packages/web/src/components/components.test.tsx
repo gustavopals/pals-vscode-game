@@ -2797,6 +2797,7 @@ describe('cores', () => {
       '../art/cards.css',
       '../art/gameIcon.css',
       '../art/map/map.css',
+      '../art/ornaments.css',
       '../art/panorama/panorama.css',
       '../art/portrait.css',
       '../art/portraitArt.css',

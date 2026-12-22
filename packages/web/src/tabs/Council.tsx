@@ -1,5 +1,6 @@
 import type { ViewState } from '@lotg/protocol';
 
+import { EmptyScene } from '../art/EmptyScene';
 import { GameIcon } from '../art/GameIcon';
 import type { Actions } from '../components/actions';
 import { OfflineBanner } from '../components/Banners';
@@ -54,7 +55,7 @@ export function CouncilTab(props: {
   );
   return (
     <div class="panel">
-      <Header view={view} elapsed={elapsed} />
+      <Header view={view} elapsed={elapsed} banner="council" />
       <OfflineBanner
         online={props.online}
         retryInSeconds={props.retryInSeconds}
@@ -86,12 +87,15 @@ export function CouncilTab(props: {
             />
           ))}
           {count === 0 ? (
-            <p class="council-empty">
-              <GameIcon id="council" codicon="law" />{' '}
-              {props.online
-                ? 'O conselho não tem nada a tratar agora.'
-                : 'No último estado conhecido, o conselho não tinha nada a tratar.'}
-            </p>
+            <div class="council-empty empty-state">
+              <EmptyScene id="council" season={view.calendar.season} />
+              <p>
+                <GameIcon id="council" codicon="law" />{' '}
+                {props.online
+                  ? 'O conselho não tem nada a tratar agora.'
+                  : 'No último estado conhecido, o conselho não tinha nada a tratar.'}
+              </p>
+            </div>
           ) : (
             <>
               {council.pending.map((card) => (
