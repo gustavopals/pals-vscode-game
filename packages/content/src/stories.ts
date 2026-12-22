@@ -105,6 +105,35 @@ export const choiceMarks: readonly ChoiceMark[] = [
   { id: 'inesGate', cardId: 'girlOnTheCart', optionId: 'gate' },
   { id: 'joanaCity', cardId: 'crookedMark', optionId: 'city' },
   { id: 'joanaBench', cardId: 'crookedMark', optionId: 'bench' },
+  // Dos laços entre heróis (V6D-T1).
+  { id: 'bondToasted', cardId: 'bond:warm', optionId: 'toast' },
+  { id: 'bondWagered', cardId: 'bond:warm', optionId: 'wager' },
+  { id: 'bondParted', cardId: 'bond:warm', optionId: 'part' },
+  { id: 'bondReconciled', cardId: 'bond:sour', optionId: 'reconcile' },
+  { id: 'bondCompeted', cardId: 'bond:sour', optionId: 'compete' },
+  { id: 'bondSplit', cardId: 'bond:sour', optionId: 'part' },
+  // Do desfecho do Cerco e do posto avançado.
+  { id: 'siegeFell', cardId: 'siege', optionId: 'fall' },
+  { id: 'siegeHeld', cardId: 'siege', optionId: 'victory' },
+  { id: 'siegeUnbroken', cardId: 'siege', optionId: 'glorious' },
+  { id: 'siegeSlain', cardId: 'siege', optionId: 'slain' },
+  { id: 'outpostRaised', cardId: 'outpost', optionId: 'claimed' },
+  // Do segundo lote: mais uma carta e as histórias que continuam.
+  { id: 'masonsFeasted', cardId: 'masonsMeal', optionId: 'feast' },
+  { id: 'masonsShared', cardId: 'masonsMeal', optionId: 'bread' },
+  { id: 'masonsRefused', cardId: 'masonsMeal', optionId: 'refuse' },
+  { id: 'crowTraded', cardId: 'crowThatStayed', optionId: 'trade' },
+  { id: 'crowMistaken', cardId: 'crowThatStayed', optionId: 'any' },
+  { id: 'crowTaught', cardId: 'crowThatStayed', optionId: 'teach' },
+  { id: 'planksSent', cardId: 'villageUphill', optionId: 'return' },
+  { id: 'sailGiven', cardId: 'villageUphill', optionId: 'sail' },
+  { id: 'gateOrdered', cardId: 'villageUphill', optionId: 'order' },
+  { id: 'inesBanner', cardId: 'girlOnTheCart', optionId: 'banner' },
+  { id: 'inesBread', cardId: 'inesBox', optionId: 'back' },
+  { id: 'inesHalf', cardId: 'inesBox', optionId: 'half' },
+  { id: 'quiteriaLodge', cardId: 'leftByTheHorde', optionId: 'lodge' },
+  { id: 'sistersTable', cardId: 'insideTheWall', optionId: 'dine' },
+  { id: 'anselmoBench', cardId: 'insideTheWall', optionId: 'bench' },
 ];
 
 /**
@@ -1048,6 +1077,939 @@ export const stories: readonly Story[] = [
             hint: 'A mãe já escolheu onde volta a ficar a mesa.',
             chronicle:
               'No {dia}º dia {daEstacao}, o senhor de {feudo} ergueu uma oficina no quintal de Joana. O pai levou a própria bigorna, só para ver se cabia, e a deixou lá.',
+          },
+        ],
+      },
+    ],
+  },
+  // O segundo lote (V6D-T2; docs/ecos-v0.6-lote-2.md). As leituras de dois heróis valem estejam eles no
+  // feudo ou não, e as do rival, seja quem for que conduza a Horda agora. Nenhuma diz de quem se fala
+  // no masculino ou no feminino. O nome do posto só entra em `text`.
+  {
+    id: 'heroesTableware',
+    title: 'Louça de heróis',
+    theme: 'hearth',
+    afterYears: 2,
+    readings: [
+      {
+        mark: 'bondToasted',
+        text: 'Desde o brinde do senhor a {heroi} e {heroi2}, a Taverna tem duas canecas que não servem a mais ninguém. O taverneiro lava as duas toda noite, usadas ou não, e as deixa lado a lado na prateleira. Um mercador quis comprar uma. O taverneiro perguntou, muito sério, o que ele faria com metade.',
+        arrival:
+          'No {dia}º dia {daEstacao}, um mercador ofereceu ouro por uma das canecas de {heroi} e {heroi2}, na Taverna de {feudo}, e saiu sem ela.',
+        options: [
+          {
+            id: 'copies',
+            label: 'Encomendar canecas aos pares',
+            cost: { wood: 40 },
+            effects: [{ type: 'resources', amounts: { gold: 130 } }],
+            hint: 'O forno do oleiro come lenha, e a feira gosta de história.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} encomendou canecas aos pares, como as de {heroi} e {heroi2}. A feira levou todas, e houve quem se casasse para não desfazer o jogo.',
+          },
+          {
+            id: 'health',
+            label: 'Brindar às duas canecas',
+            effects: [{ type: 'morale', amount: 10, durationDays: 4 }],
+            hint: 'Com outras canecas, que o taverneiro está olhando.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} brindou a {heroi} e {heroi2}. As duas canecas foram cheias e postas na mesa, e de manhã estavam vazias.',
+          },
+        ],
+      },
+      {
+        mark: 'bondReconciled',
+        text: 'A panela que {heroi} e {heroi2} esvaziaram na noite em que o feudo trancou a porta da cozinha ganhou fama de fazer as pazes. Já jantaram dela um sogro e um genro, dois vizinhos de cerca e os donos do mesmo bode. A cozinheira só impõe uma condição: não se sai antes do fundo. Agora três aldeias a pedem emprestada.',
+        arrival:
+          'No {dia}º dia {daEstacao}, três aldeias pediram emprestada a {feudo} a panela em que {heroi} e {heroi2} fizeram as pazes.',
+        options: [
+          {
+            id: 'lend',
+            label: 'Emprestar a panela',
+            effects: [{ type: 'resources', amounts: { food: 110 } }],
+            hint: 'Panela emprestada volta cheia, por educação.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} emprestou às aldeias a panela de {heroi} e {heroi2}. Voltou cheia de cada uma, e com um amassado que nenhuma soube explicar.',
+          },
+          {
+            id: 'kitchen',
+            label: 'Abrir a cozinha aos brigados',
+            cost: { food: 60 },
+            effects: [{ type: 'morale', amount: 20, durationDays: 3 }],
+            hint: 'Há mais brigas guardadas no feudo do que parece.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} abriu a cozinha a quem tivesse briga por acabar. Entraram carrancudos, e de madrugada foi preciso pedir que cantassem mais baixo.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'openWager',
+    title: 'Quem está ganhando',
+    theme: 'war',
+    afterYears: 2,
+    readings: [
+      {
+        mark: 'bondWagered',
+        text: 'Já não se sabe qual era a aposta que o senhor propôs a {heroi} e {heroi2}, e o escrivão jura que a anotou. Isso não impediu a aldeia de tomar partido. Na porta do estábulo há duas colunas de riscos de carvão, uma para cada nome, e volta e meia aparece um risco novo. O cavalariço quer a porta de volta.',
+        arrival:
+          'No {dia}º dia {daEstacao}, o cavalariço de {feudo} veio queixar-se dos riscos que a aposta de {heroi} e {heroi2} deixou na porta do estábulo.',
+        options: [
+          {
+            id: 'pot',
+            label: 'Recolher o pote das apostas',
+            effects: [{ type: 'resources', amounts: { gold: 110 } }],
+            hint: 'Estava debaixo do cocho, à espera de um vencedor.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} recolheu o pote das apostas sobre {heroi} e {heroi2}. Os dois partidos acharam injusto, e foi a primeira vez que concordaram.',
+          },
+          {
+            id: 'tie',
+            label: 'Declarar empate',
+            effects: [{ type: 'morale', amount: 10, durationDays: 4 }],
+            hint: 'Cada metade da aldeia vai entender que ganhou.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} declarou empate entre {heroi} e {heroi2}. As duas metades da aldeia festejaram a vitória em ruas separadas, com a mesma música.',
+          },
+          {
+            id: 'door',
+            label: 'Dar uma porta nova ao estábulo',
+            cost: { wood: 60 },
+            effects: [{ type: 'morale', amount: 20, durationDays: 3 }],
+            hint: 'A velha, com os riscos, vai para a parede da Taverna.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} deu porta nova ao estábulo e mandou pendurar a velha na Taverna. No dia seguinte havia um risco a mais em cada coluna.',
+          },
+        ],
+      },
+      {
+        mark: 'bondCompeted',
+        text: 'A disputa entre {heroi} e {heroi2} começou antes do sol e gastou todos os bonecos de treino do pátio. O carpinteiro teve de fazer outros, sempre dois de cada vez, para não ouvir que um era mais mole. A rapaziada da aldeia pegou o costume de madrugar, e nunca há boneco que chegue. Ele pede licença para pôr nos próximos a cara de um cunhado.',
+        arrival:
+          'No {dia}º dia {daEstacao}, o carpinteiro de {feudo} contou os bonecos de treino que a disputa de {heroi} e {heroi2} lhe custou, e pediu um favor em troca.',
+        options: [
+          {
+            id: 'face',
+            label: 'Conceder a cara do cunhado',
+            cost: { wood: 40 },
+            effects: [{ type: 'morale', amount: 15, durationDays: 4 }],
+            hint: 'O cunhado há de aparecer para conferir a semelhança.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} deixou o carpinteiro pôr nos bonecos a cara do cunhado. O cunhado veio ver, achou o nariz grande e pediu uma vara para treinar.',
+          },
+          {
+            id: 'racks',
+            label: 'Recolher o que ficou no pátio',
+            effects: [{ type: 'addWeapons', amount: 6 }],
+            hint: 'Quem madruga para treinar esquece a espada na hora do almoço.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} mandou recolher as armas esquecidas no pátio. Cada dono veio depois, muito cedo, perguntar por uma espada que era de um amigo.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'ownerlessThings',
+    title: 'Coisas sem dono',
+    theme: 'hearth',
+    afterYears: 3,
+    readings: [
+      {
+        mark: 'bondParted',
+        text: 'Quando o feudo separou as equipes de {heroi} e {heroi2}, sobrou o cobertor que a dupla dividia na estrada. Cada qual disse que não era seu. A Guilda o guardou numa arca, dobrado, com os dois nomes num papel, e até a traça o respeitou. Hoje precisaram da arca.',
+        arrival:
+          'No {dia}º dia {daEstacao}, achou-se numa arca da Guilda de {feudo} o cobertor que {heroi} e {heroi2} dividiam na estrada.',
+        options: [
+          {
+            id: 'hang',
+            label: 'Pendurar o cobertor na Guilda',
+            effects: [{ type: 'morale', amount: 10, durationDays: 4 }],
+            hint: 'Tapa uma corrente de ar e uma mancha antiga.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} mandou pendurar na Guilda o cobertor de {heroi} e {heroi2}. A sala ficou mais quente, e o papel com os nomes foi pregado ao lado.',
+          },
+          {
+            id: 'scouts',
+            label: 'Entregar o cobertor aos batedores',
+            effects: [{ type: 'revealDestination' }, { type: 'resources', amounts: { gold: 60 } }],
+            hint: 'Foi feito para dormir no mato, e a arca não é mato.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} entregou aos batedores o cobertor de {heroi} e {heroi2}. Voltou com cheiro de fogueira, uma queimadura nova e umas moedas embrulhadas na ponta.',
+          },
+          {
+            id: 'weave',
+            label: 'Tecer um para cada equipe',
+            cost: { gold: 60 },
+            effects: [{ type: 'morale', amount: 20, durationDays: 4 }],
+            hint: 'Todos iguais, para acabar com a cerimônia.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} mandou tecer cobertores iguais para a Guilda inteira. Na primeira semana já estavam todos trocados.',
+          },
+        ],
+      },
+      {
+        mark: 'bondSplit',
+        text: 'No tempo em que {heroi} e {heroi2} não se falavam e o feudo separou as equipes, alguém pôs um saleiro em cada ponta da mesa da Guilda. Ficaram os dois. A comida melhorou, a fama correu, e a Guilda de um feudo vizinho mandou uma carta com lacre perguntando qual é a receita.',
+        arrival:
+          'No {dia}º dia {daEstacao}, chegou a {feudo} uma carta com lacre perguntando a receita da mesa da Guilda, que eram os dois saleiros de {heroi} e {heroi2}.',
+        options: [
+          {
+            id: 'recipe',
+            label: 'Vender a receita',
+            effects: [{ type: 'resources', amounts: { gold: 110 } }],
+            hint: 'Uma folha inteira, com o sal escondido no meio.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} vendeu ao feudo vizinho a receita da mesa da Guilda. Tinha dezoito passos, e só o nono importava.',
+          },
+          {
+            id: 'shakers',
+            label: 'Responder com dois saleiros',
+            effects: [{ type: 'morale', amount: 10, durationDays: 4 }],
+            hint: 'Sem bilhete. Eles que pensem.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} respondeu à carta com dois saleiros e mais nada. Os vizinhos levaram um mês para agradecer.',
+          },
+          {
+            id: 'cure',
+            label: 'Salgar carne para a despensa',
+            cost: { gold: 50 },
+            effects: [{ type: 'resources', amounts: { food: 150 } }],
+            hint: 'Já que o assunto é sal.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} comprou sal e mandou salgar carne até acabarem as barricas. A Guilda provou primeiro, pelas duas pontas da mesa.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'leftByTheHorde',
+    title: 'O que a Horda não levou',
+    theme: 'war',
+    afterYears: 2,
+    readings: [
+      {
+        mark: 'siegeFell',
+        text: 'Na noite em que o feudo caiu diante da Horda de {rival}, Quitéria, a porteira, trancou o portão, embora já não houvesse muro dos lados. Levou a chave no avental e nunca tocou no assunto. Hoje a pôs na mesa do Salão. Quer saber se ainda serve.',
+        arrival:
+          'No {dia}º dia {daEstacao}, Quitéria, a porteira de {feudo}, trouxe ao Salão a chave que guardava desde a noite em que a Horda de {rival} venceu.',
+        options: [
+          {
+            id: 'try',
+            label: 'Experimentar a chave',
+            effects: [{ type: 'morale', amount: 15, durationDays: 3 }],
+            hint: 'O portão é outro. A mão é a mesma.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} foi com Quitéria experimentar a chave no portão novo. Entrou e girou. O ferreiro disse que era impossível e pediu para ver de novo.',
+          },
+          {
+            id: 'chest',
+            label: 'Abrir a arca do porão',
+            effects: [{ type: 'resources', amounts: { gold: 120 } }],
+            hint: 'A Horda não achou a arca porque não perguntou à porteira.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} abriu com a chave de Quitéria uma arca do porão, e estava cheia. Ela explicou que tinha avisado, mas falou baixo.',
+          },
+          {
+            id: 'lodge',
+            label: 'Levantar uma guarita para ela',
+            cost: { wood: 50 },
+            effects: [{ type: 'morale', amount: 10, durationDays: 3 }],
+            hint: 'Com janela para a estrada e lugar para uma cadeira.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} levantou uma guarita para Quitéria ao lado do portão. Ela pendurou a chave num prego antes de haver telhado.',
+          },
+        ],
+      },
+      {
+        mark: 'siegeSlain',
+        text: 'No dia em que {rival} tombou diante do feudo, o elmo rolou para trás do curral. Uma galinha o achou antes dos soldados. Choca ali dentro desde então, e raposa nenhuma chega perto. Agora um nobre quer o elmo para o salão dele, e falta quem avise a galinha.',
+        arrival:
+          'No {dia}º dia {daEstacao}, um nobre veio a {feudo} comprar o elmo de {rival} e o encontrou ocupado por uma galinha.',
+        options: [
+          {
+            id: 'sell',
+            label: 'Vender o elmo ao nobre',
+            effects: [{ type: 'resources', amounts: { gold: 130 } }],
+            hint: 'Com milho e paciência, a galinha sai por bem.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} vendeu ao nobre o elmo de {rival}. Foi com uma pena dentro, que ele tomou por enfeite de guerra.',
+          },
+          {
+            id: 'hens',
+            label: 'Deixar a galinha em paz',
+            effects: [{ type: 'resources', amounts: { food: 130 } }],
+            hint: 'Os ovos são grandes, e os pintos não têm medo de nada.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} deixou o elmo de {rival} com a galinha. O nobre foi embora com uma dúzia de ovos e a sensação de ter perdido uma batalha.',
+          },
+          {
+            id: 'show',
+            label: 'Mostrar os dois na praça',
+            cost: { food: 60 },
+            effects: [{ type: 'morale', amount: 20, durationDays: 4 }],
+            hint: 'Um elmo que assustou o vale, e quem manda nele agora.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} mandou pôr na praça o elmo de {rival}, com a galinha dentro. As crianças bateram continência.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'insideTheWall',
+    title: 'Do lado de dentro do muro',
+    theme: 'works',
+    afterYears: 2,
+    readings: [
+      {
+        mark: 'siegeHeld',
+        text: 'Quando a Horda de {rival} abriu a brecha, a primeira coisa que a tapou foi uma mesa de jantar. Benta e Firmina, irmãs, viraram a mesa de lado e se encostaram nela até chegar a tropa. O feudo aguentou, e a mesa voltou para casa com nove furos. As duas ceiam nela todo dia e não querem ouvir falar em outra.',
+        arrival:
+          'No {dia}º dia {daEstacao}, duas irmãs de {feudo} recusaram uma mesa nova e mostraram os furos que a Horda de {rival} deixou na velha.',
+        options: [
+          {
+            id: 'dine',
+            label: 'Jantar com as irmãs',
+            effects: [{ type: 'morale', amount: 10, durationDays: 3 }],
+            hint: 'O senhor fica com a ponta que balança.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} jantou com Benta e Firmina na mesa dos nove furos. Ensinaram-lhe onde não pousar o copo.',
+          },
+          {
+            id: 'shields',
+            label: 'Cortar escudos pelo molde',
+            cost: { wood: 60 },
+            effects: [{ type: 'addWeapons', amount: 11 }],
+            hint: 'Quatro dedos de carvalho, já experimentados.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} mandou cortar escudos da grossura da mesa das irmãs. Firmina conferiu um por um, batendo com o nó do dedo.',
+          },
+          {
+            id: 'tips',
+            label: 'Ficar com as pontas de ferro',
+            effects: [{ type: 'resources', amounts: { iron: 20 } }],
+            hint: 'Elas juntaram um pote, contando com as da parede.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} ficou com o pote de pontas de ferro das irmãs. Benta tinha separado as da Horda das que eram nossas e erraram.',
+          },
+        ],
+      },
+      {
+        mark: 'siegeUnbroken',
+        text: 'A Horda de {rival} não abriu uma só brecha, e Anselmo, o pedreiro, ficou com um monte de pedra cortada para remendos que o muro não pediu. O monte continua no meio da rua, e as carroças dão a volta. Ele não cede uma lasca. Diz que no dia em que ceder vai fazer falta.',
+        arrival:
+          'No {dia}º dia {daEstacao}, os carroceiros de {feudo} pediram passagem pela rua onde Anselmo guarda a pedra que a Horda de {rival} não o deixou usar.',
+        options: [
+          {
+            id: 'works',
+            label: 'Levar a pedra para as obras',
+            effects: [{ type: 'resources', amounts: { stone: 90 } }],
+            hint: 'Com Anselmo ao lado da carroça, contando.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} mandou levar a pedra de Anselmo para as obras. Ele contou os blocos na saída, contou na chegada e desconfiou da estrada.',
+          },
+          {
+            id: 'carters',
+            label: 'Vender a pedra aos carroceiros',
+            effects: [{ type: 'resources', amounts: { gold: 110 } }],
+            hint: 'Quem dá a volta todo dia paga bem pela reta.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} vendeu aos carroceiros a pedra de Anselmo, e a rua ficou livre. No dia seguinte ainda desviavam, por costume.',
+          },
+          {
+            id: 'bench',
+            label: 'Fazer dela um banco',
+            cost: { food: 40 },
+            effects: [{ type: 'morale', amount: 15, durationDays: 3 }],
+            hint: 'Comprido, ao sol, com a pedra toda à vista do dono.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} mandou fazer com a pedra de Anselmo um banco junto ao muro. Ele se sentou primeiro, para ver se rachava.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'keptSeat',
+    title: 'Lugar marcado',
+    theme: 'hearth',
+    afterYears: 2,
+    readings: [
+      {
+        mark: 'quiteriaLodge',
+        text: 'Na guarita que o feudo levantou para Quitéria há chaves que não são daqui. Gente da estrada começou a deixar com ela a chave da casa que a Horda lhe levou, e ela pendura cada uma num prego, com o nome da aldeia embaixo. Ontem acabou a parede.',
+        arrival:
+          'No {dia}º dia {daEstacao}, acabou, na guarita de {feudo}, a parede em que Quitéria pendura as chaves de casas que já não existem.',
+        options: [
+          {
+            id: 'wall',
+            label: 'Dar-lhe outra parede',
+            cost: { wood: 60 },
+            effects: [{ type: 'morale', amount: 20, durationDays: 4 }],
+            hint: 'Tábua lisa e pregos de sobra.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} deu outra parede a Quitéria. Antes do anoitecer já havia uma chave nela, e a mulher que a trouxe ficou olhando um bom tempo.',
+          },
+          {
+            id: 'ask',
+            label: 'Perguntar de onde veio cada uma',
+            effects: [{ type: 'revealDestination' }, { type: 'resources', amounts: { gold: 60 } }],
+            hint: 'Ela sabe o caminho de todas, e há viajante que paga para ouvir.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} pediu a Quitéria que dissesse de onde veio cada chave. Levou a noite, e dois viajantes pagaram a ceia de todos ao ouvir o nome da aldeia deles.',
+          },
+          {
+            id: 'hands',
+            label: 'Oferecer trabalho aos donos',
+            effects: [{ type: 'resources', amounts: { wood: 60, stone: 40 } }],
+            hint: 'Quem fez aquelas casas ainda sabe fazer.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} ofereceu trabalho a quem deixou chave com Quitéria. Vieram com as próprias ferramentas, que a Horda também não tinha achado.',
+          },
+        ],
+      },
+      {
+        mark: 'sistersTable',
+        text: 'Desde que o senhor jantou com Benta e Firmina, a aldeia inteira quer lugar à mesa dos nove furos. As irmãs fizeram uma lista, e a lista já passa da próxima colheita. Benta quer mandar fazer uma segunda mesa. Firmina concorda, desde que a furem em combate.',
+        arrival:
+          'No {dia}º dia {daEstacao}, Benta e Firmina trouxeram ao Salão de {feudo} a lista de quem espera lugar à mesa dos nove furos.',
+        options: [
+          {
+            id: 'second',
+            label: 'Encomendar a segunda mesa',
+            cost: { wood: 70 },
+            effects: [{ type: 'morale', amount: 20, durationDays: 4 }],
+            hint: 'Os arqueiros já se ofereceram para os furos.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} encomendou outra mesa para as irmãs. Os furos foram abertos no pátio, com plateia, e Firmina reprovou dois.',
+          },
+          {
+            id: 'leftovers',
+            label: 'Aceitar a parte do senhor',
+            effects: [{ type: 'resources', amounts: { food: 130 } }],
+            hint: 'Quem espera na lista vai mandando presunto.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} aceitou a sua parte dos presentes que chegam às irmãs. Eram tantos presuntos que Firmina passou a exigir pão.',
+          },
+          {
+            id: 'place',
+            label: 'Vender um lugar na lista',
+            effects: [{ type: 'resources', amounts: { gold: 120 } }],
+            hint: 'Há um mercador com pressa e bolsa.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} vendeu a um mercador o primeiro lugar da lista. Sentaram-no na ponta que balança.',
+          },
+        ],
+      },
+      {
+        mark: 'anselmoBench',
+        text: 'O banco que o feudo fez com a pedra de Anselmo virou lugar de fechar negócio. Dizem que palavra dada ali não racha. Já saíram dele uma ponte, três noivados e um testamento, com Anselmo sentado na ponta, de testemunha. Ele só pede que falem alto.',
+        arrival:
+          'No {dia}º dia {daEstacao}, dois mercadores atravessaram {feudo} sem olhar as bancas, só para fechar negócio no banco de Anselmo.',
+        options: [
+          {
+            id: 'deal',
+            label: 'Fechar ali uma venda de madeira',
+            cost: { wood: 70 },
+            effects: [{ type: 'resources', amounts: { gold: 160 } }],
+            hint: 'Tábua das obras por ouro da estrada.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} vendeu madeira no banco de Anselmo. Ele mandou repetir o preço duas vezes, por causa do vento.',
+          },
+          {
+            id: 'stones',
+            label: 'Pedir uma pedra por acordo',
+            effects: [{ type: 'resources', amounts: { stone: 100 } }],
+            hint: 'Quem promete sobre pedra que traga a sua.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} pediu uma pedra a cada um que fechasse negócio no banco. Anselmo escolheu as melhores e devolveu uma por falta de caráter.',
+          },
+          {
+            id: 'afternoon',
+            label: 'Passar a tarde no banco',
+            effects: [{ type: 'morale', amount: 15, durationDays: 2 }],
+            hint: 'Ouve-se mais ali do que no conselho.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} passou a tarde no banco de Anselmo. Ouviu um noivado, duas dívidas e a opinião do pedreiro sobre o muro, que foi a mais comprida.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'nothingToReport',
+    title: 'Nada a declarar',
+    theme: 'road',
+    afterYears: 2,
+    readings: [
+      {
+        mark: 'outpostRaised',
+        text: 'Os relatórios de {posto} sempre couberam numa linha: nada a declarar. O último chegou do posto avançado com onze folhas. Nelas consta que apareceu um cachorro, que o cachorro é bom e que a guarda pede licença para ficar com ele. No lugar da assinatura há uma pata.',
+        arrival:
+          'No {dia}º dia {daEstacao}, um posto avançado mandou a {feudo} um relatório de onze folhas, e todas falavam de um cachorro.',
+        options: [
+          {
+            id: 'grant',
+            label: 'Conceder a licença',
+            effects: [{ type: 'morale', amount: 15, durationDays: 3 }],
+            hint: 'O cachorro, ao que tudo indica, já se mudou.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} concedeu licença ao cachorro do posto avançado. O relatório seguinte voltou a ter uma linha, com pelos.',
+          },
+          {
+            id: 'trail',
+            label: 'Perguntar por onde ele anda',
+            effects: [{ type: 'revealDestination' }, { type: 'resources', amounts: { gold: 70 } }],
+            hint: 'Cachorro solto conhece o mato melhor que batedor.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} mandou seguir o cachorro do posto avançado por um dia. Ele mostrou três tocas, um atalho e uma bolsa enterrada que não era osso.',
+          },
+          {
+            id: 'bones',
+            label: 'Mandar ossos e uma coberta',
+            cost: { food: 50 },
+            effects: [{ type: 'resources', amounts: { wood: 100, stone: 50 } }],
+            hint: 'A guarda costuma agradecer com a carroça cheia.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} mandou ossos e uma coberta ao cachorro do posto avançado. A carroça voltou com lenha, pedra e um bilhete que era só uma pata.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'stoneOnTheWay',
+    title: 'A pedra no meio do caminho',
+    theme: 'road',
+    afterYears: 3,
+    readings: [
+      {
+        mark: 'outpostRaised',
+        text: 'Não havia caminho até {posto}. Fez-se a pé, por quem levava pão ao posto avançado, e hoje tem duas valas, uma curva sem motivo e uma pedra onde todo mundo descansa. Olália montou ali um caldeirão de sopa. Mandou perguntar ao feudo de quem é a pedra.',
+        arrival:
+          'No {dia}º dia {daEstacao}, perguntaram ao senhor de {feudo} de quem é a pedra em que todos descansam, no caminho do posto avançado.',
+        options: [
+          {
+            id: 'hers',
+            label: 'Dizer que a pedra é dela',
+            effects: [{ type: 'morale', amount: 10, durationDays: 4 }],
+            hint: 'Ela já a varre todas as manhãs.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} deu a Olália a pedra do caminho do posto avançado. Ela continua deixando que todos se sentem, mas agora oferece.',
+          },
+          {
+            id: 'curve',
+            label: 'Endireitar a curva',
+            cost: { food: 70 },
+            effects: [{ type: 'resources', amounts: { gold: 160 } }],
+            hint: 'Um dia de enxada, e as carroças ganham a tarde.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} mandou endireitar o caminho do posto avançado, e as carroças pagaram pela tarde ganha. A curva velha continua em uso, por quem não tem pressa.',
+          },
+          {
+            id: 'soup',
+            label: 'Aceitar a parte da sopa',
+            effects: [{ type: 'resources', amounts: { food: 130 } }],
+            hint: 'Vem na carroça do pão, que voltava vazia.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} aceitou uma parte da sopa de Olália. A carroça que levava pão ao posto avançado passou a voltar quente.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'masonsNote',
+    title: 'O recado dos pedreiros',
+    theme: 'works',
+    afterYears: 3,
+    readings: [
+      {
+        mark: 'masonsFeasted',
+        text: 'No dia em que o feudo serviu caldo e pão aos pedreiros, cantou-se na obra até a tarde, e a canção ficou. Eles ainda assentam pedra no compasso dela. O mestre de obras reparou que todo muro novo sobe reto até a altura do refrão. Ali faz uma barriga.',
+        arrival:
+          'No {dia}º dia {daEstacao}, o mestre de obras de {feudo} descobriu por que os muros novos têm todos a mesma barriga.',
+        options: [
+          {
+            id: 'newSong',
+            label: 'Pagar outra canção',
+            cost: { gold: 60 },
+            effects: [{ type: 'morale', amount: 20, durationDays: 4 }],
+            hint: 'Uma sem refrão, se houver.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} pagou uma canção nova para a obra. Os muros passaram a subir retos, e a antiga ficou para a hora do almoço.',
+          },
+          {
+            id: 'chorus',
+            label: 'Deixar que cantem',
+            effects: [{ type: 'resources', amounts: { stone: 90 } }],
+            hint: 'Barriga não derruba muro, e a pedra vem no ritmo.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} deixou os pedreiros com a canção deles. A pedreira aprendeu a letra, e naquela semana a pedra chegou em coro.',
+          },
+        ],
+      },
+      {
+        mark: 'masonsShared',
+        text: 'No dia em que repartiram o pão que havia, os pedreiros do feudo não acharam faca e usaram a colher de pedreiro. Pegaram gosto. Hoje só comem pão de quinas certas, e a padeira desistiu de discutir. Assa pão quadrado, que empilha.',
+        arrival:
+          'No {dia}º dia {daEstacao}, a padeira de {feudo} começou a assar pão quadrado, por exigência dos pedreiros.',
+        options: [
+          {
+            id: 'stack',
+            label: 'Empilhar pão na despensa',
+            effects: [{ type: 'resources', amounts: { food: 130 } }],
+            hint: 'Sem um vão entre um e outro.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} mandou encher a despensa de pão quadrado. Os pedreiros vieram arrumar e usaram prumo.',
+          },
+          {
+            id: 'arch',
+            label: 'Encomendar um arco de pão',
+            cost: { food: 70 },
+            effects: [{ type: 'morale', amount: 20, durationDays: 4 }],
+            hint: 'Eles garantem que fica de pé sem manteiga.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} encomendou aos pedreiros um arco de pão para a praça. Ficou de pé até a hora do almoço, quando um menino comeu a pedra do meio.',
+          },
+          {
+            id: 'carts',
+            label: 'Vender pão aos carroceiros',
+            effects: [{ type: 'resources', amounts: { gold: 110 } }],
+            hint: 'Pão que não rola é pão que viaja.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} vendeu pão quadrado aos carroceiros. Um deles dormiu com a cabeça no seu e o almoçou no dia seguinte.',
+          },
+        ],
+      },
+      {
+        mark: 'masonsRefused',
+        text: 'Os pedreiros que o feudo mandou voltar ao trabalho sem almoço deixaram a queixa por escrito, do jeito deles. Na pedra mais alta daquela obra há um prato vazio, talhado com capricho. O telhador deu com ele e riu tanto que precisou descer. Agora a aldeia inteira quer subir.',
+        arrival:
+          'No {dia}º dia {daEstacao}, descobriu-se no alto de uma obra de {feudo} um prato vazio, talhado na pedra.',
+        options: [
+          {
+            id: 'climb',
+            label: 'Subir para ver',
+            effects: [{ type: 'morale', amount: 20, durationDays: 2 }],
+            hint: 'Dizem que até a colher está lá.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} subiu à obra para ver o prato dos pedreiros. Demorou a descer e disse que a colher estava muito bem feita.',
+          },
+          {
+            id: 'lunch',
+            label: 'Servir o almoço que faltou',
+            cost: { food: 70 },
+            effects: [{ type: 'resources', amounts: { stone: 140 } }],
+            hint: 'Atrasado, mas com sobremesa.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} serviu aos pedreiros o almoço que lhes faltou. Trabalharam até tarde, e um deles subiu com o cinzel e encheu o prato.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'crowsHeirs',
+    title: 'Os herdeiros do corvo',
+    theme: 'wilds',
+    afterYears: 3,
+    readings: [
+      {
+        mark: 'crowTraded',
+        text: 'O corvo a quem o feudo dava pão em troca de botões ensinou o ofício aos filhotes. Agora são cinco na janela da torre, cada um com um botão no bico, e nem todos os botões são daqui. Um alfaiate veio a pé, de dois vales adiante, segurando a camisa fechada com a mão.',
+        arrival:
+          'No {dia}º dia {daEstacao}, um alfaiate chegou a pé a {feudo}, com a camisa sem botões, perguntando por cinco corvos.',
+        options: [
+          {
+            id: 'tailor',
+            label: 'Devolver os botões ao alfaiate',
+            effects: [{ type: 'resources', amounts: { gold: 110 } }],
+            hint: 'Ele paga pelo achado e não discute o método.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} devolveu os botões ao alfaiate, numa bacia. Ele reconheceu os seus, pagou e levou também os de um concorrente.',
+          },
+          {
+            id: 'five',
+            label: 'Dar pão aos cinco',
+            cost: { food: 60 },
+            effects: [{ type: 'resources', amounts: { gold: 160 } }],
+            hint: 'Cinco bicos procuram melhor do que um.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} mandou pôr pão para os cinco corvos. Trouxeram botões, duas fivelas de prata e, já no fim, a bolsa do alfaiate, que foi devolvida com um pedido de desculpas.',
+          },
+        ],
+      },
+      {
+        mark: 'crowMistaken',
+        text: 'O eremita a quem o feudo mandou o primeiro corvo que pousou devolveu o bicho. No recado, diz que demorou a dar pela troca, porque a conversa era boa. Não está zangado. Só quer saber se o dele ainda anda por aqui, e se este sempre roubou nas damas.',
+        arrival:
+          'No {dia}º dia {daEstacao}, o eremita devolveu a {feudo} um corvo que não era o dele, com um recado educado.',
+        options: [
+          {
+            id: 'both',
+            label: 'Mandar-lhe os dois',
+            effects: [{ type: 'revealDestination' }, { type: 'resources', amounts: { gold: 60 } }],
+            hint: 'O velho desenha trilhas quando está contente.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} mandou ao eremita os dois corvos. Ele respondeu com um saquinho de moedas antigas e a notícia de que agora perdia de ambos.',
+          },
+          {
+            id: 'player',
+            label: 'Ficar com o jogador',
+            effects: [{ type: 'morale', amount: 10, durationDays: 4 }],
+            hint: 'A Taverna tem tabuleiro e falta de adversário.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} ficou com o corvo que jogava damas. Ganhou do taverneiro, do sargento e de um frade, e só roubou do frade.',
+          },
+          {
+            id: 'invite',
+            label: 'Convidar o eremita para a ceia',
+            cost: { food: 60 },
+            effects: [{ type: 'resources', amounts: { gold: 150 } }],
+            hint: 'Ele desce da serra com fome velha e moeda mais velha ainda.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} convidou o eremita para cear com os corvos. Comeu por três, pagou por cinco e só conversou com os bichos.',
+          },
+        ],
+      },
+      {
+        mark: 'crowTaught',
+        text: 'O corvo que o feudo ensinou a dizer sim tomou gosto e passou a responder antes do conselho. Por conta dele já estão autorizados dois casamentos, um moinho na praça e a criação de abelhas no Salão. As abelhas chegaram hoje.',
+        arrival:
+          'No {dia}º dia {daEstacao}, entregaram no Salão de {feudo} as colmeias que um corvo tinha autorizado.',
+        options: [
+          {
+            id: 'bees',
+            label: 'Ficar com as abelhas',
+            effects: [{ type: 'resources', amounts: { food: 130 } }],
+            hint: 'Mel na despensa e audiências mais curtas.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} ficou com as abelhas no Salão. Os discursos encurtaram muito, e houve mel para o pão.',
+          },
+          {
+            id: 'mill',
+            label: 'Vender a licença do moinho',
+            effects: [{ type: 'resources', amounts: { gold: 120 } }],
+            hint: 'O moleiro paga para tê-la por escrito.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} vendeu ao moleiro, por escrito, a licença que o corvo tinha dado de boca. O corvo assistiu e disse sim.',
+          },
+          {
+            id: 'weddings',
+            label: 'Dar a festa dos casamentos',
+            cost: { food: 80 },
+            effects: [{ type: 'morale', amount: 20, durationDays: 4 }],
+            hint: 'O Salão disse sim, e o Salão cumpre.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} deu a festa dos dois casamentos. Perguntaram aos noivos se aceitavam, e a resposta veio da viga, quatro vezes.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'downriverNews',
+    title: 'Notícias rio abaixo',
+    theme: 'road',
+    afterYears: 2,
+    readings: [
+      {
+        mark: 'planksSent',
+        text: 'Das tábuas que o feudo mandou para a rua Palha Nova, a aldeia fez um coreto. Só depois de pronto alguém perguntou quem tocava. Ninguém tocava. Convidaram o feudo para a inauguração e pedem que leve, se tiver, um músico.',
+        arrival:
+          'No {dia}º dia {daEstacao}, a aldeia da rua Palha Nova convidou {feudo} para inaugurar um coreto, e pediu que levasse a música.',
+        options: [
+          {
+            id: 'pans',
+            label: 'Mandar quem bata panela',
+            effects: [{ type: 'morale', amount: 15, durationDays: 3 }],
+            hint: 'Boa vontade não falta, e panela também não.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} mandou ao coreto de Palha Nova doze batedores de panela. Foram aplaudidos por muito tempo, de medo que recomeçassem.',
+          },
+          {
+            id: 'planks',
+            label: 'Pedir as tábuas que sobraram',
+            effects: [{ type: 'resources', amounts: { wood: 110 } }],
+            hint: 'Quem não sabe tocar também não sabia medir.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} mandou buscar as tábuas que sobraram do coreto. Vieram mais do que tinham ido, e o carpinteiro refez a conta em voz baixa.',
+          },
+          {
+            id: 'ball',
+            label: 'Levar músicos e ceia',
+            cost: { food: 70 },
+            effects: [{ type: 'morale', amount: 20, durationDays: 4 }],
+            hint: 'O baile é lá, e a panela é nossa.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} levou músicos e ceia à inauguração do coreto. As duas aldeias dançaram, e o coreto foi o único que não balançou.',
+          },
+        ],
+      },
+      {
+        mark: 'sailGiven',
+        text: 'Com o pano novo que o feudo lhe deu, o barqueiro desceu o rio mais longe do que nunca. Voltou com sal, uma cesta de limões e uma mulher que desenha mapas e não sabe nadar. Diz que o sal ele comprou, os limões ganhou, e a mulher já estava no barco.',
+        arrival:
+          'No {dia}º dia {daEstacao}, o barqueiro voltou a {feudo} com sal, limões e uma desenhista de mapas.',
+        options: [
+          {
+            id: 'maps',
+            label: 'Dar pouso à desenhista',
+            cost: { food: 50 },
+            effects: [{ type: 'revealDestination' }, { type: 'resources', amounts: { gold: 120 } }],
+            hint: 'Ela paga a estadia e risca o que viu das margens.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} deu pouso à desenhista de mapas. Ela encheu a mesa do Salão de rios, pagou a estadia e perguntou se havia volta por terra.',
+          },
+          {
+            id: 'salt',
+            label: 'Ficar com o sal',
+            effects: [{ type: 'resources', amounts: { food: 130 } }],
+            hint: 'O que se salga hoje se come quando fizer falta.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} ficou com o sal do barqueiro, e a despensa atravessou a semana cheirando a mar. O taverneiro guardou um punhado debaixo de chave.',
+          },
+          {
+            id: 'lemons',
+            label: 'Repartir os limões',
+            effects: [{ type: 'morale', amount: 20, durationDays: 2 }],
+            hint: 'Quase ninguém aqui viu um. Vai haver caretas.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} mandou repartir os limões do barqueiro na praça. Não se avisou os primeiros, e os primeiros não avisaram os outros.',
+          },
+        ],
+      },
+      {
+        mark: 'gateOrdered',
+        text: 'O portão que o feudo encomendou não range, e daí veio o problema: já não se ouve quem entra. Numa semana passaram por ele um vendedor de panelas, quatro gansos e a sogra do guarda. O mestre dos portões voltou com a solução debaixo do braço. É um rangido, feito sob medida.',
+        arrival:
+          'No {dia}º dia {daEstacao}, o mestre dos portões voltou a {feudo} para vender um rangido.',
+        options: [
+          {
+            id: 'creak',
+            label: 'Comprar o rangido',
+            cost: { gold: 60 },
+            effects: [{ type: 'morale', amount: 20, durationDays: 4 }],
+            hint: 'Ele garante que é igual ao antigo, só que afinado.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} comprou o rangido e mandou montá-lo no portão. Naquela noite o feudo inteiro dormiu bem, menos a sogra do guarda.',
+          },
+          {
+            id: 'geese',
+            label: 'Ficar com os gansos',
+            effects: [{ type: 'resources', amounts: { food: 120 } }],
+            hint: 'Ganso também avisa, e ainda põe ovo.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} ficou com os gansos no lugar do rangido. Desde então se ouve quem entra, quem sai e quem só pensou nisso.',
+          },
+          {
+            id: 'pedlar',
+            label: 'Cobrar a banca do vendedor',
+            effects: [{ type: 'resources', amounts: { gold: 100 } }],
+            hint: 'Ele vendeu bem, e com a bolsa à mostra.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} cobrou do vendedor de panelas o lugar da banca. Ele pagou, juntou as panelas todas e saiu pelo portão sem que se ouvisse nada.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'caravanFame',
+    title: 'A fama da caravana',
+    theme: 'market',
+    afterYears: 2,
+    readings: [
+      {
+        mark: 'inesBread',
+        text: 'Inês comeu um pão quente sentada no caixote que o feudo lhe devolveu, e contou isso por onde passou. A estrada não guarda bem as proporções. Espalhou-se que aqui se dá pão quente a quem trouxer um caixote. Hoje de manhã havia vinte e dois na praça, com os donos ao lado.',
+        arrival:
+          'No {dia}º dia {daEstacao}, vinte e dois viajantes chegaram a {feudo}, cada um com um caixote, à espera de pão quente.',
+        options: [
+          {
+            id: 'bake',
+            label: 'Dar o pão que a estrada prometeu',
+            cost: { food: 80 },
+            effects: [{ type: 'morale', amount: 20, durationDays: 4 }],
+            hint: 'O forno aguenta. A padeira diz que também.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} mandou assar pão para os donos dos vinte e dois caixotes. Comeram sentados nas tampas, todos virados para o forno.',
+          },
+          {
+            id: 'crates',
+            label: 'Trocar os caixotes por conversa',
+            effects: [{ type: 'resources', amounts: { wood: 110 } }],
+            hint: 'Tábua boa, e eles não querem carregá-la de volta.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} explicou o engano aos viajantes, e eles deixaram os caixotes para não voltar carregados. Num havia um gato, que também ficou.',
+          },
+          {
+            id: 'fair',
+            label: 'Abrir os caixotes na feira',
+            effects: [{ type: 'resources', amounts: { gold: 120 } }],
+            hint: 'Quem vem de tão longe não traz caixote vazio.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} mandou abrir os caixotes na feira e ficou com a parte da praça. Vendeu-se de tudo, até o que um dono não sabia que trazia.',
+          },
+        ],
+      },
+      {
+        mark: 'inesHalf',
+        text: 'Lia dormiu perto do forno na noite em que o feudo e Inês pagaram a meias o abrigo da família dela. Ficou com a ideia de que no mundo tudo se paga assim. Hoje faz as contas da caravana, e quem vem regatear sai com metade antes de abrir a boca. Ela trouxe ao feudo metade de um lucro.',
+        arrival:
+          'No {dia}º dia {daEstacao}, uma moça chamada Lia trouxe a {feudo} a metade exata de um lucro.',
+        options: [
+          {
+            id: 'coins',
+            label: 'Receber a metade em ouro',
+            effects: [{ type: 'resources', amounts: { gold: 120 } }],
+            hint: 'Contada, embrulhada e com meio barbante.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} recebeu de Lia a metade do lucro. Sobrava uma moeda, e ela quis saber onde havia um machado.',
+          },
+          {
+            id: 'cargo',
+            label: 'Pedir a metade em carga',
+            effects: [{ type: 'resources', amounts: { wood: 70, stone: 40 } }],
+            hint: 'Meia carroça, medida a olho por quem não erra.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} pediu em carga a metade de Lia. Ela descarregou só o lado esquerdo, e a carroça foi embora torta.',
+          },
+          {
+            id: 'iron',
+            label: 'Comprar ferro a meio preço',
+            cost: { gold: 60 },
+            effects: [{ type: 'resources', amounts: { iron: 30 } }],
+            hint: 'Ela já traz a metade calculada.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} comprou a Lia ferro por metade do preço. Ela entregou metade do que havia na carroça e achou a conta muito bonita.',
+          },
+        ],
+      },
+      {
+        mark: 'inesBanner',
+        text: 'O pano que o feudo mandou bordar para Inês tem um queijo no centro, em fio amarelo. De longe, a estrada o toma pelo sol. Há três aldeias que só semeiam depois que ele passa, e têm colhido bem. Mandaram agradecer ao feudo, e Inês não teve coragem de explicar.',
+        arrival:
+          'No {dia}º dia {daEstacao}, três aldeias mandaram agradecer a {feudo} pelo sol que a caravana de Inês leva no mastro.',
+        options: [
+          {
+            id: 'thanks',
+            label: 'Aceitar os agradecimentos',
+            effects: [{ type: 'resources', amounts: { food: 140 } }],
+            hint: 'Vêm em sacos, e os sacos vêm cheios.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} aceitou o grão das três aldeias. Perguntaram-lhe pelo sol, e ele respondeu, com verdade, que estava bonito naquele dia.',
+          },
+          {
+            id: 'truth',
+            label: 'Explicar que é um queijo',
+            effects: [{ type: 'morale', amount: 10, durationDays: 4 }],
+            hint: 'Com calma, e com o queijo na mão.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} explicou às três aldeias que o sol era um queijo. Ouviram com atenção e, na dúvida, continuam semeando depois dele.',
           },
         ],
       },

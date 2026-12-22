@@ -118,10 +118,10 @@ test.describe('A memória do feudo', () => {
     await expect(story).toContainText('Uma lembrança do Ano 1.');
     await expect(story).not.toContainText(/expira|prazo|Sem resposta/i);
     const card = council.getByRole('article', { name: 'A refeição dos pedreiros' });
+    // As três respostas desta carta têm Eco (V6D-T2).
     await expect(card.locator('.card-remembered')).toHaveText(
-      'O Conselho vai lembrar desta escolha.',
+      Array<string>(3).fill('O Conselho vai lembrar desta escolha.'),
     );
-    await expect(card.locator('.card-remembered')).toHaveCount(1);
 
     const answer = story.getByRole('button', { name: 'Sentar à mesa com ela' });
     await answer.focus();
