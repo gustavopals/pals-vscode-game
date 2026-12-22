@@ -5502,6 +5502,7 @@ const asMigrated = (state: GameState): GameState => ({
     renown: state.clock.year + 1,
     memory: state.clock.year + 1,
     bonds: state.clock.year + 1,
+    bell: state.clock.year + 1,
   },
   horde: {
     ...state.horde,

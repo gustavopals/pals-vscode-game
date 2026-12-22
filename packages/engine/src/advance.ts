@@ -36,6 +36,7 @@ import { turnMorale } from './moraleTurn';
 import { hasUnsettledObjectives } from './objectives';
 import { recoverHeroes, restoreTiles } from './outcomes';
 import { hasStartablePlan, settlePlanned } from './planned';
+import { closeBellYear, turnBell } from './bell';
 import { settleBonds } from './bonds';
 import { recordSeasonPortrait } from './portrait';
 import { settlePromise } from './promises';
@@ -88,6 +89,7 @@ function processCalendar(
     }
     // Antes do fecho: a Crônica do ano termina no evento dele, e o inverno tem de caber nela.
     recordSeasonPortrait(draft, atMs, events);
+    closeBellYear(draft, draft.clock.year, atMs, events);
     endYear(draft, atMs, events);
     turnVowsYear(draft, atMs);
     draft.clock.year = yearOf(atMs);
@@ -143,7 +145,8 @@ function processCalendar(
   // E, com a moral do dia já calculada (ela é um dos requisitos das cartas), o sorteio do Conselho.
   drawCard(draft, atMs, events, catalog);
   // E, no máximo, uma história: não disputa lugar com a carta sorteada nem muda o sorteio.
-  turnStories(draft, atMs, events);
+  // O caderno do sino vem antes: no dia em que chega folha, a história do Conselho espera.
+  if (!turnBell(draft, atMs, events)) turnStories(draft, atMs, events);
   // Por último a Ameaça: sobe com os tiles ativos e com a estação do dia que acabou e, já
   // somada, pode marcar uma incursão. Os uivos do roteiro soam aqui, no dia deles.
   turnHorde(draft, atMs, events);

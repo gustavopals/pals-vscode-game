@@ -1,3 +1,4 @@
+import { noteBellSheet, orderBell } from './bell';
 import { answerBond, settleBonds } from './bonds';
 import { makeOffering } from './offeringOrders';
 import { makePromise, settlePromise } from './promises';
@@ -83,6 +84,10 @@ function dispatch(
       return makePromise(draft, payload.year, payload.promiseId, nowMs, events);
     case 'answerBond':
       return answerBond(draft, payload.bondId, payload.optionId, nowMs, events);
+    case 'noteBellSheet':
+      return noteBellSheet(draft, payload.sheet, payload.noteId, nowMs, events);
+    case 'orderBell':
+      return orderBell(draft, payload.choice, nowMs, events);
     case 'claimOutpost':
       return claimOutpost(draft, payload.hex, nowMs, events);
     case 'repairOutpost':

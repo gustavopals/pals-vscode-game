@@ -8,6 +8,8 @@ import { describe, expect, it } from 'vitest';
 
 import { resolveVigilTimezone } from './vigil';
 
+const SECRET = new Uint8Array(32);
+
 describe('offset da Vigília no servidor', () => {
   it.each([
     ['America/Sao_Paulo', -180],
@@ -62,7 +64,7 @@ describe('contexto civil da linha ao migrar', () => {
       updatedAt: createdAt,
       lastProcessedAt: createdAt,
     };
-    const migrated = loadGame(row);
+    const migrated = loadGame(row, SECRET);
     expect(migrated.migratedFrom).toBe(34);
     expect(migrated.state.settings.realOriginMs).toBe(createdAt.getTime());
     expect(migrated.state.settings.vigil).toEqual({
@@ -74,7 +76,7 @@ describe('contexto civil da linha ao migrar', () => {
       (raw as unknown as { horde: { scheduledRaids: unknown } }).horde.scheduledRaids,
     );
     expect(
-      loadGame({ ...row, state: migrated.state, schemaVersion: CURRENT_SCHEMA_VERSION })
+      loadGame({ ...row, state: migrated.state, schemaVersion: CURRENT_SCHEMA_VERSION }, SECRET)
         .migratedFrom,
     ).toBeNull();
   });

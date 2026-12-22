@@ -181,7 +181,7 @@ it('o carregador do servidor migra o retrato de inverno sem eventos retroativos 
     updatedAt: createdAt,
   };
   const before = JSON.stringify(row);
-  const loaded = loadGame(row);
+  const loaded = loadGame(row, new Uint8Array(32));
   expect(JSON.stringify(row)).toBe(before);
   expect(loaded.migratedFrom).toBe(33);
   expect(loaded.state.rng).toEqual(old.rng);

@@ -1,5 +1,6 @@
 import type { BattleFactorId, BattleReport } from './battleReport';
 import type {
+  BellTruth,
   ArtThemeId,
   VowId,
   TerrainId,
@@ -92,6 +93,8 @@ export type VigilSettings = {
 };
 
 export type GameCreationSettings = GameSettings & {
+  /** O segredo do mistério do sino; ausente, o mistério não abre. */
+  bellEnvelope?: string;
   /** Chamadas offline sem contexto usam a época UTC, de forma reproduzível. */
   realOriginMs?: number;
   vigil?: VigilSettings;
@@ -617,9 +620,22 @@ export type OpenStory = {
  * estados gravados em produção, e eles só chegam aqui por `migrateState`.
  */
 export type GameState = {
-  schemaVersion: 49;
+  schemaVersion: 50;
   /** O primeiro ano em que cada regra nova vale: 1 na partida nova, o ano seguinte na migrada. */
-  rules: { renown: number; memory: number; bonds: number };
+  rules: { renown: number; memory: number; bonds: number; bell: number };
+  /**
+   * O mistério do sino (`bell.ts`). `envelope` é o segredo da partida: **nunca** sai na visão, em
+   * evento, em recusa nem em registro. `null` é partida sem mistério (a de Temporada).
+   */
+  bell: {
+    envelope: string | null;
+    /** As folhas do caderno, em ordem; a única sem nota é a que espera. */
+    sheets: { number: number; year: number; note: string | null; bearer: string | null }[];
+    order: { choice: BellTruth; endsAtMs: number } | null;
+    endedYear: number | null;
+    /** Quantas das três cenas de depois já aconteceram. */
+    scenes: number;
+  };
   /** A Promessa do Ano: intenção do senhor, sem ponto nem castigo. */
   promise: { year: number; promiseId: string; fulfilledAtMs: number | null } | null;
   offering: {
@@ -1191,6 +1207,8 @@ export type Command =
   | { commandId: string; type: 'answerStory'; payload: { instanceId: string; optionId: string } }
   | { commandId: string; type: 'makePromise'; payload: { year: number; promiseId: string } }
   | { commandId: string; type: 'answerBond'; payload: { bondId: string; optionId: string } }
+  | { commandId: string; type: 'noteBellSheet'; payload: { sheet: number; noteId: string } }
+  | { commandId: string; type: 'orderBell'; payload: { choice: BellTruth } }
   | { commandId: string; type: 'claimOutpost'; payload: { hex: string } }
   | { commandId: string; type: 'repairOutpost'; payload: { outpostId: string } }
   | { commandId: string; type: 'takeVows'; payload: { vows: string[] } }
@@ -1379,6 +1397,8 @@ export const REJECTION_CODES = [
   'ALREADY_PROMISED',
   'INVALID_PROMISE',
   'BOND_NOT_OPEN',
+  'BELL_NOT_OPEN',
+  'BELL_NOT_READY',
   'OUTPOST_LIMIT',
   'OUTPOST_NOT_DAMAGED',
   'VOWS_CLOSED',
@@ -1794,6 +1814,50 @@ export type WarlordView = {
   slain: boolean;
   crest: CrestView;
   text: string;
+};
+
+/** O caderno do sino: só o que já chegou, sem dizer o que falta nem se a ordem foi a certa. */
+export type BellView = {
+  title: string;
+  sheets: {
+    number: number;
+    title: string;
+    from: string;
+    theme: ArtThemeId;
+    text: string;
+    year: number;
+    /** A nota do senhor na margem; `null` na folha que espera. */
+    margin: string | null;
+    /** Só na folha que espera. */
+    notes?: { id: string; label: string }[] | undefined;
+  }[];
+  opinions: { id: BellTruth; who: string; claim: string; guessed: boolean }[];
+  /** "Há folhas em branco."; `null` quando o caderno acabou. */
+  blank: string | null;
+  decision?:
+    | {
+        title: string;
+        text: string;
+        options: { id: BellTruth; label: string; hint: string }[];
+        wait: { label: string; hint: string };
+      }
+    | undefined;
+  order?: { choice: BellTruth; label: string; text: string | null } | undefined;
+  ending?:
+    | {
+        title: string;
+        text: string;
+        year: number;
+        honor: string;
+        place: string;
+        keeper: string;
+        /** O que fica na paisagem, por identificador: a arte escolhe o desenho. */
+        marks: string[];
+        note: string | null;
+        scenes: { title: string; text: string }[];
+      }
+    | undefined;
+  reminder: string | null;
 };
 
 /** A Promessa do Ano: as opções na primavera, ou a que foi feita e como ela vai. */
@@ -3155,6 +3219,7 @@ export type ViewState = {
   offering?: OfferingView | undefined;
   warlord?: WarlordView | undefined;
   promise?: PromiseView | undefined;
+  bell?: BellView | undefined;
   yearProgress?: YearProgress | undefined;
   map: {
     radius: number;

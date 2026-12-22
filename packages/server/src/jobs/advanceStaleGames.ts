@@ -96,7 +96,7 @@ export async function advanceStaleGames(ctx: AppContext): Promise<AdvanceReport>
           if (row.lastProcessedAt.getTime() >= now.getTime() - ctx.config.advanceStaleAfterMs) {
             return null;
           }
-          const game = loadGame(row);
+          const game = loadGame(row, ctx.config.recoveryCodeSecret);
           const advanced = advanceTo(game.state, gameTimeAt(game, now));
           await persistState(tx, game, advanced.state, advanced.events, now);
           return advanced.events.length;

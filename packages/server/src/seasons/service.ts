@@ -227,7 +227,12 @@ export async function joinCurrentSeason(
         .where(and(eq(games.id, previous.id), eq(games.status, 'active')))
         .for('update');
       if (oldRow !== undefined) {
-        await archiveGameAt(tx, loadGame(oldRow), oldSeason.endsAt, now);
+        await archiveGameAt(
+          tx,
+          loadGame(oldRow, ctx.config.recoveryCodeSecret),
+          oldSeason.endsAt,
+          now,
+        );
       }
     }
 
@@ -327,7 +332,12 @@ export async function closeExpiredSeasons(ctx: AppContext): Promise<CloseSeasons
             if (row === undefined) {
               return null;
             }
-            return archiveGameAt(tx, loadGame(row), season.endsAt, ctx.clock());
+            return archiveGameAt(
+              tx,
+              loadGame(row, ctx.config.recoveryCodeSecret),
+              season.endsAt,
+              ctx.clock(),
+            );
           });
           if (outcome !== null) {
             report.archivedGames += 1;

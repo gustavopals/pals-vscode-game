@@ -2584,7 +2584,7 @@ describe('estado que este servidor não sabe ler', () => {
     const before = await rowOf(server, game.id);
 
     const write = server.ctx.db.transaction(async (tx) => {
-      const locked = await lockGame(tx, game.accountId, game.id);
+      const locked = await lockGame(tx, game.accountId, game.id, new Uint8Array(32));
       const broken = JSON.parse(JSON.stringify(locked.state)) as typeof locked.state;
       broken.settlement.resources.wood = Number.NaN;
       await persistState(tx, locked, broken, [], server.clock.now());

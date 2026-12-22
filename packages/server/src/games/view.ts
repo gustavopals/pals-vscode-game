@@ -32,7 +32,7 @@ export async function readView(
   gameId: string,
 ): Promise<{ body: ViewResponse; etag: string }> {
   const body = await ctx.db.transaction(async (tx): Promise<ViewResponse> => {
-    const game = await lockGame(tx, accountId, gameId);
+    const game = await lockGame(tx, accountId, gameId, ctx.config.recoveryCodeSecret);
     const now = ctx.clock();
     const season = await loadGameSeason(tx, game);
     assertPlayable(game, season, now);
