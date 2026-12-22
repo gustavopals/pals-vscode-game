@@ -1302,7 +1302,7 @@ test.describe('moral', () => {
     await expect
       .poll(() => shown(headline))
       .toBe('Moral 50 (Contente): não mexe na produção · na virada do dia, sobe para 60');
-    await expect(headline.locator('.codicon-smiley')).toBeVisible();
+    await expect(headline.locator('[data-icon="content"]')).toBeVisible();
     // A explicação do número é a conta da próxima virada, com o prazo.
     const why = await explanation(headline.locator('.explained'));
     expect(why.text).toBe(
@@ -1352,7 +1352,7 @@ test.describe('moral', () => {
     await expect
       .poll(() => shown(headline))
       .toBe('Moral 28 (Inquieto): produção × 0,89 · na virada do dia, cai para 26');
-    await expect(headline.locator('.codicon-comment-discussion')).toBeVisible();
+    await expect(headline.locator('[data-icon="restless"]')).toBeVisible();
     await expect(headline.locator('.codicon-arrow-down')).toBeVisible();
     const fell = toasts(page).getByRole('status').filter({ hasText: 'anda inquieto' });
     await expect(fell).toContainText('Há resmungos junto ao poço.');
@@ -1383,7 +1383,7 @@ test.describe('moral', () => {
     await expect(today.getByText('Você esteve fora por 12 horas.')).toBeVisible();
     const report = today.locator('.morale-report');
     await expect(report).toContainText('Moral 16 (Desesperado): caiu de 28 (Inquieto).');
-    await expect(report.locator('.codicon-thumbsdown')).toBeVisible();
+    await expect(report.locator('[data-icon="desperate"]')).toBeVisible();
     // Quem partiu e quem desertou depende da sorte; os dois somam dois. Estão em "O que exigiu
     // um preço", somados, cada frase com o porquê e o botão da saída.
     const cost = today.getByRole('region', { name: /^O que exigiu um preço/ });

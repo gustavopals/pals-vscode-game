@@ -1,5 +1,6 @@
 import type { CurrentSeasonResponse, LeaderboardResponse, SeasonSummary } from '@lotg/protocol';
 
+import { GameIcon } from '../art/GameIcon';
 import type { Controller, Loadable } from '../app/controller';
 import type { NewGameOptions } from '../game/newGame';
 import { ChronicleDocument } from '../tabs/Chronicle';
@@ -95,7 +96,7 @@ function Ranking(props: { value: LeaderboardResponse; previous: boolean; actions
                           props.actions.run('lords.openSeasonChronicle', entry.position)
                         }
                       >
-                        <Icon name="book" /> Ler Crônica
+                        <GameIcon id="chronicle" codicon="book" /> Ler Crônica
                       </button>
                     ) : null}
                   </th>
@@ -159,7 +160,7 @@ export function SeasonCard(props: SeasonCardProps) {
     <section class="season-card" aria-labelledby="season-title">
       <header class="season-header">
         <h2 id="season-title" tabIndex={-1}>
-          <Icon name="flag" /> Temporada
+          <GameIcon id="flag" codicon="flag" /> Temporada
         </h2>
         {season === null ? null : <span class="season-code">{season.code}</span>}
       </header>
@@ -273,7 +274,7 @@ export function SeasonCard(props: SeasonCardProps) {
             <div class="season-chronicle" role="region" aria-labelledby="season-chronicle-title">
               <div class="season-header">
                 <h3 id="season-chronicle-title" tabIndex={-1}>
-                  <Icon name="book" /> Crônica · {chronicle.name}
+                  <GameIcon id="chronicle" codicon="book" /> Crônica · {chronicle.name}
                 </h3>
                 <button
                   type="button"

@@ -1,0 +1,148 @@
+/*
+ * Os enfeites das abas: a flâmula do alto, o lacre da obra pronta e as pinturas das telas vazias.
+ * Cores em theme/themes.css. Sem arte (modo discreto), nada disto está na página.
+ */
+
+/* --- A flâmula de cada aba -------------------------------------------------- */
+
+.tab-banner {
+  position: absolute;
+  top: 0;
+  right: 18px;
+  width: 48px;
+  height: 78px;
+  color: var(--vscode-card-ink);
+  pointer-events: none;
+}
+
+.tab-banner > .gi {
+  position: absolute;
+  top: 18px;
+  left: 13px;
+  width: 22px;
+  height: 22px;
+}
+
+.banner-cloth {
+  fill: var(--art-field);
+}
+
+.banner-shade {
+  fill: var(--vscode-art-shadow);
+  opacity: 0.25;
+}
+
+.banner-fold {
+  fill: var(--vscode-art-shadow);
+  opacity: 0.22;
+}
+
+.banner-trim {
+  fill: none;
+  stroke: var(--vscode-art-gold-2);
+  stroke-width: 1.4;
+}
+
+.banner-disc {
+  fill: var(--vscode-card-paper);
+  stroke: var(--vscode-art-gold-2);
+  stroke-width: 1.6;
+}
+
+/* O texto do alto da aba nunca passa por baixo da flâmula. */
+.header:has(> .tab-banner) {
+  padding-right: 78px;
+}
+
+/* Sem peso: onde o cabeçalho fica preso no alto (styles.css), continua preso. */
+:where(.header, .document):where(:has(> .tab-banner)) {
+  position: relative;
+}
+
+@media (max-width: 720px) {
+  .tab-banner {
+    display: none;
+  }
+
+  .header:has(> .tab-banner) {
+    padding-right: 0;
+  }
+}
+
+/* --- O lacre da obra pronta ------------------------------------------------- */
+
+.work-seal {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  margin: -1px 5px -1px 0;
+  vertical-align: -4px;
+}
+
+.toast > .work-seal {
+  width: 26px;
+  height: 26px;
+  margin: -3px 0 0 -4px;
+}
+
+.queue-done > .work-seal {
+  width: 30px;
+  height: 30px;
+  margin: -5px 6px -5px -3px;
+  vertical-align: -9px;
+}
+
+.work-wax-1 {
+  fill: var(--vscode-card-wax-1);
+}
+
+.work-wax-2 {
+  fill: var(--vscode-card-wax-2);
+}
+
+.work-mark {
+  fill: var(--vscode-card-paper);
+}
+
+/* --- As telas vazias -------------------------------------------------------- */
+
+.empty-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+}
+
+.empty-state > p {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.empty-scene {
+  flex: 0 0 168px;
+  height: 105px;
+  overflow: hidden;
+  border: 1px solid var(--vscode-card-rule);
+  border-radius: 3px;
+  background: var(--vscode-card-paper);
+}
+
+.empty-scene > .pan {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Em janela estreita a pintura encolhe e a frase a contorna. */
+@media (max-width: 720px) {
+  .empty-state {
+    display: flow-root;
+  }
+
+  .empty-scene {
+    float: left;
+    width: 128px;
+    height: 80px;
+    margin: 2px 14px 4px 0;
+  }
+}

@@ -1,9 +1,11 @@
+import { TabBanner } from '../art/TabBanner';
 import { newsForVersion } from '../news/entries';
 
 /** Crônicas editoriais: nenhuma regra de jogo é calculada nesta página. */
 export function NewsTab(props: { serverVersion: string | null }) {
   return (
     <main class="document news" aria-labelledby="news-title">
+      <TabBanner id="news" />
       <h1 id="news-title" tabIndex={-1}>
         Novidades
       </h1>

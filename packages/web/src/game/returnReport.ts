@@ -327,11 +327,12 @@ function placeOf(event: GameEvent): { block: 'prospered' | 'cost'; topic: string
     case 'siegeFell':
       return { block: 'cost', topic: 'siege' };
     // A obra concluída, o edifício erguido e a planejada que começou sozinha: o feudo trabalhou
-    // sem o senhor.
+    // sem o senhor. Só a que terminou leva o lacre de obra pronta.
     case 'constructionFinished':
     case 'buildingFounded':
-    case 'constructionAutoStarted':
       return { block: 'prospered', topic: 'construction' };
+    case 'constructionAutoStarted':
+      return { block: 'prospered', topic: 'constructionStarted' };
     case 'craftMastered':
       return { block: 'prospered', topic: 'craft' };
     case 'objectiveCompleted':

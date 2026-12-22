@@ -82,6 +82,33 @@ function besieged({ siege }: ViewState): boolean {
   );
 }
 
+/** Uma lua nova conhecida (6 de janeiro de 2000, 18h14 UTC) e o mês das fases, em dias. */
+const NEW_MOON_MS = Date.UTC(2000, 0, 6, 18, 14);
+const MOON_DAYS = 29.530588853;
+const DAY_MS = 86_400_000;
+
+/**
+ * A fase da lua no céu de quem joga, em oitavos: 0 nova, 2 quarto crescente, 4 cheia, 6 quarto
+ * minguante. Enfeite do relógio do aparelho, como a luz: o jogo não sabe da lua.
+ */
+export function moonPhase(now: number): number {
+  const turns = (now - NEW_MOON_MS) / DAY_MS / MOON_DAYS;
+  return Math.round((turns - Math.floor(turns)) * 8) % 8;
+}
+
+/**
+ * O Rescaldo de um Cerco com mortos, lido da frase do servidor ("Mortos no feudo: 3."). Uma frase
+ * de outra forma não acende vela nenhuma.
+ */
+function mourning({ siege }: ViewState): boolean {
+  const aftermath = siege?.aftermath ?? null;
+  return (
+    aftermath !== null &&
+    aftermath.endsInSeconds > 0 &&
+    Number(/Mortos[^:]*: (\d+)/.exec(aftermath.summary)?.[1] ?? 0) > 0
+  );
+}
+
 function panoramaMood(view: ViewState): PanoramaMood {
   if (besieged(view)) {
     return 'siege';
@@ -131,6 +158,7 @@ export function panoramaProps(
   view: ViewState,
   hour: PanoramaHour,
   size: PanoramaProps['size'],
+  moon?: number,
 ): PanoramaProps {
   const { wall } = view.threat.defense;
   return {
@@ -138,6 +166,8 @@ export function panoramaProps(
     hour,
     season: view.calendar.season,
     mood: panoramaMood(view),
+    ...(moon === undefined ? {} : { moon }),
+    ...(mourning(view) ? { mourning: true } : {}),
     levels: Object.fromEntries(
       standingBuildings(view).map(({ id, level }) => [id, level ?? LARGEST]),
     ),

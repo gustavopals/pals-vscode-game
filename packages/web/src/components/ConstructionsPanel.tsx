@@ -1,10 +1,12 @@
 import type { ViewState } from '@lotg/protocol';
 
+import { GameIcon } from '../art/GameIcon';
 import { BuildingMiniature } from '../art/BuildingMiniature';
 import { capitalize, isNewBuilding, planWaiting, refundSentence, upgradeName } from '../ui/format';
 import { CONSTRUCTIONS_ANCHOR } from '../ui/objectives';
 import type { Actions } from './actions';
 import { formatCountdown, formatDuration, formatNumber, remaining } from './format';
+import { FinishedWork } from './FinishedWork';
 import { Icon } from './shared';
 
 type Constructions = ViewState['constructions'];
@@ -18,6 +20,7 @@ export function Cost(props: { cost: Upgrade['cost'] }) {
     <span class="chips">
       {props.cost.map((entry) => (
         <span key={entry.resource} class={entry.missing > 0 ? 'chip chip-missing' : 'chip'}>
+          <GameIcon id={entry.resource} />
           {formatNumber(entry.amount)} {entry.label.toLowerCase()}
           {entry.missing > 0 ? ` (faltam ${formatNumber(entry.missing)})` : ''}
         </span>
@@ -110,6 +113,7 @@ function QueueRow(props: {
       <div class="row">
         <strong>
           {tag}
+          <GameIcon id={queue.building} />
           {queue.label} → Nv{queue.targetLevel}
         </strong>
         <span class="num" aria-label={`Termina em ${formatCountdown(left)}`}>
@@ -225,6 +229,7 @@ export function ConstructionsPanel(props: {
        * dá, nunca como um botão morto.
        */}
       <ul class="queues" aria-label="Filas de obras">
+        <FinishedWork constructions={constructions} />
         {queues.map((queue, index) => (
           <QueueRow
             key={index}

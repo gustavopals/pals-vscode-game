@@ -1,6 +1,7 @@
 import type { ViewState } from '@lotg/protocol';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 
+import { GameIcon } from '../art/GameIcon';
 import { DEFENSE_ICON } from '../ui/threat';
 import type { Actions } from './actions';
 import { formatCountdown, remaining } from './format';
@@ -62,7 +63,7 @@ export function WallPanel(props: {
     <div class="banner threat-wall" data-testid="wall-panel">
       <div id="threat-wall-terms">
         <p>
-          <Icon name={DEFENSE_ICON} /> <strong>{wall.levelLabel}</strong>
+          <GameIcon id="palisade" codicon={DEFENSE_ICON} /> <strong>{wall.levelLabel}</strong>
         </p>
         {props.wingsShown === true ? null : (
           <ul class="threat-wall-hp" aria-label="A vida da muralha, por ala" data-testid="wall-hp">

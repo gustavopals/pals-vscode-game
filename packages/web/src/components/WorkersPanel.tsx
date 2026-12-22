@@ -1,5 +1,6 @@
 import type { ViewState } from '@lotg/protocol';
 
+import { GameIcon } from '../art/GameIcon';
 import { MASTER_ICON } from '../ui/market';
 import { INJURED_ICON } from '../ui/threat';
 import {
@@ -131,7 +132,7 @@ export function WorkersPanel(props: {
       */}
       {population.injured > 0 && population.injuredNote !== null ? (
         <p class="injured-note">
-          <Icon name={INJURED_ICON} /> {population.injuredNote}
+          <GameIcon id="injured" codicon={INJURED_ICON} /> {population.injuredNote}
         </p>
       ) : null}
       {/* O custo da troca fica à vista antes de qualquer clique: as duas frases são do servidor. */}
@@ -152,6 +153,7 @@ export function WorkersPanel(props: {
               aria-label={rowLabel(row, rules)}
             >
               <span class="worker-name">
+                <GameIcon id={row.building} />
                 {row.label} <span class="muted">Nv{row.level}</span>
               </span>
               <span class="stepper">
@@ -194,7 +196,7 @@ export function WorkersPanel(props: {
               )}
               {injured === null ? null : (
                 <span class="worker-injured">
-                  <Icon name={INJURED_ICON} /> {injured}
+                  <GameIcon id="injured" codicon={INJURED_ICON} /> {injured}
                 </span>
               )}
               {experienceNeedsAttention(row, rules) ? (
@@ -204,7 +206,8 @@ export function WorkersPanel(props: {
               ) : null}
               {row.master === null ? null : (
                 <span class="worker-master" data-master={row.master.id}>
-                  <Icon name={MASTER_ICON} /> {row.master.name}: {row.master.bonusText}{' '}
+                  <GameIcon id="master" codicon={MASTER_ICON} /> {row.master.name}:{' '}
+                  {row.master.bonusText}{' '}
                   <button
                     type="button"
                     disabled={disabled}
@@ -225,7 +228,8 @@ export function WorkersPanel(props: {
           <p class="muted hint">{rules.masterText}</p>
           {idle.map((master) => (
             <p key={master.id} class="master-idle" data-master={master.id}>
-              <Icon name={MASTER_ICON} /> {master.name}: {master.buildingLabel.toLowerCase()}.{' '}
+              <GameIcon id="master" codicon={MASTER_ICON} /> {master.name}:{' '}
+              {master.buildingLabel.toLowerCase()}.{' '}
               <button
                 type="button"
                 disabled={disabled}

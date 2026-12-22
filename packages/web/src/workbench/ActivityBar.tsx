@@ -1,3 +1,4 @@
+import { GameIcon } from '../art/GameIcon';
 import { Icon } from '../components/shared';
 import { joinList, pendingDecisionsLabel } from '../ui/format';
 
@@ -55,7 +56,11 @@ export function ActivityBar(props: {
                 title={ACTIVITY_LABELS[activity]}
                 onClick={() => props.onSelect(activity)}
               >
-                <Icon name={ICONS[activity]} />
+                {activity === 'account' ? (
+                  <Icon name={ICONS[activity]} />
+                ) : (
+                  <GameIcon id={activity} codicon={ICONS[activity]} />
+                )}
                 {badge > 0 ? (
                   <span class="activity-badge" aria-hidden="true">
                     {badge > 99 ? '99+' : badge}

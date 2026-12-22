@@ -1,6 +1,7 @@
 import type { ViewState } from '@lotg/protocol';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 
+import { GameIcon } from '../art/GameIcon';
 import { isNewBuilding } from '../ui/format';
 import {
   batchOption,
@@ -61,7 +62,7 @@ function Running(props: {
     <div class="banner smithy-running" data-testid="smithy-running" aria-busy={props.busy}>
       <div id="smithy-running-terms">
         <p>
-          <Icon name="flame" />{' '}
+          <GameIcon id="hearth" codicon="flame" />{' '}
           <strong>
             {forge.kind === 'repair' ? forge.label : `Forjando ${formatNumber(forge.amount)}`}
           </strong>{' '}
@@ -256,7 +257,7 @@ export function SmithyPanel(props: {
         Ferreiro
       </h2>
       <p class="smithy-now">
-        <Icon name={SMITHY_ICON} /> {smithy.text}
+        <GameIcon id="smithy" codicon={SMITHY_ICON} /> {smithy.text}
       </p>
       {smithy.built ? (
         <>

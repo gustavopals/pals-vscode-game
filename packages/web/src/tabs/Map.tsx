@@ -2,6 +2,7 @@ import type { ViewState } from '@lotg/protocol';
 import type { ComponentChildren } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 
+import { GameIcon } from '../art/GameIcon';
 import { lazyDrawing } from '../art/drawing';
 import type { MapTile } from '../art/map/types';
 import { useArt } from '../art/mode';
@@ -329,7 +330,9 @@ export function HexSheet(props: {
               <span class={`map-swatch hex-terrain-${hex.terrain}`} aria-hidden="true">
                 <Icon name={TERRAIN_ICONS[hex.terrain]} />
               </span>
-            ) : null}
+            ) : (
+              <GameIcon id={hex.terrain} />
+            )}
             <span>Terreno: {hex.terrainLabel}</span>
           </p>
           <p class="muted map-sheet-note">
@@ -345,7 +348,9 @@ export function HexSheet(props: {
               <span class={`map-swatch hex-terrain-${hex.terrain}`} aria-hidden="true">
                 <Icon name={TERRAIN_ICONS[hex.terrain]} />
               </span>
-            ) : null}
+            ) : (
+              <GameIcon id={hex.terrain} />
+            )}
             <span>Terreno: {hex.terrainLabel}</span>
           </p>
           {hex.detail !== '' && hex.detail !== hex.outpost?.detail ? (
@@ -577,7 +582,7 @@ export function MapTab(props: {
 
   return (
     <div class="panel map-panel">
-      <Header view={view} elapsed={elapsed} />
+      <Header view={view} elapsed={elapsed} banner="map" />
       <OfflineBanner
         online={props.online}
         retryInSeconds={props.retryInSeconds}
@@ -592,7 +597,7 @@ export function MapTab(props: {
       <section class="map-section" aria-labelledby="map-heading">
         <div class="map-head">
           <h2 id="map-heading" tabIndex={-1}>
-            <Icon name={MAP_ICON} /> Mapa do reino
+            <GameIcon id="map" codicon={MAP_ICON} /> Mapa do reino
           </h2>
           <p class="muted map-hint">
             Use as setas para percorrer os hexágonos e Enter para abrir a ficha.

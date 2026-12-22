@@ -13,6 +13,10 @@ export type PanoramaProps = {
   season: PanoramaSeason;
   hour: PanoramaHour;
   mood: PanoramaMood;
+  /** A fase da lua, de 0 (nova) a 7, com a cheia em 4; sem ela, cheia. Só aparece de noite. */
+  moon?: number;
+  /** O Rescaldo de um Cerco com mortos: as velas ardem na Capela. */
+  mourning?: boolean;
   /** O nível de cada edifício, pelo id dele. Um id ausente ou em zero não aparece. */
   levels: Readonly<Record<string, number>>;
   /** Os edifícios com andaime à vista: em obra ou, na muralha, em reparo. */

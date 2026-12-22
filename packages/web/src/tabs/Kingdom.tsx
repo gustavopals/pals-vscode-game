@@ -1,5 +1,7 @@
 import type { StatsResponse, ViewState } from '@lotg/protocol';
 
+import { TabBanner } from '../art/TabBanner';
+import { GameIcon } from '../art/GameIcon';
 import type { Loadable } from '../app/controller';
 import { PromisePanel } from '../components/PromisePanel';
 import { FeatSeals } from '../components/FeatSeals';
@@ -80,7 +82,7 @@ function Totals(props: { stats: StatsResponse }) {
       {kingdomTiles(props.stats.kingdom).map((tile) => (
         <li key={tile.id} class="kingdom-tile">
           <span class="kingdom-tile-label">
-            <Icon name={tile.icon} /> {tile.label}
+            <GameIcon id={tile.art} codicon={tile.icon} /> {tile.label}
           </span>
           <span class="kingdom-tile-value">{tile.value}</span>
           <span class="kingdom-tile-hint">{tile.hint}</span>
@@ -109,10 +111,11 @@ function Mine(props: { stats: StatsResponse; crest: CrestPieces | undefined; act
   return (
     <section aria-labelledby="kingdom-mine">
       <h2 id="kingdom-mine">
-        <Icon name="person" /> Minhas estatísticas
+        <GameIcon id="fief" codicon="person" /> Minhas estatísticas
       </h2>
       <p>
-        <Icon name="book" /> Legado da conta · <strong>{whole(stats.me.legacy)} pontos</strong>
+        <GameIcon id="chronicle" codicon="book" /> Legado da conta ·{' '}
+        <strong>{whole(stats.me.legacy)} pontos</strong>
       </p>
       <p class="kingdom-position">
         {stats.me.position === null || !stats.me.listed ? null : (
@@ -131,7 +134,7 @@ function Mine(props: { stats: StatsResponse; crest: CrestPieces | undefined; act
             {fiefFacts(fief).map((fact) => (
               <div key={fact.id} class="kingdom-fact">
                 <dt>
-                  <Icon name={fact.icon} /> {fact.label}
+                  <GameIcon id={fact.art} codicon={fact.icon} /> {fact.label}
                 </dt>
                 <dd>{fact.value}</dd>
               </div>
@@ -173,8 +176,9 @@ export function KingdomTab(props: {
   const { stats, actions, yearProgress } = props;
   return (
     <div class="document kingdom">
+      <TabBanner id="kingdom" crest={props.crest} />
       <h1>
-        <Icon name="graph" /> Reino
+        <GameIcon id="kingdom" codicon="graph" /> Reino
       </h1>
       <p class="lead">Os feudos de todo o reino, lado a lado.</p>
       {props.signedIn && props.feats && (
@@ -230,13 +234,13 @@ export function KingdomTab(props: {
         <>
           <section aria-labelledby="kingdom-totals">
             <h2 id="kingdom-totals">
-              <Icon name="globe" /> O reino
+              <GameIcon id="map" codicon="globe" /> O reino
             </h2>
             <Totals stats={stats.value} />
           </section>
           <section aria-labelledby="kingdom-ranking">
             <h2 id="kingdom-ranking">
-              <Icon name="star-full" /> Ranking de ouro
+              <GameIcon id="gold" codicon="star-full" /> Ranking de ouro
             </h2>
             <Ranking stats={stats.value} />
           </section>

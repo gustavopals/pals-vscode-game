@@ -152,7 +152,7 @@ export function ArmyTab(props: {
         motion={props.motion ?? true}
         actions={actions}
       />
-      <Header view={view} elapsed={elapsed} />
+      <Header view={view} elapsed={elapsed} banner="army" />
       {view.siege === null ? offline : null}
       <WarlordPanel warlord={view.warlord} />
       {(view.siege === null || view.siege.result === null) &&

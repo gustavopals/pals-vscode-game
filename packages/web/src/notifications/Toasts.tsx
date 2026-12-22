@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'preact/hooks';
 
 import type { Toast } from '../app/controller';
+import { WorkSeal } from '../art/WorkSeal';
 import { Icon } from '../components/shared';
+import { WORK_ICON } from './policy';
 
 /** Um aviso sem botões some sozinho depois deste tempo. */
 export const TOAST_TIMEOUT_MS = 8000;
@@ -29,7 +31,11 @@ function ToastItem(props: { toast: Toast; onDismiss: (id: number) => void }) {
       // Um erro interrompe o leitor de tela; o resto espera a vez.
       role={toast.kind === 'error' ? 'alert' : 'status'}
     >
-      <Icon name={toast.icon ?? ICONS[toast.kind]} />
+      {toast.icon === WORK_ICON ? (
+        <WorkSeal codicon={WORK_ICON} />
+      ) : (
+        <Icon name={toast.icon ?? ICONS[toast.kind]} />
+      )}
       <span>{toast.text}</span>
       <button
         type="button"
@@ -70,9 +76,14 @@ function ToastItem(props: { toast: Toast; onDismiss: (id: number) => void }) {
 }
 
 /** Os avisos no canto inferior direito, do mais antigo para o mais novo. */
-export function Toasts(props: { toasts: Toast[]; onDismiss: (id: number) => void }) {
+export function Toasts(props: {
+  toasts: Toast[];
+  /** As classes de acabamento (`frameClass`); sem elas, o aviso entra parado. */
+  frame?: string;
+  onDismiss: (id: number) => void;
+}) {
   return (
-    <div class="toasts" role="region" aria-label="Avisos">
+    <div class={`toasts${props.frame ?? ''}`} role="region" aria-label="Avisos">
       {props.toasts.map((toast) => (
         <ToastItem key={toast.id} toast={toast} onDismiss={props.onDismiss} />
       ))}

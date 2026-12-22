@@ -14,6 +14,7 @@ import { DialogHost } from './app/DialogHost';
 import { DialogService } from './app/dialogs';
 import { formatHash, formatNewGameHash, type ParsedHash, parseHashTarget } from './app/router';
 import { browserNotifier, type NotificationApi } from './notifications/browserNotifications';
+import { frameClass } from './art/mode';
 import { Toasts } from './notifications/Toasts';
 import { isPaletteShortcut, openPalette } from './palette/CommandPalette';
 import { bindCommands, createCommands } from './palette/commands';
@@ -161,6 +162,7 @@ function App() {
         browserNotificationsSupported={notifier.supported}
       />
       <Toasts
+        frame={frameClass(controller.preferences)}
         // No modo discreto o controlador não gera avisos do jogo; o que resta aqui é resposta a
         // uma ação do próprio jogador (recusa, erro), e isso ele precisa ver.
         toasts={controller.toasts}

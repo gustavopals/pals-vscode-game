@@ -1,6 +1,7 @@
 import type { ViewState } from '@lotg/protocol';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 
+import { GameIcon } from '../art/GameIcon';
 import {
   ARMY_ANCHOR,
   ARMY_ICON,
@@ -73,7 +74,10 @@ function Units(props: { army: Army }) {
       <tbody>
         {props.army.units.map((unit) => (
           <tr key={unit.id} data-testid={`army-unit-${unit.id}`}>
-            <th scope="row">{unit.label}</th>
+            <th scope="row">
+              <GameIcon id={unit.id} />
+              {unit.label}
+            </th>
             <td class="num" data-testid={`army-count-${unit.id}`}>
               {formatNumber(unit.count)}
             </td>
@@ -112,7 +116,8 @@ function Running(props: {
     <div class="banner army-running" data-testid="army-running" aria-busy={props.busy}>
       <div id="army-running-terms">
         <p>
-          <Icon name={ARMY_ICON} /> <strong>Treinando {training.label}</strong> ·{' '}
+          <GameIcon id={training.unit} codicon={ARMY_ICON} />{' '}
+          <strong>Treinando {training.label}</strong> ·{' '}
           <span class="num" data-testid="army-ends">
             {trainingEndsLine(training, props.elapsed)}
           </span>
@@ -439,7 +444,7 @@ export function BarracksPanel(props: {
         Quartel
       </h2>
       <p class="army-now">
-        <Icon name={ARMY_ICON} /> {army.text}
+        <GameIcon id="barracks" codicon={ARMY_ICON} /> {army.text}
       </p>
       {army.built ? (
         <p class="army-total num" data-testid="army-total">

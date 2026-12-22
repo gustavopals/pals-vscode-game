@@ -26,7 +26,7 @@ export function MarketTab(props: {
   const disabled = !props.online;
   return (
     <div class="panel">
-      <Header view={view} elapsed={elapsed} />
+      <Header view={view} elapsed={elapsed} banner="market" />
       <OfflineBanner
         online={props.online}
         retryInSeconds={props.retryInSeconds}

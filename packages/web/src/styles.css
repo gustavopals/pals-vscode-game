@@ -1449,7 +1449,10 @@ progress::-webkit-progress-value {
 
 /* --- Movimento ------------------------------------------------------------ */
 
-/* Não há animações. Se alguma for acrescentada, quem pediu menos movimento não a vê. */
+/*
+ * Só o panorama e os acenos de resposta (art/feedback.css) se mexem. Quem pediu menos movimento não
+ * vê nenhum deles.
+ */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

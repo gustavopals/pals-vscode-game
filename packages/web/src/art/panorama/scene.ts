@@ -1,4 +1,5 @@
 import { hilltop, outpost, quarry, village } from './buildings';
+import { candles, charms, FULL_MOON } from './charms';
 import { daily, horde, hunger } from './folk';
 import { Kit } from './kit';
 import {
@@ -28,9 +29,11 @@ export function drawScene(props: PanoramaProps): Scene {
   middleGround(kit);
   quarry(kit);
   hilltop(kit);
+  candles(kit);
   valley(kit);
   village(kit);
   groves(kit);
+  charms(kit);
   if (props.mood === 'siege') {
     // A versão baixa corta mais em cima: a Horda sobe para continuar à vista.
     const rise = `transform="translate(0 ${props.size === 'low' ? -24 : 0})"`;
@@ -63,6 +66,9 @@ export const panoramaKey = (props: PanoramaProps): string =>
     props.season,
     props.hour,
     props.mood,
+    // A lua só muda a cena de noite: de dia, a virada da fase não a refaz.
+    props.hour === 'night' ? (props.moon ?? FULL_MOON) : '',
+    props.mourning === true,
     DRAWN_BUILDINGS.map((id) => props.levels[id] ?? 0).join(),
     [...props.works].sort().join(),
     `${props.wall.left} ${props.wall.center} ${props.wall.right}`,

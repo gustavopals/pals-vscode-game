@@ -1,7 +1,7 @@
 import type { ViewState } from '@lotg/protocol';
 
+import { GameIcon } from '../art/GameIcon';
 import { THREAT_ICON } from '../ui/threat';
-import { Icon } from './shared';
 
 /**
  * Os presságios (GDD §10.6; V4E-T4): o que os vigias leram da Horda antes do ataque, na frase do
@@ -20,7 +20,7 @@ export function OmensPanel(props: { army: ViewState['army'] }) {
       <ul class="omens-list">
         {omens.map((omen) => (
           <li key={`${omen.wave ?? 'x'}:${omen.text}`}>
-            <Icon name={THREAT_ICON} />{' '}
+            <GameIcon id="threat" codicon={THREAT_ICON} />{' '}
             {omen.wave === null ? null : <strong>Onda {omen.wave}: </strong>}
             {omen.text}
           </li>

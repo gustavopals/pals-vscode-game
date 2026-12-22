@@ -8,3 +8,10 @@ import { useContext } from 'preact/hooks';
 export const ArtMode = createContext(true);
 
 export const useArt = (): boolean => useContext(ArtMode);
+
+/**
+ * As classes que ligam os acabamentos de `feedback.css`: nenhuma no modo discreto; com a chave de
+ * movimento desligada, só o que fica parado.
+ */
+export const frameClass = (preferences: { discreetMode: boolean; panoramaMotion: boolean }) =>
+  preferences.discreetMode ? '' : preferences.panoramaMotion ? ' adorned lively' : ' adorned';

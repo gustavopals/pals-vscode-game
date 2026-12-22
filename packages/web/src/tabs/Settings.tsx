@@ -147,7 +147,8 @@ export function SettingsTab(props: {
               props.onChange({ panoramaMotion: (event.target as HTMLInputElement).checked })
             }
           />
-          Movimento leve no panorama e no Cerco: bandeiras, fumaça, água e neve
+          Movimento leve: bandeiras, fumaça, água e neve no panorama e no Cerco, e os acenos curtos
+          de resposta
         </label>
         <p class="muted hint">
           A luz segue o relógio deste aparelho, só como enfeite. O modo discreto esconde os

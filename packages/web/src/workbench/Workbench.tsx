@@ -3,7 +3,8 @@ import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
 import type { Controller } from '../app/controller';
 import { GAME_ROUTES, type Route } from '../app/router';
 import type { Actions } from '../components/actions';
-import { ArtMode } from '../art/mode';
+import '../art/feedback.css';
+import { ArtMode, frameClass } from '../art/mode';
 import { OfflineBanner } from '../components/Banners';
 import { useElapsedSeconds } from '../components/shared';
 import { Welcome } from '../components/Welcome';
@@ -29,6 +30,7 @@ import { type Activity, ActivityBar } from './ActivityBar';
 import { EditorTabs } from './EditorTabs';
 import { SideBar } from './SideBar';
 import { StatusBar } from './StatusBar';
+import { useOrderMark } from './useOrderMark';
 
 /**
  * Redesenha o componente a cada mudança do controlador. A assinatura é feita com
@@ -325,6 +327,8 @@ export function Workbench(props: {
     void controller.markNewsRead();
   }, [controller, controller.route, controller.visible, controller.serverVersion, accountId]);
 
+  const markPress = useOrderMark(controller.acceptedOrders);
+
   const nodes = buildTree({
     view: controller.view,
     account,
@@ -349,43 +353,43 @@ export function Workbench(props: {
   };
 
   return (
-    <div class="workbench">
-      <ActivityBar
-        active={activity}
-        sidebarOpen={sidebarOpen}
-        unseen={controller.preferences.discreetMode ? 0 : controller.unseen}
-        decisions={controller.preferences.discreetMode ? 0 : decisions}
-        onSelect={(next) => {
-          setSidebarOpen(next === activity ? !sidebarOpen : true);
-          setActivity(next);
-        }}
-        onCommand={run}
-      />
-      <SideBar
-        open={sidebarOpen}
-        activity={activity}
-        nodes={nodes}
-        signedIn={signedIn}
-        readOnly={controller.connection.kind !== 'online'}
-        onCommand={runFromSidebar}
-      />
-      <div class="editor">
-        <EditorTabs
-          tabs={controller.tabs}
-          active={controller.route}
-          hasNews={controller.report !== null}
-          unreadNews={controller.hasUnreadNews}
-          pendingCards={controller.view?.council.pending.length ?? 0}
-          onSelect={(route) => controller.navigate(route)}
-          onClose={(route) => controller.closeTab(route)}
+    <ArtMode.Provider value={!controller.preferences.discreetMode}>
+      <div class={`workbench${frameClass(controller.preferences)}`} onClickCapture={markPress}>
+        <ActivityBar
+          active={activity}
+          sidebarOpen={sidebarOpen}
+          unseen={controller.preferences.discreetMode ? 0 : controller.unseen}
+          decisions={controller.preferences.discreetMode ? 0 : decisions}
+          onSelect={(next) => {
+            setSidebarOpen(next === activity ? !sidebarOpen : true);
+            setActivity(next);
+          }}
+          onCommand={run}
         />
-        <div
-          class="editor-content"
-          id="tabpanel"
-          role="tabpanel"
-          aria-labelledby={`tab-${controller.route}`}
-        >
-          <ArtMode.Provider value={!controller.preferences.discreetMode}>
+        <SideBar
+          open={sidebarOpen}
+          activity={activity}
+          nodes={nodes}
+          signedIn={signedIn}
+          readOnly={controller.connection.kind !== 'online'}
+          onCommand={runFromSidebar}
+        />
+        <div class="editor">
+          <EditorTabs
+            tabs={controller.tabs}
+            active={controller.route}
+            hasNews={controller.report !== null}
+            unreadNews={controller.hasUnreadNews}
+            pendingCards={controller.view?.council.pending.length ?? 0}
+            onSelect={(route) => controller.navigate(route)}
+            onClose={(route) => controller.closeTab(route)}
+          />
+          <div
+            class="editor-content"
+            id="tabpanel"
+            role="tabpanel"
+            aria-labelledby={`tab-${controller.route}`}
+          >
             <TabContent
               key={GAME_ROUTES.includes(controller.route) ? controller.gameOpening : undefined}
               controller={controller}
@@ -395,19 +399,19 @@ export function Workbench(props: {
               actions={actions}
               browserNotificationsSupported={props.browserNotificationsSupported}
             />
-          </ArtMode.Provider>
+          </div>
         </div>
+        <StatusBar
+          input={controller.statusInput(elapsed)}
+          fief={controller.seasonFief === null ? undefined : controller.activeFief}
+          switchingDisabled={controller.busy}
+          muted={
+            controller.preferences.mutedUntil !== null &&
+            controller.now() < controller.preferences.mutedUntil
+          }
+          onCommand={run}
+        />
       </div>
-      <StatusBar
-        input={controller.statusInput(elapsed)}
-        fief={controller.seasonFief === null ? undefined : controller.activeFief}
-        switchingDisabled={controller.busy}
-        muted={
-          controller.preferences.mutedUntil !== null &&
-          controller.now() < controller.preferences.mutedUntil
-        }
-        onCommand={run}
-      />
-    </div>
+    </ArtMode.Provider>
   );
 }

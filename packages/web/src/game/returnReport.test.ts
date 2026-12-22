@@ -113,7 +113,7 @@ describe('os três blocos: cada tipo de evento no bloco certo', () => {
     expect(blocks.prospered.every((item) => item.action === undefined)).toBe(true);
     expect(blocks.prospered.map((item) => item.topic)).toEqual([
       'construction',
-      'construction',
+      'constructionStarted',
       'construction',
       'craft',
       'objective',

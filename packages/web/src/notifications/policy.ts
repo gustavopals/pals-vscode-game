@@ -296,6 +296,13 @@ const INFORMATIVE: ReadonlyArray<GameEvent['type']> = [
 ];
 /** O ícone dos dois avisos de estação: o de uma hora antes e o da virada. */
 export const SEASON_ICON = 'calendar';
+
+/** O ícone da obra pronta; com arte, o aviso traz o lacre no lugar dele (`Toasts.tsx`). */
+export const WORK_ICON = 'tools';
+
+/** O fim de uma obra: a melhoria e o edifício erguido do zero. */
+export const isWorkFinished = (event: GameEvent): boolean =>
+  event.type === 'constructionFinished' || event.type === 'buildingFounded';
 /** O ícone próprio de um aviso; sem entrada aqui, vale o do tom (aviso ou informação). */
 const ICONS: Partial<Record<GameEvent['type'], string>> = {
   featEarned: 'star-full',
@@ -337,6 +344,8 @@ const ICONS: Partial<Record<GameEvent['type'], string>> = {
   campAssaulted: 'sword',
   armyReturned: ARMY_ICON,
   // O objetivo cumprido leva o visto, o mesmo da lista dos objetivos.
+  constructionFinished: WORK_ICON,
+  buildingFounded: WORK_ICON,
   objectiveCompleted: OBJECTIVE_DONE_ICON,
   // O soldo e a equipe levam a bússola da Guilda; quem chega e quem parte, a pessoa.
   wageArrearsStarted: GUILD_ICON,

@@ -1,6 +1,8 @@
 import type { GameEvent, ReturnReport, ReturnReportItem, ViewState } from '@lotg/protocol';
 import type { ComponentChildren } from 'preact';
 
+import { WorkSeal } from '../art/WorkSeal';
+import { GameIcon } from '../art/GameIcon';
 import { beforeLeaving, leavingItems, type LeavingSeverity } from '../game/beforeLeaving';
 import { coveredTopics, currentBlocks, nextAhead, topEvent } from '../game/returnReport';
 import { cardDeadline, expiresSoon, nextAudience } from '../ui/council';
@@ -49,7 +51,7 @@ function MoraleReport(props: { report: ReturnReport; view: ViewState; actions: A
     <div class="morale-report">
       <p>
         <span class={fell ? 'warning' : undefined}>
-          <Icon name={moraleIcon(morale.band)} />
+          <GameIcon id={morale.band} codicon={moraleIcon(morale.band)} />
         </span>{' '}
         {moraleSince(morale)}
       </p>
@@ -112,6 +114,7 @@ function ReportBlock(props: {
             if (action === undefined) {
               return (
                 <li key={index} class="report-line">
+                  {item.topic === 'construction' ? <WorkSeal /> : null}
                   {item.text}
                 </li>
               );
@@ -369,7 +372,7 @@ function StockTable(props: {
   return (
     <>
       <h3 id="stock-title">
-        <Icon name="package" /> O saldo dos estoques
+        <GameIcon id="chest" codicon="package" /> O saldo dos estoques
       </h3>
       {/*
        * A variação de estoque não é produção: a conta fica aberta, parcela por parcela.
@@ -419,7 +422,10 @@ function StockTable(props: {
             const taken = row.raided ?? 0;
             return (
               <tr key={row.id}>
-                <th scope="row">{row.label}</th>
+                <th scope="row">
+                  <GameIcon id={row.id} />
+                  {row.label}
+                </th>
                 <td class="num">{formatNumber(row.before)}</td>
                 <td class={`num ${yielded < 0 ? 'negative' : ''}`}>{formatSigned(yielded)}</td>
                 <td class="num">{part(row.spent ?? 0, -1)}</td>

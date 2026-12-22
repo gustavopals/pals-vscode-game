@@ -1,3 +1,4 @@
+import { GameIcon } from '../art/GameIcon';
 import { CLOSABLE_ROUTES, ROUTE_ICONS, ROUTE_LABELS, type Route } from '../app/router';
 import { Icon } from '../components/shared';
 import { pendingCards } from '../ui/council';
@@ -55,7 +56,12 @@ export function EditorTabs(props: {
               onClick={() => props.onSelect(route)}
               onKeyDown={onKeyDown}
             >
-              <Icon name={ROUTE_ICONS[route]} />
+              {/* Preferências e Sobre são do editor; as outras abas são do jogo. */}
+              {route === 'settings' || route === 'about' ? (
+                <Icon name={ROUTE_ICONS[route]} />
+              ) : (
+                <GameIcon id={route} codicon={ROUTE_ICONS[route]} />
+              )}
               {ROUTE_LABELS[route]}
               {route === 'news' && props.unreadNews ? <span class="chip">novo</span> : null}
               {route === 'today' && props.hasNews ? (

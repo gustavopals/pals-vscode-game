@@ -1,5 +1,6 @@
 import type { GameEvent, ViewState, YearPortrait } from '@lotg/protocol';
 
+import { GameIcon } from '../art/GameIcon';
 import { CrestNiche, type CrestPieces } from '../art/Crest';
 import { useArt } from '../art/mode';
 import { collectionFeats, lastEndedYear, yearFeats } from '../ui/feats';
@@ -51,7 +52,7 @@ export function YearChronicle(props: {
         {art ? <CrestNiche crest={crest} /> : null}
         <div>
           <h2 id="year-chronicle-title">
-            <Icon name="book" /> Crônica do Ano
+            <GameIcon id="chronicle" codicon="book" /> Crônica do Ano
           </h2>
           <p class="muted" id="year-chronicle-note">
             {props.completedYears.length === 0
@@ -66,7 +67,7 @@ export function YearChronicle(props: {
         <div class="year-chronicle-legacy" data-testid="year-chronicle-legacy">
           {summaries.map((entry) => (
             <p key={entry.year} data-testid={`year-legacy-${entry.year}`}>
-              <Icon name={VOW_ICON} /> <strong>Ano {entry.year}</strong> — Votos:{' '}
+              <GameIcon id="vow" codicon={VOW_ICON} /> <strong>Ano {entry.year}</strong> — Votos:{' '}
               <span data-testid={`year-vows-${entry.year}`}>{entry.vowsText}</span> · Legado:{' '}
               <strong data-testid={`year-legacy-points-${entry.year}`}>
                 {formatNumber(entry.legacy)} pontos

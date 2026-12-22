@@ -1,5 +1,6 @@
 import type { ViewState } from '@lotg/protocol';
 
+import { GameIcon } from '../art/GameIcon';
 import { Portrait, WithoutArt } from '../art/Portrait';
 import { isNewBuilding } from '../ui/format';
 import {
@@ -80,7 +81,7 @@ function Festival(props: {
     <div class="banner tavern-festival" aria-busy={props.busy}>
       <div id="festival-terms">
         <p>
-          <Icon name="smiley" /> <strong>Festival</strong> ·{' '}
+          <GameIcon id="content" codicon="smiley" /> <strong>Festival</strong> ·{' '}
           <span class="num">{festivalCost(props.tavern)}</span>
         </p>
         <p>{festival.effectText}</p>
@@ -156,7 +157,7 @@ export function TavernPanel(props: {
         Taverna
       </h2>
       <p class="tavern-now">
-        <Icon name={TAVERN_ICON} /> {tavern.text}
+        <GameIcon id="tavern" codicon={TAVERN_ICON} /> {tavern.text}
       </p>
       {tavern.level === 0 ? (
         <Raise view={view} disabled={props.disabled} actions={props.actions} />

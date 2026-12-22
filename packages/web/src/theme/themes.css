@@ -219,6 +219,17 @@
   --vscode-art-shine: #ffffff;
   --vscode-art-dry: #7d8592;
 
+  /* A tinta dos ícones do jogo (v0.7): o traço é sempre a cor do texto em volta. */
+  --vscode-gameIcon-grain: #a8843c;
+  --vscode-gameIcon-gold: #b98415;
+  --vscode-gameIcon-wood: #93603a;
+  --vscode-gameIcon-stone: #6f7a8a;
+  --vscode-gameIcon-ember: #b8602a;
+  --vscode-gameIcon-red: #b0453b;
+  --vscode-gameIcon-leaf: #4f8a4b;
+  --vscode-gameIcon-azure: #4579b5;
+  --vscode-gameIcon-plum: #8a5fa8;
+
   /* O panorama do feudo (V6B-T2): os pigmentos, a terra de cada estação e a luz de cada hora. */
   --vscode-pan-shade: #2b2f58;
   --vscode-pan-sun: #fff3cf;
@@ -549,6 +560,17 @@
   --vscode-art-shine: #ffffff;
   --vscode-art-dry: #858c96;
 
+  /* A tinta dos ícones do jogo (v0.7): o traço é sempre a cor do texto em volta. */
+  --vscode-gameIcon-grain: #edc766;
+  --vscode-gameIcon-gold: #f3b93a;
+  --vscode-gameIcon-wood: #d29a63;
+  --vscode-gameIcon-stone: #bcc6d2;
+  --vscode-gameIcon-ember: #f09a5a;
+  --vscode-gameIcon-red: #e98276;
+  --vscode-gameIcon-leaf: #93cc84;
+  --vscode-gameIcon-azure: #8fbdea;
+  --vscode-gameIcon-plum: #c9a2e0;
+
   /* O panorama do feudo (V6B-T2): os pigmentos, a terra de cada estação e a luz de cada hora. */
   --vscode-pan-shade: #2b2f58;
   --vscode-pan-sun: #fff3cf;
@@ -878,6 +900,17 @@
   --vscode-art-shadow: #000000;
   --vscode-art-shine: #ffffff;
   --vscode-art-dry: #c8ced8;
+
+  /* A tinta dos ícones do jogo (v0.7): o traço é sempre a cor do texto em volta. */
+  --vscode-gameIcon-grain: #a8843c;
+  --vscode-gameIcon-gold: #b98415;
+  --vscode-gameIcon-wood: #a0683c;
+  --vscode-gameIcon-stone: #6f7a8a;
+  --vscode-gameIcon-ember: #c4602a;
+  --vscode-gameIcon-red: #c03626;
+  --vscode-gameIcon-leaf: #2f8a3a;
+  --vscode-gameIcon-azure: #2f74c5;
+  --vscode-gameIcon-plum: #8f55b0;
 
   /* O panorama do feudo (V6B-T2): os pigmentos, a terra de cada estação e a luz de cada hora. */
   --vscode-pan-shade: #2b2f58;

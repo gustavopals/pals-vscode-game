@@ -1,5 +1,6 @@
 import type { ViewState } from '@lotg/protocol';
 
+import { GameIcon } from '../art/GameIcon';
 import { isNewBuilding } from '../ui/format';
 import {
   DEFENSE_ICON,
@@ -119,7 +120,7 @@ function Watchtower(props: {
         {/* Sem a Torre, quem fala dela é a frase da névoa, logo acima: não se repete aqui. */}
         {threat.known ? (
           <p>
-            <Icon name={THREAT_ICON} /> {watchtower.text}
+            <GameIcon id="watchtower" codicon={THREAT_ICON} /> {watchtower.text}
           </p>
         ) : null}
         {watchtower.next !== null ? <p>{watchtower.next}</p> : null}
@@ -160,7 +161,7 @@ function Defense(props: { view: ViewState; elapsed: number; disabled: boolean; a
     <div class="banner threat-defense">
       <div id="threat-defense-terms">
         <p>
-          <Icon name={DEFENSE_ICON} /> {defense.text}
+          <GameIcon id="palisade" codicon={DEFENSE_ICON} /> {defense.text}
         </p>
         {defense.next !== null ? <p>{defense.next}</p> : null}
         {costs.length > 0 ? (
@@ -207,7 +208,7 @@ function Watched(props: { threat: WatchedThreat; elapsed: number }) {
   return (
     <>
       <p class="threat-now">
-        <Icon name={THREAT_ICON} /> <strong>{threat.text}</strong>
+        <GameIcon id="threat" codicon={THREAT_ICON} /> <strong>{threat.text}</strong>
       </p>
       <progress
         max={threat.max}
@@ -253,7 +254,7 @@ function Watched(props: { threat: WatchedThreat; elapsed: number }) {
             <p>
               {/* Só a frase é região viva: a contagem muda a cada segundo e fica fora dela. */}
               <span role="status">
-                <Icon name={RAID_ICON} /> <strong>{incoming.text}</strong>
+                <GameIcon id="threat" codicon={RAID_ICON} /> <strong>{incoming.text}</strong>
               </span>{' '}
               Chegada em{' '}
               <strong class="num">{formatCountdown(remaining(incoming.inSeconds, elapsed))}</strong>
@@ -265,7 +266,7 @@ function Watched(props: { threat: WatchedThreat; elapsed: number }) {
               <p data-testid="raid-composition">{incoming.compositionText}</p>
             )}
             <p class="threat-holds">
-              <Icon name={DEFENSE_ICON} /> {incoming.defenseText}
+              <GameIcon id="palisade" codicon={DEFENSE_ICON} /> {incoming.defenseText}
             </p>
             {incoming.outpostRiskText === undefined || incoming.outpostRiskText === '' ? null : (
               <p class="threat-outpost-risk" data-testid="raid-outpost-risk">
@@ -330,7 +331,7 @@ export function ThreatPanel(props: {
       ) : (
         <>
           <p class="threat-now">
-            <Icon name={threatIcon(threat)} /> {threat.text}
+            <GameIcon id="fog" codicon={threatIcon(threat)} /> {threat.text}
           </p>
           {tower}
           {defense}

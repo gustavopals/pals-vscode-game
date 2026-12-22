@@ -284,6 +284,8 @@ export class Controller {
   } | null = null;
   seasonJoinError: string | null = null;
   joiningSeason = false;
+  /** Quantas ordens o servidor já aceitou nesta página: o botão que mandou a última acende. */
+  acceptedOrders = 0;
   private seasonRead: Promise<void> | null = null;
   private seasonTimer: ReturnType<typeof setTimeout> | null = null;
   private accountOpening = 0;
@@ -2025,6 +2027,8 @@ export class Controller {
       throw new OfflineError();
     }
     await this.session.send(command);
+    this.acceptedOrders += 1;
+    this.changes.emit();
   }
 
   /** Uma ordem nova do jogador, com os avisos de `attempt`. */
