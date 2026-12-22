@@ -1,6 +1,6 @@
 {
   "inputs": {
-    "identity": { "engine": "0.6.0", "schemaVersion": 49, "contentHash": "92b7cad0630b554e" },
+    "identity": { "engine": "0.7.0", "schemaVersion": 50, "contentHash": "10ed92e344548116" },
     "profiles": [
       { "id": "preguicoso", "label": "Preguiçoso", "sessionsPerDay": 1, "strategy": "preguicoso" },
       { "id": "regular", "label": "Regular", "sessionsPerDay": 2, "strategy": "economico" },
@@ -67,9 +67,9 @@
     ]
   },
   "seals": {
-    "peasant": "39f53f941fc51d7a884be74744e74d9d04cff33d5b607ed0d77f1b8921027b91",
-    "lord": "63a9834d41c4a75e0b0e779c8c5a1252c6c4d036545c45d57705470043191b81",
-    "ironKing": "b3a587823af05540e4f5e515ea8314775075c24c7482570f69317eab61d86e4a"
+    "peasant": "b564a8ba5e0011aabc227e6dd2f274389eae4dff514d62bc0e2c8784859d286e",
+    "lord": "10ccad2d0a7c0b8abf5b1513ff0c682b1076f372ca63769a33a756f82e6ae8ca",
+    "ironKing": "1ef2819aed53231cf46de9f29772175a45d0f47ec79e3e89fd036bcfeedc5b5f"
   },
   "bands": {
     "peasant": {
@@ -82,28 +82,28 @@
         "wasteStreak": 75
       },
       "week/3/regular": {
-        "villagers": { "min": 6, "max": 30 },
-        "townHall": 4,
+        "villagers": { "min": 6, "max": 32 },
+        "townHall": 5,
         "famineHours": 8,
         "coldHours": 8,
-        "surplus": { "wood": 3378, "stone": 5000, "gold": 42602 },
+        "surplus": { "wood": 4839, "stone": 4250, "gold": 48171 },
         "wasteStreak": 60
       },
       "week/3/dedicado": {
-        "villagers": { "min": 3, "max": 8 },
+        "villagers": { "min": 3, "max": 6 },
         "townHall": 5,
         "famineHours": 0,
-        "coldHours": 8,
-        "surplus": { "wood": 5761, "stone": 3351, "gold": 32084 },
+        "coldHours": 6,
+        "surplus": { "wood": 5478, "stone": 3395, "gold": 32031 },
         "wasteStreak": 15
       },
       "week/3/explorador": {
         "villagers": { "min": 3, "max": 40 },
-        "townHall": 3,
-        "famineHours": 11,
-        "coldHours": 7,
-        "surplus": { "wood": 4157, "stone": 4180, "gold": 51149 },
-        "wasteStreak": 45
+        "townHall": 4,
+        "famineHours": 60,
+        "coldHours": 8,
+        "surplus": { "wood": 4043, "stone": 5000, "gold": 49553 },
+        "wasteStreak": 60
       },
       "week/1/preguicoso": {
         "villagers": { "min": 25, "max": 27 },
@@ -276,11 +276,11 @@
         "wasteStreak": 126
       },
       "week/3/regular": {
-        "villagers": { "min": 8, "max": 40 },
-        "townHall": 4,
-        "famineHours": 25,
+        "villagers": { "min": 8, "max": 31 },
+        "townHall": 5,
+        "famineHours": 9,
         "coldHours": 7,
-        "surplus": { "wood": 3271, "stone": 4000, "gold": 25931 },
+        "surplus": { "wood": 3875, "stone": 4600, "gold": 37150 },
         "wasteStreak": 33
       },
       "week/3/dedicado": {
@@ -288,16 +288,16 @@
         "townHall": 5,
         "famineHours": 3,
         "coldHours": 6,
-        "surplus": { "wood": 4342, "stone": 5030, "gold": 48233 },
-        "wasteStreak": 27
+        "surplus": { "wood": 4789, "stone": 3917, "gold": 50105 },
+        "wasteStreak": 18
       },
       "week/3/explorador": {
-        "villagers": { "min": 5, "max": 34 },
+        "villagers": { "min": 5, "max": 32 },
         "townHall": 4,
         "famineHours": 11,
         "coldHours": 8,
-        "surplus": { "wood": 3469, "stone": 4000, "gold": 48087 },
-        "wasteStreak": 33
+        "surplus": { "wood": 3527, "stone": 4000, "gold": 41232 },
+        "wasteStreak": 39
       },
       "week/1/preguicoso": {
         "villagers": { "min": 24, "max": 28 },
@@ -470,28 +470,28 @@
         "wasteStreak": 126
       },
       "week/3/regular": {
-        "villagers": { "min": 4, "max": 36 },
+        "villagers": { "min": 8, "max": 34 },
         "townHall": 4,
-        "famineHours": 14,
+        "famineHours": 10,
         "coldHours": 15,
-        "surplus": { "wood": 3158, "stone": 3351, "gold": 33407 },
-        "wasteStreak": 33
+        "surplus": { "wood": 3680, "stone": 3680, "gold": 31327 },
+        "wasteStreak": 66
       },
       "week/3/dedicado": {
-        "villagers": { "min": 6, "max": 31 },
+        "villagers": { "min": 6, "max": 17 },
         "townHall": 5,
         "famineHours": 2,
         "coldHours": 4,
-        "surplus": { "wood": 3130, "stone": 3504, "gold": 65284 },
-        "wasteStreak": 21
+        "surplus": { "wood": 3525, "stone": 3651, "gold": 99945 },
+        "wasteStreak": 33
       },
       "week/3/explorador": {
-        "villagers": { "min": 3, "max": 46 },
+        "villagers": { "min": 4, "max": 46 },
         "townHall": 4,
         "famineHours": 10,
         "coldHours": 9,
-        "surplus": { "wood": 3107, "stone": 2540, "gold": 35015 },
-        "wasteStreak": 33
+        "surplus": { "wood": 3680, "stone": 3680, "gold": 35257 },
+        "wasteStreak": 48
       },
       "week/1/preguicoso": {
         "villagers": { "min": 24, "max": 27 },
@@ -681,7 +681,7 @@
           "coldHours": { "min": 0, "max": 5 },
           "villagersLost": { "min": 0, "max": 0 },
           "losses": {},
-          "explorerArrears": { "pedra-alta-001": 4.8 }
+          "explorerArrears": { "pedra-alta-001": 2.7 }
         },
         "week/1/preguicoso": {
           "famineHours": { "min": 0, "max": 0 },
@@ -831,7 +831,7 @@
           "watchtower": { "min": 50, "max": 51 }
         },
         "week/3/regular": {
-          "famineHours": { "min": 0, "max": 25 },
+          "famineHours": { "min": 0, "max": 9 },
           "coldHours": { "min": 0, "max": 7 },
           "villagersLost": { "min": 0, "max": 2 },
           "losses": { "pedra-alta-017": 2, "pedra-alta-036": 2, "pedra-alta-043": 1 },
@@ -856,18 +856,16 @@
           "losses": { "pedra-alta-009": 1, "pedra-alta-036": 3 },
           "explorerArrears": {
             "pedra-alta-008": 10.4,
-            "pedra-alta-018": 10.5,
+            "pedra-alta-018": 10.4,
             "pedra-alta-019": 5.8,
             "pedra-alta-024": 10.4,
-            "pedra-alta-032": 2.1,
-            "pedra-alta-036": 8.4,
-            "pedra-alta-038": 12.1,
+            "pedra-alta-036": 8.1,
+            "pedra-alta-038": 9.3,
             "pedra-alta-040": 3.3,
-            "pedra-alta-046": 23.4,
-            "pedra-alta-048": 7.4
+            "pedra-alta-046": 9.8
           },
-          "arrearsHours": { "min": 0, "max": 23.4 },
-          "heroes": { "min": 5, "max": 7 },
+          "arrearsHours": { "min": 0, "max": 10.4 },
+          "heroes": { "min": 4, "max": 7 },
           "tavernAtHour": { "min": 27, "max": 28 }
         },
         "week/1/preguicoso": {
@@ -1067,7 +1065,7 @@
           "losses": {}
         },
         "week/3/regular": {
-          "famineHours": { "min": 0, "max": 1 },
+          "famineHours": { "min": 0, "max": 0 },
           "coldHours": { "min": 4, "max": 6 },
           "villagersLost": { "min": 0, "max": 0 },
           "losses": {}
@@ -1221,32 +1219,32 @@
     }
   },
   "report": {
-    "band": "| Rápido 3× | Regular | 7 a 44 | ≥ 4 | ≤ 27 | ≤ 8 | ≤ 3.435 | ≤ 4.200 | ≤ 27.228 | ≤ 35 | 0 |",
+    "band": "| Rápido 3× | Regular | 7 a 35 | ≥ 5 | ≤ 10 | ≤ 8 | ≤ 4.069 | ≤ 4.830 | ≤ 39.008 | ≤ 35 | 0 |",
     "goal": [
-      "| 7 dias reais | Rápido 3× | Regular | 12 a 27 | 0 a 27 | 3 a 18 | ≤ 8 | **acima** |",
+      "| 7 dias reais | Rápido 3× | Regular | 21 a 30 | 6 a 27 | 9 a 18 | ≤ 8 | **acima** |",
       "| 7 dias reais | Normal 1× | Regular | 0 | 0 | 0 | ≤ 8 | dentro |",
       "| 7 dias reais | Tranquilo 0,5× | Regular | 0 | 0 | 0 a 2 | ≤ 8 | dentro |",
       "| Um ano de jogo | Rápido 3× | Regular | 3 a 15 | 0 | 3 | ≤ 8 | **acima** |",
       "| Um ano de jogo | Normal 1× | Regular | 0 | 0 | 0 | ≤ 8 | dentro |",
       "| Um ano de jogo | Tranquilo 0,5× | Regular | 0 | 0 a 2 | 0 a 2 | ≤ 8 | dentro |"
     ],
-    "baseline": "  'week/3/regular': measured([9, 22], 4, 0, 2, 1137, 2761, 6405, 27),",
+    "baseline": "  'week/3/regular': measured([12, 17], 6, 0, 2, 3875, 4000, 16853, 30),",
     "progress": {
-      "week/3/regular": "| Rápido 3× | Regular | 11 | 24 | 43 | 15 | 37 | 20 | 26 | — | 57 a 65 | 4 a 7 | 13 | — |",
+      "week/3/regular": "| Rápido 3× | Regular | 11 | 24 | 43 | 15 | 37 | 20 | 26 | — | 62 a 68 | 7 | 13 | — |",
       "year/3/regular": "| Rápido 3× | Regular | 11 | 24 | 43 | 15 | 37 | 20 | 26 | — | 32 a 33 | 7 | 11 a 12 | — |",
       "year/3/preguicoso": "| Rápido 3× | Preguiçoso | 29 | 55 a — | — | 32 | 33 | 50 a 51 | 52 a — | — | 14 a 15 | 7 | 10 a 11 | — |"
     },
     "raids": "| Rápido 3× | Regular | 3 a 5 | 25 a 29 | 28 a 30 | 1 a 3 | 139 a 319 | 43 a 55 | 35 a 70 |",
     "waste": {
       "week/3/preguicoso": "| Rápido 3× | Preguiçoso | 18% a 24% | 34% a 56% | 36% a 53% | 54 a 63 | 48 a 123 | 45 a 126 |",
-      "week/3/regular": "| Rápido 3× | Regular | 10% a 33% | 0% a 14% | 2% a 13% | 12 a 27 | 0 a 27 | 3 a 18 |",
+      "week/3/regular": "| Rápido 3× | Regular | 21% a 32% | 1% a 14% | 7% a 12% | 21 a 30 | 6 a 27 | 9 a 18 |",
       "week/0.5/regular": "| Tranquilo 0,5× | Regular | 0% | 0% | 0% a 3% | 0 | 0 | 0 a 2 |"
     },
     "cells": {
       "week/3/regular": {
-        "villagers": { "min": 9, "max": 22 },
-        "villagersMin": { "min": 4, "max": 7 },
-        "townHall": { "min": 4, "max": 7 },
+        "villagers": { "min": 12, "max": 17 },
+        "villagersMin": { "min": 7, "max": 7 },
+        "townHall": { "min": 6, "max": 7 },
         "milestones": {
           "townHall2": { "min": 11, "max": 11 },
           "townHall3": { "min": 24, "max": 24 },
@@ -1257,7 +1255,7 @@
           "palisade": { "min": 26, "max": 26 }
         },
         "exhaustedAtHour": { "min": null, "max": null },
-        "autoStarted": { "min": 57, "max": 65 },
+        "autoStarted": { "min": 62, "max": 68 },
         "objectivesDone": { "min": 13, "max": 13 },
         "objectivesAllDoneAtHour": { "min": null, "max": null },
         "famineHours": { "min": 0, "max": 0 },
@@ -1265,32 +1263,32 @@
         "moraleMin": { "min": 40, "max": 40 },
         "lowMoraleHours": { "min": 1, "max": 2 },
         "villagersLost": { "min": 0, "max": 0 },
-        "queueIdleHours": { "min": 87, "max": 110 },
+        "queueIdleHours": { "min": 97, "max": 110 },
         "plannedIdleHours": { "min": 0, "max": 0 },
-        "freeVillagerHours": { "min": 837, "max": 1241 },
+        "freeVillagerHours": { "min": 837, "max": 1072 },
         "commandsRefused": { "min": 0, "max": 0 },
         "surplus": {
-          "wood": { "min": 205, "max": 1137 },
-          "stone": { "min": 858, "max": 2761 },
-          "gold": { "min": 3801, "max": 6405 }
+          "wood": { "min": 258, "max": 3875 },
+          "stone": { "min": 1201, "max": 4000 },
+          "gold": { "min": 1937, "max": 16853 }
         },
         "wasted": {
-          "food": { "min": 3688, "max": 19805 },
-          "wood": { "min": 0, "max": 7342 },
-          "stone": { "min": 282, "max": 3837 }
+          "food": { "min": 9860, "max": 19805 },
+          "wood": { "min": 489, "max": 7342 },
+          "stone": { "min": 2054, "max": 2917 }
         },
-        "wasteHours": { "min": 19, "max": 44 },
+        "wasteHours": { "min": 31, "max": 44 },
         "wastedPercent": {
-          "food": { "min": 10, "max": 33 },
-          "wood": { "min": 0, "max": 14 },
-          "stone": { "min": 2, "max": 13 }
+          "food": { "min": 21, "max": 32 },
+          "wood": { "min": 1, "max": 14 },
+          "stone": { "min": 7, "max": 12 }
         },
         "wasteStreak": {
-          "food": { "min": 12, "max": 27 },
-          "wood": { "min": 0, "max": 27 },
-          "stone": { "min": 3, "max": 18 }
+          "food": { "min": 21, "max": 30 },
+          "wood": { "min": 6, "max": 27 },
+          "stone": { "min": 9, "max": 18 }
         },
-        "wasteStreakWorst": { "min": 12, "max": 27 },
+        "wasteStreakWorst": { "min": 21, "max": 30 },
         "raids": {
           "suffered": { "min": 3, "max": 5 },
           "repelled": { "min": 25, "max": 29 },
