@@ -117,13 +117,15 @@ export function ArmyTab(props: {
   retryInSeconds: number | null;
   /** As ordens a caminho do servidor (`controller.guildOrders`). */
   busy: ReadonlySet<string>;
+  /** O movimento leve dos desenhos, das Preferências; sem dizer nada, vale o padrão. */
+  motion?: boolean;
   actions: Actions;
 }) {
   const { view, elapsed, actions } = props;
   const disabled = !props.online;
-  return (
-    <div class="panel">
-      <Header view={view} elapsed={elapsed} />
+  // Com Cerco, o aviso de que falta ligação vem antes dele: as ordens de lá também esperam.
+  const offline = (
+    <>
       <OfflineBanner
         online={props.online}
         retryInSeconds={props.retryInSeconds}
@@ -136,13 +138,22 @@ export function ArmyTab(props: {
           preciso a ligação.
         </p>
       )}
+    </>
+  );
+  return (
+    <div class="panel">
+      {view.siege === null ? null : offline}
+      {/* O Cerco abre a aba, como o panorama abre o Feudo: a cena vai de borda a borda. */}
       <SiegePanel
         view={view}
         elapsed={elapsed}
         disabled={disabled}
         busy={props.busy}
+        motion={props.motion ?? true}
         actions={actions}
       />
+      <Header view={view} elapsed={elapsed} />
+      {view.siege === null ? offline : null}
       <WarlordPanel warlord={view.warlord} />
       {(view.siege === null || view.siege.result === null) &&
       (hasVowOffer(view) || vowsOf(view).taken.length > 0 || view.calendar.year > 1) ? (

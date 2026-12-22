@@ -501,13 +501,18 @@ control.post('/__test/relic', async (request) => {
  * diante são os do motor.
  */
 control.post('/__test/wall', async (request) => {
-  const { percent } = request.body as { percent: number };
+  // `wings` põe cada ala em uma porcentagem, para a cena do Cerco ter a rachada e a brecha.
+  type Wing = 'left' | 'center' | 'right';
+  const { percent = 100, wings = {} } = request.body as {
+    percent?: number;
+    wings?: Partial<Record<Wing, number>>;
+  };
   const games = await pool.query<{ id: string; state: GameState }>('select id, state from games');
   for (const game of games.rows) {
     const level = game.state.settlement.buildings.palisade;
     const full = level > 0 ? (balance.wall.hpByLevel[Math.min(level, 6) - 1] ?? 0) : 0;
-    const hp = Math.floor((full * percent) / 100);
-    game.state.settlement.wall.hp = { left: hp, center: hp, right: hp };
+    const hp = (wing: Wing) => Math.floor((full * (wings[wing] ?? percent)) / 100);
+    game.state.settlement.wall.hp = { left: hp('left'), center: hp('center'), right: hp('right') };
     await pool.query('update games set state = $2::jsonb where id = $1', [
       game.id,
       JSON.stringify(game.state),

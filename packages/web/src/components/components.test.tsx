@@ -2801,6 +2801,8 @@ describe('cores', () => {
       '../art/panorama/panorama.css',
       '../art/portrait.css',
       '../art/portraitArt.css',
+      '../art/siege.css',
+      '../art/siege/siegeArt.css',
       '../styles.css',
       '../workbench/workbench.css',
     ]);

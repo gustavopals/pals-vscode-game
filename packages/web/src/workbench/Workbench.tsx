@@ -228,6 +228,7 @@ function TabContent(props: {
             online={online}
             retryInSeconds={retryInSeconds}
             busy={controller.guildOrders}
+            motion={panorama.motion}
             actions={actions}
           />
         );

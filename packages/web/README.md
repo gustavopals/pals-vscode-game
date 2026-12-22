@@ -603,6 +603,24 @@ capturas da landing não foram executados nesta revisão; o playtest continua co
 `tests/e2e/23-arte.spec.ts` confere os dois modos nos três temas, a 1280 e 390 px.
 `LOTG_ART_CAPTURE_DIR=<diretório>` grava as capturas.
 
+## A cena do Cerco (v0.7, D2 a D4)
+
+- **Três partes.** `ui/siegeScene.ts` traduz a visão em momento, legenda e estado das alas;
+  `art/SiegeArt.tsx` e `art/siege/` desenham, sem conhecer a visão, com a pena, os edifícios e as
+  tintas do panorama; `components/SiegePanel.tsx` junta tudo no alto da aba Exército.
+- **Sete momentos:** campo vazio, primeira onda à vista (última hora), feras, última noite, vitória,
+  vitória com o rival caído e Queda. O momento sai só do que já aconteceu.
+- **Névoa:** as figuras são fixas por momento. A cena, a legenda e as estampas das ondas são as
+  mesmas com qualquer composição, presságio ou nível de Torre.
+- **Alas:** `defense.wall.wings` traz a vida em número (nas visões antigas, a frase). "Brecha" é a ala
+  com vida zero; `siege.breached` é outra coisa: a Horda já rompeu a defesa neste Cerco.
+- **Duas cenas, pela largura do painel:** a larga e a de celular, mais alta. Tetos: 1.500 e 900
+  elementos. Nada é refeito no tique: `siegeKey` reúne o que muda o desenho.
+- **Movimento:** o de `panoramaMotion`, nas Preferências, e `prefers-reduced-motion`. No modo
+  discreto a cena nem é baixada; alas, relógio, ordens e ondas continuam em texto.
+- `art/siege.css` é o painel; `art/siege/siegeArt.css` vem com o desenho.
+  `tests/e2e/31-cena-do-cerco.spec.ts` confere a cena; `CAPTURE_DIR` grava as capturas.
+
 ## O panorama do feudo (roadmap da v0.6, §5.4; V6B-T2)
 
 - **Três partes.** `ui/panorama.ts` traduz a visão em props; `art/Panorama.tsx` e `art/panorama/`

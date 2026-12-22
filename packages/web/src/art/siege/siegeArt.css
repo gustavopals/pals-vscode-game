@@ -1,0 +1,58 @@
+/*
+ * A cena do Cerco (v0.7, D2 e D3). Vem com o desenho, sob demanda, por cima das tintas de
+ * panorama/panorama.css. Nenhuma cor nasce aqui.
+ */
+
+.siege-sheet {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+:root[data-theme='high-contrast'] :is(.siege-back, .siege-front) {
+  filter: contrast(1.16);
+}
+
+/* A folha do que cai tem o dobro da altura da cena e desce metade dela. */
+.siege-fall {
+  top: -100%;
+  height: 200%;
+}
+
+/*
+ * O mesmo movimento do panorama, e a mesma chave que o desliga (`still`, nas Preferências). As
+ * animações são as de lá.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .siege-frame:not(.still) .siege-live {
+    will-change: transform;
+  }
+
+  .siege-frame:not(.still) .siege-fall {
+    animation: pan-fall 24s linear infinite;
+  }
+
+  .siege-frame:not(.still) .pan-flag {
+    animation: pan-flag 3.4s ease-in-out infinite;
+  }
+
+  .siege-frame:not(.still) .siege-cloth {
+    animation: siege-cloth 4.6s ease-in-out infinite;
+  }
+
+  .siege-frame:not(.still) .pan-smoke {
+    animation: pan-smoke 7s ease-in-out infinite;
+  }
+
+  .siege-frame:not(.still) .pan-flame {
+    animation: pan-flame 1.3s ease-in-out infinite;
+  }
+}
+
+@keyframes siege-cloth {
+  50% {
+    transform: skewX(-2.5deg) scaleY(0.985);
+  }
+}

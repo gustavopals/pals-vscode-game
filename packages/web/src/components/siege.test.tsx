@@ -14,6 +14,7 @@ import { cardDecisions, crossroadsDecisions, documentTitle, statusBar } from '..
 import { buildTree } from '../ui/treeModel';
 import { Today } from './Today';
 import { SiegePanel } from './SiegePanel';
+import { ArtMode } from '../art/mode';
 import { beforeLeaving } from '../game/beforeLeaving';
 import { siegeDeadlines } from '../ui/siege';
 import { decideNotifications, siegeNotice } from '../notifications/policy';
@@ -514,5 +515,33 @@ describe('complementos públicos do painel', () => {
     expect(
       panel({ ...view, army: { ...view.army, preview: { ...preview, formationId: 'outra' } } }),
     ).not.toContain('Risco público');
+  });
+});
+
+describe('o painel do Cerco com e sem desenho', () => {
+  const panel = (art: boolean, view = siegeWaveView) =>
+    renderToString(
+      <ArtMode.Provider value={art}>
+        <SiegePanel view={view} elapsed={60} disabled={false} busy={new Set()} actions={actions} />
+      </ArtMode.Provider>,
+    );
+
+  it('no modo discreto não há figura nem estampa, e o texto e os botões são os mesmos', () => {
+    const [drawn, plain] = [panel(true), panel(false)];
+    expect(drawn).toContain('data-testid="siege-scene"');
+    expect(drawn).toContain('A primeira onda recuou.');
+    expect(plain).not.toMatch(/siege-scene|siege-medal|class="art/);
+    for (const html of [drawn, plain]) {
+      expect(html).toContain('A onda 2 chega em');
+      expect(html).toContain('59:00');
+      expect(html).toContain('Trocar formação…');
+      expect(html).toContain('Reparar agora…');
+      expect(html).toContain('Terceira onda');
+      expect(html).toContain('id="siege-title"');
+    }
+  });
+
+  it('sem o relatório guardado, não promete um relato', () => {
+    expect(panel(true)).not.toContain('Ler o relato inteiro');
   });
 });
