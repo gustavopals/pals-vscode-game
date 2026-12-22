@@ -123,7 +123,7 @@ export function WorkersPanel(props: {
           : population.injured > 0
             ? 'Quem pode trabalhar tem ofício.'
             : 'Todos têm ofício.'}{' '}
-        Use + e − no teclado.
+        <span class="keyboard-only">Use + e − no teclado.</span>
       </p>
       {/*
         Os feridos de uma incursão: não trabalham nem estão livres. A frase é a do servidor, com
