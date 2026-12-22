@@ -479,7 +479,7 @@ Prazos, ordem e conteúdo da v0.2 estão fechados no [ADR 0014](docs/decisions/0
 **Ecos** `[v0.6]` ([ADR 0023](docs/decisions/0023-regras-da-v0.6.md)). Algumas escolhas ficam na memória do feudo, com o ano, seja do senhor ou do conselho quando o prazo acaba. A opção avisa: "O Conselho vai lembrar desta escolha", sem dizer como. De 1 a 3 anos depois chega uma **carta de história** que cita a decisão e muda conforme ela, inclusive no que se pode fazer.
 
 - São 24 histórias, em dois lotes. Além das cartas, deixam lembrança a decisão sobre dois heróis, o desfecho do Cerco e o primeiro posto avançado.
-- **Não são sorteadas**, não ocupam as duas vagas da mesa e não têm prazo. Chegam na virada do dia, uma a cada 14 dias de jogo, com até duas à espera; quem não cabe aguarda a vez e não se perde. A ordem é a das escolhas, da mais antiga à mais nova.
+- **Não são sorteadas**, não ocupam as duas vagas da mesa e não têm prazo. Chegam na virada do dia, no máximo uma por estação (21 dias de jogo), com até duas à espera; quem não cabe aguarda a vez e não se perde. A ordem é a das escolhas, da mais antiga à mais nova.
 - Cada história acontece uma vez por partida e **nunca castiga**: só há ganho, o preço está à vista e sempre existe uma opção sem custo.
 - Uma resposta pode virar lembrança de outra história, anos depois.
 

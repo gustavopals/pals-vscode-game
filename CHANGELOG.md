@@ -23,6 +23,11 @@ Todas as mudanças relevantes de Lords of the Guild ficam registradas aqui. O fo
 - **Volta curta** e **cena da fundação** em Hoje e no Feudo.
 - Os sorteios de uma Temporada nova já não podem ser recuperados pelo mapa. O Mestre à porta entra assim que uma casa vaga.
 
+**v0.6 "Histórias que voltam", Fase D (Laços), estado 49:**
+- **Laços e rixas:** heróis que completam três expedições juntos acabam com uma história, e o senhor decide. Companheiros somam 5% ao poder na mesma equipe; rivais ganham 25% mais experiência.
+- **Mais doze Ecos**, com os heróis, o rival e os postos avançados. No máximo um por estação.
+- **O ano em quatro quadros** na Crônica do Ano.
+
 **Corrigido**
 - O monitor de saúde deixou de avisar queda quando só uma máquina do GitHub não alcança o servidor (`7c1d3e08`), e o deploy da CI passa para outra máquina no mesmo caso.
 
