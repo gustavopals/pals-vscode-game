@@ -226,7 +226,7 @@ test.describe('A memória do feudo', () => {
       await expect(row).toContainText(option.title);
     }
     await shot(page, null, 'promessa-dialogo');
-    const chosen = promise!.options.find((option) => option.id === 'openRoads')!;
+    const chosen = promise!.options.find((option) => option.id === 'openDoors')!;
     await dialog.getByRole('option', { name: new RegExp(chosen.label) }).click();
     await shot(page, null, 'promessa-confirmar');
     await dialog.getByRole('button', { name: 'Prometer ao povo' }).click();
