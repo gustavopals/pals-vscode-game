@@ -211,6 +211,9 @@ export function costAction(
             : 'Decidir as cartas à espera',
     };
   }
+  if (topic === 'bond') {
+    return { command: 'lords.openPanel', arg: 'guild', label: 'Ver a Guilda' };
+  }
   return { command: 'lords.openPanel', arg: 'fief', label: 'Ver a moral' };
 }
 
@@ -489,8 +492,16 @@ function placeOf(event: GameEvent): { block: 'prospered' | 'cost'; topic: string
 export function topEvent(events: readonly GameEvent[]): GameEvent | null {
   const weight = (event: GameEvent) =>
     isEssential(event) || isSiegeEvent(event) ? 2 : placeOf(event) === null ? 0 : 1;
+  // O alarme de uma incursão que já chegou é notícia velha: quem conta é o desfecho dela.
+  const over = (alarm: GameEvent) =>
+    alarm.type === 'raidAnnounced' &&
+    events.some(
+      (event) =>
+        (event.type === 'raidRepelled' || event.type === 'raidSuffered') &&
+        event.data.raidId === alarm.data.raidId,
+    );
   return events
-    .filter(isChronicleEvent)
+    .filter((event) => isChronicleEvent(event) && !over(event))
     .reduce<GameEvent | null>(
       (top, event) => (top === null || weight(event) >= weight(top) ? event : top),
       null,

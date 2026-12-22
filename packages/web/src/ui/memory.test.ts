@@ -82,12 +82,17 @@ describe('os pedidos da aba Hoje', () => {
   it('são no máximo dois: o que expira, a história e só depois o resto', () => {
     const none = { story: false, bond: false, promise: false, offering: false };
     expect(todayRequests(asking(0), 0)).toEqual({ ...none, story: true, promise: true });
-    expect(todayRequests(asking(1), 0)).toEqual({ ...none, story: true });
+    // A promessa fecha com a primavera: com um lugar só, ela vem antes da história sem prazo.
+    expect(todayRequests(asking(1), 0)).toEqual({ ...none, promise: true });
     expect(todayRequests(asking(2), 0)).toEqual(none);
     expect(todayRequests(asking(0, 0), 0)).toEqual({ ...none, promise: true, offering: true });
-    // A história de dois heróis é história: passa na frente da promessa.
-    expect(todayRequests(withBond(asking(0)), 0)).toEqual({ ...none, story: true, bond: true });
-    expect(todayRequests(withBond(asking(1, 0)), 0)).toEqual({ ...none, bond: true });
+    expect(todayRequests(withBond(asking(0)), 0)).toEqual({ ...none, story: true, promise: true });
+    expect(todayRequests(withBond(asking(0, 0)), 0)).toEqual({
+      ...none,
+      promise: true,
+      bond: true,
+    });
+    expect(todayRequests(withBond(asking(1, 0)), 0)).toEqual({ ...none, promise: true });
   });
 
   it('uma visão sem os campos novos não pede nada', () => {
@@ -118,6 +123,16 @@ describe('a volta curta', () => {
     const works = [event(3, 'constructionFinished'), event(4, 'buildingFounded')];
     expect(topEvent([...works, ...calm])?.seq).toBe(4);
     expect(topEvent([event(0, 'famineStarted'), ...works, ...calm])?.seq).toBe(0);
+  });
+
+  it('o alarme de uma incursão que já chegou cede ao desfecho dela', () => {
+    const raid = (seq: number, type: GameEvent['type'], raidId: string) => ({
+      ...event(seq, type),
+      data: { raidId },
+    });
+    const alarm = raid(1, 'raidAnnounced', 'raid-1');
+    expect(topEvent([alarm, raid(2, 'raidRepelled', 'raid-1')])?.seq).toBe(2);
+    expect(topEvent([alarm, raid(2, 'raidRepelled', 'raid-2')])?.seq).toBe(1);
   });
 
   it('o que não é linha da Crônica não é notícia', () => {

@@ -65,10 +65,10 @@ export const isFirstDay = ({ calendar }: ViewState): boolean =>
 const MAX_REQUESTS = 2;
 
 /**
- * O que a aba Hoje pede além das decisões, na ordem do §5.2: o que expira (as decisões e a janela
- * dos Votos) ocupa o lugar primeiro; depois as histórias (a do Conselho e a de dois heróis), a promessa
- * e a oferenda. O que não cabe
- * continua na sua aba, sem alerta.
+ * O que a aba Hoje pede além das decisões, na ordem do §5.2: o que expira (as decisões, a janela dos
+ * Votos e a promessa, que é só da primavera) ocupa o lugar primeiro; depois as histórias (a do Conselho
+ * e a de dois heróis) e a oferenda. O que não cabe continua na sua aba, sem alerta. As decisões aparecem
+ * sempre, mesmo que passem de duas: esconder o que expira faria o jogador perdê-lo.
  */
 export function todayRequests(
   view: ViewState,
@@ -79,9 +79,10 @@ export function todayRequests(
     MAX_REQUESTS - view.pendingDecisions.length - (vowsOpen && isYearTurnVows(view) ? 1 : 0);
   const take = (wanted: boolean) => wanted && room-- > 0;
   return {
+    // A promessa só se faz na primavera; as histórias esperam o quanto for preciso.
+    promise: take((view.promise?.reminder ?? null) !== null),
     story: take(storiesOf(view).length > 0),
     bond: take(view.guild.bondMoment !== undefined),
-    promise: take((view.promise?.reminder ?? null) !== null),
     offering: take((view.offering?.reminder ?? null) !== null && !hasVowOffer(view) && !vowsOpen),
   };
 }

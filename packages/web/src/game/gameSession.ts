@@ -340,7 +340,7 @@ export class GameSession {
    * e quem escuta decide se o leva à aba Hoje ou só avisa.
    */
   readonly onReturnWhileOpen = this.openTabReports.on;
-  /** Os eventos de uma ausência curta, quando houve algum: a aba Hoje diz o que mais importa. */
+  /** Os eventos de uma ausência curta, a lista vazia quando não houve nenhum: a aba Hoje diz o que mais importa. */
   readonly onShortReturn = this.shortReturns.on;
   /** O servidor recusou o ciclo por algo que não é rede nem sessão (partida arquivada, 426…). */
   readonly onProblem = this.problems.on;
@@ -579,7 +579,8 @@ export class GameSession {
       this.setConnection({ kind: 'online' });
       this.cycles.emit();
       this.emitReturnReport();
-      if (this.glance !== null && this.glance.length > 0) {
+      // Vazia também: a volta de agora apaga a notícia da anterior.
+      if (this.glance !== null) {
         this.shortReturns.emit(this.glance);
       }
       this.glance = null;
