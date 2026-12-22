@@ -1,6 +1,47 @@
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+
 import { CLOSABLE_ROUTES, ROUTE_ICONS, ROUTE_LABELS, type Route } from '../app/router';
 import { Icon } from '../components/shared';
 import { pendingCards } from '../ui/council';
+
+/** O respiro entre a aba ativa e a ponta da faixa: é onde a borda se esmaece. */
+const EDGE = 28;
+
+/** Traz a aba ativa para dentro da faixa e diz de que lado há mais abas. */
+function useStrip(active: Route, marks: string) {
+  const strip = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState('');
+  const measure = () => {
+    const list = strip.current;
+    if (list !== null) {
+      const left = list.scrollLeft > 1;
+      const right = list.scrollLeft + list.clientWidth < list.scrollWidth - 1;
+      setMore(`${left ? ' more-left' : ''}${right ? ' more-right' : ''}`);
+    }
+  };
+  useLayoutEffect(() => {
+    const list = strip.current;
+    const tab = list?.querySelector('.editor-tab-active');
+    if (list === null || tab === null || tab === undefined) {
+      return;
+    }
+    const reveal = () => {
+      const [box, own] = [list.getBoundingClientRect(), tab.getBoundingClientRect()];
+      if (own.left < box.left + EDGE) {
+        list.scrollLeft += own.left - box.left - EDGE;
+      } else if (own.right > box.right - EDGE) {
+        list.scrollLeft += own.right - box.right + EDGE;
+      }
+      measure();
+    };
+    reveal();
+    // A janela que muda de largura, ou a letra que chega depois, tiraria a aba de vista outra vez.
+    const watcher = new ResizeObserver(reveal);
+    watcher.observe(list);
+    return () => watcher.disconnect();
+  }, [active, marks]);
+  return { strip, more, measure };
+}
 
 /** As abas da área central. `Tab` chega à aba ativa; as setas trocam de aba. */
 export function EditorTabs(props: {
@@ -20,6 +61,11 @@ export function EditorTabs(props: {
 }) {
   const { tabs, active } = props;
   const cards = props.pendingCards ?? 0;
+  const { strip, more, measure } = useStrip(
+    active,
+    // O que muda a largura da faixa: as abas e as marcas delas.
+    [tabs.length, cards, props.hasNews, props.unreadNews].join(),
+  );
   const onKeyDown = (event: KeyboardEvent) => {
     const index = tabs.indexOf(active);
     const move = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
@@ -40,7 +86,13 @@ export function EditorTabs(props: {
     }
   };
   return (
-    <div class="editor-tabs" role="tablist" aria-label="Abas">
+    <div
+      ref={strip}
+      class={`editor-tabs${more}`}
+      role="tablist"
+      aria-label="Abas"
+      onScroll={measure}
+    >
       {tabs.map((route) => {
         const selected = route === active;
         return (

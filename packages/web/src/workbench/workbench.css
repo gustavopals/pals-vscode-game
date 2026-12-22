@@ -261,6 +261,24 @@ body,
   scrollbar-width: none;
 }
 
+/* A ponta esmaecida diz que há mais abas daquele lado. A máscara só usa a opacidade da cor. */
+.more-left {
+  mask-image: linear-gradient(to right, transparent, var(--vscode-foreground) 28px);
+}
+
+.more-right {
+  mask-image: linear-gradient(to left, transparent, var(--vscode-foreground) 28px);
+}
+
+.more-left.more-right {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    var(--vscode-foreground) 28px calc(100% - 28px),
+    transparent
+  );
+}
+
 .editor-tab {
   display: inline-flex;
   align-items: center;
