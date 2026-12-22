@@ -263,13 +263,13 @@ O CSV, na saída padrão, tem uma linha por partida (janela, ritmo, perfil, seme
 - a identificação da rodada;
 - por janela, **as medidas** (o menor e o maior valor entre as sementes em cada célula, com a menor moral, as horas de moral baixa, os aldeões que foram embora, o desperdício de cada recurso e as horas com depósito cheio perdendo produção ao lado do excedente parado), **as faixas cobradas**, **o progresso** (a hora real do Salão nos níveis 2, 3 e 4, do Celeiro, do Armazém, da Torre de Vigia e da Paliçada, o fim das obras, as obras que começaram sozinhas, a menor população, os Objetivos do Senhor concluídos e a hora do último; "—" é "não chegou"), **o desperdício por recurso** (a parte da produção que foi ao chão e a maior sequência de cada um) e **os lobos** (as incursões sofridas e repelidas, as anunciadas pela Torre, os feridos, a comida e a madeira levadas e a Ameaça no fim);
 - o veredito e a **meta de desperdício**: as células do perfil Regular, a maior sequência desperdiçando cada recurso em horas de jogo e se ela cabe nas 8 h da meta. A meta não é faixa: uma célula acima dela aparece como **acima** e não reprova a rodada;
-- a linha de base no formato de `bands.ts`.
+- a linha de base no formato histórico.
 
 O comando sai com código 1 se alguma partida ficar fora da faixa. **As três dificuldades têm faixa** desde a rodada de balanceamento da Fase C (V2C-T7): `--difficulty peasant` e `--difficulty ironKing` conferem as partidas contra a linha de base da própria dificuldade.
 
 **As sementes trabalham desde o Conselho (V2D-T1).** A moral só sorteia com 80 ou mais (o colono) ou com 25 ou menos (a partida), e os feudos dos bots vivem entre 35 e 60; até a Fase C, por isso, as 50 sementes davam a mesma partida. Com o Conselho, a carta que chega em cada audiência depende da semente, e as células passaram a ter faixa de verdade. Desde o primeiro lote de cartas (V2D-T2) o bot econômico paga as opções das cartas quando tem folga, e cada semente dá uma partida diferente: a população do Regular no ritmo Normal vai de 64 a 72. Um teste confere que as sementes divergem (`matrix.test.ts`).
 
-A tabela **Cerco** de cada janela tem uma linha por célula (ritmo e perfil), com cercos encerrados, vitórias (incluindo as Gloriosas), Gloriosas, Quedas, ondas vencidas/enfrentadas e aldeões convocados. Soma todos os anos e sementes: uma semana no ritmo Rápido pode conter vários cercos. Uma célula que ainda não chegou ao cerco mostra zeros. O resumo avulso traz as mesmas contagens. As faixas de `bands.ts` são regravadas somente a partir de rodada completa conferida e registrada em `docs/balance-v0.5.md`.
+A tabela **Cerco** de cada janela tem uma linha por célula (ritmo e perfil), com cercos encerrados, vitórias (incluindo as Gloriosas), Gloriosas, Quedas, ondas vencidas/enfrentadas e aldeões convocados. Soma todos os anos e sementes: uma semana no ritmo Rápido pode conter vários cercos. Uma célula que ainda não chegou ao cerco mostra zeros. O resumo avulso traz as mesmas contagens. A revisão das faixas exige rodada completa.
 
 Ao fim do CSV da matriz, `chapel` traz o nível final. As colunas
 `relics_placed`, `relics_removed`, `outposts_claimed` e `outposts_repaired`
@@ -281,9 +281,42 @@ essas contagens, os postos concluídos e reparados, as relíquias e os Votos.
 `first_formation_hour` é a hora real da
 primeira formação salva, vazia quando a partida termina antes.
 
+### Medição e revisão
+
+Na raiz do repositório, com Node 22, use os comandos abaixo.
+
+```bash
+nice -n 19 pnpm balance:sample
+nice -n 19 pnpm balance:measure --jobs 3
+nice -n 19 pnpm balance:measure --apply
+nice -n 19 pnpm novelty -- --days 20 --time-scale 3 --seeds 5
+```
+
+A amostra inclui 001–003 e os extremos 009 (fome), 036 (perdas) e 046 (soldo).
+A visita extra do Explorador usa o índice na sequência original. A amostra serve de sinal e recusa `--apply`.
+A medição completa executa 50 sementes nas 72 células. Reutiliza as partidas idênticas do Normal
+e reagrupa as três primeiras sementes para as expectativas menores. `--jobs` aceita 1 a 3 (padrão 3).
+O caminho impresso em stderr contém as linhas por semente de cada dificuldade e `candidate.json`.
+O comparador imprime apenas diferenças, com a semente quando a medida tem um extremo identificável.
+Uma diferença sem `--apply` dá código 1. Com `--apply` a rodada é refeita e atualiza o JSON após sucesso.
+
+Uma mudança só de versão ou de texto do conteúdo aparece em stderr como identidade nova e não conta como
+diferença. Os selos (`seals`) resumem as faixas de cada dificuldade: um número de Camponês ou de Rei de
+Ferro trocado à mão falha em `measurements.test.ts`, mesmo sem rejogar as 50 sementes.
+
+O relógio de novidade repete a conta do roadmap da v0.6, §7, em faixas de dez dias reais (1 a 30 dias, 5
+sementes por padrão, até 26, `nov-a` em diante, as daquela medida): econômico, explorador e ousado, com 4
+sessões por dia (`--sessions` muda).
+Inédita é a carta cujo `cardId` nunca apareceu na partida; histórias e laços contam sempre. A porcentagem é
+a soma dessas chegadas sobre todas as cartas, histórias e laços. A tabela traz também, em média por partida,
+as cartas distintas na faixa e as decisões tomadas (respostas a carta, história ou laço).
+
 ### Faixas
 
-`src/bands.ts` guarda a **linha de base medida** de cada célula, em cada dificuldade (tabela `MEASURED`), e a regra que faz dela uma faixa (`SLACK`):
+`src/__measured__/baseline.json` reúne as entradas, as faixas sem folga (`bands`), as medidas
+exatas por célula e semente (`exact`) e as linhas de Senhor com três sementes (`report`).
+Veja o [histórico das medidas](../../docs/balance-historico.md).
+`src/bands.ts` aplica a folga (`SLACK`) às medidas aprovadas.
 
 | Grandeza | Faixa |
 |---|---|
@@ -296,12 +329,12 @@ primeira formação salva, vazia quando a partida termina antes.
 | Maior sequência desperdiçando um recurso (o pior da partida), em horas de jogo | No máximo o maior valor medido, com 5% de folga. É guarda de regressão, não a meta: a meta de 8 h do perfil Regular é conferida à parte (`wasteGoalCells`, em `src/matrix.ts`), e `balance.test.ts` guarda, célula a célula, quais a cumprem e quais passam dela e por quanto |
 | Ordens recusadas | Nenhuma |
 
-`src/balance.test.ts` simula as 50 sementes de Senhor e as três primeiras de Camponês e Rei de Ferro. Com quatro perfis, três ritmos e as duas janelas, são 1.000 partidas distintas em Senhor. No ritmo Normal a semana e o ano usam a mesma partida. O teste informa a célula, a grandeza fora da faixa e quantas sementes a violaram. Também compara a rodada de Senhor com `MEASURED` sem folga, por `baselineFor` em `src/bands.ts`. As 50 sementes das outras dificuldades rodam pelo comando da matriz.
+`src/balance.test.ts` simula as 50 sementes de Senhor e as três primeiras de Camponês e Rei de Ferro. Com quatro perfis, três ritmos e as duas janelas, são 1.000 partidas distintas em Senhor. No ritmo Normal a semana e o ano usam a mesma partida. O teste informa a célula, a grandeza fora da faixa e quantas sementes a violaram. Também compara a rodada de Senhor com o JSON sem folga, por `baselineFor` em `src/bands.ts`. As 50 sementes das outras dificuldades rodam pelo comando da matriz.
 
 **Estes limites são o jogo como ele está, não metas aprovadas pelo autor** ([ADR 0013](../../docs/decisions/0013-regras-da-v0.2-tempo-ritmo-migracao-e-economia.md), decisão 5): servem de guarda de regressão até o autor apertá-los. Quando uma faixa falhar:
 
 1. Se a mudança **não** pretendia mexer na economia, é uma regressão: ajuste os números em `@lotg/content`, nunca o bot.
-2. Se a mudança é uma mecânica que muda a economia de propósito, a linha de base é regravada de propósito, como um golden: rode `pnpm -s sim -- --matrix` em cada dificuldade, confira o que mudou e por quê, copie o bloco "Linha de base medida nesta rodada" de cada uma para `MEASURED` e registre a rodada, com as tabelas, no documento de balanceamento da versão. Nada regrava a linha de base sozinho. Várias expectativas de `balance.test.ts`, `matrix.test.ts` e `bands.test.ts` trazem números escritos da rodada (a hora da Torre e da Paliçada, as linhas do relatório, a faixa de uma célula): elas falham junto e são atualizadas uma a uma, com o porquê no comentário.
+2. Para mudança intencional, confira a diferença, investigue as sementes, use `pnpm balance:measure --apply` e registre a rodada no documento de balanceamento da versão. Preserve as metas de desenho nos testes.
 
 **Histórico da Taverna (V3C-T2; balance-v0.3.md, seção 4).** Todo bot ergue a Taverna, porque ela está na lista de obras como qualquer edifício e `obra mais barata` a escolhe; só o Explorador contrata e dá festival. O relatório ganhou a tabela **Guilda** em cada janela (heróis no fim, contratados, os que partiram sem soldo, horas de atraso, a hora do primeiro herói, o nível da Taverna, a hora em que ela ficou pronta, os festivais e o ouro parado), tirada de `Summary.guild`, e `balance.test.ts` confere a guilda de cada partida: ninguém parte por soldo em perfil nenhum, o Explorador enche os lugares da Taverna sem atrasar o soldo, e o Preguiçoso do ritmo Normal continua com 21 h de atraso, com Edda, que é Leal. A rodada anterior é a da carta "Estrangeira ferida" (V3C-T3; seção 3). **A Fase C fechou com uma rodada que não regravou nada (V3C-T5; seção 5)**: depois das correções da revisão a linha de base das três dificuldades continuou igual a `MEASURED`. Ela registra o que a fase mediu (o ouro parado não caiu) e uma variante que não está no repositório: o Preguiçoso respondendo "Cuidar" à estrangeira, com Rolf, que não é Leal, não perde herói em nenhuma das 50 sementes, em ritmo nenhum, e fica com ele Descontente no Tranquilo. A variante usa a opção `bot` de `simulate`; para valer no `pnpm test`, falta um bot com a resposta da carta como parâmetro.
 

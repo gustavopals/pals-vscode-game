@@ -30,8 +30,12 @@ jobs:
       - run: pnpm verify:fast
       - run: pnpm build
 
-  matrix:
-    name: matrix (testes pesados)
+  heavy:
+    name: testes pesados (${{ matrix.part }})
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ['1/4', '2/4', '3/4', '4/4', sim]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -47,7 +51,7 @@ jobs:
           run_matrix=true
           if [ "$EVENT_NAME" = "pull_request" ]; then
             git diff --name-only --no-renames "$BASE_SHA"...HEAD > "$RUNNER_TEMP/matrix-changes.txt"
-            if ! grep -Eq '^packages/(engine|content|sim-cli)/' "$RUNNER_TEMP/matrix-changes.txt"; then
+            if ! grep -Eq '^(packages/(engine|content|sim-cli)/|package\.json$|\.github/workflows/ci\.yml$)' "$RUNNER_TEMP/matrix-changes.txt"; then
               run_matrix=false
             fi
           fi
@@ -62,8 +66,24 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
         if: steps.changes.outputs.run == 'true'
-      - run: pnpm test:matrix
-        if: steps.changes.outputs.run == 'true'
+      - run: pnpm test:matrix:replays
+        if: steps.changes.outputs.run == 'true' && matrix.part != 'sim'
+        env:
+          MIGRATION_SLICE: ${{ matrix.part }}
+      - run: pnpm exec vitest run --project unit --maxWorkers=2 packages/engine/src/migrations.test.ts
+        if: steps.changes.outputs.run == 'true' && matrix.part == '1/4'
+      - run: pnpm test:matrix:sim
+        if: steps.changes.outputs.run == 'true' && matrix.part == 'sim'
+
+  matrix:
+    name: matrix (testes pesados)
+    needs: heavy
+    # Sem always(), uma parte que falha deixaria este job pulado, e um pulado vale como aprovado nas
+    # proteções. Sem mudança relevante, as partes pulam os passos e terminam em success.
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.heavy.result }}" = success
 
   integration:
     name: integration (PostgreSQL 16)

@@ -858,6 +858,14 @@ A revisão independente da Fase B (V3B-T3) não confirmou defeito, mas registrou
 
 ## Versões do estado e migração
 
+O arquivo `migrations.test.ts` executa as invariantes globais, a lista FROZEN e os testes de cada passo uma vez.
+Os sete testes por retrato, incluindo o avanço de 30 dias e a divisão de intervalo, ficam em
+`migration-replays.test.ts`. Na raiz, rode `nice -n 19 pnpm test:matrix:replays` para todos ou
+`MIGRATION_SLICE=2/4 nice -n 19 pnpm test:matrix:replays` para uma das quatro fatias.
+A ordem por versão numérica e nome distribui os retratos em rodízio. Valores fora de 1/4 a 4/4 falham.
+`migration-slices.test.ts` verifica cobertura sem duplicatas no portão rápido.
+Na CI a primeira fatia executa também o arquivo global.
+
 O `GameState` tem um número de versão, `schemaVersion`, e há estados gravados em produção. Um estado gravado só entra no motor por `migrateState`, que o leva da versão em que foi escrito até `CURRENT_SCHEMA_VERSION` (hoje, 50):
 
 - É **pura**: não altera a entrada e, para a mesma entrada, devolve sempre o mesmo estado. O ritmo vem de fora (`context.timeScale`, que o servidor lê de `games.time_scale`), porque na versão 1 ele não estava no estado.
@@ -928,7 +936,7 @@ O `GameState` tem um número de versão, `schemaVersion`, e há estados gravados
 - O que o passo decide com a fronteira fica gravado no campo que ele criou (o prazo da primeira carta, a incursão roteirizada que já passou e não acontece). Uma regra em `advanceTo` lê esses campos, não `migratedAtMs`: o valor muda na migração seguinte.
 - Quando vários passos rodam na mesma leitura (uma partida que pulou publicações), todos veem o mesmo instante.
 
-`migrations.test.ts` prova isso com um passo sintético (`describe('a fronteira é de cada passo')`) e confere, em todo retrato de versão anterior, que a fronteira é o `lastProcessedAt` do retrato e que nada fica marcado para antes dela.
+`migrations.test.ts` prova isso com um passo sintético (`describe('a fronteira é de cada passo')`). `migration-replays.test.ts` confere, em todo retrato de versão anterior, que a fronteira é o `lastProcessedAt` do retrato e que nada fica marcado para antes dela.
 
 **Um passo não emite eventos.** A migração só muda a forma. Quando a regra nova tem algo a abrir no estado que encontrou (o frio de uma partida parada no inverno sem madeira), quem abre é o primeiro `advanceTo`, que acomoda fome e frio no instante da fronteira antes de o tempo andar e põe a linha na Crônica. O passo `v2ToV3` é o exemplo, e `migrations.test.ts` prova que a virada de dia daquele instante não se repete.
 
@@ -951,7 +959,7 @@ A regra é: **um passo por versão; na v0.5, uma versão por fase publicada (ADR
 2. Em `types.ts`, mude o `GameState` e suba o literal de `schemaVersion`; em `migrations.ts`, suba `CURRENT_SCHEMA_VERSION`. `createInitialState` passa a escrever a versão nova, com os valores iniciais da mecânica.
 3. Escreva a forma nova em `migrations/v<N+1>.ts`, partindo dos campos da anterior (`{ ...stateV<N>Fields, … }`), e aponte `currentShape` para ela. Identificadores (edifícios, recursos) são **escritos no arquivo**, não importados de `@lotg/content`: a forma de uma versão antiga não acompanha o conteúdo, que cresce. O mesmo vale para os nomes dos fluxos de sorteio, que não são importados de `random.ts`: a versão que traz um fluxo fixo ou uma família nova escreve a lista dela a partir da anterior (`[...RNG_FIXED_STREAMS_V13, 'tavern']`) e monta a guarda com `rngShape`, de `migrations/v13.ts`; a guarda da versão 13 continua recusando o nome novo.
 4. No arquivo da versão anterior (`migrations/v<N>.ts`), escreva o passo `v<N>ToV<N+1>`: `from`, uma frase em `summary`, `shape` (a forma da versão `N`) e `migrate`, que recebe um estado já conferido e devolve o da versão seguinte **sem alterar a entrada**. Os valores com que uma partida antiga entra na mecânica são decisão de regra: estão no ADR 0013, decisão 4 (moral 50, todos adaptados, experiência 0, planejadas manuais, primeira carta, Ameaça e incursões contadas a partir da fronteira) e, para a deserção em tempo real, no ADR 0016 (a fome aberta entra com os desertores que a regra nova já teria cobrado). **Prazos contam de `context.boundaryMs`**, a fronteira do seu passo, e não do `migratedAtMs` que veio no estado; não escreva `migratedAtMs` nem mexa em `lastProcessedAt`. Acrescente o passo ao fim de `migrationSteps`.
-5. Rode `pnpm --filter @lotg/engine test -- migrations fixtures`. O teste dos retratos congelados vai falhar dizendo quais arquivos da versão `N` acabaram de ficar para trás e a impressão digital de cada um: copie para a tabela `FROZEN` de `migrations.test.ts`. Daí em diante esses arquivos não mudam nunca mais; se um teste de migração falhar, o defeito está no passo, não no retrato. Os retratos da versão nova são escritos na primeira execução (ou com `UPDATE_GOLDEN=1`).
+5. Rode `pnpm --filter @lotg/engine test -- migrations migration-replays fixtures --maxWorkers=2`. O teste dos retratos congelados vai falhar dizendo quais arquivos da versão `N` acabaram de ficar para trás e a impressão digital de cada um: copie para a tabela `FROZEN` de `migrations.test.ts`. Daí em diante esses arquivos não mudam nunca mais; se um teste de migração falhar, o defeito está no passo, não no retrato. Os retratos da versão nova são escritos na primeira execução (ou com `UPDATE_GOLDEN=1`).
 6. Escreva o teste do seu passo em `migrations.test.ts` (um `describe('versão N → N+1')`): o que mudou, o que **não** mudou, e os valores iniciais. Se o passo cria prazo, teste-o sobre uma partida com `migratedAtMs: null` e `lastProcessedAt` adiantado e sobre uma partida com `migratedAtMs` bem anterior a `lastProcessedAt`: o prazo fica depois de `lastProcessedAt` nas duas, e `advanceTo(lastProcessedAt + 1)` não emite evento nenhum da mecânica nova. Os testes gerais já rodam sobre todos os retratos de todas as versões: migram, conferem que a entrada ficou intacta, que o resultado tem exatamente os campos de uma partida nova, que migrar duas vezes dá o mesmo estado, que o estado avança 30 dias e aceita ordens, e que a divisão de intervalo continua exata.
 7. Acrescente a linha na tabela de versões acima e, se a regra de migração for nova, no GDD §15.4.
 

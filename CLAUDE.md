@@ -47,8 +47,8 @@ pnpm -s sim -- --smoke <url>    # cria conta e a exclui; --keep preserva
 ```
 
 Portões de teste (roadmap §2): `test:guards` (sentinelas, segundos), `test:fast`, `test:changed` (antes do push),
-`verify:fast` (~4 min) e `test:matrix` (~25 min, só na CI). O que rodar conforme o que foi tocado está na skill
-`.claude/skills/o-que-rodar/SKILL.md`.
+`verify:fast` (~4 min) e `test:matrix` (migrações, retratos, `balance`, `matrix` e `coverage`; só na CI, em cinco partes).
+O que rodar conforme o que foi tocado, e como medir o balanceamento, está em `.claude/skills/o-que-rodar/SKILL.md`.
 Mais comandos nos READMEs dos pacotes e de deploy.
 
 Testes: [servidor §Testes](packages/server/README.md#testes) (banco/reset/relógio,
