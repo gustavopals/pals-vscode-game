@@ -660,8 +660,9 @@ test.describe('a incursão de lobos', () => {
     await expect(fief(page).locator('.active-construction')).toHaveCount(0);
   });
 
-  // Um dia e pouco com a aba Feudo à vista e sem dispensar nada: as cartas do conselho, o relato
-  // dos vigias e o alarme se acumulam no canto, por cima da coluna em que o painel da Ameaça está.
+  // Um dia e pouco com a aba Feudo à vista e sem dispensar nada: os avisos de antes já saíram
+  // sozinhos, menos a carta em que o foco ficou, e o alarme divide o canto com ela, por cima da
+  // coluna em que o painel da Ameaça está.
   for (const [width, height] of [
     [1280, 800],
     [720, 800],
@@ -685,14 +686,19 @@ test.describe('a incursão de lobos', () => {
       // depois do outro (a marca, nas primeiras horas, e os uivos, na hora 18). A incursão do
       // roteiro já está marcada, e com ela nenhuma outra é sorteada: o alarme continua o dela.
       await world.threat(39);
-      for (const ms of [8 * HOUR, 8 * HOUR, 2 * HOUR + 5 * MINUTE, 11 * HOUR]) {
+      await world.passTime(8 * HOUR, page);
+      // O aviso com o foco não sai sozinho: o da primeira carta fica até o alarme.
+      const card = toasts(page).getByRole('status').filter({ hasText: 'Decidir' });
+      await card.getByRole('button', { name: 'Decidir' }).focus();
+      for (const ms of [8 * HOUR, 2 * HOUR + 5 * MINUTE, 11 * HOUR]) {
         await world.passTime(ms, page);
       }
       const alarm = only(await gameEvents(page, request), 'raidAnnounced');
       const notices = toasts(page).getByRole('status');
-      // O relato dos vigias de agora tomou o lugar do anterior; as cartas esperam ao lado.
+      // O relato dos vigias de agora tomou o lugar do anterior; na tela larga a carta espera ao
+      // lado, e na estreita o alarme fica à frente e a linha "mais N" conta os outros.
       await expect(notices.filter({ hasText: alarm.text })).toBeVisible();
-      expect(await notices.count()).toBeGreaterThanOrEqual(3);
+      await expect.poll(() => notices.count()).toBeGreaterThanOrEqual(2);
       const marks = (await gameEvents(page, request)).filter(
         (event) => event.type === 'threatRose' || event.type === 'wolvesHowl',
       );

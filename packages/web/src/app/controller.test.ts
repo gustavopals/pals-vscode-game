@@ -735,6 +735,27 @@ describe('ordens ao feudo', () => {
     expect(api.state.commands).toHaveLength(1);
   });
 
+  it('guarda os quatro avisos mais novos, e o "Tentar de novo" não cede o lugar aos do feudo', async () => {
+    useFakeClock();
+    const { controller, api } = await opened();
+    api.state.online = false;
+    const ordering = controller.order('setWorkers', { building: 'farm', count: 2 });
+    await vi.advanceTimersByTimeAsync(2_000);
+    await ordering;
+    const failed = controller.toasts.find((entry) =>
+      entry.actions.some((action) => action.label === 'Tentar de novo'),
+    );
+    for (const text of ['um', 'dois', 'três', 'quatro']) {
+      controller.toast({ kind: 'info', text });
+    }
+    expect(controller.toasts.map((entry) => entry.text)).toEqual([
+      failed?.text,
+      'dois',
+      'três',
+      'quatro',
+    ]);
+  });
+
   it('"Tentar de novo" que falha de novo mantém o aviso, com a mesma ordem', async () => {
     useFakeClock();
     const { controller, api } = await opened();
