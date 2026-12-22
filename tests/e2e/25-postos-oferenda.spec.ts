@@ -94,8 +94,13 @@ test.describe('25 · Postos com nome e Oferenda no Santuário (V6A-T4 e V6A-T5)'
     await expect(dialog).toHaveCount(0);
 
     // Crônica do dono mostra o nome batizado.
-    await page.goto('/#/cronica');
-    await expect(page.getByRole('tabpanel', { name: 'Crônica' })).toContainText("São D'Oeste-2");
+    // O app ainda pode estar corrigindo o endereço da ordem anterior: tenta de novo até abrir.
+    const chronicle = page.getByRole('tabpanel', { name: 'Crônica' });
+    await expect(async () => {
+      await page.goto('/#/cronica');
+      await expect(chronicle).toBeVisible({ timeout: 1500 });
+    }).toPass({ timeout: 15_000 });
+    await expect(chronicle).toContainText("São D'Oeste-2");
 
     // 4. Voltar ao nome do terreno, sem os avisos da incursão por cima da ficha.
     await palette(page, 'Silenciar notificações');
