@@ -1,5 +1,5 @@
 import { relicIsActive } from './relics';
-import { relics } from '@lotg/content';
+import { bondRules, relics } from '@lotg/content';
 import {
   expeditionModelThemes,
   balance,
@@ -238,6 +238,17 @@ function offersView(state: GameState, timeScale: number): ExpeditionOfferView[] 
       return Math.floor(num / den);
     };
     const outlook = teamOutlook(state, model, against);
+    // Os companheiros que podem ir juntos, e o que o laço soma: a equipe vale a soma dos dois.
+    const pairFit = state.guild.bonds
+      .filter(({ status }) => status === 'companions')
+      .flatMap(({ heroIds }) => {
+        const pair = heroesOf(state, heroIds).filter((hero) => canDepartNow(state, hero));
+        const { num, den } = bondRules.companionsPower;
+        const sum = pair.reduce((total, hero) => total + against(hero), 0);
+        return pair.length < 2
+          ? []
+          : [{ heroIds, power: Math.floor((sum * (num - den)) / den) / MILLI }];
+      });
     views.push({
       ...(expiresInSeconds === undefined ? {} : { expiresInSeconds }),
       modelId: model.id,
@@ -264,6 +275,7 @@ function offersView(state: GameState, timeScale: number): ExpeditionOfferView[] 
       heroFit: state.guild.heroes
         .filter((hero) => canDepartNow(state, hero))
         .map((hero) => ({ heroId: hero.id, power: against(hero) / MILLI })),
+      ...(pairFit.length === 0 ? {} : { pairFit }),
       locked: blocked !== null,
       lockedReason: blocked?.message ?? null,
       eligibleHeroIds: outlook.eligible.map((hero) => hero.id),

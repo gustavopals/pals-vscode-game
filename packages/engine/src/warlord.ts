@@ -1,5 +1,6 @@
 import { warlords } from '@lotg/content';
 
+import { recordMark } from './choiceMarks';
 import { emit } from './chronicle';
 import { CREST_COUNT, crestAt, scramble } from './crest';
 import { hashText } from './hash';
@@ -52,16 +53,18 @@ export function warlordSpeaks(draft: GameState, year: number, atMs: number, even
 }
 
 /** O fim do Cerco: o rival lembra do desfecho, ou caiu nele. */
-export function recordWarlordSiege(draft: GameState): void {
+export function recordWarlordSiege(draft: GameState, atMs: number): void {
   const { siege, horde } = draft;
   if (siege === null || siege.result === null || !known(draft, siege.year)) {
     return;
   }
   horde.warlord.encounters += 1;
   horde.warlord.last = { year: siege.year, result: siege.result };
-  if (yearStat(draft, 'warlordsSlain') > 0) {
+  const slain = yearStat(draft, 'warlordsSlain') > 0;
+  if (slain) {
     horde.warlord.slainYear = siege.year;
   }
+  recordMark(draft, 'siege', slain ? 'slain' : siege.result, atMs, undefined, [warlordName(draft)]);
 }
 
 /** Na virada do ano, quem caiu ganha sucessor. */

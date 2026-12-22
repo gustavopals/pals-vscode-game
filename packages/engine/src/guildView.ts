@@ -1,3 +1,4 @@
+import { bondMomentView, heroBondView } from './bondsView';
 import { heroLookView } from './heroLook';
 import { YEAR_MS } from './clock';
 import { blessedWage } from './offerings';
@@ -191,6 +192,7 @@ function heroView(state: GameState, hero: Hero, timeScale: number, target: Hero 
   const dismissal = dismissBlock(state, hero);
   const base = wageAtNextLevel(hero.level);
   const nextWage = base === null ? null : blessedWage(state, base * MILLI) / MILLI;
+  const bond = heroBondView(state, hero.id);
   return {
     id: hero.id,
     name: hero.name,
@@ -198,6 +200,7 @@ function heroView(state: GameState, hero: Hero, timeScale: number, target: Hero 
     classId: hero.classId,
     traitIds: [...hero.traits],
     look: heroLookView(state, hero.id),
+    ...(bond === null ? {} : { bond }),
     level: hero.level,
     xp: hero.xp,
     xpToNext: rules.xpToNext[hero.level - 1] ?? null,
@@ -492,7 +495,9 @@ export function guildView(
   // Quem o próximo Resgate solta: o primeiro de `captives`, a mesma lista de `rescueCaptive`.
   const [target = null] = captives(state);
   const { pendingDecisions, ...expeditions } = expeditionsView(state, timeScale);
+  const bondMoment = bondMomentView(state);
   const guild: GuildView = {
+    ...(bondMoment === null ? {} : { bondMoment }),
     text: guildText(state, arriving),
     ...expeditions,
     dismissText: guildTexts.dismiss,

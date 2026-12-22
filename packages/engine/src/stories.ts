@@ -7,7 +7,7 @@ import {
   type StoryReading,
 } from '@lotg/content';
 
-import { MEMORY, type Memory, recordMark } from './choiceMarks';
+import { markWords, MEMORY, type Memory, recordMark } from './choiceMarks';
 import { emit } from './chronicle';
 import { calendarAt, DAY_MS } from './clock';
 import { missingResources, payResources } from './construction';
@@ -102,7 +102,7 @@ export function turnStories(
     atMs,
     'storyArrived',
     { storyId: story.id, instanceId, year: mark.year },
-    { carta: story.title },
+    { ...markWords(draft, mark.id, false, memory), carta: story.title },
     reading.arrival,
   );
 }
@@ -166,7 +166,11 @@ export function answerStory(
       year: entry.markYear,
       ...outcomeData(outcome),
     },
-    { carta: story.title, opcao: lowerFirst(option.label) },
+    {
+      ...markWords(draft, entry.markId, false, memory),
+      carta: story.title,
+      opcao: lowerFirst(option.label),
+    },
     option.chronicle,
   );
   events.push(...outcome.events);

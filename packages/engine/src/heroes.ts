@@ -399,11 +399,15 @@ export function teamPower(
   heroes: readonly Hero[],
   nodeWeights: PowerWeights | undefined,
   posture: PostureId,
+  /** O laço de cada um com alguém desta equipe (`bondPower`). */
+  bonus: (hero: Hero) => Ratio = () => ({ num: 1, den: 1 }),
 ): number {
   const weights = powerWeights(nodeWeights);
   let sum: Ratio = { num: 0, den: 1 };
   for (const hero of heroes) {
-    const power = heroPowerRatio(hero, weights, posture);
+    const own = heroPowerRatio(hero, weights, posture);
+    const extra = bonus(hero);
+    const power = reduced(own.num * extra.num, own.den * extra.den);
     sum = reduced(sum.num * power.den + power.num * sum.den, sum.den * power.den);
   }
   return Math.floor(sum.num / sum.den);

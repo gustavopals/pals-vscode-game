@@ -1,5 +1,6 @@
 import { balance, terrains } from '@lotg/content';
 
+import { recordMark } from './choiceMarks';
 import { emit } from './chronicle';
 import { hexDistance } from './hexmap';
 import type { GameEvent, GameState, Outpost, ResourceId } from './types';
@@ -105,6 +106,7 @@ export function finishOutposts(draft: GameState, atMs: number, events: GameEvent
     const hex = draft.map.hexes[post.hex]!;
     hex.fog = 'claimed';
     post.status = 'active';
+    recordMark(draft, 'outpost', 'claimed', atMs, undefined, [post.id]);
     post.readyAtMs = null;
     emit(
       events,

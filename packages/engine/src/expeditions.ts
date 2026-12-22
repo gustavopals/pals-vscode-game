@@ -281,8 +281,9 @@ export function powerAgainst(
   team: readonly Hero[],
   trial: ExpeditionTrial,
   posture: PostureId,
+  bonus?: (hero: Hero) => Ratio,
 ): number {
-  return teamPower(team, trial.weights, posture);
+  return teamPower(team, trial.weights, posture, bonus);
 }
 
 /**

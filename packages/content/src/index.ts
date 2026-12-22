@@ -207,6 +207,7 @@ export {
 export { BLESSING_IDS, offerings, postNames } from './offerings';
 export {
   choiceMarks,
+  MARK_SOURCES,
   stories,
   storyRules,
   storyTexts,
@@ -224,3 +225,12 @@ export {
   type YearPromise,
 } from './promises';
 export { warlords } from './warlords';
+export {
+  BOND_KINDS,
+  bondMoments,
+  bondRules,
+  bondTexts,
+  type BondKind,
+  type BondMoment,
+  type BondOption,
+} from './bonds';

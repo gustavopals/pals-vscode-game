@@ -401,6 +401,11 @@ export const AnswerStoryCommandSchema = command(
   z.strictObject({ instanceId: shortText, optionId: shortText }),
 );
 
+export const AnswerBondCommandSchema = command(
+  'answerBond',
+  z.strictObject({ bondId: shortText, optionId: shortText }),
+);
+
 export const MakePromiseCommandSchema = command(
   'makePromise',
   z.strictObject({ year: z.number().int(), promiseId: shortText }),
@@ -408,6 +413,7 @@ export const MakePromiseCommandSchema = command(
 
 export const CommandSchema = z.discriminatedUnion('type', [
   AnswerStoryCommandSchema,
+  AnswerBondCommandSchema,
   MakePromiseCommandSchema,
   NameOutpostCommandSchema,
   MakeOfferingCommandSchema,

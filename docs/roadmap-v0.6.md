@@ -191,6 +191,19 @@ a pontuação gravada, e o Legado já teria sido creditado. Por isso:
 - **Visão, por adição:** `council.stories`, `remembered` na opção, `warlord` e `promise`. Ordens novas:
   `answerStory` e `makePromise`.
 
+### 5.6 Contrato da Fase D (estado 49)
+
+- **Laços.** Três expedições completas juntos fazem nascer uma história, uma por vez: amizade se a
+  última correu bem, rixa se houve Revés ou Desastre. Sem sorteio e sem prazo; ausência não desfaz.
+  Companheiros somam 5% ao poder e rivais ganham 25% mais experiência, só na mesma equipe. Um laço
+  por herói; ele acaba quando um dos dois deixa o feudo.
+- **Ano da regra.** A convivência conta desde a atualização; a história e o efeito, a partir de
+  `rules.bonds`.
+- **Marcas com nome.** `council.marks[].names` guarda de quem a lembrança fala. Além das cartas, deixam
+  marca a decisão sobre dois heróis, o desfecho do Cerco e o primeiro posto (`MARK_SOURCES`). O nome
+  do posto só sai no texto da visão do dono, nunca na Crônica (E-11).
+- **Visão, por adição:** `guild.bondMoment`, `heroes[].bond` e `available[].pairFit`. Ordem: `answerBond`.
+
 ## 6. Tarefas
 
 Tamanhos: P até meio dia de agente, M um dia, G mais de um. Toda mecânica traz dado em `content`,

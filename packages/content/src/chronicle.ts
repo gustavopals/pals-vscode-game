@@ -90,6 +90,9 @@ export const EVENT_TYPES = [
   'warlordRose',
   'promiseMade',
   'promiseKept',
+  'bondStirred',
+  'bondDecided',
+  'bondEnded',
   'blessingEnded',
   'outpostStarted',
   'outpostClaimed',
@@ -253,6 +256,11 @@ export const chronicleTemplates: Record<GameEventType, string> = {
   promiseMade:
     'No {dia}º dia {daEstacao}, diante do povo, {feudo} fez a Promessa do Ano: "{promessa}".',
   promiseKept: 'No {dia}º dia {daEstacao}, {feudo} cumpriu a Promessa do Ano. O povo diz {titulo}.',
+  bondStirred:
+    'No {dia}º dia {daEstacao}, {heroi} e {heroi2} voltaram a {feudo} com uma história entre os dois.',
+  bondDecided:
+    'No {dia}º dia {daEstacao}, o senhor de {feudo} decidiu o que fazer de {heroi} e {heroi2}.',
+  bondEnded: 'No {dia}º dia {daEstacao}, {heroi} já não tinha {heroi2} em {feudo}.',
   blessingEnded: 'Ao fim do ano, cessou a {recompensa}.',
   outpostStarted: 'No {dia}º dia {daEstacao}, os pedreiros começaram um posto avançado em {lugar}.',
   outpostClaimed:

@@ -38,8 +38,8 @@ export function createInitialState(seed: string, settings: GameCreationSettings)
   ) as Record<BuildingId, number>;
 
   return {
-    schemaVersion: 48,
-    rules: { renown: 1, memory: 1 },
+    schemaVersion: 49,
+    rules: { renown: 1, memory: 1, bonds: 1 },
     promise: null,
     offering: null,
     vows: {
@@ -141,6 +141,7 @@ export function createInitialState(seed: string, settings: GameCreationSettings)
     // A Taverna ainda não existe: nenhum candidato, nenhuma rotação marcada, nenhum festival.
     guild: {
       heroes: [],
+      bonds: [],
       arriving: [],
       // Nenhum item achado ainda: o arsenal nasce vazio.
       inventory: [],

@@ -36,6 +36,7 @@ import { turnMorale } from './moraleTurn';
 import { hasUnsettledObjectives } from './objectives';
 import { recoverHeroes, restoreTiles } from './outcomes';
 import { hasStartablePlan, settlePlanned } from './planned';
+import { settleBonds } from './bonds';
 import { settlePromise } from './promises';
 import { turnStories } from './stories';
 import { turnWarlordYear } from './warlord';
@@ -261,6 +262,8 @@ export function processEventsAt(
   settlePlanned(draft, atMs, events);
   // A Promessa do Ano só lê as contas do ano: depois de tudo o que elas somam neste instante.
   settlePromise(draft, atMs, events);
+  // Os laços, depois de tudo o que pode levar um herói do feudo ou trazer uma equipe de volta.
+  settleBonds(draft, atMs, events);
   settleScarcity(draft, atMs, events);
 }
 

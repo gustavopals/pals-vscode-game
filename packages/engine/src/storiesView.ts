@@ -1,7 +1,8 @@
 import { storyTexts } from '@lotg/content';
 
-import { MEMORY, type Memory } from './choiceMarks';
+import { markWords, MEMORY, type Memory } from './choiceMarks';
 import { optionView } from './councilView';
+import { fillText } from './format';
 import { asCouncilOption, readingOf, storyOf } from './stories';
 import type { GameState, StoryView } from './types';
 
@@ -25,7 +26,7 @@ export function storiesView(
             title: story.title,
             theme: story.theme,
             origin: storyTexts.origin.replace('{ano}', String(entry.markYear)),
-            text: reading.text,
+            text: fillText(reading.text, markWords(state, entry.markId, true, memory)),
             options: reading.options.map((option) =>
               optionView(state, asCouncilOption(option), timeScale, undefined, story.id, memory),
             ),

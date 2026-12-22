@@ -49,6 +49,22 @@ export type Story = {
 };
 
 /**
+ * O que também deixa marca, além das cartas e das histórias (Fase D), pelo `cardId` e o `optionId`:
+ *
+ * - `bond:warm` e `bond:sour`, com o id da opção: a decisão sobre dois heróis. A leitura pode citar
+ *   `{heroi}` e `{heroi2}`.
+ * - `siege`, com `fall`, `victory`, `glorious` ou `slain`: o desfecho do Cerco. Pode citar `{rival}`.
+ * - `outpost`, com `claimed`: o primeiro posto avançado de pé. O texto pode citar `{posto}`; a
+ *   chegada e a Crônica não, porque a de terceiros não mostra o nome que o dono deu (E-11).
+ */
+export const MARK_SOURCES = {
+  'bond:warm': ['heroi', 'heroi2'],
+  'bond:sour': ['heroi', 'heroi2'],
+  siege: ['rival'],
+  outpost: ['posto'],
+} as const;
+
+/**
  * As escolhas que o Conselho lembra: a opção `optionId` da carta (ou da história) `cardId`. Escrito
  * fora do catálogo de cartas para não mexer nele, cuja ordem faz parte do sorteio.
  */

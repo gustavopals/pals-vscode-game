@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { advanceTo } from './advance';
 import type { Memory } from './choiceMarks';
-import { recordMark } from './choiceMarks';
+import { markWords, recordMark } from './choiceMarks';
 import { currentShape } from './migrations';
 import { cloneState } from './state';
 import { answerStory, turnStories } from './stories';
@@ -62,7 +62,7 @@ function yearDay(year: number, day: number, marks: [string, number][]): GameStat
   return gameAt((year - 1) * YEAR + (day - 1) * DAY, (draft) => {
     roomy(draft);
     draft.settlement.resources.food = 500_000;
-    draft.council.marks = marks.map(([id, at]) => ({ id, year: at }));
+    draft.council.marks = marks.map(([id, at]) => ({ id, year: at, names: [] }));
   });
 }
 
@@ -79,7 +79,7 @@ describe('a memória das escolhas', () => {
     recordMark(draft, 'plea', 'yes', 5 * DAY, memory);
     recordMark(draft, 'plea', 'yes', YEAR + DAY, memory);
     recordMark(draft, 'plea', 'talvez', YEAR + DAY, memory);
-    expect(draft.council.marks).toEqual([{ id: 'abrigou', year: 1 }]);
+    expect(draft.council.marks).toEqual([{ id: 'abrigou', year: 1, names: [] }]);
   });
 });
 
@@ -138,8 +138,8 @@ describe('a resposta', () => {
     expect(state.settlement.resources.food).toBe(450_000);
     expect(state.settlement.moraleEffects).toMatchObject([{ amount: 10 }]);
     expect(state.council.marks).toEqual([
-      { id: 'abrigou', year: 1 },
-      { id: 'retribuiu', year: 2 },
+      { id: 'abrigou', year: 1, names: [] },
+      { id: 'retribuiu', year: 2, names: [] },
     ]);
     expect(events).toMatchObject([{ type: 'storyAnswered', data: { spent_food: 50, year: 1 } }]);
   });
@@ -177,7 +177,7 @@ describe('a visão', () => {
   it('o aviso de que será lembrada não diz se já foi', () => {
     const { state } = turn(yearDay(2, 3, [['abrigou', 1]]));
     const again = cloneState(state);
-    again.council.marks.push({ id: 'retribuiu', year: 1 });
+    again.council.marks.push({ id: 'retribuiu', year: 1, names: [] });
     expect(storiesView(again, 1, memory)).toEqual(storiesView(state, 1, memory));
   });
 
@@ -188,6 +188,41 @@ describe('a visão', () => {
       deriveViewState(plain, plain.lastProcessedAt),
     );
   });
+});
+
+it('a lembrança cita quem viveu a história, e o posto só na visão do dono', () => {
+  const told: Memory = {
+    marks: [
+      { id: 'dupla', cardId: 'bond:warm', optionId: 'toast' },
+      { id: 'posto', cardId: 'outpost', optionId: 'claimed' },
+    ],
+    stories: [
+      {
+        ...story('x', 1, []),
+        readings: [
+          {
+            ...story('x', 1, ['dupla']).readings[0]!,
+            text: '{heroi} e {heroi2}.',
+            arrival: 'Vieram {heroi} e {heroi2}.',
+          },
+        ],
+      },
+    ],
+  };
+  const draft = yearDay(2, 3, []);
+  draft.council.marks = [
+    { id: 'dupla', year: 1, names: ['Ana', 'Bento'] },
+    { id: 'posto', year: 1, names: ['outpost-1'] },
+  ];
+  draft.map.outposts = [
+    { id: 'outpost-1', hex: '1,0', status: 'active', readyAtMs: null, name: 'Vigia' },
+  ];
+  const events: GameEvent[] = [];
+  turnStories(draft, draft.lastProcessedAt, events, told);
+  expect(events[0]?.text).toBe('Vieram Ana e Bento.');
+  expect(storiesView(draft, 1, told)[0]?.text).toBe('Ana e Bento.');
+  expect(markWords(draft, 'posto', true, told)).toEqual({ posto: 'Vigia' });
+  expect(markWords(draft, 'posto', false, told)).toEqual({});
 });
 
 it('dividir o avanço não muda a memória', () => {

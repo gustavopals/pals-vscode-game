@@ -25,7 +25,7 @@ describe('o rival', () => {
     const siege = (year: number, result: 'fall' | 'victory' | 'glorious') =>
       (draft.siege = { year, result } as unknown as NonNullable<GameState['siege']>);
     siege(1, 'fall');
-    recordWarlordSiege(draft);
+    recordWarlordSiege(draft, 0);
     expect(draft.horde.warlord).toMatchObject({ encounters: 1, last: { year: 1, result: 'fall' } });
     expect(warlordView(draft)?.text).toContain('no Ano 1');
     const events: GameEvent[] = [];
@@ -35,7 +35,7 @@ describe('o rival', () => {
     const before = warlordName(draft);
     draft.stats['chronicle:warlordsSlain'] = 1;
     siege(2, 'victory');
-    recordWarlordSiege(draft);
+    recordWarlordSiege(draft, 0);
     expect(warlordView(draft)).toMatchObject({ name: before, slain: true });
     draft.clock.year = 3;
     turnWarlordYear(draft, 2 * YEAR, events);

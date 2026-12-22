@@ -578,8 +578,26 @@ export type Outpost = {
   readyAtMs: number | null;
 };
 
+/** Dois heróis que já fizeram uma jornada juntos (`bonds.ts`). */
+export type HeroBond = {
+  heroIds: [string, string];
+  /** Expedições completas, juntos; para de contar quando a história nasce. */
+  journeys: number;
+  /** Como a última correu: decide que história nasce. */
+  mood: 'warm' | 'sour';
+  /** `new` conta jornadas; `open` espera o senhor; `apart` foi decidida sem laço e não volta. */
+  status: 'new' | 'open' | 'companions' | 'rivals' | 'apart';
+  /** Os nomes, na ordem de `heroIds`, só em laço formado: quem parte sai da lista de heróis. */
+  names: [string, string] | null;
+};
+
 /** Uma escolha que o Conselho lembra e o ano em que ela aconteceu. */
-export type CouncilMark = { id: string; year: number };
+export type CouncilMark = {
+  id: string;
+  year: number;
+  /** De quem a lembrança fala, na ordem de `MARK_SOURCES`; do posto, o identificador. */
+  names: string[];
+};
 
 /** Uma carta de história à espera de resposta, com a escolha que ela cita. */
 export type OpenStory = {
@@ -599,9 +617,9 @@ export type OpenStory = {
  * estados gravados em produção, e eles só chegam aqui por `migrateState`.
  */
 export type GameState = {
-  schemaVersion: 48;
+  schemaVersion: 49;
   /** O primeiro ano em que cada regra nova vale: 1 na partida nova, o ano seguinte na migrada. */
-  rules: { renown: number; memory: number };
+  rules: { renown: number; memory: number; bonds: number };
   /** A Promessa do Ano: intenção do senhor, sem ponto nem castigo. */
   promise: { year: number; promiseId: string; fulfilledAtMs: number | null } | null;
   offering: {
@@ -882,6 +900,8 @@ export type GameState = {
   guild: {
     /** Os heróis, na ordem em que chegaram; nunca mais do que `balance.heroes.rosterCap`. */
     heroes: Hero[];
+    /** A convivência e os laços, na ordem em que as duplas se formaram; um laço por herói. */
+    bonds: HeroBond[];
     /**
      * Os heróis com nome que uma carta prometeu e que ainda não chegaram, em ordem de instante
      * (ADR 0017, decisão 6): `namedHeroId` é o de `namedHeroes`, no conteúdo, e `atMs`, o
@@ -1170,6 +1190,7 @@ export type Command =
   | { commandId: string; type: 'makeOffering'; payload: { year: number; blessingId: BlessingId } }
   | { commandId: string; type: 'answerStory'; payload: { instanceId: string; optionId: string } }
   | { commandId: string; type: 'makePromise'; payload: { year: number; promiseId: string } }
+  | { commandId: string; type: 'answerBond'; payload: { bondId: string; optionId: string } }
   | { commandId: string; type: 'claimOutpost'; payload: { hex: string } }
   | { commandId: string; type: 'repairOutpost'; payload: { outpostId: string } }
   | { commandId: string; type: 'takeVows'; payload: { vows: string[] } }
@@ -1357,6 +1378,7 @@ export const REJECTION_CODES = [
   'PROMISE_CLOSED',
   'ALREADY_PROMISED',
   'INVALID_PROMISE',
+  'BOND_NOT_OPEN',
   'OUTPOST_LIMIT',
   'OUTPOST_NOT_DAMAGED',
   'VOWS_CLOSED',
@@ -2131,6 +2153,8 @@ export type HeroView = {
    * fundação do feudo e do identificador do herói, sem sorteio nem estado. Não é regra.
    */
   look?: HeroLookView | undefined;
+  /** O laço ou a rixa que ele tem com outro herói. */
+  bond?: { kind: 'companions' | 'rivals'; withId: string; label: string; text: string } | undefined;
   level: number;
   /** Experiência acumulada no nível de agora. */
   xp: number;
@@ -2274,6 +2298,8 @@ export type ExpeditionOfferView = {
    * vista, é o poder da ficha.
    */
   heroFit: Array<{ heroId: string; power: number }>;
+  /** O que cada dupla de companheiros soma a mais quando vai junta; ausente sem nenhuma. */
+  pairFit?: Array<{ heroIds: [string, string]; power: number }> | undefined;
   /** A ordem de envio seria recusada agora para qualquer equipe, pelo destino (não pela equipe). */
   locked: boolean;
   lockedReason: string | null;
@@ -2411,7 +2437,21 @@ export type ExpeditionReportView = {
 /**
  * Os heróis, o soldo deles e as expedições (GDD §9.1 e §9.2).
  */
+/** A história entre dois heróis que espera a palavra do senhor; sem prazo. */
+export type BondMomentView = {
+  /** O que `answerBond` recebe. */
+  bondId: string;
+  heroIds: [string, string];
+  title: string;
+  theme: ArtThemeId;
+  text: string;
+  note: string;
+  options: CouncilOptionView[];
+};
+
 export type GuildView = {
+  /** Ausente sem nenhuma. */
+  bondMoment?: BondMomentView | undefined;
   /**
    * A situação da equipe em uma frase, para o alto da aba Guilda: sem herói, como o primeiro
    * chega; com herói e sem a Guilda dos Aventureiros, o que a abre; com ela, quantas expedições

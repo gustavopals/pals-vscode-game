@@ -1,4 +1,4 @@
-import { offerings, postNames, promiseTexts, storyTexts } from '@lotg/content';
+import { bondTexts, offerings, postNames, promiseTexts, storyTexts } from '@lotg/content';
 import {
   mapTexts,
   balance,
@@ -79,6 +79,7 @@ const messages: Record<RejectionCode, (params: RejectionParams) => string> = {
   PROMISE_CLOSED: () => promiseTexts.errors.PROMISE_CLOSED,
   ALREADY_PROMISED: () => promiseTexts.errors.ALREADY_PROMISED,
   INVALID_PROMISE: () => promiseTexts.errors.INVALID_PROMISE,
+  BOND_NOT_OPEN: () => bondTexts.errors.BOND_NOT_OPEN,
   OUTPOST_LIMIT: () => mapTexts.outpostLimit.replace('{limite}', String(balance.outposts.limit)),
   OUTPOST_NOT_DAMAGED: () => mapTexts.outpostNotDamaged,
   VOWS_CLOSED: () => vowTexts.closed,

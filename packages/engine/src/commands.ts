@@ -1,3 +1,4 @@
+import { answerBond, settleBonds } from './bonds';
 import { makeOffering } from './offeringOrders';
 import { makePromise, settlePromise } from './promises';
 import { answerStory } from './stories';
@@ -80,6 +81,8 @@ function dispatch(
       return answerStory(draft, payload.instanceId, payload.optionId, nowMs, events);
     case 'makePromise':
       return makePromise(draft, payload.year, payload.promiseId, nowMs, events);
+    case 'answerBond':
+      return answerBond(draft, payload.bondId, payload.optionId, nowMs, events);
     case 'claimOutpost':
       return claimOutpost(draft, payload.hex, nowMs, events);
     case 'repairOutpost':
@@ -256,6 +259,7 @@ export function applyCommand(
   // uma recompensa paga um custo): a lista é conferida aqui, junto com os objetivos.
   settlePlanned(draft, nowMs, events);
   settlePromise(draft, nowMs, events);
+  settleBonds(draft, nowMs, events);
   settleScarcity(draft, nowMs, events);
   // Uma recompensa ou uma devolução pode encher um depósito: a linha sai uma vez por episódio.
   announceFilled(draft, nowMs, events, wasFull);

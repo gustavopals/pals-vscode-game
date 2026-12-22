@@ -5349,7 +5349,11 @@ describe('versão 11 → 12', () => {
  */
 const asMigrated = (state: GameState): GameState => ({
   ...state,
-  rules: { renown: state.clock.year + 1, memory: state.clock.year + 1 },
+  rules: {
+    renown: state.clock.year + 1,
+    memory: state.clock.year + 1,
+    bonds: state.clock.year + 1,
+  },
   horde: {
     ...state.horde,
     warlord: { ...state.horde.warlord, sinceYear: state.clock.year + 1 },

@@ -73,7 +73,7 @@ export function finishSiege(draft: GameState, atMs: number, events: GameEvent[])
   }
   data.deaths = siege.deaths;
   delete draft.map.tiles.hordeFortress;
-  recordWarlordSiege(draft);
+  recordWarlordSiege(draft, atMs);
   if (result === 'glorious') {
     addMoraleEffect(draft, {
       id: 'siegeFeast',

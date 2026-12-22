@@ -1,5 +1,6 @@
 import {
   ART_THEME_IDS,
+  BOND_KINDS,
   BLESSING_IDS,
   VOW_IDS,
   TERRAIN_IDS,
@@ -59,6 +60,7 @@ export const REJECTION_CODES = [
   'PROMISE_CLOSED',
   'ALREADY_PROMISED',
   'INVALID_PROMISE',
+  'BOND_NOT_OPEN',
   'OUTPOST_LIMIT',
   'OUTPOST_NOT_DAMAGED',
   'VOWS_CLOSED',
@@ -605,6 +607,15 @@ const HeroSchema = z.strictObject({
   ...ClassAndTraitIds,
   /** A aparência fixa, em peças: calculada no servidor, igual em qualquer navegador. */
   look: HeroLookSchema.optional(),
+  /** O laço ou a rixa que ele tem com outro herói. */
+  bond: z
+    .strictObject({
+      kind: z.enum(BOND_KINDS),
+      withId: z.string(),
+      label: z.string(),
+      text: z.string(),
+    })
+    .optional(),
   level: z.number(),
   xp: z.number(),
   /** Quanto falta juntar, no total, para o nível seguinte; `null` no nível máximo. */
@@ -676,6 +687,18 @@ const ExpeditionLogSchema = z.strictObject({
 });
 
 const GuildSchema = z.strictObject({
+  /** A história entre dois heróis à espera da palavra do senhor: sem prazo. */
+  bondMoment: z
+    .strictObject({
+      bondId: z.string(),
+      heroIds: z.tuple([z.string(), z.string()]),
+      title: z.string(),
+      theme: z.enum(ART_THEME_IDS),
+      text: z.string(),
+      note: z.string(),
+      options: z.array(CouncilOptionSchema),
+    })
+    .optional(),
   /**
    * A situação da equipe em uma frase: como o primeiro herói chega, o que abre a Guilda dos
    * Aventureiros ou quantas expedições ela sustenta.
@@ -728,6 +751,10 @@ const GuildSchema = z.strictObject({
         .nullable(),
       /** O poder de cada herói que pode partir, contra essa prova: a equipe vale a soma. */
       heroFit: z.array(z.strictObject({ heroId: z.string(), power: z.number() })),
+      /** O que cada dupla de companheiros soma a mais quando vai junta. */
+      pairFit: z
+        .array(z.strictObject({ heroIds: z.tuple([z.string(), z.string()]), power: z.number() }))
+        .optional(),
       locked: z.boolean(),
       lockedReason: z.string().nullable(),
       /** Quem pode ir agora: está pronto e tem o nível que o modelo pede. */
