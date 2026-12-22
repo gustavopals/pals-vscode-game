@@ -1,3 +1,4 @@
+import { FULL_MOON, moon } from './charms';
 import { glowing, half, type Kit, light, plain, shade } from './kit';
 import { d, Pen, type Point, seeded } from './pen';
 import type { PanoramaHour } from './types';
@@ -42,6 +43,9 @@ function ridge(line: (x: number) => number, from = 0, to = 1200, floor = FLOOR):
 export function sky(kit: Kit): string {
   const pen = new Pen();
   const [x, y, r] = ORB[kit.props.hour];
+  const phase = kit.props.moon ?? FULL_MOON;
+  // O clarão acompanha a lua: metade na cheia, quase nada na nova.
+  const glow = 0.5 - 0.1 * Math.abs(phase - FULL_MOON);
   pen.rect(0, 0, 1200, FLOOR, kit.url('s'));
   if (kit.night) {
     for (let i = 0; i < 90; i++) {
@@ -53,12 +57,11 @@ export function sky(kit: Kit): string {
   if (kit.famine || (kit.winter && kit.props.hour === 'day')) {
     pen.disc(872, 130, 150, kit.url('g'), 0.55);
   } else {
-    pen.disc(x, y, r * 8, kit.url('g'), kit.night ? 0.5 : 1).disc(x, y, r, 'p-orb tw');
+    pen.disc(x, y, r * 8, kit.url('g'), kit.night ? glow : 1);
     if (kit.night) {
-      pen
-        .disc(x - 5, y - 3, 3, 'p-crater tw')
-        .disc(x + 6, y + 5, 2.2, 'p-crater tw')
-        .disc(x + 4, y - 7, 1.5, 'p-crater tw');
+      moon(pen, x, y, r, phase);
+    } else {
+      pen.disc(x, y, r, 'p-orb tw');
     }
   }
   if (kit.siege) {

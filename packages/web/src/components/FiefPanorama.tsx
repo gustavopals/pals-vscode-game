@@ -2,7 +2,13 @@ import type { ViewState } from '@lotg/protocol';
 
 import { lazyDrawing } from '../art/drawing';
 import { useArt } from '../art/mode';
-import { panoramaDetails, panoramaHeadline, panoramaHour, panoramaProps } from '../ui/panorama';
+import {
+  moonPhase,
+  panoramaDetails,
+  panoramaHeadline,
+  panoramaHour,
+  panoramaProps,
+} from '../ui/panorama';
 import { Icon } from './shared';
 
 /** A escolha guardada do jogador e como mudá-la. */
@@ -39,7 +45,8 @@ export function FiefPanorama(props: {
   if (!art) {
     return text;
   }
-  const scene = panoramaProps(view, panoramaHour(new Date().getHours()), size);
+  const now = new Date();
+  const scene = panoramaProps(view, panoramaHour(now.getHours()), size, moonPhase(now.getTime()));
   return (
     <div
       class={`panorama panorama-${open ? size : 'closed'}${choice.motion ? '' : ' still'}`}

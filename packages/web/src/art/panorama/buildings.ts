@@ -262,7 +262,8 @@ function barracks(kit: Kit): void {
 
 /* --- A muralha ------------------------------------------------------------- */
 
-const wallLine = (x: number) => 270 + 24 * Math.sqrt(Math.max(0, 1 - ((x - 600) / 130) ** 2));
+export const wallLine = (x: number) =>
+  270 + 24 * Math.sqrt(Math.max(0, 1 - ((x - 600) / 130) ** 2));
 const wingAt = (x: number) => (x < 558 ? 'left' : x > 642 ? 'right' : 'center');
 /** O trecho que cai em cada ala vencida. */
 const BREACH = { left: [494, 540], center: [622, 642], right: [660, 706] } as const;

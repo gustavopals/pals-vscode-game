@@ -1,10 +1,13 @@
 import type { ViewState } from '@lotg/protocol';
 import { describe, expect, it } from 'vitest';
 
+// Só o teste lê o conteúdo, por caminho relativo: o app não depende de `@lotg/content`.
+import * as content from '../../../content/src/index';
 import { goldenView, impoverishedView, initialView, siegeWaveView } from '../test-helpers';
 import {
   panoramaDetails,
   panoramaHeadline,
+  moonPhase,
   panoramaHour,
   panoramaProps,
   standingBuildings,
@@ -166,5 +169,37 @@ describe('da visão para o panorama', () => {
     expect(at(8, 16)).toEqual(['day', 'day']);
     expect(at(17, 19)).toEqual(['dusk', 'dusk']);
     expect(at(20, 23, 0, 4)).toEqual(['night', 'night', 'night', 'night']);
+  });
+
+  it('a fase da lua vem da data: novas, quartos e cheias conhecidos', () => {
+    const on = (date: string) => moonPhase(Date.parse(date));
+    expect(on('2024-04-08T18:21Z')).toBe(0); // o eclipse do Sol de abril de 2024
+    expect(on('2024-04-15T19:13Z')).toBe(2);
+    expect(on('2024-04-23T23:49Z')).toBe(4);
+    expect(on('2024-05-01T11:27Z')).toBe(6);
+    expect(on('2026-03-03T11:38Z')).toBe(4); // o eclipse da Lua de março de 2026
+    expect(on('1999-12-22T17:31Z')).toBe(4);
+  });
+
+  it('as velas saem da frase do Rescaldo: mortos, prazo em curso, e nada inventado', () => {
+    const mourning = (summary: string, endsInSeconds = 600) =>
+      props({
+        ...initialView,
+        siege: {
+          current: 3,
+          result: 'victory',
+          scheduledInSeconds: 0,
+          aftermath: { summary, endsInSeconds },
+        } as unknown as ViewState['siege'],
+      }).mourning ?? false;
+    const said = (dead: number) =>
+      content.siegeTexts.aftermath.summary
+        .replace('{ondas}', '3')
+        .replace('{mortos}', String(dead));
+    expect(mourning(said(2))).toBe(true);
+    expect(mourning(said(0))).toBe(false);
+    expect(mourning(said(2), 0)).toBe(false);
+    expect(mourning('Outra frase, com 9 no meio.')).toBe(false);
+    expect(props(initialView).mourning).toBeUndefined();
   });
 });

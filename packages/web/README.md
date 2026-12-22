@@ -631,6 +631,10 @@ capturas da landing não foram executados nesta revisão; o playtest continua co
 - **Cor:** o desenho diz o pigmento (`p-*`) e o tom; `panorama.css` mistura as variáveis
   `--vscode-pan-*` com a luz da hora, a bruma e a estação. Só ela e a da carta (`map.css`) usam `color-mix`.
 - **Hora do dia:** a do relógio do navegador. É só luz, sem regra de jogo.
+- **Encantos** (`art/panorama/charms.ts`): o boneco de neve (inverno em paz), a cegonha (primavera em
+  paz), a raposa na ponte (noite sem Cerco), o lobo (lua cheia) e as velas (Rescaldo com mortos, lidos
+  da frase da visão). A lua segue a fase real, pela data do aparelho (`moonPhase`), e só entra na chave
+  de noite.
 - **Escolhas do jogador** (`lords.preferences`): `panorama` (aberto) e `panoramaMotion` (movimento
   leve, na cena e nos acenos). `prefers-reduced-motion` para tudo; o modo discreto tira a cena e não a
   baixa.

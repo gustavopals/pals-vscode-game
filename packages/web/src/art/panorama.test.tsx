@@ -150,3 +150,52 @@ describe('quando a cena é refeita', () => {
     expect(component.shouldComponentUpdate({ ...base, ...change })).toBe(true);
   });
 });
+
+describe('os encantos', () => {
+  const land = (props: Partial<PanoramaProps>) => drawScene({ ...base, ...props }).land;
+  const sky = (moon: number) => drawScene({ ...base, hour: 'night', moon }).sky;
+  /** Onde cada encanto é posto na cena. */
+  const SNOWMAN = 'translate(652 350)';
+  const STORK = 'translate(429.5 322)';
+  const FOX = 'translate(916 327)';
+  const WOLF = 'translate(1036 243)';
+
+  it('o boneco de neve só no inverno em paz, e a cegonha só na primavera em paz', () => {
+    for (const season of SEASONS) {
+      for (const mood of MOODS) {
+        const scene = land({ season, mood });
+        expect(scene.includes(SNOWMAN)).toBe(season === 'winter' && mood === 'peace');
+        expect(scene.includes(STORK)).toBe(season === 'spring' && mood === 'peace');
+      }
+    }
+    // Sem casa não há chaminé para o ninho.
+    expect(land({ levels: { ...base.levels, housing: 0 } })).not.toContain(STORK);
+  });
+
+  it('a raposa só de noite e sem a Horda à porta; o lobo uiva só na lua cheia', () => {
+    for (const hour of HOURS) {
+      expect(land({ hour }).includes(FOX)).toBe(hour === 'night');
+    }
+    expect(land({ hour: 'night', mood: 'siege' })).not.toContain(FOX);
+    for (let moon = 0; moon < 8; moon++) {
+      expect(land({ hour: 'night', moon }).includes(WOLF)).toBe(moon === 4);
+    }
+  });
+
+  it('cada fase da lua tem o seu desenho, e só de noite ela refaz a cena', () => {
+    expect(new Set(Array.from({ length: 8 }, (_, moon) => sky(moon))).size).toBe(8);
+    expect(drawScene({ ...base, hour: 'night' }).sky).toBe(sky(4));
+    const key = (hour: PanoramaProps['hour'], moon: number) => panoramaKey({ ...base, hour, moon });
+    expect(key('day', 1)).toBe(key('day', 5));
+    expect(key('night', 1)).not.toBe(key('night', 5));
+  });
+
+  it('as velas ardem diante da Capela só no luto, e só com ela de pé', () => {
+    const flames = (props: Partial<PanoramaProps>) =>
+      drawScene({ ...base, ...props }).live.match(/pan-flame/g)?.length ?? 0;
+    expect(flames({ mourning: true })).toBe(flames({}) + 6);
+    const bare = { ...base.levels, chapel: 0 };
+    expect(flames({ mourning: true, levels: bare })).toBe(flames({ levels: bare }));
+    expect(panoramaKey({ ...base, mourning: true })).not.toBe(panoramaKey(base));
+  });
+});
