@@ -93,6 +93,7 @@ export const EVENT_TYPES = [
   'bondStirred',
   'bondDecided',
   'bondEnded',
+  'seasonPortrait',
   'blessingEnded',
   'outpostStarted',
   'outpostClaimed',
@@ -260,6 +261,7 @@ export const chronicleTemplates: Record<GameEventType, string> = {
     'No {dia}º dia {daEstacao}, {heroi} e {heroi2} voltaram a {feudo} com uma história entre os dois.',
   bondDecided:
     'No {dia}º dia {daEstacao}, o senhor de {feudo} decidiu o que fazer de {heroi} e {heroi2}.',
+  seasonPortrait: 'O feudo de {feudo} ao fim da estação.',
   bondEnded: 'No {dia}º dia {daEstacao}, {heroi} já não tinha {heroi2} em {feudo}.',
   blessingEnded: 'Ao fim do ano, cessou a {recompensa}.',
   outpostStarted: 'No {dia}º dia {daEstacao}, os pedreiros começaram um posto avançado em {lugar}.',

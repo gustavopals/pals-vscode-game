@@ -1997,6 +1997,7 @@ export type ViewState = z.infer<typeof ViewStateSchema>;
  * de `/chronicle.md`; o app, da Crônica recente.
  */
 export const CHRONICLE_HIDDEN_EVENT_TYPES = [
+  'seasonPortrait',
   'dayStarted',
   'storageWasted',
   'expeditionNodeResolved',

@@ -37,6 +37,7 @@ import { hasUnsettledObjectives } from './objectives';
 import { recoverHeroes, restoreTiles } from './outcomes';
 import { hasStartablePlan, settlePlanned } from './planned';
 import { settleBonds } from './bonds';
+import { recordSeasonPortrait } from './portrait';
 import { settlePromise } from './promises';
 import { turnStories } from './stories';
 import { turnWarlordYear } from './warlord';
@@ -108,6 +109,8 @@ function processCalendar(
     }
   }
   if (isSeasonBoundary(atMs)) {
+    // O quadro da estação que acabou, com o feudo como ela o deixou.
+    recordSeasonPortrait(draft, atMs, events);
     // A estação que acabou entra na conta das atravessadas sem frio, e a nova começa a dela.
     turnSeasonWatch(draft, atMs);
     emit(
