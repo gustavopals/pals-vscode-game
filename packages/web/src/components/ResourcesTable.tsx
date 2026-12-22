@@ -1,5 +1,6 @@
 import type { ViewState } from '@lotg/protocol';
 
+import { Changed } from '../art/Changed';
 import { GameIcon } from '../art/GameIcon';
 import {
   capExplanation,
@@ -208,7 +209,9 @@ export function ResourcesTable(props: { view: ViewState; disabled: boolean; acti
                   <GameIcon id={row.id} />
                   {row.label}
                 </th>
-                <td class="num">{formatNumber(row.stock)}</td>
+                <td class="num">
+                  <Changed value={row.stock}>{formatNumber(row.stock)}</Changed>
+                </td>
                 <td class="num">
                   {row.cap === null ? (
                     '—'

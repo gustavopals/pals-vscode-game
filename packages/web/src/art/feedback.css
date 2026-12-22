@@ -1,0 +1,101 @@
+/*
+ * Os detalhes de resposta: o acabamento da barra de progresso e quatro acenos curtos, de até 400 ms.
+ * Nenhum segura a ação nem muda o tamanho de nada. `adorned` é o jogo com arte; `lively`, com arte e
+ * com a chave de movimento das Preferências ligada. Quem pede menos movimento ao sistema não vê nenhum.
+ */
+
+/* A barra: moldura, brilho no alto e o mesmo espaço de antes (12 px com a margem). */
+:where(.adorned) progress {
+  height: 6px;
+  margin-top: 6px;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px var(--vscode-panel-border);
+}
+
+.adorned progress::-webkit-progress-bar {
+  border-radius: 3px;
+}
+
+.adorned progress::-webkit-progress-value {
+  border-radius: 3px;
+  background: linear-gradient(
+    var(--vscode-art-gold-1) -70%,
+    var(--vscode-progressBar-background) 60%
+  );
+}
+
+.adorned progress::-moz-progress-bar {
+  border-radius: 3px;
+  background: linear-gradient(
+    var(--vscode-art-gold-1) -70%,
+    var(--vscode-progressBar-background) 60%
+  );
+}
+
+.queue-done {
+  padding: 4px 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lively progress::-webkit-progress-value {
+    transition: inline-size 400ms ease-out;
+  }
+
+  /* O clarão fica atrás do número, que não perde contraste nem sai do lugar. */
+  .lively .changed {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .lively .changed::before {
+    content: '';
+    position: absolute;
+    inset: -1px -4px;
+    z-index: -1;
+    border-radius: 3px;
+    background: var(--vscode-gameIcon-ember);
+    opacity: 0;
+    animation: changed-glow 400ms ease-out;
+  }
+
+  .lively .changed-up::before {
+    background: var(--vscode-gameIcon-leaf);
+  }
+
+  .lively .toast > .work-seal,
+  .lively .queue-done > .work-seal {
+    animation: seal-press 320ms ease-in;
+  }
+
+  .lively .order-ok {
+    animation: order-ok 400ms ease-out;
+  }
+}
+
+@keyframes changed-glow {
+  from {
+    opacity: 0.6;
+  }
+}
+
+@keyframes seal-press {
+  from {
+    opacity: 0;
+    transform: scale(1.9) rotate(-14deg);
+  }
+
+  70% {
+    opacity: 1;
+    transform: scale(0.9);
+  }
+}
+
+@keyframes order-ok {
+  from {
+    box-shadow: 0 0 0 0 var(--vscode-art-gold-2);
+  }
+
+  45% {
+    box-shadow: 0 0 0 3px var(--vscode-art-gold-2);
+  }
+}

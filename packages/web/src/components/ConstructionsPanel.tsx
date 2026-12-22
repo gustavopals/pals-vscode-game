@@ -6,6 +6,7 @@ import { capitalize, isNewBuilding, planWaiting, refundSentence, upgradeName } f
 import { CONSTRUCTIONS_ANCHOR } from '../ui/objectives';
 import type { Actions } from './actions';
 import { formatCountdown, formatDuration, formatNumber, remaining } from './format';
+import { FinishedWork } from './FinishedWork';
 import { Icon } from './shared';
 
 type Constructions = ViewState['constructions'];
@@ -228,6 +229,7 @@ export function ConstructionsPanel(props: {
        * dá, nunca como um botão morto.
        */}
       <ul class="queues" aria-label="Filas de obras">
+        <FinishedWork constructions={constructions} />
         {queues.map((queue, index) => (
           <QueueRow
             key={index}

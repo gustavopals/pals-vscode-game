@@ -4,7 +4,7 @@ import {
   type ReturnReport,
   type ViewState,
 } from '@lotg/protocol';
-import type { ComponentChild } from 'preact';
+import { Component, type ComponentChild } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
 
@@ -66,6 +66,9 @@ const THEMES_FILE = '../theme/themes.css';
 
 const view = golden.afterFirstAllocation as unknown as ViewState;
 const actions: Actions = { order: () => {}, run: () => {}, playNow: () => {} };
+/** Os componentes de classe só acendem ou selam números: não têm botão, e não se abrem aqui. */
+const isFunctional = (type: unknown): type is (props: unknown) => unknown =>
+  typeof type === 'function' && !(type.prototype instanceof Component);
 /** No modo discreto: valem os codicons. Os ícones do jogo são de `art/gameIcon.test.tsx`. */
 const html = (node: ComponentChild) =>
   renderToString(<ArtMode.Provider value={false}>{node}</ArtMode.Provider>);
@@ -1134,8 +1137,8 @@ describe('aba Feudo: armazenamento (GDD §5.5)', () => {
         return;
       }
       const { type, props } = node as VNodeLike;
-      if (typeof type === 'function') {
-        click((type as (props: unknown) => unknown)(props));
+      if (isFunctional(type)) {
+        click(type(props));
         return;
       }
       if (type === 'button' && typeof props?.onClick === 'function' && props.disabled !== true) {
@@ -1387,8 +1390,8 @@ describe('aba Feudo: filas de obras e planejadas (GDD §6.3)', () => {
       return false;
     }
     const { type, props } = node as VNodeLike;
-    if (typeof type === 'function') {
-      return press((type as (props: unknown) => unknown)(props), label);
+    if (isFunctional(type)) {
+      return press(type(props), label);
     }
     if (props?.['aria-label'] === label && typeof props.onClick === 'function') {
       if (props.disabled !== true) {
@@ -1718,8 +1721,8 @@ describe('aba Feudo: troca de ofício e experiência (GDD §5.3 e §5.4)', () =>
         return false;
       }
       const { type, props } = node as VNodeLike;
-      if (typeof type === 'function') {
-        return press((type as (props: unknown) => unknown)(props), label);
+      if (isFunctional(type)) {
+        return press(type(props), label);
       }
       if (props?.['aria-label'] === label && typeof props.onClick === 'function') {
         if (props.disabled !== true) {
@@ -2099,8 +2102,8 @@ describe('aba Hoje', () => {
       return;
     }
     const { type, props } = node as VNodeLike;
-    if (typeof type === 'function') {
-      click((type as (props: unknown) => unknown)(props), label);
+    if (isFunctional(type)) {
+      click(type(props), label);
       return;
     }
     if (type === 'button' && props?.children === label) {
@@ -2795,6 +2798,7 @@ describe('cores', () => {
     expect(component.sort()).toEqual([
       '../art/art.css',
       '../art/cards.css',
+      '../art/feedback.css',
       '../art/gameIcon.css',
       '../art/map/map.css',
       '../art/ornaments.css',

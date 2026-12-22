@@ -603,6 +603,21 @@ capturas da landing não foram executados nesta revisão; o playtest continua co
 `tests/e2e/23-arte.spec.ts` confere os dois modos nos três temas, a 1280 e 390 px.
 `LOTG_ART_CAPTURE_DIR=<diretório>` grava as capturas.
 
+## Ícones, enfeites e acenos (v0.7)
+
+- **Ícones do jogo:** `art/GameIcon.tsx`, pelo identificador da visão; os desenhos ficam em
+  `art/gameIcons.ts`, na grade de 24, com um traço na cor do texto e uma tinta
+  (`--vscode-gameIcon-*`). Id desconhecido ganha o escudo de reserva; id novo no conteúdo, o teste
+  acusa. Ação do editor (fechar, copiar, buscar, travar, avisar) continua com `Icon`, o codicon.
+- **Modo discreto:** `GameIcon` mostra o `codicon` que recebeu ou nada. Na árvore, `art` toma o lugar
+  do codicon do nó, e `mark` ocupa o vão da seta de uma linha que antes não tinha ícone.
+- **Enfeites** (`art/ornaments.css`): `TabBanner`, a flâmula da aba; `WorkSeal`, o lacre da obra
+  pronta; `EmptyScene`, a pintura da tela vazia, baixada só quando aparece. Nenhum conta nada: a frase
+  ao lado é que diz.
+- **Acenos** (`art/feedback.css`): o estoque que mudou, o lacre que bate, o botão da ordem aceita e a
+  barra. Até 400 ms, sempre sob `.lively` (`frameClass`: com arte e com `panoramaMotion` ligada) e
+  `prefers-reduced-motion`. `FinishedWork` só sela quando a visão mostra o edifício no nível da obra.
+
 ## O panorama do feudo (roadmap da v0.6, §5.4; V6B-T2)
 
 - **Três partes.** `ui/panorama.ts` traduz a visão em props; `art/Panorama.tsx` e `art/panorama/`
@@ -617,7 +632,8 @@ capturas da landing não foram executados nesta revisão; o playtest continua co
   `--vscode-pan-*` com a luz da hora, a bruma e a estação. Só ela e a da carta (`map.css`) usam `color-mix`.
 - **Hora do dia:** a do relógio do navegador. É só luz, sem regra de jogo.
 - **Escolhas do jogador** (`lords.preferences`): `panorama` (aberto) e `panoramaMotion` (movimento
-  leve). `prefers-reduced-motion` para tudo; o modo discreto tira a cena e não a baixa.
+  leve, na cena e nos acenos). `prefers-reduced-motion` para tudo; o modo discreto tira a cena e não a
+  baixa.
 - **Edifício novo no conteúdo:** desenhe-o em `buildings.ts` e acrescente-o a `DRAWN_BUILDINGS`; o
   teste acusa a falta.
 

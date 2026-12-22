@@ -14,19 +14,24 @@ import {
   UNIT_IDS,
 } from '../../../content/src/index';
 import { GAME_ROUTES } from '../app/router';
+import { FinishedWork } from '../components/FinishedWork';
+import { Changed } from './Changed';
 import { EmptyScene, emptyScene } from './EmptyScene';
 import { GameIcon } from './GameIcon';
 import { GAME_ICONS } from './gameIcons';
-import { ArtMode } from './mode';
+import { ArtMode, frameClass } from './mode';
 import { TabBanner } from './TabBanner';
 import { WorkSeal } from './WorkSeal';
 
-const sheets = import.meta.glob<string>('../theme/themes.css', {
+const sheets = import.meta.glob<string>('../{art,theme}/{feedback,themes}.css', {
   query: '?inline',
   import: 'default',
   eager: true,
 });
-const css = Object.values(sheets)[0] ?? '';
+const sheet = (name: string) =>
+  Object.entries(sheets).find(([path]) => path.endsWith(name))?.[1] ?? '';
+const css = sheet('themes.css');
+const feedback = sheet('feedback.css');
 
 describe('a família de ícones do jogo', () => {
   it('tem desenho próprio para cada identificador que a visão traz', () => {
@@ -144,6 +149,51 @@ describe('os enfeites das abas', () => {
         `data-scene="${id}"`,
       );
       expect(discreet(<EmptyScene id={id} season="winter" />)).toBe('');
+    }
+  });
+});
+
+describe('os acenos de resposta', () => {
+  const work = { building: 'farm', targetLevel: 2, label: 'Fazenda' };
+  const constructions = (queues: unknown[], level: number) =>
+    ({ queues, buildings: [{ id: 'farm', level, label: 'Fazenda' }] }) as never;
+  const after = (
+    from: Parameters<typeof FinishedWork.getDerivedStateFromProps>[1],
+    next: ReturnType<typeof constructions>,
+  ) => FinishedWork.getDerivedStateFromProps({ constructions: next }, from);
+
+  it('o número só acende quando muda com a tela aberta, e diz para que lado', () => {
+    const quiet = { value: 10, turn: 0, rose: false };
+    expect(renderToString(<Changed value={10}>10</Changed>)).toBe('10');
+    expect(Changed.getDerivedStateFromProps({ value: 10 }, quiet)).toBeNull();
+    const up = Changed.getDerivedStateFromProps({ value: 12 }, quiet)!;
+    expect(up).toEqual({ value: 12, turn: 1, rose: true });
+    expect(Changed.getDerivedStateFromProps({ value: 3 }, up)).toMatchObject({ rose: false });
+  });
+
+  it('a obra que saiu da fila com o nível de pé ganha o lacre; a cancelada, não', () => {
+    const building = { queues: [work], done: null } as never;
+    expect(after(building, constructions([null], 2))?.done).toMatchObject({ building: 'farm' });
+    expect(after(building, constructions([null], 1))?.done).toBeNull();
+    // O tique que só atualiza o prazo da mesma obra não a dá por pronta.
+    expect(after(building, constructions([{ ...work }], 1))?.done).toBeNull();
+    expect(renderToString(<FinishedWork constructions={constructions([null], 2)} />)).toBe('');
+  });
+
+  it('a chave de movimento e o modo discreto desligam os acenos', () => {
+    expect(frameClass({ discreetMode: false, panoramaMotion: true })).toBe(' adorned lively');
+    expect(frameClass({ discreetMode: false, panoramaMotion: false })).toBe(' adorned');
+    expect(frameClass({ discreetMode: true, panoramaMotion: true })).toBe('');
+  });
+
+  it('nenhum passa de 400 ms, e todos pedem a chave ligada e o sistema sem restrição', () => {
+    const times = [...feedback.matchAll(/(\d+)ms/g)].map(([, ms]) => Number(ms));
+    expect(times.length).toBeGreaterThan(3);
+    expect(Math.max(...times)).toBeLessThanOrEqual(400);
+    const free = feedback.slice(0, feedback.indexOf('@media (prefers-reduced-motion'));
+    expect(free).not.toMatch(/animation:|transition:/);
+    for (const [, selector] of feedback.matchAll(/([^{}]+)\{[^{}]*(?:animation|transition):/g)) {
+      expect(selector).toContain('.lively');
     }
   });
 });

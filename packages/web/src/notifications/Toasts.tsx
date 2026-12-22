@@ -76,9 +76,14 @@ function ToastItem(props: { toast: Toast; onDismiss: (id: number) => void }) {
 }
 
 /** Os avisos no canto inferior direito, do mais antigo para o mais novo. */
-export function Toasts(props: { toasts: Toast[]; onDismiss: (id: number) => void }) {
+export function Toasts(props: {
+  toasts: Toast[];
+  /** As classes de acabamento (`frameClass`); sem elas, o aviso entra parado. */
+  frame?: string;
+  onDismiss: (id: number) => void;
+}) {
   return (
-    <div class="toasts" role="region" aria-label="Avisos">
+    <div class={`toasts${props.frame ?? ''}`} role="region" aria-label="Avisos">
       {props.toasts.map((toast) => (
         <ToastItem key={toast.id} toast={toast} onDismiss={props.onDismiss} />
       ))}

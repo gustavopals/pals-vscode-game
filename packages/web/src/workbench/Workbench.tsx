@@ -3,7 +3,8 @@ import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
 import type { Controller } from '../app/controller';
 import { GAME_ROUTES, type Route } from '../app/router';
 import type { Actions } from '../components/actions';
-import { ArtMode } from '../art/mode';
+import '../art/feedback.css';
+import { ArtMode, frameClass } from '../art/mode';
 import { OfflineBanner } from '../components/Banners';
 import { useElapsedSeconds } from '../components/shared';
 import { Welcome } from '../components/Welcome';
@@ -29,6 +30,7 @@ import { type Activity, ActivityBar } from './ActivityBar';
 import { EditorTabs } from './EditorTabs';
 import { SideBar } from './SideBar';
 import { StatusBar } from './StatusBar';
+import { useOrderMark } from './useOrderMark';
 
 /**
  * Redesenha o componente a cada mudança do controlador. A assinatura é feita com
@@ -324,6 +326,8 @@ export function Workbench(props: {
     void controller.markNewsRead();
   }, [controller, controller.route, controller.visible, controller.serverVersion, accountId]);
 
+  const markPress = useOrderMark(controller.acceptedOrders);
+
   const nodes = buildTree({
     view: controller.view,
     account,
@@ -349,7 +353,7 @@ export function Workbench(props: {
 
   return (
     <ArtMode.Provider value={!controller.preferences.discreetMode}>
-      <div class="workbench">
+      <div class={`workbench${frameClass(controller.preferences)}`} onClickCapture={markPress}>
         <ActivityBar
           active={activity}
           sidebarOpen={sidebarOpen}
