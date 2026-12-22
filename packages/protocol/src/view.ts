@@ -456,6 +456,8 @@ const CouncilCardSchema = z.strictObject({
   defaultOptionLabel: z.string(),
   /** O tema da cena, um dos oito públicos; ausente, a tela usa a moldura simples. */
   theme: artTheme,
+  /** A pintura da carta própria do ano com nome ("wolf-spring"); a tela que não a tem usa o tema. */
+  scene: z.string().optional(),
   /** "Sem resposta até o fim do prazo, o conselho decide sozinho: conservar as reservas." */
   expiryNote: z.string(),
   /**
@@ -1664,9 +1666,14 @@ export const ViewStateSchema = z.strictObject({
   /** Os anos com nome; ausente antes do primeiro sinal. O nome do ano que vem não sai aqui. */
   years: z
     .strictObject({
-      current: z.strictObject({ title: z.string(), text: z.string() }).nullable(),
+      /** `id` escolhe o emblema: só do ano que já começou, nunca junto do sinal. */
+      current: z
+        .strictObject({ id: z.string().optional(), title: z.string(), text: z.string() })
+        .nullable(),
       sign: z.string().nullable(),
-      past: z.array(z.strictObject({ year: z.int().positive(), title: z.string() })),
+      past: z.array(
+        z.strictObject({ id: z.string().optional(), year: z.int().positive(), title: z.string() }),
+      ),
     })
     .optional(),
   /** O caderno do sino; ausente enquanto o mistério não abre. */

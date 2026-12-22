@@ -59,7 +59,7 @@ import type {
   ResourceId,
 } from './types';
 import { MILLI, positiveEntries, realSecondsCeil, SECOND_MS } from './units';
-import { ownYearCard, yearCardTheme, yearOptionSeal } from './years';
+import { ownYearCard, yearCardScene, yearCardTheme, yearOptionSeal } from './years';
 
 /**
  * O Conselho na visão (GDD §7): as cartas à espera, com o custo e a consequência **conhecida**
@@ -409,6 +409,7 @@ export function councilView(
     if (card === null || fallback === null) {
       continue;
     }
+    const scene = yearCardScene(card.id);
     pending.push({
       instanceId: entry.instanceId,
       title: card.title,
@@ -420,6 +421,7 @@ export function councilView(
       defaultOptionId: fallback.id,
       defaultOptionLabel: fallback.label,
       ...themeOf(councilCardThemes[card.id] ?? yearCardTheme(card.id)),
+      ...(scene === undefined ? {} : { scene }),
       expiryNote: `Sem resposta até o fim do prazo, o conselho decide sozinho: ${lowerFirst(fallback.label)}.`,
       followsFrom: followsFrom(entry, catalog),
       options: card.options

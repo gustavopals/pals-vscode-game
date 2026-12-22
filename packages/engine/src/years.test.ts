@@ -244,7 +244,7 @@ describe('a névoa: o nome do ano que vem', () => {
     const [third, fourth] = advanceTo(newGame('anos'), yearStart(4)).state.years.lived;
     const title = (id: string) => namedYears.find((year) => year.id === id)!.title;
     expect(view.years?.current?.title).toBe(title(fourth!.id));
-    expect(view.years?.past).toEqual([{ year: 3, title: title(third!.id) }]);
+    expect(view.years?.past).toEqual([{ id: third!.id, year: 3, title: title(third!.id) }]);
     expect(see(newGame())).not.toHaveProperty('years');
   });
 });

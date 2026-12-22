@@ -1823,10 +1823,11 @@ export type CouncilOptionView = {
 
 /** Os anos com nome: o de agora, os que passaram e, no fim do outono, o sinal do que vem. */
 export type YearsView = {
-  current: { title: string; text: string } | null;
+  /** `id` escolhe o emblema: só sai do ano que já começou, nunca com o sinal. */
+  current: { id?: string | undefined; title: string; text: string } | null;
   /** Diz que algo vem; o nome só aparece na virada. */
   sign: string | null;
-  past: Array<{ year: number; title: string }>;
+  past: Array<{ id?: string | undefined; year: number; title: string }>;
 };
 
 /** Uma história à espera de resposta (os Ecos): sem prazo, fora das vagas do Conselho. */
@@ -1928,6 +1929,8 @@ export type CouncilCardView = {
    * em carta que o conteúdo ainda não tema; a tela cai na moldura simples.
    */
   theme?: ArtThemeId | undefined;
+  /** A pintura da carta própria do ano com nome ("wolf-spring"); ausente nas outras. */
+  scene?: string | undefined;
   /** "Sem resposta até o fim do prazo, o conselho decide sozinho: conservar as reservas." */
   expiryNote: string;
   /**

@@ -24,6 +24,9 @@ import type { GameEvent, GameState, YearsView } from './types';
  * sinal do outono aparece.
  */
 
+/** A estação de cada uma das três cartas próprias, na ordem do conteúdo. */
+const CARD_SEASONS = ['spring', 'summer', 'autumn'] as const;
+
 /** O primeiro ano com nome desta partida. */
 export const firstNamedYear = (state: GameState): number =>
   Math.max(yearRules.firstYear, state.rules.years);
@@ -88,7 +91,7 @@ export function ownYearCard(
   seen: readonly string[],
 ): CouncilCard | null {
   const { year, dayOfYear, season } = calendarAt(atMs);
-  const index = ['spring', 'summer', 'autumn'].indexOf(season.id);
+  const index = CARD_SEASONS.indexOf(season.id as (typeof CARD_SEASONS)[number]);
   const card = namedYearOf(yearIdAt(state, year))?.cards[index]?.card;
   if (
     card === undefined ||
@@ -136,6 +139,15 @@ export function yearOptionSeal(
 export const yearCardTheme = (cardId: string): ArtThemeId | undefined =>
   namedYears.flatMap((entry) => entry.cards).find((entry) => entry.card.id === cardId)?.theme;
 
+/** A pintura da carta própria, pelo ano e pela estação dela ("wolf-spring"): a carta já está na mesa. */
+export function yearCardScene(cardId: string): string | undefined {
+  for (const { id, cards } of namedYears) {
+    const index = cards.findIndex(({ card }) => card.id === cardId);
+    if (index >= 0) return `${id}-${CARD_SEASONS[index]!}`;
+  }
+  return undefined;
+}
+
 /** O que o jogador já pode saber: o nome deste ano, os que passaram e, no fim do outono, o sinal. */
 export function yearsView(state: GameState): YearsView | undefined {
   const { lived, next } = state.years;
@@ -145,11 +157,11 @@ export function yearsView(state: GameState): YearsView | undefined {
     .filter((entry) => entry.year < state.clock.year)
     .flatMap(({ id, year }) => {
       const named = namedYearOf(id);
-      return named === null ? [] : [{ year, title: named.title }];
+      return named === null ? [] : [{ id, year, title: named.title }];
     });
   if (current === null && sign === null && past.length === 0) return undefined;
   return {
-    current: current === null ? null : { title: current.title, text: current.text },
+    current: current === null ? null : { id: current.id, title: current.title, text: current.text },
     sign,
     past,
   };
