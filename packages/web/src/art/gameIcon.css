@@ -100,3 +100,10 @@ tbody th > .gi {
 table.resources tbody th {
   white-space: nowrap;
 }
+
+/* A tabela de preços já rola em tela estreita: ali o ícone não empurra os botões para mais longe. */
+@media (max-width: 720px) {
+  .market-prices th > .gi {
+    display: none;
+  }
+}

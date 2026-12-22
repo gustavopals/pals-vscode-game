@@ -1383,7 +1383,7 @@ test.describe('moral', () => {
     await expect(today.getByText('Você esteve fora por 12 horas.')).toBeVisible();
     const report = today.locator('.morale-report');
     await expect(report).toContainText('Moral 16 (Desesperado): caiu de 28 (Inquieto).');
-    await expect(report.locator('.codicon-thumbsdown')).toBeVisible();
+    await expect(report.locator('[data-icon="desperate"]')).toBeVisible();
     // Quem partiu e quem desertou depende da sorte; os dois somam dois. Estão em "O que exigiu
     // um preço", somados, cada frase com o porquê e o botão da saída.
     const cost = today.getByRole('region', { name: /^O que exigiu um preço/ });

@@ -131,7 +131,7 @@ test.describe('a Ameaça e a Torre de Vigia', () => {
 
     // A névoa: a frase, o que a Torre daria, o custo da saída ao lado e o que protege o feudo.
     await expect(panel).toContainText('Sem uma Torre de Vigia, ninguém sabe o que ronda o feudo.');
-    await expect(panel.locator('.codicon-eye-closed')).toBeVisible();
+    await expect(panel.locator('[data-icon="fog"]')).toBeVisible();
     await expect(panel).toContainText(
       'Torre de Vigia Nv1: mostra a Ameaça com a explicação e avisa de uma incursão com 1 h de antecedência.',
     );
@@ -146,7 +146,7 @@ test.describe('a Ameaça e a Torre de Vigia', () => {
     await expect(panel).not.toContainText('Covil');
     await expect(row).toContainText('Ameaça');
     await expect(row).toContainText('desconhecida · sem Torre de Vigia');
-    await expect(row.locator('.codicon-eye-closed')).toBeVisible();
+    await expect(row.locator('[data-icon="fog"]')).toBeVisible();
     // (Os botões de uma linha só aparecem com ela em foco: aqui se conta o que existe.)
     await expect(row.locator('button')).toHaveCount(0);
     // …porque nada disso saiu do servidor: a resposta sem Torre só tem a névoa, a Torre e a defesa.
@@ -206,8 +206,8 @@ test.describe('a Ameaça e a Torre de Vigia', () => {
     expect(seen.nextLevel).toBe(level + (seen.risePerDay ?? 0));
     expect(seen.risePerDay).toBeGreaterThan(0);
     await expect(panel).not.toContainText('ninguém sabe o que ronda o feudo');
-    await expect(panel.locator('.codicon-eye-closed')).toHaveCount(0);
-    await expect(panel.locator('.codicon-eye').first()).toBeVisible();
+    await expect(panel.locator('[data-icon="fog"]')).toHaveCount(0);
+    await expect(panel.locator('[data-icon="threat"]').first()).toBeVisible();
     await expect(panel).toContainText(seen.text);
     expect(seen.text).toBe(`Ameaça ${level} de ${max}.`);
     const bar = panel.getByRole('progressbar', { name: `Ameaça: ${level} de ${max}` });
@@ -236,7 +236,7 @@ test.describe('a Ameaça e a Torre de Vigia', () => {
     // A árvore: o número e os tiles ativos, com o olho aberto; a linha só navega.
     const active = tiles.filter((tile) => tile.active).map((tile) => tile.label);
     await expect(row).toContainText(`${level} · ${active.join(', ')}`);
-    await expect(row.locator('.codicon-eye')).toBeVisible();
+    await expect(row.locator('[data-icon="threat"]')).toBeVisible();
     await expect(row.locator('button')).toHaveCount(0);
     // A Crônica conta a obra; a Torre erguida passa de "Construir" para "Melhorar".
     const founded = (await gameEvents(page, request)).filter(
@@ -453,7 +453,7 @@ test.describe('a incursão de lobos', () => {
     await expect(header.locator('.population-injured')).toContainText(
       /Feridos 1.*\(o próximo sara em \d\d:\d\d\)/,
     );
-    await expect(header.locator('.population-injured .codicon-pulse')).toBeVisible();
+    await expect(header.locator('.population-injured [data-icon="injured"]')).toBeVisible();
 
     // Em 720 px o relatório, com a tabela de oito colunas, cabe sem rolagem horizontal.
     await page.setViewportSize({ width: 720, height: 900 });
