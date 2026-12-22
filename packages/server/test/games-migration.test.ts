@@ -345,6 +345,7 @@ function beforeSecondJoin<T>(state: T): T {
     vows?: unknown;
     rules?: unknown;
     offering?: unknown;
+    promise?: unknown;
     stats?: Record<string, unknown>;
     army?: Record<string, unknown>;
     settlement?: Record<string, unknown> & {
@@ -357,6 +358,8 @@ function beforeSecondJoin<T>(state: T): T {
     council?: {
       pending?: Array<Record<string, unknown>>;
       delayed?: Array<Record<string, unknown>>;
+      marks?: unknown;
+      stories?: unknown;
     };
     horde?: Record<string, unknown>;
   };
@@ -368,6 +371,11 @@ function beforeSecondJoin<T>(state: T): T {
   delete copy.vows;
   delete copy.rules;
   delete copy.offering;
+  // Fase C da v0.6: nem memória do Conselho, nem rival, nem Promessa.
+  delete copy.promise;
+  delete copy.council?.marks;
+  delete copy.council?.stories;
+  delete copy.horde?.warlord;
   delete copy.stats?.renownRecord;
   delete copy.map?.expeditionUnlocks;
   expect(copy.map?.outposts).toEqual([]);

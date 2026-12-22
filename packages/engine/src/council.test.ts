@@ -106,6 +106,8 @@ describe('estado inicial do Conselho', () => {
       scheduled: [],
       delayed: [],
       expired: [],
+      marks: [],
+      stories: { open: [], told: [], nextAtMs: 0 },
     });
     expect(DRAW_INTERVAL_MS).toBe(balance.council.drawIntervalDays * balance.calendar.dayMs);
   });

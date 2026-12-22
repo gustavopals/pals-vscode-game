@@ -244,6 +244,10 @@ function stripComposition(copy: Draft): void {
   delete copy.vows;
   delete copy.rules;
   delete copy.offering;
+  delete copy.promise;
+  delete copy.council?.marks;
+  delete copy.council?.stories;
+  delete copy.horde?.warlord;
   delete copy.stats?.renownRecord;
   // Terceira junção: comparações com formas anteriores removem só os campos posteriores.
   delete copy.army?.campaign;
@@ -2571,6 +2575,77 @@ const FROZEN: Record<string, string> = {
   'state-v32-wage-arrears.json': 'db39b4f7',
   'state-v32-warehouse-full.json': 'ee8555c4',
   'state-v32-week-scripted.json': 'dcb57b8d',
+  'state-v47-campaign-defeated.json': '2cdfcfcb',
+  'state-v47-campaign-marching.json': 'ac2774de',
+  'state-v47-campaign-returning.json': '62bfacf1',
+  'state-v47-caravan-escort.json': '08763df1',
+  'state-v47-caravan.json': '3d91ea18',
+  'state-v47-chapel.json': '40c431df',
+  'state-v47-cold.json': 'd1babd9b',
+  'state-v47-construction.json': '5156f2ec',
+  'state-v47-council-encounters.json': '402d634b',
+  'state-v47-council-hidden.json': '2f451d04',
+  'state-v47-council-risk.json': '4f2772e5',
+  'state-v47-council.json': '727b0a82',
+  'state-v47-crafts.json': '9c5d221b',
+  'state-v47-den-cleared.json': '8e48b601',
+  'state-v47-expedition-crossroads.json': '7fdba9c9',
+  'state-v47-expedition-returning.json': 'd8de0c93',
+  'state-v47-expedition.json': '96eeebfc',
+  'state-v47-famine-3x.json': '7b4baa5d',
+  'state-v47-famine-ended.json': 'c4c3c5e4',
+  'state-v47-famine-half.json': 'a8e8873c',
+  'state-v47-famine-resumed.json': '82cefadf',
+  'state-v47-famine-smithy.json': 'a7cce448',
+  'state-v47-famine.json': '28d62ba6',
+  'state-v47-fresh.json': '503d1d82',
+  'state-v47-guild.json': '88c8baad',
+  'state-v47-hero-captured.json': 'b2b7509d',
+  'state-v47-hero-injured.json': '378d0a8e',
+  'state-v47-hero-promised.json': '4481f183',
+  'state-v47-horde-omens-exact.json': 'e12ff990',
+  'state-v47-horde-omens-partial.json': 'f8b00e22',
+  'state-v47-horde-omens-vague.json': '5c398c92',
+  'state-v47-horde-previous-year.json': '084a424b',
+  'state-v47-housing-full.json': '3ea55c85',
+  'state-v47-iron-king-half.json': '23753e5c',
+  'state-v47-iron-ridge.json': 'ab1f2194',
+  'state-v47-market-council-effects.json': '9ec0f24c',
+  'state-v47-market-opening.json': '0d77f084',
+  'state-v47-market.json': '7218b4e1',
+  'state-v47-master-waiting.json': 'c33c3b0a',
+  'state-v47-masters.json': '3a0b0800',
+  'state-v47-migrated-3x.json': 'caa54918',
+  'state-v47-migrated-iron-king-caravan.json': 'e6192e33',
+  'state-v47-migrated-iron-king-half.json': 'e6f7b974',
+  'state-v47-migrated-peasant-3x.json': '51b8e641',
+  'state-v47-morale.json': '0c3d3464',
+  'state-v47-objectives.json': 'd8baa26c',
+  'state-v47-outposts.json': '246472ea',
+  'state-v47-palisade.json': '25d01ec4',
+  'state-v47-peasant-3x.json': '5b25da08',
+  'state-v47-queues.json': 'ceb2377a',
+  'state-v47-raid-announced.json': '7f1e7851',
+  'state-v47-raid.json': 'cfeaf10a',
+  'state-v47-relics.json': '72169b0b',
+  'state-v47-siege-between-waves.json': 'a1c2ff71',
+  'state-v47-siege-ended.json': 'bafb8bbc',
+  'state-v47-siege-scheduled.json': '83604919',
+  'state-v47-smithy-forging.json': 'f2f07a22',
+  'state-v47-storage.json': 'e27cd5cb',
+  'state-v47-tavern-busy.json': 'f1f43bc8',
+  'state-v47-tavern.json': '6f891bcd',
+  'state-v47-threat.json': 'c5fbd149',
+  'state-v47-trolls.json': 'aa3b43a7',
+  'state-v47-vigil-fixed-offset.json': '1b5ff689',
+  'state-v47-vows-active.json': '4a6ac724',
+  'state-v47-vows-next-year.json': '68c1a547',
+  'state-v47-wage-arrears-ended.json': 'e8a5f522',
+  'state-v47-wage-arrears-resumed.json': '94935e54',
+  'state-v47-wage-arrears.json': '683d16f9',
+  'state-v47-warehouse-full.json': 'c7f5397c',
+  'state-v47-week-scripted.json': '886c2437',
+  'state-v47-white-wolf-window.json': 'a45476cd',
 };
 
 /** Um herói como o motor o grava: o ponto de partida dos estados estragados de propósito. */
@@ -4610,7 +4685,7 @@ describe('versão 8 → 9', () => {
   it('o que o passo escreve é o que uma partida nova tem', () => {
     const fresh = migrated(named('state-v8-fresh.json'));
     expect(fresh.map).toEqual(newGame(fresh.seed).map);
-    expect(fresh.horde).toEqual(newGame().horde);
+    expect(fresh.horde).toEqual(asMigrated(newGame()).horde);
     expect(fresh.settlement.buildings).toEqual(newGame().settlement.buildings);
     expect(Object.keys(fresh.settlement.buildings)).toEqual([...BUILDING_IDS]);
   });
@@ -4834,6 +4909,8 @@ describe('versão 9 → 10', () => {
           repairDiscount: null,
           revealedRaidId: null,
         },
+        marks: [],
+        stories: { open: [], told: [], nextAtMs: 0 },
       });
       expect(Object.keys(state.council.flags).join()).not.toContain('palisadePromise');
     }
@@ -4885,7 +4962,7 @@ describe('versão 10 → 11', () => {
 
   it('o que o passo escreve é o que uma partida nova tem, e a incursão dele é a do conteúdo', () => {
     const fresh = migrated(named('state-v10-fresh.json'));
-    expect(fresh.horde).toEqual(newGame().horde);
+    expect(fresh.horde).toEqual(asMigrated(newGame()).horde);
     expect(fresh.settlement.injured).toEqual(newGame().settlement.injured);
     expect(fresh.horde.scheduledRaids).toEqual([WOLVES_NOW]);
     // O número escrito no passo coincide com o do conteúdo de hoje.

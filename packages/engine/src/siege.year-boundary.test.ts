@@ -62,6 +62,10 @@ describe('V4G-T5.1 · as três ondas precisam caber antes do fechamento anual', 
     delete historical.vows;
     delete historical.rules;
     delete historical.offering;
+    delete historical.promise;
+    delete historical.council.marks;
+    delete historical.council.stories;
+    delete historical.horde.warlord;
     delete historical.settlement.buildings.chapel;
     delete historical.siege;
     delete historical.settlement.militia;

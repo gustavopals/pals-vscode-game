@@ -258,6 +258,8 @@ describe('pureza do motor', () => {
       './masterTurn.ts',
       './objectives.ts',
       './outpostOrders.ts',
+      // V6C-T1: a história que chega numa virada de dia nasce com `story-<n>`.
+      './stories.ts',
       './tavernTurn.ts',
     ]);
     for (const allowed of [

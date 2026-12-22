@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import original from './__fixtures__/state-v46-outposts.json';
 import { migrateState, currentShape } from './migrations';
-import { newGame } from './test-helpers';
+import { beforeMemory, newGame } from './test-helpers';
 
 it('v47 preserva o retrato v46, acrescenta nomes e adia a regra até o próximo ano', () => {
   const before = {
@@ -13,7 +13,8 @@ it('v47 preserva o retrato v46, acrescenta nomes e adia a regra até o próximo 
   const snapshot = JSON.parse(JSON.stringify(before));
   const state = migrateState(before, { timeScale: 1 });
   expect(before).toEqual(snapshot);
-  expect(state).toEqual({
+  // O passo 47 → 48 vem depois: a comparação tira o que só a v48 grava.
+  expect({ ...beforeMemory(state), schemaVersion: 47 }).toEqual({
     ...before,
     schemaVersion: 47,
     migratedAtMs: before.lastProcessedAt,
@@ -23,7 +24,7 @@ it('v47 preserva o retrato v46, acrescenta nomes e adia a regra até o próximo 
     map: { ...before.map, outposts: before.map.outposts.map((post) => ({ ...post, name: null })) },
   });
   expect(migrateState(state, { timeScale: 1 })).toBe(state);
-  expect(newGame()).toMatchObject({ rules: { renown: 1 }, offering: null });
+  expect(newGame()).toMatchObject({ rules: { renown: 1, memory: 1 }, offering: null });
 });
 
 it('v47 confere campos, ids e forma exata da oferenda e dos postos', () => {
