@@ -640,6 +640,26 @@ capturas da landing não foram executados nesta revisão; o playtest continua co
 
 `tests/e2e/28-cartas.spec.ts` confere as cartas, a encruzilhada e as obras nos dois modos.
 
+## A memória do feudo (roadmap da v0.6, §5.2 e §5.5; V6C-T3 a T5)
+
+- **Lembranças** (`council.stories`): a mesma folha de `CouncilCard`, com papel frio, cera azul e fita
+  (`.council-story`, `CardRibbon`). Não têm prazo nem entram em `pendingDecisions`: a árvore as lista
+  depois das cartas, e nenhum contador as soma. `lords.answerStory` segue o caminho de
+  `lords.answerCard` no controlador: mesma trava, mesmo UUID em "Tentar de novo". Respondida a folha,
+  o foco que ficaria sem dono vai ao título da aba.
+- **`remembered`** traz a frase pronta da visão; o app só a mostra na opção.
+- **Pedidos de Hoje** (`todayRequests`, em `ui/memory.ts`): no máximo dois, na ordem do §5.2. O que não
+  cabe espera na sua aba. O lembrete da Oferenda só é gasto quando cabe.
+- **O rival** (`WarlordPanel`, `art/WarBanner.tsx`) é história: sem número, prazo ou botão.
+- **A promessa** (`PromisePanel` no Reino, `lords.makePromise`): escolha e confirmação relendo a visão. O
+  lacre só aparece quando ela se cumpre.
+- **Volta curta:** a sessão junta os eventos de uma ausência menor que a do relatório
+  (`onShortReturn`); `topEvent` escolhe um e `nextAhead` diz o prazo mais próximo da visão.
+- **A fundação** (`Founding`, no Feudo e em Hoje): no primeiro dia, uma vez por partida e navegador
+  (`lords.founding:<conta>:<partida>`). Está no fluxo da página, não toma o foco e sai com Esc.
+
+`tests/e2e/29-memoria.spec.ts` usa `/__test/memory`, que dá ao servidor de teste duas histórias só dele.
+
 ## Retorno com a guerra (V4H-T4)
 
 O Retorno continua montado apenas com a visão e os eventos, sem importar motor ou

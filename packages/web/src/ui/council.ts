@@ -201,6 +201,8 @@ const COUNCIL_EVENTS: ReadonlyArray<GameEvent['type']> = [
   'cardAnswered',
   'cardExpired',
   'cardEffectApplied',
+  'storyArrived',
+  'storyAnswered',
 ];
 
 /** Uma linha da Crônica que fala das cartas. */

@@ -1,4 +1,4 @@
-import type { Story } from '@lotg/content';
+import { type Story, storyTexts } from '@lotg/content';
 import { describe, expect, it } from 'vitest';
 
 import { advanceTo } from './advance';
@@ -165,7 +165,10 @@ describe('a visão', () => {
       origin: 'Uma lembrança do Ano 1.',
       text: 'Lembra de abrigou. E voltou.',
     });
-    expect(view!.options.map((option) => option.remembered)).toEqual([undefined, true]);
+    expect(view!.options.map((option) => option.remembered)).toEqual([
+      undefined,
+      storyTexts.remembered,
+    ]);
     expect(JSON.stringify(view)).not.toMatch(/"(mark|markId|storyId)"/);
   });
 

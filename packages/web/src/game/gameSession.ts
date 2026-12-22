@@ -308,6 +308,11 @@ export class GameSession {
     null;
   /** A aba está fora de vista: desde quando, e o que chegou desde então. Ver `Away`. */
   private away: Away | null = null;
+  /**
+   * O que chegou em uma ausência curta (menos que a do Relatório de Retorno), até a primeira
+   * leitura bem-sucedida da volta; `null` quando ninguém está voltando.
+   */
+  private glance: GameEvent[] | null = null;
   /** O relatório que está para sair é o de uma aba que ficou aberta, e não o de uma reabertura. */
   private stayedOpen = false;
 
@@ -316,6 +321,7 @@ export class GameSession {
   private readonly connectionChanges = new Emitter<Connection>();
   private readonly reports = new Emitter<ReturnReport>();
   private readonly openTabReports = new Emitter<ReturnReport>();
+  private readonly shortReturns = new Emitter<GameEvent[]>();
   private readonly problems = new Emitter<unknown>();
   private readonly cycles = new Emitter<void>();
   readonly onView = this.viewChanges.on;
@@ -334,6 +340,8 @@ export class GameSession {
    * e quem escuta decide se o leva à aba Hoje ou só avisa.
    */
   readonly onReturnWhileOpen = this.openTabReports.on;
+  /** Os eventos de uma ausência curta, quando houve algum: a aba Hoje diz o que mais importa. */
+  readonly onShortReturn = this.shortReturns.on;
   /** O servidor recusou o ciclo por algo que não é rede nem sessão (partida arquivada, 426…). */
   readonly onProblem = this.problems.on;
 
@@ -434,6 +442,8 @@ export class GameSession {
       } else if (shouldShowReturnReport(stored.away.since, this.now())) {
         const { view, since, events } = stored.away;
         this.baseline = { view, lastSeenAt: since, events: [...events] };
+      } else {
+        this.glance = [...stored.away.events];
       }
     } else if (
       stored.lastSeq !== null &&
@@ -443,6 +453,8 @@ export class GameSession {
       // Fica guardado até a primeira leitura bem-sucedida, mesmo que ela só venha depois de
       // a ligação voltar.
       this.baseline = { view: stored.reportBase, lastSeenAt: stored.lastSeenAt, events: [] };
+    } else if (stored.lastSeq !== null) {
+      this.glance = [];
     }
     await this.syncNow();
   }
@@ -456,6 +468,7 @@ export class GameSession {
     this.syncing = null;
     this.baseline = null;
     this.away = null;
+    this.glance = null;
     this.stayedOpen = false;
     this.resumeSeq = null;
     this.seeding = false;
@@ -531,6 +544,8 @@ export class GameSession {
       // Sai depois da próxima leitura bem-sucedida, com o que ela ainda trouxer.
       this.baseline = { view: away.view, lastSeenAt: away.since, events: away.events };
       this.stayedOpen = true;
+    } else if (this.baseline === null && attended <= away.since) {
+      this.glance = away.events;
     }
     // O cache deixa de dizer que a aba está fora de vista, mesmo que a leitura a seguir falhe.
     void this.persist(target);
@@ -564,6 +579,10 @@ export class GameSession {
       this.setConnection({ kind: 'online' });
       this.cycles.emit();
       this.emitReturnReport();
+      if (this.glance !== null && this.glance.length > 0) {
+        this.shortReturns.emit(this.glance);
+      }
+      this.glance = null;
       this.seeding = false;
       this.schedule(this.nextPollMs());
     } catch (error) {
@@ -727,6 +746,7 @@ export class GameSession {
       this.baseline?.events.push(...fresh);
       // Com a aba fora de vista, o que chega também fica guardado para o relatório da volta.
       this.away?.events.push(...fresh);
+      this.glance?.push(...fresh);
       this.eventBatches.emit(fresh);
     }
   }

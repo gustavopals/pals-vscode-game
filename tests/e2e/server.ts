@@ -1,9 +1,13 @@
 import {
   balance,
+  type ChoiceMark,
+  choiceMarks,
   type ItemId,
   itemRarities,
   items,
   type RelicId,
+  stories,
+  type Story,
 } from '../../packages/content/src/index';
 import { advanceTo, type GameState, migrateState } from '../../packages/engine/src/index';
 import { grantRelic } from '../../packages/engine/src/relics';
@@ -63,6 +67,7 @@ control.post('/__test/reset', async () => {
   await truncateAll(pool);
   offsetMs = 0;
   github.reset();
+  forgetMemory();
   // O Reino guardado (ADR 0021) era do mundo anterior.
   forgetStats(ctx);
   return { ok: true };
@@ -143,6 +148,92 @@ control.post('/__test/council-deal', async (request) => {
  * que `quietHorde` faz nos testes de integração do servidor.
  */
 const NEVER_GAME_MS = 1000 * 84 * 2 * 3_600_000;
+
+/**
+ * A memória do feudo (V6C), sem jogar os anos que ela leva: as lembranças pedidas chegam agora à
+ * mesa, o rival cai, ou a promessa feita se cumpre. As histórias são só deste servidor e somem no
+ * `reset`; a resposta, a recusa e a visão são as do motor.
+ */
+const TEST_MARK = 'e2e-memoria';
+const TEST_STORIES: readonly Story[] = (
+  [
+    ['e2e-estrangeira', 'A estrangeira voltou', 'road'],
+    ['e2e-pedreiros', 'O pão dos pedreiros', 'hearth'],
+  ] as const
+).map(([id, title, theme]) => ({
+  id,
+  title,
+  theme,
+  afterYears: 1,
+  readings: [
+    {
+      mark: TEST_MARK,
+      text: 'No ano em que o feudo nasceu, você abriu a porta a quem não tinha nome. Hoje uma mulher de botas gastas parou diante do Salão e perguntou se a panela ainda era a mesma.',
+      arrival: 'Uma lembrança voltou.',
+      options: [
+        {
+          id: 'welcome',
+          label: 'Sentar à mesa com ela',
+          effects: [{ type: 'resources', amounts: { wood: 40 } }],
+          hint: 'Ela trouxe mais do que histórias.',
+          chronicle: 'À mesa do Salão, {feudo} ouviu até tarde quem um dia abrigou.',
+        },
+        {
+          id: 'feast',
+          label: 'Chamar a aldeia para a ceia',
+          cost: { food: 50 },
+          effects: [{ type: 'morale', amount: 10, durationDays: 2 }],
+          hint: 'O povo vê quem não esquece.',
+          chronicle: 'A aldeia inteira ceou com quem voltou.',
+        },
+      ],
+    },
+  ],
+}));
+const memoryStories = stories as Story[];
+const memoryMarks = choiceMarks as ChoiceMark[];
+
+function forgetMemory(): void {
+  for (const list of [memoryStories, memoryMarks] as { id: string }[][]) {
+    list.splice(0, list.length, ...list.filter(({ id }) => !id.startsWith('e2e-')));
+  }
+}
+
+control.post('/__test/memory', async (request) => {
+  const {
+    tell = 0,
+    slain = false,
+    kept = false,
+  } = request.body as { tell?: number; slain?: boolean; kept?: boolean };
+  forgetMemory();
+  memoryStories.push(...TEST_STORIES);
+  memoryMarks.push({ id: TEST_MARK, cardId: 'masonsMeal', optionId: 'feast' });
+  const games = await pool.query<{ id: string; state: GameState }>('select id, state from games');
+  for (const { id, state } of games.rows) {
+    for (const story of TEST_STORIES.slice(0, tell)) {
+      state.council.stories.open.push({
+        instanceId: `story-${story.id}`,
+        storyId: story.id,
+        markId: TEST_MARK,
+        markYear: 1,
+        arrivedAtMs: state.lastProcessedAt,
+      });
+      state.council.stories.told.push(story.id);
+    }
+    if (slain) {
+      state.horde.warlord.slainYear = state.clock.year;
+    }
+    if (kept && state.promise !== null) {
+      state.promise.fulfilledAtMs = state.lastProcessedAt;
+    }
+    migrateState(state, { timeScale: state.settings.timeScale });
+    await pool.query('update games set state = $2::jsonb where id = $1', [
+      id,
+      JSON.stringify(state),
+    ]);
+  }
+  return { ok: true };
+});
 
 /** Isola contas de estação da perda de habitantes e estoques na Queda, como no motor. */
 control.post('/__test/siege-quiet', async () => {

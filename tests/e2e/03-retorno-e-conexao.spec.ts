@@ -409,7 +409,9 @@ test.describe('fechar e reabrir', () => {
     await expect(fief(page).getByText('Habitações Nv2 → Nv3')).toBeVisible();
     await page.getByRole('tab', { name: 'Hoje' }).click();
     const today = page.getByRole('tabpanel', { name: 'Hoje' });
-    await expect(today.getByText('Nada de novo desde a sua última visita.')).toBeVisible();
+    // Só uma linha do que houve e outra do que vem.
+    await expect(today.getByTestId('short-return')).toContainText('ergueram as Habitações');
+    await expect(today.getByText('Você esteve fora por')).toHaveCount(0);
     await page.getByRole('tab', { name: 'Feudo' }).click();
 
     // Cinco horas fora de vista. Na volta, a aba continua sendo a do Feudo, e um aviso diz

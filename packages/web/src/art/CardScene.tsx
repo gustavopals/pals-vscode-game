@@ -102,6 +102,23 @@ export function CardSeal() {
   );
 }
 
+/** A fita de marcar página, que só as lembranças têm. */
+export function CardRibbon() {
+  return (
+    <ArtMode.Consumer>
+      {(art) =>
+        art ? (
+          <svg viewBox="0 0 28 84" class="art card-ribbon" aria-hidden="true" focusable="false">
+            <path class="wax-1" d="M2 0H26V82L14 70L2 82Z" />
+            <path class="wax-2" d="M14 0H26V82L14 70ZM2 0H26V5H2Z" />
+            <path class="ribbon-stitch" d="M6 8V72M22 8V72" />
+          </svg>
+        ) : null
+      }
+    </ArtMode.Consumer>
+  );
+}
+
 /** Os quatro cantos do pergaminho. */
 export function CardCorners() {
   return (

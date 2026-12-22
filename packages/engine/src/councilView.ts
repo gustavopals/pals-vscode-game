@@ -4,6 +4,7 @@ import { relics } from '@lotg/content';
 import { healingDurationMs } from './chapel';
 import {
   balance,
+  storyTexts,
   councilCardThemes,
   type ArtThemeId,
   type CouncilOption,
@@ -264,7 +265,7 @@ export function optionView(
     hint: option.hint,
     ...(mark === null || state.council.marks.some((entry) => entry.id === mark)
       ? {}
-      : { remembered: true as const }),
+      : { remembered: storyTexts.remembered }),
   };
 }
 

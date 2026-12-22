@@ -1750,8 +1750,8 @@ export type CouncilOptionView = {
   effectsText: string;
   /** A pista do que pode vir depois. */
   hint: string;
-  /** O Conselho vai lembrar desta escolha; a visão não diz como nem quando. */
-  remembered?: true | undefined;
+  /** "O Conselho vai lembrar desta escolha."; a visão não diz como nem quando. */
+  remembered?: string | undefined;
 };
 
 /** Uma história à espera de resposta (os Ecos): sem prazo, fora das vagas do Conselho. */

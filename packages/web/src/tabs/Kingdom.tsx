@@ -1,6 +1,7 @@
 import type { StatsResponse, ViewState } from '@lotg/protocol';
 
 import type { Loadable } from '../app/controller';
+import { PromisePanel } from '../components/PromisePanel';
 import { FeatSeals } from '../components/FeatSeals';
 import { kingdomFeats } from '../ui/feats';
 import { CrestNiche, type CrestPieces } from '../art/Crest';
@@ -159,6 +160,9 @@ function Mine(props: { stats: StatsResponse; crest: CrestPieces | undefined; act
 export function KingdomTab(props: {
   feats?: ViewState['feats'];
   yearProgress?: ViewState['yearProgress'];
+  promise?: ViewState['promise'];
+  /** Sem ligação, ou com a promessa a caminho do servidor. */
+  promiseDisabled?: boolean;
   stats: Loadable<StatsResponse>;
   signedIn: boolean;
   season?: Omit<SeasonCardProps, 'actions'>;
@@ -210,6 +214,13 @@ export function KingdomTab(props: {
           {yearProgress.record !== null && <p>Recorde da partida: {yearProgress.record}.</p>}
         </details>
       )}
+      {props.signedIn ? (
+        <PromisePanel
+          promise={props.promise}
+          disabled={props.promiseDisabled ?? false}
+          actions={actions}
+        />
+      ) : null}
       {props.signedIn && props.season !== undefined ? (
         <SeasonCard {...props.season} actions={actions} />
       ) : null}

@@ -1,8 +1,9 @@
-import type { ReturnReport, ViewState } from '@lotg/protocol';
+import type { GameEvent, ReturnReport, ViewState } from '@lotg/protocol';
 
 import type { Actions } from '../components/actions';
 import { ColdBanner, FamineBanner, OfflineBanner } from '../components/Banners';
 import { FiefPanorama, type PanoramaChoice } from '../components/FiefPanorama';
+import { Founding } from '../components/Founding';
 import { Header } from '../components/Header';
 import { Today } from '../components/Today';
 
@@ -17,13 +18,17 @@ export function TodayTab(props: {
   online: boolean;
   retryInSeconds: number | null;
   report: ReturnReport | null;
+  missed?: readonly GameEvent[];
   busy?: ReadonlySet<string> | undefined;
   panorama?: PanoramaChoice | undefined;
+  /** A cena do feudo recém-fundado (`controller.foundingScene`). */
+  founding?: boolean;
   actions: Actions;
 }) {
   return (
     <div class="panel">
       <FiefPanorama view={props.view} size="low" choice={props.panorama} />
+      {props.founding ? <Founding view={props.view} actions={props.actions} /> : null}
       <Header view={props.view} elapsed={props.elapsed} />
       <OfflineBanner
         online={props.online}
@@ -35,6 +40,7 @@ export function TodayTab(props: {
       <Today
         showOffering={props.showOffering ?? false}
         report={props.report}
+        missed={props.missed}
         view={props.view}
         online={props.online}
         elapsed={props.elapsed}

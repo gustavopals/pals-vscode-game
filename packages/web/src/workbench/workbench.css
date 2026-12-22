@@ -337,6 +337,8 @@ body,
 }
 
 .editor-content {
+  /* O texto só para leitor de tela é absoluto: preso aqui, não estica a página nem a faz rolar. */
+  position: relative;
   flex: 1;
   min-height: 0;
   padding: 0 16px 40px;
