@@ -45,7 +45,7 @@ test('Novidades pela paleta e pelo teclado: leitura por conta, selo e três tema
     name: 'v0.6.0 · Histórias que voltam',
     exact: true,
   });
-  await expect(stories06.locator('.muted')).toHaveText('Publicada em 23/12/2026');
+  await expect(stories06.locator('.muted')).toHaveText('Publicada em 22/12/2026');
   const world05 = page.getByRole('article', { name: 'v0.5.0 · Mundo e Legado', exact: true });
   await expect(world05.locator('.muted')).toHaveText('Publicada em 14/12/2026');
   await expect(world05.locator('.news-draft-note')).toHaveCount(0);

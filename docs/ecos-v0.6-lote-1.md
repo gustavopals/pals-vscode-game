@@ -1,6 +1,6 @@
 # Ecos, lote 1 (V6C-T2)
 
-> **Rascunho para o autor aprovar.** O texto que vale é o de `packages/content/src/stories.ts`.
+> **Aprovado pelo autor em 2026-12-22.** O texto que vale é o de `packages/content/src/stories.ts`.
 > Ficaram de fora daqui as dicas das opções e as frases da Crônica.
 
 Um Eco chega sem prazo, uma vez por partida, e muda conforme a decisão antiga. Nunca castiga: há

@@ -4,9 +4,9 @@ Todas as mudanças relevantes de Lords of the Guild ficam registradas aqui. O fo
 
 ## [Não lançado]
 
-## [0.6.0]: a definir
+## [0.6.0] — 2026-12-22
 
-Histórias que voltam. Estados 47 a 49, protocolo 4 por adição. A data e o SHA entram na publicação.
+Histórias que voltam. Estados 47 a 49, protocolo 4 por adição.
 
 **v0.6 "Histórias que voltam", Fase A (Renome), estado 47, protocolo 4:**
 - **Renome do ano** ao vivo em Hoje, com as parcelas e o recorde no Reino. Só as 12 primeiras expedições do ano pontuam; partida em andamento termina o ano na regra antiga.

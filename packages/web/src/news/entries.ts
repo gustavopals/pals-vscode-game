@@ -11,11 +11,11 @@ export type NewsEntry = {
 
 /** Uma crônica por versão, da mais nova para a mais antiga. */
 export const NEWS_ENTRIES: readonly NewsEntry[] = [
-  // Data prevista: confira-a no dia do deploy. Fonte: CHANGELOG.md.
+  // Publicada por decisão do autor de 2026-12-22. Fonte: CHANGELOG.md.
   {
     version: '0.6.0',
     title: 'Histórias que voltam',
-    date: '2026-12-23',
+    date: '2026-12-22',
     status: 'published',
     introduction:
       'Alguém bateu à porta e citou uma resposta antiga. O feudo ganhou rosto, memória e heróis que discutem à mesa.',

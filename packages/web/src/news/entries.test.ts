@@ -25,7 +25,7 @@ describe('crônicas das versões', () => {
     expect(NEWS_ENTRIES[0]).toMatchObject({
       version: '0.6.0',
       title: 'Histórias que voltam',
-      date: '2026-12-23',
+      date: '2026-12-22',
       status: 'published',
     });
     expect(latestPublishedNews('0.6.0')?.version).toBe('0.6.0');
