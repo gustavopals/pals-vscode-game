@@ -1,8 +1,11 @@
+import type { ViewState } from '@lotg/protocol';
+
 import { CardCorners, CardRibbon, CardScene, CardSeal } from '../art/CardScene';
 import { BondPair } from '../art/Bond';
 import { WithoutArt } from '../art/Portrait';
 import type { PanoramaSeason } from '../art/panorama/types';
 import type { Actions } from './actions';
+import { LetterSender, type Neighbor, RegardList, sendersOf } from './Neighbors';
 import { Icon } from './shared';
 import {
   cardDeadline,
@@ -14,7 +17,7 @@ import {
   optionBlock,
 } from '../ui/council';
 import { capitalize } from '../ui/format';
-import { type BondStory, type Story, STORY_ICON } from '../ui/memory';
+import { type BondStory, isLetter, type Story, STORY_ICON } from '../ui/memory';
 
 /** Quem leva a resposta de cada folha. */
 const commandOf = (card: Card | Story | BondStory) =>
@@ -28,6 +31,14 @@ const commandOf = (card: Card | Story | BondStory) =>
 const elementId = (instanceId: string, suffix: string) =>
   `card-${instanceId.replace(/[^A-Za-z0-9_-]/g, '-')}-${suffix}`;
 
+/** A visão fecha `effectsText` com o que cada casa acha; a carta de vizinho diz isso em linhas próprias. */
+const effectsWithoutRegard = ({ effectsText, regard = [] }: CouncilOption): string => {
+  const tail = regard.map(({ text }) => `; ${text}`).join('');
+  return tail !== '' && effectsText.endsWith(tail)
+    ? effectsText.slice(0, -tail.length)
+    : effectsText;
+};
+
 /**
  * Uma opção da carta: o botão com o verbo e, logo abaixo, o que ele custa e a consequência
  * conhecida (na frase do servidor), a pista do que pode vir depois e, se houver, o que impede a
@@ -40,6 +51,7 @@ function Option(props: {
   card: Card | Story | BondStory;
   option: CouncilOption;
   disabled: boolean;
+  senders: readonly Neighbor[];
   actions: Actions;
 }) {
   const { card, option } = props;
@@ -62,7 +74,8 @@ function Option(props: {
         {option.label}
       </button>
       <div id={about} class="card-option-about">
-        <p class="card-effects">{option.effectsText}</p>
+        <p class="card-effects">{effectsWithoutRegard(option)}</p>
+        <RegardList regard={option.regard} senders={props.senders} />
         {block === null ? null : (
           <p class="card-block warning">
             <Icon name={block.kind === 'locked' ? 'lock' : 'warning'} /> {block.text}
@@ -104,6 +117,9 @@ function Option(props: {
  * Uma história (V6C-T3) é a mesma folha com outra cera, outro papel e a fita de marcar página: diz de
  * que ano é a lembrança, não tem prazo e responde por `lords.answerStory`.
  *
+ * A carta de vizinho (V7C-T3) chega pelo mesmo caminho das histórias, mas é uma carta: abre com quem a
+ * mandou, em papel dobrado, e cada opção diz que casa se agrada e que casa se ofende.
+ *
  * A história entre dois heróis (V6D-T1) é outra dessas, com os dois retratos no lugar da cena; mora na
  * aba Guilda e responde por `lords.answerBond`.
  *
@@ -118,23 +134,34 @@ export function CouncilCard(props: {
   /** A resposta desta carta está a caminho do servidor. */
   answering: boolean;
   actions: Actions;
+  /** As casas conhecidas, de onde sai o remetente de uma carta de vizinho. */
+  neighbors?: ViewState['neighbors'];
   /** A estação do feudo, que a cena da carta acompanha. */
   season?: PanoramaSeason;
 }) {
   const { card, elapsed } = props;
   const story = 'origin' in card;
   const bond = 'heroes' in card;
+  const letter = story && !bond && isLetter(card);
+  const senders = letter ? sendersOf(card, props.neighbors) : [];
   const overdue = !story && cardOverdue(card, elapsed);
   const soon = !story && !overdue && expiresSoon(card, elapsed);
   const title = elementId(card.instanceId, 'title');
   return (
     <article
-      class={story ? 'council-card council-story' : 'council-card'}
+      class={
+        letter
+          ? `council-card council-letter letter-${senders.length === 1 ? senders[0]!.crest.colors.field : 'many'}`
+          : story
+            ? 'council-card council-story'
+            : 'council-card'
+      }
       aria-labelledby={title}
       aria-busy={props.answering}
     >
-      <CardCorners />
-      {story ? <CardRibbon /> : null}
+      {letter ? null : <CardCorners />}
+      {story && !letter ? <CardRibbon /> : null}
+      {letter ? <LetterSender origin={card.origin} senders={senders} /> : null}
       <div class="card-lead">
         {bond ? (
           <BondPair heroes={card.heroes} theme={card.theme} />
@@ -146,21 +173,23 @@ export function CouncilCard(props: {
           />
         )}
         <div class="card-words">
-          <p class="card-kicker">
-            <CardSeal />
-            <span>
-              <WithoutArt>
-                <Icon name={story ? STORY_ICON : 'mail'} />{' '}
-              </WithoutArt>
-              {story ? card.origin : 'Carta do Conselho'}
-            </span>
-            {story ? null : (
-              <span class={soon || overdue ? 'card-deadline warning' : 'card-deadline'}>
-                <Icon name={soon || overdue ? 'warning' : 'watch'} />{' '}
-                {capitalize(cardDeadline(card, elapsed))}
+          {letter ? null : (
+            <p class="card-kicker">
+              <CardSeal />
+              <span>
+                <WithoutArt>
+                  <Icon name={story ? STORY_ICON : 'mail'} />{' '}
+                </WithoutArt>
+                {story ? card.origin : 'Carta do Conselho'}
               </span>
-            )}
-          </p>
+              {story ? null : (
+                <span class={soon || overdue ? 'card-deadline warning' : 'card-deadline'}>
+                  <Icon name={soon || overdue ? 'warning' : 'watch'} />{' '}
+                  {capitalize(cardDeadline(card, elapsed))}
+                </span>
+              )}
+            </p>
+          )}
           <h3 id={title} class="card-title">
             {card.title}
           </h3>
@@ -178,6 +207,7 @@ export function CouncilCard(props: {
             key={option.id}
             card={card}
             option={option}
+            senders={senders}
             disabled={props.readOnly || props.answering || overdue}
             actions={props.actions}
           />
@@ -196,9 +226,11 @@ export function CouncilCard(props: {
         <p class="card-foot muted">
           {bond
             ? `Sem pressa: a história espera a sua palavra. ${card.note}`
-            : story
-              ? 'Uma lembrança não tem pressa: espera a sua resposta.'
-              : card.expiryNote}
+            : letter
+              ? 'Sem pressa: a carta espera a sua resposta.'
+              : story
+                ? 'Uma lembrança não tem pressa: espera a sua resposta.'
+                : card.expiryNote}
         </p>
       )}
     </article>

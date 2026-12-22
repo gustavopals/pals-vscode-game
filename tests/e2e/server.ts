@@ -349,6 +349,39 @@ control.post('/__test/years', async (request) => {
   return { ok: true };
 });
 
+/**
+ * As cartas de vizinho como a semente poderia tê-las mandado: `[carta, ano, resposta]`, em ordem, e só
+ * a última pode esperar resposta (`null`). Dali em diante a vizinhança só escreve por aqui. O relógio não
+ * anda; quem fala, o rosto e o texto são os do motor.
+ */
+control.post('/__test/neighbors', async (request) => {
+  const { letters } = request.body as { letters: [string, number, string | null][] };
+  const games = await pool.query<{ id: string; state: GameState }>('select id, state from games');
+  for (const { id, state } of games.rows) {
+    const { dayMs } = balance.calendar;
+    state.rules.neighbors = 99;
+    state.neighbors = { letters: [], regard: {} };
+    for (const [letter, year, optionId] of letters) {
+      state.neighbors.letters.push({
+        id: letter,
+        instanceId: `story-${(state.ids.story = (state.ids.story ?? 0) + 1)}`,
+        // Um ano tem 84 dias; as cartas de um mesmo ano ficam em dias diferentes.
+        atMs: Math.min(
+          state.lastProcessedAt,
+          ((year - 1) * 84 + 1 + state.neighbors.letters.length) * dayMs,
+        ),
+        optionId,
+      });
+    }
+    migrateState(state, { timeScale: state.settings.timeScale });
+    await pool.query('update games set state = $2::jsonb where id = $1', [
+      id,
+      JSON.stringify(state),
+    ]);
+  }
+  return { ok: true };
+});
+
 /** Isola contas de estação da perda de habitantes e estoques na Queda, como no motor. */
 control.post('/__test/siege-quiet', async () => {
   const games = await pool.query<{ id: string; state: GameState }>('select id, state from games');

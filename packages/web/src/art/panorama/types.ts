@@ -24,6 +24,8 @@ export type PanoramaProps = {
   lake?: LakeSigns;
   /** Os sinais do ano com nome, baixados com ele; sem eles, um ano como os outros. */
   year?: YearSign;
+  /** As casas vizinhas que já escreveram, miúdas nas colinas do fundo. */
+  neighbors?: readonly YearSign[];
   /** O nível de cada edifício, pelo id dele. Um id ausente ou em zero não aparece. */
   levels: Readonly<Record<string, number>>;
   /** Os edifícios com andaime à vista: em obra ou, na muralha, em reparo. */

@@ -1,5 +1,6 @@
 import './cards.css';
 
+import { hasHouseCard, houseCard } from './HouseArt';
 import { type SceneSource, useScene, useSceneBody } from './lazyScene';
 import { ArtMode } from './mode';
 import type { PanoramaSeason } from './panorama/types';
@@ -33,9 +34,15 @@ export const cardScene = (theme: string, season: PanoramaSeason): SceneSource<Sc
   },
 });
 
+/** A pintura própria: a de uma carta do ano ou a de uma carta de vizinho. */
+const hasOwnCard = (scene: string | undefined): scene is string =>
+  hasYearCard(scene) || hasHouseCard(scene);
+
 function SceneBox(props: { theme: string; season: PanoramaSeason; small: boolean }) {
   const { theme, season } = props;
-  const scene = useScene(hasYearCard(theme) ? yearCard(theme, season) : cardScene(theme, season));
+  const scene = useScene(
+    (hasYearCard(theme) ? yearCard : hasHouseCard(theme) ? houseCard : cardScene)(theme, season),
+  );
   const body = useSceneBody(scene);
   return (
     <div
@@ -66,16 +73,16 @@ function SceneBox(props: { theme: string; season: PanoramaSeason; small: boolean
 export function CardScene(props: {
   theme: string | undefined;
   season: PanoramaSeason | undefined;
-  /** A pintura própria de uma carta do ano; sem ela, ou desconhecida aqui, vale a do tema. */
+  /** A pintura própria de uma carta do ano ou de vizinho; sem ela, ou desconhecida aqui, vale a do tema. */
   scene?: string | undefined;
   small?: boolean;
 }) {
   const { season = 'summer', small = false } = props;
-  const theme = hasYearCard(props.scene) ? props.scene : props.theme;
+  const theme = hasOwnCard(props.scene) ? props.scene : props.theme;
   return (
     <ArtMode.Consumer>
       {(art) =>
-        art && (hasYearCard(theme) || hasScene(theme)) ? (
+        art && (hasOwnCard(theme) || hasScene(theme)) ? (
           <SceneBox theme={theme} season={season} small={small} />
         ) : null
       }

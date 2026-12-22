@@ -155,6 +155,8 @@ import {
   type BondStory,
   bondStoryOf,
   PROMISE_ICON,
+  isLetter,
+  LETTER_ICON,
   storiesOf,
   type Story,
   STORY_ICON,
@@ -1104,7 +1106,8 @@ export function createCommands(
   };
 
   /**
-   * "Responder a uma lembrança": o painel manda a história e a opção; a paleta pergunta as duas. Sem
+   * "Responder a uma lembrança" ou à carta de um vizinho: o painel manda a história e a opção; a
+   * paleta pergunta as duas. Sem
    * prazo, a lista não precisa fechar sozinha: se a história saiu da mesa, quem recusa é o servidor.
    */
   const answerStory = async (arg?: unknown) => {
@@ -1120,17 +1123,22 @@ export function createCommands(
     }
     const stories = storiesOf(view);
     if (stories.length === 0) {
-      controller.toast({ kind: 'info', text: 'Nenhuma lembrança espera a sua resposta agora.' });
+      controller.toast({
+        kind: 'info',
+        text: 'Nenhuma lembrança nem carta de vizinho espera a sua resposta agora.',
+      });
       return;
     }
     const story =
       stories.length === 1
         ? stories[0]
         : await dialogs.pick<Story>({
-            title: 'Responder a uma lembrança',
-            placeholder: 'Qual lembrança?',
+            title: stories.some(isLetter)
+              ? 'Responder a uma lembrança ou carta'
+              : 'Responder a uma lembrança',
+            placeholder: stories.some(isLetter) ? 'Qual delas?' : 'Qual lembrança?',
             items: stories.map((entry) => ({
-              icon: STORY_ICON,
+              icon: isLetter(entry) ? LETTER_ICON : STORY_ICON,
               label: entry.title,
               detail: entry.text,
               value: entry,
@@ -5517,7 +5525,7 @@ export function createCommands(
     },
     {
       id: 'lords.answerStory',
-      title: 'Responder a uma lembrança…',
+      title: 'Responder a uma lembrança ou carta de vizinho…',
       palette: true,
       when: hasGame,
       run: answerStory,

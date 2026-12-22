@@ -1,0 +1,71 @@
+/*
+ * As tintas que só os rostos dos vizinhos usam; as outras vêm com os retratos (portraitArt.css). Cada
+ * casa tem o fundo e a roupa na cor do seu brasão, e nenhuma cor nasce aqui.
+ */
+
+.house-azure {
+  --pt-field: color-mix(in srgb, var(--vscode-art-azure), var(--vscode-art-shadow) 34%);
+  --pt-halo: color-mix(in srgb, var(--vscode-art-azure), var(--vscode-art-shine) 22%);
+  --pt-robe: var(--vscode-art-azure);
+}
+
+.house-purpure {
+  --pt-field: color-mix(in srgb, var(--vscode-art-purpure), var(--vscode-art-shadow) 38%);
+  --pt-halo: color-mix(in srgb, var(--vscode-art-purpure), var(--vscode-art-shine) 20%);
+  --pt-robe: var(--vscode-art-purpure);
+}
+
+.house-sable {
+  --pt-field: color-mix(in srgb, var(--vscode-art-silver-3), var(--vscode-art-shadow) 30%);
+  --pt-halo: color-mix(in srgb, var(--vscode-art-silver-3), var(--vscode-art-shine) 24%);
+  --pt-robe: var(--vscode-art-sable);
+}
+
+.house-gules {
+  --pt-field: color-mix(in srgb, var(--vscode-art-gules), var(--vscode-art-shadow) 40%);
+  --pt-halo: color-mix(in srgb, var(--vscode-art-gules), var(--vscode-art-shine) 18%);
+  --pt-robe: var(--vscode-art-gules);
+}
+
+.hair-white {
+  --pt-hair: var(--vscode-art-silver-1);
+  --pt-hair-2: var(--vscode-art-silver-2);
+}
+
+.portrait .hole,
+.pan .hole {
+  fill-rule: evenodd;
+}
+
+.pt-fold {
+  color: color-mix(in srgb, var(--pt-skin-2), var(--vscode-portrait-ink) 34%);
+}
+
+.pt-pane {
+  color: var(--vscode-art-ice-1);
+  opacity: 0.28;
+}
+
+.pt-slate {
+  color: color-mix(in srgb, var(--vscode-art-sable), var(--vscode-art-vert) 26%);
+}
+
+.pt-white {
+  color: var(--vscode-art-silver-1);
+}
+
+.pt-ink {
+  color: var(--vscode-portrait-ink);
+}
+
+.pt-sable {
+  color: var(--vscode-art-sable);
+}
+
+.pt-purpure {
+  color: var(--vscode-art-purpure);
+}
+
+.pt-far {
+  color: var(--pt-halo);
+}

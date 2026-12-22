@@ -10,7 +10,7 @@ import {
   nextAudience,
   pendingDecisionsLabel,
 } from './council';
-import { BOND_SECTION, bondStoryOf, storiesOf, STORY_ICON } from './memory';
+import { BOND_SECTION, bondStoryOf, isLetter, LETTER_ICON, storiesOf, STORY_ICON } from './memory';
 import {
   busyQueues,
   capExplanation,
@@ -502,9 +502,9 @@ function councilNode(view: ViewState, elapsedSeconds: number): TreeNode {
       ...storiesOf(view).map((story) => ({
         id: `story:${story.instanceId}`,
         label: story.title,
-        description: 'lembrança',
+        description: isLetter(story) ? 'carta de vizinho' : 'lembrança',
         tooltip: [story.origin, story.text].join('\n'),
-        icon: STORY_ICON,
+        icon: isLetter(story) ? LETTER_ICON : STORY_ICON,
         command: { id: 'lords.openPanel', args: ['council'] },
       })),
     ],

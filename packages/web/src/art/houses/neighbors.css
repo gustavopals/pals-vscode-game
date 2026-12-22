@@ -1,0 +1,311 @@
+/*
+ * Os vizinhos no Reino e a carta deles no Conselho (V7C-T3). Vai com o app, para nada pular quando os
+ * rostos chegam; as tintas dos rostos vêm com eles, em houses.css. Nenhuma cor nasce aqui.
+ */
+
+/* --- No Reino ---------------------------------------------------------------- */
+
+.neighbors-panel {
+  margin: 20px 0;
+}
+
+.neighbors {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+  gap: 14px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.neighbors > .neighbor {
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border: 1px solid var(--vscode-panel-border);
+  border-radius: 4px;
+  background: var(--vscode-editorWidget-background);
+}
+
+.neighbor-face {
+  position: relative;
+  flex: none;
+}
+
+/* No modo discreto não há rosto nem brasão, e a coluna deles some. */
+.neighbor-face:empty {
+  display: none;
+}
+
+.neighbor-face > .portrait-box {
+  width: 104px;
+  height: 130px;
+}
+
+.neighbor-face > .crest {
+  display: block;
+  width: 44px;
+}
+
+/* O escudo pousa no canto do retrato, como o lacre pousa no canto da carta. */
+.neighbor-face > .portrait-box + .crest {
+  position: absolute;
+  right: -10px;
+  bottom: -8px;
+}
+
+.neighbor-words {
+  flex: 1;
+  min-width: 0;
+}
+
+.neighbor-words > p {
+  margin: 0 0 5px;
+  line-height: 1.4;
+}
+
+.neighbor-words > h3 {
+  margin: 0;
+  color: var(--vscode-foreground);
+  font-family: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif;
+  font-size: 1.3em;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.neighbor-words > .neighbor-person {
+  font-weight: 600;
+}
+
+.neighbor-regard {
+  font-style: italic;
+}
+
+.neighbor-before {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+/* Quem já não escreve: menor e com a cor mais gasta. */
+.neighbor-before > .portrait-box {
+  width: 34px;
+  height: 34px;
+  filter: saturate(0.35);
+}
+
+/* --- A carta ------------------------------------------------------------------ */
+
+/* A cor da casa: a cera do lacre, a tarja do papel e o fio do rosto. */
+.letter-azure {
+  --letter-ink: var(--vscode-art-azure);
+}
+
+.letter-purpure {
+  --letter-ink: var(--vscode-art-purpure);
+}
+
+.letter-sable {
+  --letter-ink: var(--vscode-art-sable);
+}
+
+.letter-gules {
+  --letter-ink: var(--vscode-art-gules);
+}
+
+.letter-many {
+  --letter-ink: var(--vscode-memory-wax-1);
+}
+
+.council-letter:has(.card-seal) {
+  --vscode-card-wax-1: var(--letter-ink);
+  --vscode-card-wax-2: color-mix(in srgb, var(--letter-ink), var(--vscode-art-shadow) 38%);
+  --vscode-card-wax-3: color-mix(in srgb, var(--letter-ink), var(--vscode-art-shine) 34%);
+
+  border-top: 5px solid var(--letter-ink);
+  outline: none;
+  /* As dobras do papel, só nas margens: um fio que atravessasse a folha riscaria o texto. */
+  background:
+    linear-gradient(var(--vscode-card-rule), var(--vscode-card-rule)) 0 33.3% / 16px 1px no-repeat,
+    linear-gradient(var(--vscode-card-rule), var(--vscode-card-rule)) 100% 33.3% / 16px 1px
+      no-repeat,
+    linear-gradient(var(--vscode-card-rule), var(--vscode-card-rule)) 0 66.7% / 16px 1px no-repeat,
+    linear-gradient(var(--vscode-card-rule), var(--vscode-card-rule)) 100% 66.7% / 16px 1px
+      no-repeat,
+    var(--vscode-card-paper);
+}
+
+.letter-from {
+  position: relative;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--vscode-panel-border);
+}
+
+.letter-origin {
+  margin: 0 0 10px;
+  color: var(--vscode-descriptionForeground);
+  font-size: 0.85em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.letter-sides {
+  display: flex;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.letter-side {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  min-width: 0;
+}
+
+.letter-face {
+  position: relative;
+  flex: none;
+}
+
+.letter-face:empty {
+  display: none;
+}
+
+.letter-face > .portrait-box {
+  width: 76px;
+  height: 76px;
+  box-shadow:
+    0 0 0 2px var(--vscode-card-paper),
+    0 0 0 3px var(--vscode-card-rule);
+}
+
+.letter-face > .crest {
+  display: block;
+  width: 32px;
+}
+
+.letter-face > .portrait-box + .crest {
+  position: absolute;
+  right: -10px;
+  bottom: -8px;
+}
+
+.letter-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.letter-name > strong {
+  font-family: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif;
+  font-size: 1.25em;
+}
+
+.letter-from > .card-seal {
+  position: absolute;
+  top: 6px;
+  right: 0;
+  width: 58px;
+  height: 58px;
+  transform: rotate(9deg);
+}
+
+/* A briga: um de frente para o outro, e o lacre entre os dois. */
+.letter-from-two > .letter-sides {
+  justify-content: space-between;
+}
+
+.letter-from-two .letter-side {
+  flex: 1 1 0;
+}
+
+.letter-from-two .letter-side + .letter-side {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+
+.letter-from-two .letter-side + .letter-side > .letter-face > .portrait-box {
+  transform: scaleX(-1);
+}
+
+.letter-from-two .letter-side + .letter-side > .letter-face > .portrait-box + .crest {
+  right: auto;
+  left: -10px;
+}
+
+.letter-from-two > .letter-origin {
+  text-align: center;
+}
+
+.letter-from-two > .card-seal {
+  top: 50%;
+  right: calc(50% - 22px);
+  width: 44px;
+  height: 44px;
+}
+
+.card-regard {
+  margin: 5px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card-regard > li {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.card-regard > li + li {
+  margin-top: 3px;
+}
+
+.card-regard > li > .crest {
+  flex: none;
+  width: 18px;
+}
+
+@media (max-width: 720px) {
+  .neighbors > .neighbor {
+    gap: 16px;
+    padding: 12px;
+  }
+
+  .neighbor-face > .portrait-box {
+    width: 80px;
+    height: 100px;
+  }
+
+  .neighbor-face > .crest {
+    width: 36px;
+  }
+
+  .letter-from > .card-seal {
+    width: 44px;
+    height: 44px;
+  }
+
+  /* Dois lados não cabem com o nome ao lado do rosto: o nome desce. */
+  .letter-from-two .letter-side,
+  .letter-from-two .letter-side + .letter-side {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .letter-from-two .letter-side + .letter-side {
+    align-items: flex-end;
+  }
+
+  .letter-from-two > .card-seal {
+    top: 54px;
+  }
+}

@@ -10,6 +10,7 @@ import type {
 
 import type { YearSign } from '../art/years/types';
 import { lakeSigns, lakeText } from './bell';
+import { joinList } from './format';
 
 /**
  * Da visão do servidor para o panorama (V6B-T2): escolhe o que a cena mostra, sem regra nenhuma.
@@ -163,6 +164,7 @@ export function panoramaProps(
   size: PanoramaProps['size'],
   moon?: number,
   year?: YearSign,
+  neighbors: readonly YearSign[] = [],
 ): PanoramaProps {
   const { wall } = view.threat.defense;
   const lake = lakeSigns(view.bell);
@@ -175,6 +177,7 @@ export function panoramaProps(
     ...(mourning(view) ? { mourning: true } : {}),
     ...(lake === undefined ? {} : { lake }),
     ...(year === undefined ? {} : { year }),
+    ...(neighbors.length === 0 ? {} : { neighbors }),
     levels: Object.fromEntries(
       standingBuildings(view).map(({ id, level }) => [id, level ?? LARGEST]),
     ),
@@ -268,12 +271,14 @@ export function panoramaDetails(view: ViewState): string {
     return count === 0 ? [] : [`${count} ${OUTPOST_WORDS[state][count === 1 ? 0 : 1]}`];
   });
   const named = view.years?.current ?? null;
+  const known = view.neighbors?.houses ?? [];
   return [
     named === null ? '' : `${named.title}: ${named.text}`,
     buildings.length === 0 ? '' : `De pé: ${buildings.join(', ')}.`,
     works.length === 0 ? '' : `Em obras: ${works.join(', ')}.`,
     damage.length === 0 ? '' : `Muralha com dano. ${damage.join(' ')}`,
     postText.length === 0 ? '' : `Postos avançados: ${postText.join(', ')}.`,
+    known.length === 0 ? '' : `Nas colinas, ao longe: ${joinList(known.map(({ name }) => name))}.`,
     lakeText(view.bell, view.calendar.season === 'winter'),
   ]
     .filter((sentence) => sentence !== '')

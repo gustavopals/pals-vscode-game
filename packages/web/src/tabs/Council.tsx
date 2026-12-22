@@ -79,6 +79,7 @@ export function CouncilTab(props: {
             <CouncilCard
               key={story.instanceId}
               card={story}
+              neighbors={view.neighbors}
               elapsed={elapsed}
               readOnly={!props.online}
               answering={props.answering.has(story.instanceId)}

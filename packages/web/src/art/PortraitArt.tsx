@@ -7,7 +7,7 @@ import { disc } from './shapes';
 
 /** O carregador (`Portrait.tsx`) baixa este módulo só quando há um retrato na tela. */
 
-function Marks(props: { marks: readonly Mark[] }) {
+export function Marks(props: { marks: readonly Mark[] }) {
   return (
     <>
       {props.marks.map(([paint, d, width], index) =>

@@ -8,6 +8,8 @@ import { at } from './kit';
 type Hand = readonly [number, number];
 export type Look = {
   robe: string;
+  /** A tinta da pele; sem ela, a de sempre. */
+  skin?: string;
   head?: 'short' | 'long' | 'bun' | 'scarf' | 'hood' | 'hat' | 'cap' | 'bald';
   hair?: string;
   beard?: boolean;
@@ -18,19 +20,19 @@ export type Look = {
   look?: number;
   back?: boolean;
   /** Os olhos fechados, ou abertos de espanto. */
-  eyes?: 'closed' | 'wide';
-  mouth?: 'smile' | 'open' | 'flat';
+  eyes?: 'closed' | 'wide' | undefined;
+  mouth?: 'smile' | 'open' | 'flat' | undefined;
 };
 
 export function figure(kit: SceneKit, x: number, y: number, s: number, who: Look): void {
   const { land } = kit;
-  const { robe, head = 'short', hair = 'dark', look = 0, back = false } = who;
+  const { robe, skin = 'skin', head = 'short', hair = 'dark', look = 0, back = false } = who;
   const [left, right] = who.hands ?? [[-17, -26], [17, -26]] as const; // prettier-ignore
   const arm = (side: 1 | -1, [hx, hy]: Hand, ink: string) => {
     const [ex, ey] = [side * 14 + (hx - side * 14) * 0.45 + side * 4, -56 + (hy + 56) * 0.55 + 5];
     land
       .line(d`M${side * 12} -56Q${ex} ${ey} ${hx} ${hy}`, ink, 8.4)
-      .disc(hx, hy, 4.2, plain('skin'));
+      .disc(hx, hy, 4.2, plain(skin));
   };
   at(kit, x, y, s, () => {
     land.oval(1, 0, 25, 4, shade('ink'), 0.3).oval(-8, -1, 7, 3, shade('dark')).oval(8, -1, 7, 3, shade('dark')); // prettier-ignore
@@ -50,7 +52,7 @@ export function figure(kit: SceneKit, x: number, y: number, s: number, who: Look
     } else {
       land.line('M-17 -36Q0 -31 17 -36', shade(robe), 2.8);
     }
-    land.rect(-4.5, -71, 9, 9, half('skin'));
+    land.rect(-4.5, -71, 9, 9, half(skin));
     if (head === 'scarf') {
       land.area('M-14.500 -76Q-16 -97 0 -97Q16 -97 14.500 -76Q14 -64 0 -62Q-14 -64 -14.500 -76Z', half(back ? robe : hair)); // prettier-ignore
     } else if (head === 'hood') {
@@ -60,7 +62,7 @@ export function figure(kit: SceneKit, x: number, y: number, s: number, who: Look
     if (back) {
       if (!covered) land.disc(0, -80, 12.5, plain(hair));
     } else {
-      land.oval(look, -80, covered ? 9.8 : 12, covered ? 10.8 : 12, plain('skin'));
+      land.oval(look, -80, covered ? 9.8 : 12, covered ? 10.8 : 12, plain(skin));
       face(kit, look * 3.6, who);
     }
     if (head === 'short' || head === 'long' || head === 'bun' || head === 'bald') {

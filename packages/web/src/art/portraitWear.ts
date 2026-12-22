@@ -17,7 +17,7 @@ export const SHOULDERS = 'M8 150C9 122 26 110 46 104L52 98H68L74 104C94 110 111 
 export const SHOULDERS_DARK = 'M61 98H68L74 104C94 110 111 122 112 150H61Z';
 
 /** O motivo repetido no tecido do fundo, em um só caminho. */
-const motif = (shape: string) =>
+export const motif = (shape: string) =>
   Array.from({ length: 8 }, (_, row) =>
     Array.from({ length: 6 }, (_, column) => {
       const x = column * 24 + (row % 2) * 12;

@@ -14,6 +14,10 @@ export type PromiseView = NonNullable<ViewState['promise']>;
 export const STORY_ICON = 'history';
 export const PROMISE_ICON = 'megaphone';
 
+/** A carta de vizinho chega junto das histórias, mas é uma carta: tem remetente. */
+export const LETTER_ICON = 'mail';
+export const isLetter = (story: Story): boolean => (story.houses?.length ?? 0) > 0;
+
 export const storiesOf = (view: ViewState): readonly Story[] => view.council.stories ?? [];
 
 type Hero = ViewState['guild']['heroes'][number];

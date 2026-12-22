@@ -4,6 +4,7 @@ import { TabBanner } from '../art/TabBanner';
 import { GameIcon } from '../art/GameIcon';
 import type { Loadable } from '../app/controller';
 import { BellPanel } from '../components/BellPanel';
+import { NeighborsPanel } from '../components/Neighbors';
 import { PromisePanel } from '../components/PromisePanel';
 import { YearPanel } from '../components/Years';
 import { FeatSeals } from '../components/FeatSeals';
@@ -165,8 +166,8 @@ function Mine(props: { stats: StatsResponse; crest: CrestPieces | undefined; act
 export function KingdomTab(props: {
   feats?: ViewState['feats'];
   yearProgress?: ViewState['yearProgress'];
-  /** A visão, para o ano com nome e os que passaram. */
-  year?: Pick<ViewState, 'years' | 'calendar'> | undefined;
+  /** A visão, para o ano com nome, os que passaram e as casas vizinhas. */
+  year?: Pick<ViewState, 'years' | 'calendar' | 'neighbors'> | undefined;
   promise?: ViewState['promise'];
   /** Sem ligação, ou com a promessa a caminho do servidor. */
   promiseDisabled?: boolean;
@@ -192,6 +193,9 @@ export function KingdomTab(props: {
       </h1>
       <p class="lead">Os feudos de todo o reino, lado a lado.</p>
       {props.signedIn && props.year !== undefined ? <YearPanel view={props.year} /> : null}
+      {props.signedIn && props.year !== undefined ? (
+        <NeighborsPanel neighbors={props.year.neighbors} />
+      ) : null}
       {props.signedIn && props.feats && (
         <details class="feats-panel">
           <summary>

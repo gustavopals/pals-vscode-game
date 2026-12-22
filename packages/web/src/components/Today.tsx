@@ -16,6 +16,8 @@ import {
   PROMISE_ICON,
   storiesOf,
   STORY_ICON,
+  isLetter,
+  LETTER_ICON,
   storyLine,
   todayRequests,
 } from '../ui/memory';
@@ -660,6 +662,7 @@ export function Today(props: {
     </>
   );
   const stories = storiesOf(props.view);
+  const letterFirst = stories[0] !== undefined && isLetter(stories[0]);
   // Uma lembrança não tem prazo: vem depois do que expira, sem sinal de alerta.
   const asks = todayRequests(props.view, elapsed, props.bellWaiting);
   const bond = asks.bond ? bondStoryOf(props.view) : null;
@@ -680,7 +683,9 @@ export function Today(props: {
   const story = (
     <>
       {asks.story
-        ? storyRow('story-line', storyLine(stories), 'Ouvir a lembrança', 'council')
+        ? letterFirst
+          ? storyRow('story-line', storyLine(stories), 'Ler a carta', 'council', LETTER_ICON)
+          : storyRow('story-line', storyLine(stories), 'Ouvir a lembrança', 'council')
         : null}
       {bond === null
         ? null

@@ -676,6 +676,25 @@ capturas da landing não foram executados nesta revisão; o playtest continua co
   vale a cena do tema. A opção que só existe naquele ano mostra a frase do servidor (`option.year`).
 - `LOTG_ART_CAPTURE_DIR` grava as capturas, inclusive as dos oito anos.
 
+## As casas vizinhas (v0.7, V7C-T3)
+
+- **A visão manda** `neighbors.houses`: só quem já escreveu, com nome, brasão, quem escreve, a estima em
+  frase, a última carta, o rosto (`face`: "ford", "ford-aged" ou "ford-heir") e, depois da herança, quem
+  escrevia antes (`before`). Quem não escreveu não chega à página nem como classe ou arquivo.
+- **No Reino:** `NeighborsPanel` (`components/Neighbors.tsx`), logo depois dos anos.
+- **No Conselho:** a carta vem em `council.stories[]` com `houses` (`isLetter`, em `ui/memory.ts`) e é
+  desenhada por `CouncilCard` com `LetterSender` no alto. Responde por `lords.answerStory`, como as
+  lembranças, mas nenhum dizer de lembrança aparece nela. Hoje, a árvore e a paleta também a chamam de
+  carta.
+- **O que cada casa acha:** `option.regard[]` vira uma linha com ícone, brasão e a frase do servidor. A
+  mesma frase fecha `effectsText`, e `CouncilCard` a tira de lá para não repetir.
+- **A arte** (`art/houses/`, baixada por `art/HouseArt.tsx`): `<id>.ts` (rosto, rosto envelhecido e sinal
+  do panorama), `<id>Heir.ts`, `<id>Cards.ts`, `<id>HeirCards.ts` e um `meet*.ts` por briga. A pintura é
+  escolhida por `scene`; id desconhecido cai na cena do tema, e rosto desconhecido deixa só o brasão.
+- **No panorama**, cada casa conhecida ganha uma casinha nas colinas (`PanoramaProps.neighbors`). Os
+  sinais nunca usam `kit.random` e entram em `panoramaKey`; a cena espera os arquivos deles.
+- **Provas:** `neighbors.test.tsx`, `bundle.test.ts` e `35-vizinhos.spec.ts`, que usa `/__test/neighbors`.
+
 ## Ícones, enfeites e acenos (v0.7)
 
 - **Ícones do jogo:** `art/GameIcon.tsx`, pelo identificador da visão; os desenhos ficam em

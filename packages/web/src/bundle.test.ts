@@ -291,8 +291,10 @@ describe('o pacote do app', () => {
       secret.includes(':') ? code.includes(secret) : new RegExp(`["'\`]${secret}["'\`]`).test(code);
     // Chaves que também são palavras comuns do app ficam de fora da conferência por aspas.
     // chapel também é o id público do edifício (Fase B); os grafos continuam privados.
+    // ford também é o id público da Casa do Vau, que a visão manda (V7C-T3).
     const common = new Set([
       'chapel',
+      'ford',
       'home',
       'leave',
       'edge',
@@ -537,6 +539,26 @@ describe('o pacote do app', () => {
     const blank = chunks.get('blank')!;
     expect(blank.bytes).toBeLessThan(2_000);
     expect(content.namedYears.filter(({ id }) => blank.code.includes(id))).toEqual([]);
+  });
+
+  it('cada casa vizinha desenha em arquivo próprio, que nada puxa antes da carta dela (V7C-T3)', () => {
+    const ids = content.houses.map(({ id }) => id);
+    const elders = ids.flatMap((id) => [id, `${id}Cards`]);
+    const heirs = ids.flatMap((id) => [`${id}Heir`, `${id}HeirCards`]);
+    const own = [...elders, ...heirs, ...content.meetings.map(({ letter }) => letter.id)];
+    expect(own).toHaveLength(22);
+    expect(own.filter((name) => !chunks.has(name))).toEqual([]);
+    for (const [name, { imports }] of chunks) {
+      const pulls = own.filter((file) => imports.some((path) => path.includes(`/${file}-`)));
+      // Só o herdeiro pode usar as peças da casa dele; ninguém puxa herdeiro nem pintura.
+      expect(
+        pulls.filter((file) => name !== `${file}Heir`),
+        name,
+      ).toEqual([]);
+    }
+    for (const name of own) {
+      expect(chunks.get(name)!.bytes, name).toBeLessThan(name.endsWith('Cards') ? 16_000 : 9_000);
+    }
   });
 
   it('não leva pesos, custos ou textos de cenários de mapa nem do Santuário (V5E-T4)', () => {

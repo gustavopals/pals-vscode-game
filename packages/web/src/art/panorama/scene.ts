@@ -27,6 +27,7 @@ export function drawScene(props: PanoramaProps): Scene {
   props.outposts.slice(0, OUTPOST_SITES.length).forEach((state, index) => {
     outpost(kit, OUTPOST_SITES[index]!, state);
   });
+  props.neighbors?.forEach((house) => house.back?.(kit));
   middleGround(kit);
   quarry(kit);
   hilltop(kit);
@@ -77,6 +78,7 @@ export const panoramaKey = (props: PanoramaProps): string =>
     props.mourning === true,
     lakeSignsKey(props.lake),
     props.year?.id ?? '',
+    (props.neighbors ?? []).map(({ id }) => id).join(),
     DRAWN_BUILDINGS.map((id) => props.levels[id] ?? 0).join(),
     [...props.works].sort().join(),
     `${props.wall.left} ${props.wall.center} ${props.wall.right}`,
