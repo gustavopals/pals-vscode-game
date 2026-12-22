@@ -17,6 +17,7 @@ import {
   type LeaderboardResponse,
   type ReturnReport,
   type SeasonChronicleResponse,
+  type YearPortrait,
   type StatsResponse,
   type VersionResponse,
   type ViewState,
@@ -313,6 +314,8 @@ export class Controller {
   selectedChronicleYear: number | null = null;
   yearChronicleDocument: Loadable<string> = { status: 'idle' };
   private yearChronicleRequest = 0;
+  /** Os quatro quadros de cada ano encerrado já lido; vazio para o ano que não os tem. */
+  yearPortraits: ReadonlyMap<number, readonly YearPortrait[]> = new Map();
   server: Loadable<VersionResponse> = { status: 'idle' };
   /** A aba Reino: os totais, o ranking de ouro e o jogador (`GET /stats`, ADR 0021). */
   stats: Loadable<StatsResponse> = { status: 'idle' };
@@ -820,6 +823,7 @@ export class Controller {
     this.selectedChronicleYear = null;
     this.yearChronicleDocument = { status: 'idle' };
     this.yearChronicleRequest += 1;
+    this.yearPortraits = new Map();
     this.seasonChronicle = null;
     this.report = null;
     this.missed = [];
@@ -2626,9 +2630,31 @@ export class Controller {
     this.yearChronicleDocument = { status: 'loading' };
     this.changes.emit();
     const current = () => this.session.gameId === gameId && this.yearChronicleRequest === request;
+    void this.loadYearPortraits();
     try {
       const markdown = await this.client.getYearChronicleMarkdown(gameId, year);
       if (!current()) return null;
+  /**
+   * Os quatro quadros do ano que a Crônica do Ano mostra: o escolhido ou o último encerrado. Um ano
+   * encerrado não muda, então cada um é lido uma vez. Sem ligação a seção só não aparece.
+   */
+  private async loadYearPortraits(): Promise<void> {
+    const { gameId } = this.session;
+    const opening = this.gameOpening;
+    const ended = this.view?.calendar.completedYears ?? [];
+    const year = this.selectedChronicleYear ?? ended.at(-1);
+    if (gameId === null || year === undefined || this.yearPortraits.has(year)) return;
+    if (!ended.includes(year)) return;
+    try {
+      const { portraits = [] } = await this.client.getChronicle(gameId, { year, limit: 1 });
+      if (this.gameOpening !== opening || this.session.gameId !== gameId) return;
+      this.yearPortraits = new Map(this.yearPortraits).set(year, portraits);
+      this.changes.emit();
+    } catch (error) {
+      this.log(`Quadros do Ano ${year} indisponíveis: ${describeError(error).message}`);
+    }
+  }
+
       this.yearChronicleDocument = { status: 'ready', value: markdown };
       this.changes.emit();
       return markdown;
@@ -2737,6 +2763,7 @@ export class Controller {
         return null;
       }
       this.chronicleDocument = { status: 'ready', value: markdown };
+    void this.loadYearPortraits();
       this.changes.emit();
       return markdown;
     } catch (error) {

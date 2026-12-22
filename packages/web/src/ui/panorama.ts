@@ -1,4 +1,4 @@
-import type { ViewState } from '@lotg/protocol';
+import type { ViewState, YearPortrait } from '@lotg/protocol';
 
 import type {
   OutpostState,
@@ -138,6 +138,26 @@ export function panoramaProps(
       field: view.settlement.crest?.colors.field ?? '',
       metal: view.settlement.crest?.colors.figure ?? '',
     },
+  };
+}
+
+/** O feudo no fim de uma estação passada: à luz do dia, sem obra nem dano, que o registro não traz. */
+export function portraitScene(
+  portrait: YearPortrait,
+  crest: ViewState['settlement']['crest'],
+): PanoramaProps {
+  const { season, levels, famine, outposts, garrison } = portrait;
+  return {
+    size: 'low',
+    hour: 'day',
+    season,
+    mood: famine ? 'famine' : 'peace',
+    levels,
+    works: [],
+    wall: { left: 'whole', center: 'whole', right: 'whole' },
+    outposts,
+    garrison,
+    banner: { field: crest?.colors.field ?? '', metal: crest?.colors.figure ?? '' },
   };
 }
 

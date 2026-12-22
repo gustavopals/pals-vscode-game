@@ -373,6 +373,43 @@
   margin-top: 6px;
 }
 
+/* Os quatro quadros do ano: dois a dois, ou um por linha na tela estreita. */
+.year-portraits {
+  margin-top: 18px;
+}
+
+.year-portraits h3 {
+  margin: 0 0 8px;
+  font-size: 1em;
+}
+
+.year-portraits-wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 16px;
+}
+
+.year-portraits figure {
+  min-width: 0;
+  margin: 0;
+}
+
+/* A moldura tem o tamanho final antes de o desenho chegar. */
+.year-portrait {
+  aspect-ratio: 3;
+  overflow: hidden;
+  border: 1px solid var(--vscode-art-bronze-2);
+  border-radius: 2px;
+  outline: 1px solid var(--vscode-art-bronze-3);
+  outline-offset: 2px;
+  background: var(--vscode-editorWidget-background);
+}
+
+.year-portraits figcaption {
+  margin-top: 8px;
+  font-size: 0.92em;
+}
+
 .feats {
   margin-top: 18px;
 }

@@ -172,6 +172,7 @@ function TabContent(props: {
           vowLabels={controller.vowLabels}
           crest={view?.settlement.crest}
           feats={view?.feats}
+          portraits={controller.yearPortraits}
           actions={actions}
         />
       );

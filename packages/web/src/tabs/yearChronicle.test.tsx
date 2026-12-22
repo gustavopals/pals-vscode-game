@@ -1,7 +1,11 @@
 import { renderToString } from 'preact-render-to-string';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import type { YearPortrait } from '@lotg/protocol';
+
 import type { Controller } from '../app/controller';
+import { ArtMode } from '../art/mode';
+import { YearPortraits } from '../components/YearPortraits';
 import { fakeApi, makeController, scriptedDialogs, settle } from '../test-helpers';
 import { bindCommands, createCommands } from '../palette/commands';
 import { ChronicleTab } from './Chronicle';
@@ -49,6 +53,35 @@ async function setup(options: Parameters<typeof makeController>[0] = {}, year = 
     },
   };
 }
+
+describe('o ano em quatro quadros', () => {
+  const portraits = (['spring', 'summer', 'autumn', 'winter'] as const).map(
+    (season): YearPortrait => ({
+      season,
+      seasonLabel: season,
+      text: `legenda de ${season}`,
+      levels: { townHall: 2 },
+      famine: false,
+      outposts: [],
+      garrison: false,
+    }),
+  );
+  const show = (list: YearPortrait[] | undefined, art = true) =>
+    renderToString(
+      <ArtMode.Provider value={art}>
+        <YearPortraits portraits={list} />
+      </ArtMode.Provider>,
+    );
+
+  it('mostra os quatro com legenda; com menos, sem o campo ou no modo discreto, nada', () => {
+    const html = show(portraits);
+    expect(html.match(/<figure/g)).toHaveLength(4);
+    expect(html).toContain('legenda de winter');
+    expect(show(portraits.slice(1))).toBe('');
+    expect(show(undefined)).toBe('');
+    expect(show(portraits, false)).toBe('');
+  });
+});
 
 describe('Crônica do Ano no app', () => {
   it('o seletor mantém a Crônica completa e o documento anual mostra a tabela, pontuação e Feitos', () => {

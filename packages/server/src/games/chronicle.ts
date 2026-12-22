@@ -1,13 +1,21 @@
 import { ownerText } from './chronicleMarkdown';
 import {
   balance,
+  type BuildingId,
+  buildings,
   scoringFeats,
   type SeasonId,
   yearChronicleTexts,
   type YearEndedData,
   YearEndedDataSchema,
 } from '@lotg/content';
-import { CHRONICLE_HIDDEN_EVENT_TYPES, chronicleLinkSuffix, isExpeditionId } from '@lotg/protocol';
+import {
+  CHRONICLE_HIDDEN_EVENT_TYPES,
+  chronicleLinkSuffix,
+  isExpeditionId,
+  type YearPortrait,
+  YearPortraitSchema,
+} from '@lotg/protocol';
 import { and, eq, gt, lte, notInArray, sql } from 'drizzle-orm';
 
 import { notFound } from '../api-error';
@@ -184,6 +192,80 @@ export function buildYearChronicleMarkdown(
     lines.push('');
   }
   return lines.join('\n');
+}
+
+const OUTPOST_WORDS = [
+  ['active', 'ativo', 'ativos'],
+  ['building', 'em obra', 'em obra'],
+  ['damaged', 'danificado', 'danificados'],
+] as const;
+
+/** A legenda de um quadro: o que o desenho mostra, para quem não o vê. */
+function portraitText(portrait: Pick<YearPortrait, 'levels' | 'famine' | 'outposts' | 'garrison'>) {
+  const { townHall, ...others } = portrait.levels;
+  const count = Object.keys(others).length;
+  const posts = OUTPOST_WORDS.flatMap(([status, one, many]) => {
+    const total = portrait.outposts.filter((entry) => entry === status).length;
+    return total === 0 ? [] : [`${total} ${total === 1 ? one : many}`];
+  });
+  return [
+    `${buildings.townHall.label} Nv${townHall ?? 1}` +
+      (count === 0 ? '.' : ` e mais ${count} ${count === 1 ? 'edifício' : 'edifícios'}.`),
+    posts.length === 0 ? '' : `Postos avançados: ${posts.join(', ')}.`,
+    portrait.garrison ? 'Soldados de guarda.' : '',
+    portrait.famine ? 'Faltava comida.' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
+
+/** Os dados de `seasonPortrait` como quadro; `null` se não tiverem a forma esperada. */
+export function toYearPortrait(data: Record<string, string | number>): YearPortrait | null {
+  const list = (value: unknown) =>
+    String(value ?? '')
+      .split(',')
+      .filter(Boolean);
+  const season = SEASONS.find(({ id }) => id === data.season);
+  const scene = {
+    levels: Object.fromEntries(
+      list(data.levels)
+        .map((entry) => entry.split(':'))
+        .filter(([id]) => Object.hasOwn(buildings, id as BuildingId))
+        .map(([id, level]) => [id!, Number(level)]),
+    ),
+    famine: data.famine === 1,
+    outposts: list(data.outposts) as YearPortrait['outposts'],
+    garrison: data.garrison === 1,
+  };
+  const parsed = YearPortraitSchema.safeParse({
+    season: season?.id,
+    seasonLabel: season?.label,
+    text: portraitText(scene),
+    ...scene,
+  });
+  return parsed.success ? parsed.data : null;
+}
+
+/** Os quatro quadros de um ano de uma partida já autorizada; `{}` quando falta algum. */
+export async function readYearPortraits(
+  tx: Tx,
+  gameId: string,
+  year: number,
+): Promise<{ portraits?: YearPortrait[] }> {
+  const rows = await tx
+    .select({ payload: gameEvents.payload })
+    .from(gameEvents)
+    .where(
+      and(
+        eq(gameEvents.gameId, gameId),
+        eq(gameEvents.kind, 'seasonPortrait'),
+        sql`${gameEvents.payload} -> 'data' ->> 'year' = ${String(year)}`,
+      ),
+    )
+    .orderBy(gameEvents.seq);
+  const found = rows.map(({ payload }) => toYearPortrait(payload.data));
+  const portraits = SEASONS.flatMap(({ id }) => found.find((entry) => entry?.season === id) ?? []);
+  return portraits.length === SEASONS.length ? { portraits } : {};
 }
 
 /** Eventos visíveis de um ano já autorizado, entre as sequências dos dois fechos. */

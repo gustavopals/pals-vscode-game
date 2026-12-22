@@ -7,9 +7,10 @@ import { FALL_HEIGHT } from './panorama/nature';
 import { drawScene, panoramaKey } from './panorama/scene';
 import type { PanoramaProps, Scene } from './panorama/types';
 
-/** As últimas cenas desenhadas: ir de Hoje ao Feudo e voltar não desenha nada de novo. */
+/** As últimas cenas desenhadas: ir de Hoje ao Feudo e voltar não desenha
+ * nada de novo, nem com os quatro quadros da Crônica do Ano no meio. */
 const drawn = new Map<string, Scene>();
-const KEPT = 4;
+const KEPT = 6;
 
 export function sceneOf(props: PanoramaProps): Scene {
   const key = panoramaKey(props);
