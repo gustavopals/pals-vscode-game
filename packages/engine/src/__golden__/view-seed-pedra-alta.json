@@ -1,6 +1,47 @@
 {
   "initial": {
     "seed": "pedra-alta",
+    "warlord": {
+      "name": "Vorgan Sem Trono",
+      "slain": false,
+      "crest": {
+        "partition": "perBend",
+        "figure": "sun",
+        "colors": {
+          "field": "purpure",
+          "second": "vert",
+          "figure": "silver"
+        },
+        "description": "campo fendido em púrpura e verde, com sol de prata."
+      },
+      "text": "Vorgan Sem Trono conduz a Horda. Vocês ainda não se enfrentaram."
+    },
+    "promise": {
+      "year": 1,
+      "text": "Diga ao povo como este ano será lembrado. Cumprir dá um título na Crônica. Não cumprir não custa nada.",
+      "options": [
+        {
+          "id": "warmHearths",
+          "label": "Ninguém passa fome nem frio",
+          "goal": "Chegar à virada do ano sem fome e sem frio.",
+          "title": "Senhor das Lareiras Acesas"
+        },
+        {
+          "id": "openRoads",
+          "label": "Abrir as estradas",
+          "goal": "Enviar 8 expedições neste ano.",
+          "title": "Senhor das Estradas"
+        },
+        {
+          "id": "openDoors",
+          "label": "Ouvir quem bate à porta",
+          "goal": "Responder a 5 cartas do Conselho neste ano.",
+          "title": "Senhor da Porta Aberta"
+        }
+      ],
+      "made": null,
+      "reminder": null
+    },
     "map": {
       "radius": 5,
       "scenario": "standard",
@@ -2088,6 +2129,47 @@
   },
   "afterFirstAllocation": {
     "seed": "pedra-alta",
+    "warlord": {
+      "name": "Vorgan Sem Trono",
+      "slain": false,
+      "crest": {
+        "partition": "perBend",
+        "figure": "sun",
+        "colors": {
+          "field": "purpure",
+          "second": "vert",
+          "figure": "silver"
+        },
+        "description": "campo fendido em púrpura e verde, com sol de prata."
+      },
+      "text": "Vorgan Sem Trono conduz a Horda. Vocês ainda não se enfrentaram."
+    },
+    "promise": {
+      "year": 1,
+      "text": "Diga ao povo como este ano será lembrado. Cumprir dá um título na Crônica. Não cumprir não custa nada.",
+      "options": [
+        {
+          "id": "warmHearths",
+          "label": "Ninguém passa fome nem frio",
+          "goal": "Chegar à virada do ano sem fome e sem frio.",
+          "title": "Senhor das Lareiras Acesas"
+        },
+        {
+          "id": "openRoads",
+          "label": "Abrir as estradas",
+          "goal": "Enviar 8 expedições neste ano.",
+          "title": "Senhor das Estradas"
+        },
+        {
+          "id": "openDoors",
+          "label": "Ouvir quem bate à porta",
+          "goal": "Responder a 5 cartas do Conselho neste ano.",
+          "title": "Senhor da Porta Aberta"
+        }
+      ],
+      "made": null,
+      "reminder": null
+    },
     "map": {
       "radius": 5,
       "scenario": "standard",
@@ -4201,6 +4283,47 @@
   },
   "afterObjectivesScenario": {
     "seed": "pedra-alta",
+    "warlord": {
+      "name": "Vorgan Sem Trono",
+      "slain": false,
+      "crest": {
+        "partition": "perBend",
+        "figure": "sun",
+        "colors": {
+          "field": "purpure",
+          "second": "vert",
+          "figure": "silver"
+        },
+        "description": "campo fendido em púrpura e verde, com sol de prata."
+      },
+      "text": "Vorgan Sem Trono conduz a Horda. Vocês ainda não se enfrentaram."
+    },
+    "promise": {
+      "year": 1,
+      "text": "Diga ao povo como este ano será lembrado. Cumprir dá um título na Crônica. Não cumprir não custa nada.",
+      "options": [
+        {
+          "id": "warmHearths",
+          "label": "Ninguém passa fome nem frio",
+          "goal": "Chegar à virada do ano sem fome e sem frio.",
+          "title": "Senhor das Lareiras Acesas"
+        },
+        {
+          "id": "openRoads",
+          "label": "Abrir as estradas",
+          "goal": "Enviar 8 expedições neste ano.",
+          "title": "Senhor das Estradas"
+        },
+        {
+          "id": "openDoors",
+          "label": "Ouvir quem bate à porta",
+          "goal": "Responder a 5 cartas do Conselho neste ano.",
+          "title": "Senhor da Porta Aberta"
+        }
+      ],
+      "made": null,
+      "reminder": null
+    },
     "map": {
       "radius": 5,
       "scenario": "standard",
@@ -6351,6 +6474,21 @@
   },
   "autumnBeforeWinter": {
     "seed": "pedra-alta",
+    "warlord": {
+      "name": "Vorgan Sem Trono",
+      "slain": false,
+      "crest": {
+        "partition": "perBend",
+        "figure": "sun",
+        "colors": {
+          "field": "purpure",
+          "second": "vert",
+          "figure": "silver"
+        },
+        "description": "campo fendido em púrpura e verde, com sol de prata."
+      },
+      "text": "Vorgan Sem Trono conduz a Horda. Vocês ainda não se enfrentaram."
+    },
     "map": {
       "radius": 5,
       "scenario": "standard",
@@ -8706,6 +8844,21 @@
   },
   "winterCold": {
     "seed": "pedra-alta",
+    "warlord": {
+      "name": "Vorgan Sem Trono",
+      "slain": false,
+      "crest": {
+        "partition": "perBend",
+        "figure": "sun",
+        "colors": {
+          "field": "purpure",
+          "second": "vert",
+          "figure": "silver"
+        },
+        "description": "campo fendido em púrpura e verde, com sol de prata."
+      },
+      "text": "Vorgan Sem Trono conduz a Horda. Vocês ainda não se enfrentaram."
+    },
     "map": {
       "radius": 5,
       "scenario": "standard",
@@ -11100,6 +11253,21 @@
   },
   "queuesAndPlans": {
     "seed": "pedra-alta",
+    "warlord": {
+      "name": "Vorgan Sem Trono",
+      "slain": false,
+      "crest": {
+        "partition": "perBend",
+        "figure": "sun",
+        "colors": {
+          "field": "purpure",
+          "second": "vert",
+          "figure": "silver"
+        },
+        "description": "campo fendido em púrpura e verde, com sol de prata."
+      },
+      "text": "Vorgan Sem Trono conduz a Horda. Vocês ainda não se enfrentaram."
+    },
     "map": {
       "radius": 5,
       "scenario": "standard",
@@ -13626,6 +13794,21 @@
   },
   "crafts": {
     "seed": "pedra-alta",
+    "warlord": {
+      "name": "Vorgan Sem Trono",
+      "slain": false,
+      "crest": {
+        "partition": "perBend",
+        "figure": "sun",
+        "colors": {
+          "field": "purpure",
+          "second": "vert",
+          "figure": "silver"
+        },
+        "description": "campo fendido em púrpura e verde, com sol de prata."
+      },
+      "text": "Vorgan Sem Trono conduz a Horda. Vocês ainda não se enfrentaram."
+    },
     "map": {
       "radius": 5,
       "scenario": "standard",
@@ -15991,6 +16174,21 @@
   },
   "impoverished": {
     "seed": "pedra-alta",
+    "warlord": {
+      "name": "Vorgan Sem Trono",
+      "slain": false,
+      "crest": {
+        "partition": "perBend",
+        "figure": "sun",
+        "colors": {
+          "field": "purpure",
+          "second": "vert",
+          "figure": "silver"
+        },
+        "description": "campo fendido em púrpura e verde, com sol de prata."
+      },
+      "text": "Vorgan Sem Trono conduz a Horda. Vocês ainda não se enfrentaram."
+    },
     "map": {
       "radius": 5,
       "scenario": "standard",
@@ -18352,6 +18550,21 @@
   },
   "proud": {
     "seed": "pedra-alta",
+    "warlord": {
+      "name": "Vorgan Sem Trono",
+      "slain": false,
+      "crest": {
+        "partition": "perBend",
+        "figure": "sun",
+        "colors": {
+          "field": "purpure",
+          "second": "vert",
+          "figure": "silver"
+        },
+        "description": "campo fendido em púrpura e verde, com sol de prata."
+      },
+      "text": "Vorgan Sem Trono conduz a Horda. Vocês ainda não se enfrentaram."
+    },
     "map": {
       "radius": 5,
       "scenario": "standard",
@@ -20704,6 +20917,47 @@
   },
   "councilTable": {
     "seed": "fixture-council-1915",
+    "warlord": {
+      "name": "Vorgan Sem Trono",
+      "slain": false,
+      "crest": {
+        "partition": "perBend",
+        "figure": "sun",
+        "colors": {
+          "field": "purpure",
+          "second": "vert",
+          "figure": "silver"
+        },
+        "description": "campo fendido em púrpura e verde, com sol de prata."
+      },
+      "text": "Vorgan Sem Trono conduz a Horda. Vocês ainda não se enfrentaram."
+    },
+    "promise": {
+      "year": 1,
+      "text": "Diga ao povo como este ano será lembrado. Cumprir dá um título na Crônica. Não cumprir não custa nada.",
+      "options": [
+        {
+          "id": "warmHearths",
+          "label": "Ninguém passa fome nem frio",
+          "goal": "Chegar à virada do ano sem fome e sem frio.",
+          "title": "Senhor das Lareiras Acesas"
+        },
+        {
+          "id": "openRoads",
+          "label": "Abrir as estradas",
+          "goal": "Enviar 8 expedições neste ano.",
+          "title": "Senhor das Estradas"
+        },
+        {
+          "id": "openDoors",
+          "label": "Ouvir quem bate à porta",
+          "goal": "Responder a 5 cartas do Conselho neste ano.",
+          "title": "Senhor da Porta Aberta"
+        }
+      ],
+      "made": null,
+      "reminder": null
+    },
     "map": {
       "radius": 5,
       "scenario": "standard",
@@ -23183,6 +23437,47 @@
   },
   "strangerAtTable": {
     "seed": "fixture-council-1915",
+    "warlord": {
+      "name": "Vorgan Sem Trono",
+      "slain": false,
+      "crest": {
+        "partition": "perBend",
+        "figure": "sun",
+        "colors": {
+          "field": "purpure",
+          "second": "vert",
+          "figure": "silver"
+        },
+        "description": "campo fendido em púrpura e verde, com sol de prata."
+      },
+      "text": "Vorgan Sem Trono conduz a Horda. Vocês ainda não se enfrentaram."
+    },
+    "promise": {
+      "year": 1,
+      "text": "Diga ao povo como este ano será lembrado. Cumprir dá um título na Crônica. Não cumprir não custa nada.",
+      "options": [
+        {
+          "id": "warmHearths",
+          "label": "Ninguém passa fome nem frio",
+          "goal": "Chegar à virada do ano sem fome e sem frio.",
+          "title": "Senhor das Lareiras Acesas"
+        },
+        {
+          "id": "openRoads",
+          "label": "Abrir as estradas",
+          "goal": "Enviar 8 expedições neste ano.",
+          "title": "Senhor das Estradas"
+        },
+        {
+          "id": "openDoors",
+          "label": "Ouvir quem bate à porta",
+          "goal": "Responder a 5 cartas do Conselho neste ano.",
+          "title": "Senhor da Porta Aberta"
+        }
+      ],
+      "made": null,
+      "reminder": null
+    },
     "map": {
       "radius": 5,
       "scenario": "standard",
@@ -25645,6 +25940,21 @@
   },
   "threatWatched": {
     "seed": "pedra-alta",
+    "warlord": {
+      "name": "Vorgan Sem Trono",
+      "slain": false,
+      "crest": {
+        "partition": "perBend",
+        "figure": "sun",
+        "colors": {
+          "field": "purpure",
+          "second": "vert",
+          "figure": "silver"
+        },
+        "description": "campo fendido em púrpura e verde, com sol de prata."
+      },
+      "text": "Vorgan Sem Trono conduz a Horda. Vocês ainda não se enfrentaram."
+    },
     "map": {
       "radius": 5,
       "scenario": "standard",
@@ -28084,6 +28394,21 @@
   },
   "threatIncoming": {
     "seed": "pedra-alta",
+    "warlord": {
+      "name": "Vorgan Sem Trono",
+      "slain": false,
+      "crest": {
+        "partition": "perBend",
+        "figure": "sun",
+        "colors": {
+          "field": "purpure",
+          "second": "vert",
+          "figure": "silver"
+        },
+        "description": "campo fendido em púrpura e verde, com sol de prata."
+      },
+      "text": "Vorgan Sem Trono conduz a Horda. Vocês ainda não se enfrentaram."
+    },
     "map": {
       "radius": 5,
       "scenario": "standard",
@@ -30533,6 +30858,21 @@
   },
   "raidAftermath": {
     "seed": "pedra-alta",
+    "warlord": {
+      "name": "Vorgan Sem Trono",
+      "slain": false,
+      "crest": {
+        "partition": "perBend",
+        "figure": "sun",
+        "colors": {
+          "field": "purpure",
+          "second": "vert",
+          "figure": "silver"
+        },
+        "description": "campo fendido em púrpura e verde, com sol de prata."
+      },
+      "text": "Vorgan Sem Trono conduz a Horda. Vocês ainda não se enfrentaram."
+    },
     "map": {
       "radius": 5,
       "scenario": "standard",
@@ -33042,6 +33382,21 @@
   },
   "palisadeRaised": {
     "seed": "pedra-alta",
+    "warlord": {
+      "name": "Vorgan Sem Trono",
+      "slain": false,
+      "crest": {
+        "partition": "perBend",
+        "figure": "sun",
+        "colors": {
+          "field": "purpure",
+          "second": "vert",
+          "figure": "silver"
+        },
+        "description": "campo fendido em púrpura e verde, com sol de prata."
+      },
+      "text": "Vorgan Sem Trono conduz a Horda. Vocês ainda não se enfrentaram."
+    },
     "map": {
       "radius": 5,
       "scenario": "standard",
@@ -35491,6 +35846,21 @@
   },
   "palisadePromiseDue": {
     "seed": "pedra-alta",
+    "warlord": {
+      "name": "Vorgan Sem Trono",
+      "slain": false,
+      "crest": {
+        "partition": "perBend",
+        "figure": "sun",
+        "colors": {
+          "field": "purpure",
+          "second": "vert",
+          "figure": "silver"
+        },
+        "description": "campo fendido em púrpura e verde, com sol de prata."
+      },
+      "text": "Vorgan Sem Trono conduz a Horda. Vocês ainda não se enfrentaram."
+    },
     "map": {
       "radius": 5,
       "scenario": "standard",
@@ -37891,6 +38261,47 @@
   },
   "guildPaid": {
     "seed": "fixture-guild-view",
+    "warlord": {
+      "name": "Vorgan Sem Trono",
+      "slain": false,
+      "crest": {
+        "partition": "perBend",
+        "figure": "sun",
+        "colors": {
+          "field": "purpure",
+          "second": "vert",
+          "figure": "silver"
+        },
+        "description": "campo fendido em púrpura e verde, com sol de prata."
+      },
+      "text": "Vorgan Sem Trono conduz a Horda. Vocês ainda não se enfrentaram."
+    },
+    "promise": {
+      "year": 1,
+      "text": "Diga ao povo como este ano será lembrado. Cumprir dá um título na Crônica. Não cumprir não custa nada.",
+      "options": [
+        {
+          "id": "warmHearths",
+          "label": "Ninguém passa fome nem frio",
+          "goal": "Chegar à virada do ano sem fome e sem frio.",
+          "title": "Senhor das Lareiras Acesas"
+        },
+        {
+          "id": "openRoads",
+          "label": "Abrir as estradas",
+          "goal": "Enviar 8 expedições neste ano.",
+          "title": "Senhor das Estradas"
+        },
+        {
+          "id": "openDoors",
+          "label": "Ouvir quem bate à porta",
+          "goal": "Responder a 5 cartas do Conselho neste ano.",
+          "title": "Senhor da Porta Aberta"
+        }
+      ],
+      "made": null,
+      "reminder": null
+    },
     "map": {
       "radius": 5,
       "scenario": "standard",
@@ -40266,6 +40677,47 @@
   },
   "guildInArrears": {
     "seed": "fixture-wage-arrears",
+    "warlord": {
+      "name": "Vorgan Sem Trono",
+      "slain": false,
+      "crest": {
+        "partition": "perBend",
+        "figure": "sun",
+        "colors": {
+          "field": "purpure",
+          "second": "vert",
+          "figure": "silver"
+        },
+        "description": "campo fendido em púrpura e verde, com sol de prata."
+      },
+      "text": "Vorgan Sem Trono conduz a Horda. Vocês ainda não se enfrentaram."
+    },
+    "promise": {
+      "year": 1,
+      "text": "Diga ao povo como este ano será lembrado. Cumprir dá um título na Crônica. Não cumprir não custa nada.",
+      "options": [
+        {
+          "id": "warmHearths",
+          "label": "Ninguém passa fome nem frio",
+          "goal": "Chegar à virada do ano sem fome e sem frio.",
+          "title": "Senhor das Lareiras Acesas"
+        },
+        {
+          "id": "openRoads",
+          "label": "Abrir as estradas",
+          "goal": "Enviar 8 expedições neste ano.",
+          "title": "Senhor das Estradas"
+        },
+        {
+          "id": "openDoors",
+          "label": "Ouvir quem bate à porta",
+          "goal": "Responder a 5 cartas do Conselho neste ano.",
+          "title": "Senhor da Porta Aberta"
+        }
+      ],
+      "made": null,
+      "reminder": "O povo espera ouvir a Promessa do Ano."
+    },
     "map": {
       "radius": 5,
       "scenario": "standard",
@@ -42603,6 +43055,47 @@
   },
   "heroPromised": {
     "seed": "fixture-hero-promised",
+    "warlord": {
+      "name": "Vorgan Sem Trono",
+      "slain": false,
+      "crest": {
+        "partition": "perBend",
+        "figure": "sun",
+        "colors": {
+          "field": "purpure",
+          "second": "vert",
+          "figure": "silver"
+        },
+        "description": "campo fendido em púrpura e verde, com sol de prata."
+      },
+      "text": "Vorgan Sem Trono conduz a Horda. Vocês ainda não se enfrentaram."
+    },
+    "promise": {
+      "year": 1,
+      "text": "Diga ao povo como este ano será lembrado. Cumprir dá um título na Crônica. Não cumprir não custa nada.",
+      "options": [
+        {
+          "id": "warmHearths",
+          "label": "Ninguém passa fome nem frio",
+          "goal": "Chegar à virada do ano sem fome e sem frio.",
+          "title": "Senhor das Lareiras Acesas"
+        },
+        {
+          "id": "openRoads",
+          "label": "Abrir as estradas",
+          "goal": "Enviar 8 expedições neste ano.",
+          "title": "Senhor das Estradas"
+        },
+        {
+          "id": "openDoors",
+          "label": "Ouvir quem bate à porta",
+          "goal": "Responder a 5 cartas do Conselho neste ano.",
+          "title": "Senhor da Porta Aberta"
+        }
+      ],
+      "made": null,
+      "reminder": "O povo espera ouvir a Promessa do Ano."
+    },
     "map": {
       "radius": 5,
       "scenario": "standard",
@@ -44701,6 +45194,47 @@
   },
   "tavernOpen": {
     "seed": "fixture-tavern",
+    "warlord": {
+      "name": "Vorgan Sem Trono",
+      "slain": false,
+      "crest": {
+        "partition": "perBend",
+        "figure": "sun",
+        "colors": {
+          "field": "purpure",
+          "second": "vert",
+          "figure": "silver"
+        },
+        "description": "campo fendido em púrpura e verde, com sol de prata."
+      },
+      "text": "Vorgan Sem Trono conduz a Horda. Vocês ainda não se enfrentaram."
+    },
+    "promise": {
+      "year": 1,
+      "text": "Diga ao povo como este ano será lembrado. Cumprir dá um título na Crônica. Não cumprir não custa nada.",
+      "options": [
+        {
+          "id": "warmHearths",
+          "label": "Ninguém passa fome nem frio",
+          "goal": "Chegar à virada do ano sem fome e sem frio.",
+          "title": "Senhor das Lareiras Acesas"
+        },
+        {
+          "id": "openRoads",
+          "label": "Abrir as estradas",
+          "goal": "Enviar 8 expedições neste ano.",
+          "title": "Senhor das Estradas"
+        },
+        {
+          "id": "openDoors",
+          "label": "Ouvir quem bate à porta",
+          "goal": "Responder a 5 cartas do Conselho neste ano.",
+          "title": "Senhor da Porta Aberta"
+        }
+      ],
+      "made": null,
+      "reminder": null
+    },
     "map": {
       "radius": 5,
       "scenario": "standard",
@@ -47187,6 +47721,21 @@
   },
   "tavernBusy": {
     "seed": "fixture-tavern-busy",
+    "warlord": {
+      "name": "Vorgan Sem Trono",
+      "slain": false,
+      "crest": {
+        "partition": "perBend",
+        "figure": "sun",
+        "colors": {
+          "field": "purpure",
+          "second": "vert",
+          "figure": "silver"
+        },
+        "description": "campo fendido em púrpura e verde, com sol de prata."
+      },
+      "text": "Vorgan Sem Trono conduz a Horda. Vocês ainda não se enfrentaram."
+    },
     "map": {
       "radius": 5,
       "scenario": "standard",
@@ -49726,6 +50275,21 @@
   },
   "expeditionTraveling": {
     "seed": "fixture-expedition",
+    "warlord": {
+      "name": "Vorgan Sem Trono",
+      "slain": false,
+      "crest": {
+        "partition": "perBend",
+        "figure": "sun",
+        "colors": {
+          "field": "purpure",
+          "second": "vert",
+          "figure": "silver"
+        },
+        "description": "campo fendido em púrpura e verde, com sol de prata."
+      },
+      "text": "Vorgan Sem Trono conduz a Horda. Vocês ainda não se enfrentaram."
+    },
     "map": {
       "radius": 5,
       "scenario": "standard",
@@ -52408,6 +52972,47 @@
   },
   "expeditionCrossroads": {
     "seed": "fixture-expedition-crossroads",
+    "warlord": {
+      "name": "Vorgan Sem Trono",
+      "slain": false,
+      "crest": {
+        "partition": "perBend",
+        "figure": "sun",
+        "colors": {
+          "field": "purpure",
+          "second": "vert",
+          "figure": "silver"
+        },
+        "description": "campo fendido em púrpura e verde, com sol de prata."
+      },
+      "text": "Vorgan Sem Trono conduz a Horda. Vocês ainda não se enfrentaram."
+    },
+    "promise": {
+      "year": 1,
+      "text": "Diga ao povo como este ano será lembrado. Cumprir dá um título na Crônica. Não cumprir não custa nada.",
+      "options": [
+        {
+          "id": "warmHearths",
+          "label": "Ninguém passa fome nem frio",
+          "goal": "Chegar à virada do ano sem fome e sem frio.",
+          "title": "Senhor das Lareiras Acesas"
+        },
+        {
+          "id": "openRoads",
+          "label": "Abrir as estradas",
+          "goal": "Enviar 8 expedições neste ano.",
+          "title": "Senhor das Estradas"
+        },
+        {
+          "id": "openDoors",
+          "label": "Ouvir quem bate à porta",
+          "goal": "Responder a 5 cartas do Conselho neste ano.",
+          "title": "Senhor da Porta Aberta"
+        }
+      ],
+      "made": null,
+      "reminder": "O povo espera ouvir a Promessa do Ano."
+    },
     "map": {
       "radius": 5,
       "scenario": "standard",
@@ -55152,6 +55757,21 @@
   },
   "expeditionReturning": {
     "seed": "fixture-expedition-returning",
+    "warlord": {
+      "name": "Vorgan Sem Trono",
+      "slain": false,
+      "crest": {
+        "partition": "perBend",
+        "figure": "sun",
+        "colors": {
+          "field": "purpure",
+          "second": "vert",
+          "figure": "silver"
+        },
+        "description": "campo fendido em púrpura e verde, com sol de prata."
+      },
+      "text": "Vorgan Sem Trono conduz a Horda. Vocês ainda não se enfrentaram."
+    },
     "map": {
       "radius": 5,
       "scenario": "standard",
@@ -57923,6 +58543,21 @@
   },
   "heroInjured": {
     "seed": "fixture-hero-injured",
+    "warlord": {
+      "name": "Vorgan Sem Trono",
+      "slain": false,
+      "crest": {
+        "partition": "perBend",
+        "figure": "sun",
+        "colors": {
+          "field": "purpure",
+          "second": "vert",
+          "figure": "silver"
+        },
+        "description": "campo fendido em púrpura e verde, com sol de prata."
+      },
+      "text": "Vorgan Sem Trono conduz a Horda. Vocês ainda não se enfrentaram."
+    },
     "map": {
       "radius": 5,
       "scenario": "standard",
@@ -60689,6 +61324,21 @@
   },
   "heroCaptured": {
     "seed": "fixture-hero-captured",
+    "warlord": {
+      "name": "Vorgan Sem Trono",
+      "slain": false,
+      "crest": {
+        "partition": "perBend",
+        "figure": "sun",
+        "colors": {
+          "field": "purpure",
+          "second": "vert",
+          "figure": "silver"
+        },
+        "description": "campo fendido em púrpura e verde, com sol de prata."
+      },
+      "text": "Vorgan Sem Trono conduz a Horda. Vocês ainda não se enfrentaram."
+    },
     "map": {
       "radius": 5,
       "scenario": "standard",
@@ -63685,6 +64335,47 @@
   },
   "denCleared": {
     "seed": "fixture-den-cleared",
+    "warlord": {
+      "name": "Vorgan Sem Trono",
+      "slain": false,
+      "crest": {
+        "partition": "perBend",
+        "figure": "sun",
+        "colors": {
+          "field": "purpure",
+          "second": "vert",
+          "figure": "silver"
+        },
+        "description": "campo fendido em púrpura e verde, com sol de prata."
+      },
+      "text": "Vorgan Sem Trono conduz a Horda. Vocês ainda não se enfrentaram."
+    },
+    "promise": {
+      "year": 1,
+      "text": "Diga ao povo como este ano será lembrado. Cumprir dá um título na Crônica. Não cumprir não custa nada.",
+      "options": [
+        {
+          "id": "warmHearths",
+          "label": "Ninguém passa fome nem frio",
+          "goal": "Chegar à virada do ano sem fome e sem frio.",
+          "title": "Senhor das Lareiras Acesas"
+        },
+        {
+          "id": "openRoads",
+          "label": "Abrir as estradas",
+          "goal": "Enviar 8 expedições neste ano.",
+          "title": "Senhor das Estradas"
+        },
+        {
+          "id": "openDoors",
+          "label": "Ouvir quem bate à porta",
+          "goal": "Responder a 5 cartas do Conselho neste ano.",
+          "title": "Senhor da Porta Aberta"
+        }
+      ],
+      "made": null,
+      "reminder": "O povo espera ouvir a Promessa do Ano."
+    },
     "map": {
       "radius": 5,
       "scenario": "standard",
@@ -66441,6 +67132,47 @@
   },
   "marketOpening": {
     "seed": "fixture-market-opening",
+    "warlord": {
+      "name": "Vorgan Sem Trono",
+      "slain": false,
+      "crest": {
+        "partition": "perBend",
+        "figure": "sun",
+        "colors": {
+          "field": "purpure",
+          "second": "vert",
+          "figure": "silver"
+        },
+        "description": "campo fendido em púrpura e verde, com sol de prata."
+      },
+      "text": "Vorgan Sem Trono conduz a Horda. Vocês ainda não se enfrentaram."
+    },
+    "promise": {
+      "year": 1,
+      "text": "Diga ao povo como este ano será lembrado. Cumprir dá um título na Crônica. Não cumprir não custa nada.",
+      "options": [
+        {
+          "id": "warmHearths",
+          "label": "Ninguém passa fome nem frio",
+          "goal": "Chegar à virada do ano sem fome e sem frio.",
+          "title": "Senhor das Lareiras Acesas"
+        },
+        {
+          "id": "openRoads",
+          "label": "Abrir as estradas",
+          "goal": "Enviar 8 expedições neste ano.",
+          "title": "Senhor das Estradas"
+        },
+        {
+          "id": "openDoors",
+          "label": "Ouvir quem bate à porta",
+          "goal": "Responder a 5 cartas do Conselho neste ano.",
+          "title": "Senhor da Porta Aberta"
+        }
+      ],
+      "made": null,
+      "reminder": "O povo espera ouvir a Promessa do Ano."
+    },
     "map": {
       "radius": 5,
       "scenario": "standard",
@@ -68887,6 +69619,21 @@
   },
   "marketDay": {
     "seed": "fixture-market",
+    "warlord": {
+      "name": "Vorgan Sem Trono",
+      "slain": false,
+      "crest": {
+        "partition": "perBend",
+        "figure": "sun",
+        "colors": {
+          "field": "purpure",
+          "second": "vert",
+          "figure": "silver"
+        },
+        "description": "campo fendido em púrpura e verde, com sol de prata."
+      },
+      "text": "Vorgan Sem Trono conduz a Horda. Vocês ainda não se enfrentaram."
+    },
     "map": {
       "radius": 5,
       "scenario": "standard",
@@ -71363,6 +72110,21 @@
   },
   "caravan": {
     "seed": "fixture-caravan",
+    "warlord": {
+      "name": "Vorgan Sem Trono",
+      "slain": false,
+      "crest": {
+        "partition": "perBend",
+        "figure": "sun",
+        "colors": {
+          "field": "purpure",
+          "second": "vert",
+          "figure": "silver"
+        },
+        "description": "campo fendido em púrpura e verde, com sol de prata."
+      },
+      "text": "Vorgan Sem Trono conduz a Horda. Vocês ainda não se enfrentaram."
+    },
     "map": {
       "radius": 5,
       "scenario": "standard",
@@ -73865,6 +74627,21 @@
   },
   "caravanEscort": {
     "seed": "fixture-caravan-escort",
+    "warlord": {
+      "name": "Vorgan Sem Trono",
+      "slain": false,
+      "crest": {
+        "partition": "perBend",
+        "figure": "sun",
+        "colors": {
+          "field": "purpure",
+          "second": "vert",
+          "figure": "silver"
+        },
+        "description": "campo fendido em púrpura e verde, com sol de prata."
+      },
+      "text": "Vorgan Sem Trono conduz a Horda. Vocês ainda não se enfrentaram."
+    },
     "map": {
       "radius": 5,
       "scenario": "standard",
@@ -76500,6 +77277,21 @@
   },
   "masters": {
     "seed": "pedra-alta",
+    "warlord": {
+      "name": "Vorgan Sem Trono",
+      "slain": false,
+      "crest": {
+        "partition": "perBend",
+        "figure": "sun",
+        "colors": {
+          "field": "purpure",
+          "second": "vert",
+          "figure": "silver"
+        },
+        "description": "campo fendido em púrpura e verde, com sol de prata."
+      },
+      "text": "Vorgan Sem Trono conduz a Horda. Vocês ainda não se enfrentaram."
+    },
     "map": {
       "radius": 5,
       "scenario": "standard",
@@ -78909,6 +79701,47 @@
   },
   "masterWaiting": {
     "seed": "pedra-alta",
+    "warlord": {
+      "name": "Vorgan Sem Trono",
+      "slain": false,
+      "crest": {
+        "partition": "perBend",
+        "figure": "sun",
+        "colors": {
+          "field": "purpure",
+          "second": "vert",
+          "figure": "silver"
+        },
+        "description": "campo fendido em púrpura e verde, com sol de prata."
+      },
+      "text": "Vorgan Sem Trono conduz a Horda. Vocês ainda não se enfrentaram."
+    },
+    "promise": {
+      "year": 1,
+      "text": "Diga ao povo como este ano será lembrado. Cumprir dá um título na Crônica. Não cumprir não custa nada.",
+      "options": [
+        {
+          "id": "warmHearths",
+          "label": "Ninguém passa fome nem frio",
+          "goal": "Chegar à virada do ano sem fome e sem frio.",
+          "title": "Senhor das Lareiras Acesas"
+        },
+        {
+          "id": "openRoads",
+          "label": "Abrir as estradas",
+          "goal": "Enviar 8 expedições neste ano.",
+          "title": "Senhor das Estradas"
+        },
+        {
+          "id": "openDoors",
+          "label": "Ouvir quem bate à porta",
+          "goal": "Responder a 5 cartas do Conselho neste ano.",
+          "title": "Senhor da Porta Aberta"
+        }
+      ],
+      "made": null,
+      "reminder": "O povo espera ouvir a Promessa do Ano."
+    },
     "map": {
       "radius": 5,
       "scenario": "standard",
@@ -81271,6 +82104,47 @@
   },
   "smithyIdle": {
     "seed": "pedra-alta",
+    "warlord": {
+      "name": "Vorgan Sem Trono",
+      "slain": false,
+      "crest": {
+        "partition": "perBend",
+        "figure": "sun",
+        "colors": {
+          "field": "purpure",
+          "second": "vert",
+          "figure": "silver"
+        },
+        "description": "campo fendido em púrpura e verde, com sol de prata."
+      },
+      "text": "Vorgan Sem Trono conduz a Horda. Vocês ainda não se enfrentaram."
+    },
+    "promise": {
+      "year": 1,
+      "text": "Diga ao povo como este ano será lembrado. Cumprir dá um título na Crônica. Não cumprir não custa nada.",
+      "options": [
+        {
+          "id": "warmHearths",
+          "label": "Ninguém passa fome nem frio",
+          "goal": "Chegar à virada do ano sem fome e sem frio.",
+          "title": "Senhor das Lareiras Acesas"
+        },
+        {
+          "id": "openRoads",
+          "label": "Abrir as estradas",
+          "goal": "Enviar 8 expedições neste ano.",
+          "title": "Senhor das Estradas"
+        },
+        {
+          "id": "openDoors",
+          "label": "Ouvir quem bate à porta",
+          "goal": "Responder a 5 cartas do Conselho neste ano.",
+          "title": "Senhor da Porta Aberta"
+        }
+      ],
+      "made": null,
+      "reminder": null
+    },
     "map": {
       "radius": 5,
       "scenario": "standard",
@@ -83641,6 +84515,47 @@
   },
   "smithyForging": {
     "seed": "pedra-alta",
+    "warlord": {
+      "name": "Vorgan Sem Trono",
+      "slain": false,
+      "crest": {
+        "partition": "perBend",
+        "figure": "sun",
+        "colors": {
+          "field": "purpure",
+          "second": "vert",
+          "figure": "silver"
+        },
+        "description": "campo fendido em púrpura e verde, com sol de prata."
+      },
+      "text": "Vorgan Sem Trono conduz a Horda. Vocês ainda não se enfrentaram."
+    },
+    "promise": {
+      "year": 1,
+      "text": "Diga ao povo como este ano será lembrado. Cumprir dá um título na Crônica. Não cumprir não custa nada.",
+      "options": [
+        {
+          "id": "warmHearths",
+          "label": "Ninguém passa fome nem frio",
+          "goal": "Chegar à virada do ano sem fome e sem frio.",
+          "title": "Senhor das Lareiras Acesas"
+        },
+        {
+          "id": "openRoads",
+          "label": "Abrir as estradas",
+          "goal": "Enviar 8 expedições neste ano.",
+          "title": "Senhor das Estradas"
+        },
+        {
+          "id": "openDoors",
+          "label": "Ouvir quem bate à porta",
+          "goal": "Responder a 5 cartas do Conselho neste ano.",
+          "title": "Senhor da Porta Aberta"
+        }
+      ],
+      "made": null,
+      "reminder": null
+    },
     "map": {
       "radius": 5,
       "scenario": "standard",

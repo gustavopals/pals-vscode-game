@@ -5,6 +5,7 @@ import { currentShape, migrateState } from './migrations';
 import { applyHarm } from './outcomes';
 import { cloneState } from './state';
 import {
+  beforeMemory,
   beforeRenown,
   mapBeforeGrid,
   accept,
@@ -95,12 +96,13 @@ describe('Capela — V5B-T1', () => {
     const buildings = Object.fromEntries(
       Object.entries(fresh.settlement.buildings).filter(([id]) => id !== 'chapel'),
     );
+    const memoryless = beforeMemory(fresh);
     const old = {
-      ...beforeRenown(fresh),
+      ...beforeRenown(memoryless),
       schemaVersion: 42,
       map: mapBeforeGrid(fresh.map),
       horde: Object.fromEntries(
-        Object.entries(fresh.horde).filter(([key]) => key !== 'previousYearFormation'),
+        Object.entries(memoryless.horde).filter(([key]) => key !== 'previousYearFormation'),
       ),
       settlement: {
         ...Object.fromEntries(Object.entries(fresh.settlement).filter(([key]) => key !== 'relics')),
@@ -112,7 +114,8 @@ describe('Capela — V5B-T1', () => {
     const migrated = migrateState(old, { timeScale: 1 });
     expect(migrated).toEqual({
       ...fresh,
-      rules: { renown: 2 },
+      rules: { renown: 2, memory: 2 },
+      horde: { ...fresh.horde, warlord: { ...fresh.horde.warlord, sinceYear: 2 } },
       migratedAtMs: fresh.lastProcessedAt,
     });
     expect(JSON.stringify(old)).toBe(snapshot);

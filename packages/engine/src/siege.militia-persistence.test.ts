@@ -40,6 +40,10 @@ describe('V4G-T5.1 · milícia e persistência da Queda com três aldeões', () 
       delete old.vows;
       delete old.rules;
       delete old.offering;
+      delete old.promise;
+      delete (old.horde as Record<string, unknown>).warlord;
+      delete (old.council as Record<string, unknown>).marks;
+      delete (old.council as Record<string, unknown>).stories;
       delete (old.horde as Record<string, unknown>).previousYearFormation;
       delete old.siege;
       const settlement = old.settlement as Record<string, unknown>;
