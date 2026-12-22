@@ -44,7 +44,7 @@ import {
 import { lessonText, trialTemplate } from './expeditionReport';
 import { durationText, fillText, joinList, sentenceCase } from './format';
 import { canDepartNow } from './formations';
-import { heroPowerRatio, powerWeights } from './heroes';
+import { heroPowerRatio, powerWeights, teamPower } from './heroes';
 import { isMasterId, masterLabel } from './masters';
 import { tileWithArticle } from './outcomes';
 import { describeLoss } from './storage';
@@ -243,11 +243,11 @@ function offersView(state: GameState, timeScale: number): ExpeditionOfferView[] 
       .filter(({ status }) => status === 'companions')
       .flatMap(({ heroIds }) => {
         const pair = heroesOf(state, heroIds).filter((hero) => canDepartNow(state, hero));
-        const { num, den } = bondRules.companionsPower;
-        const sum = pair.reduce((total, hero) => total + against(hero), 0);
-        return pair.length < 2
-          ? []
-          : [{ heroIds, power: Math.floor((sum * (num - den)) / den) / MILLI }];
+        // A soma exata dos dois com o laço, menos o que a tela já soma de cada um: a mesma conta da
+        // prova, com um arredondamento só.
+        const joint = teamPower(pair, trial?.weights, null, () => bondRules.companionsPower);
+        const shown = pair.reduce((total, hero) => total + against(hero), 0);
+        return pair.length < 2 ? [] : [{ heroIds, power: (joint - shown) / MILLI }];
       });
     views.push({
       ...(expiresInSeconds === undefined ? {} : { expiresInSeconds }),

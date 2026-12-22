@@ -16,6 +16,12 @@ it('um quadro por estação, com o ano e a estação que acabaram', () => {
     [2, 'autumn'],
     [2, 'winter'],
   ]);
+  const { events: all } = advanceTo(
+    gameAt(YEAR, () => {}),
+    2 * YEAR,
+  );
+  const at = (type: string) => all.map((event) => event.type).lastIndexOf(type as 'yearEnded');
+  expect(at('seasonPortrait')).toBeLessThan(at('yearEnded'));
   expect(events[0]!.data.levels).toContain('townHall:1');
   expect(JSON.stringify(events).length).toBeLessThan(2000);
 });

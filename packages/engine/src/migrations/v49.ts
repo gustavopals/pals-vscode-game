@@ -68,9 +68,13 @@ export const stateV49: Shape = (value, path) => {
     new Set(list.map((bond) => [...bond.heroIds].sort().join('+'))).size !== list.length ||
     new Set(bound).size !== bound.length ||
     list.some((bond) => formed.includes(bond) !== (bond.names !== null)) ||
-    list.filter((bond) => bond.status === 'open').length > 1
+    list.filter((bond) => bond.status === 'open').length > 1 ||
+    // Uma história aberta é entre dois heróis sem laço, e nada disso existe antes do ano da regra.
+    list.some((bond) => bond.status === 'open' && bond.heroIds.some((id) => bound.includes(id))) ||
+    (list.some((bond) => bond.status !== 'new') &&
+      (value.clock as { year: number }).year < (rule as number))
   )
-    return `${at('guild.bonds')}: laço repetido, sem herói ou mais de um por herói`;
+    return `${at('guild.bonds')}: laço repetido, sem herói, antes da regra ou mais de um por herói`;
   return null;
 };
 

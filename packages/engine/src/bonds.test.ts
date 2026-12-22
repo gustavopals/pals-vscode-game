@@ -160,6 +160,20 @@ describe('o fim', () => {
     expect(shaped(left.state)).toBeNull();
   });
 
+  it('a forma recusa laço antes da regra e história aberta de quem já tem laço', () => {
+    const state = decided(travel(guild(), [0, 1], 3).state, 'toast');
+    expect(shaped({ ...state, rules: { ...state.rules, bonds: 2 } })).not.toBeNull();
+    const open = cloneState(state);
+    open.guild.bonds.push({
+      heroIds: ['hero-1', 'hero-3'],
+      journeys: 3,
+      mood: 'warm',
+      status: 'open',
+      names: null,
+    });
+    expect(shaped(open)).not.toBeNull();
+  });
+
   it('uma ausência longa não desfaz nem decide nada', () => {
     const { state } = travel(guild(), [0, 1], 3);
     const later = advanceTo(state, state.lastProcessedAt + 40 * DAY).state;

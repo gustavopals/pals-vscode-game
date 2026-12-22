@@ -86,6 +86,8 @@ function processCalendar(
     } else {
       draft.offering = null;
     }
+    // Antes do fecho: a Crônica do ano termina no evento dele, e o inverno tem de caber nela.
+    recordSeasonPortrait(draft, atMs, events);
     endYear(draft, atMs, events);
     turnVowsYear(draft, atMs);
     draft.clock.year = yearOf(atMs);
@@ -109,8 +111,8 @@ function processCalendar(
     }
   }
   if (isSeasonBoundary(atMs)) {
-    // O quadro da estação que acabou, com o feudo como ela o deixou.
-    recordSeasonPortrait(draft, atMs, events);
+    // O quadro da estação que acabou, com o feudo como ela o deixou; o do inverno já saiu no fecho.
+    if (!isYearBoundary(atMs)) recordSeasonPortrait(draft, atMs, events);
     // A estação que acabou entra na conta das atravessadas sem frio, e a nova começa a dela.
     turnSeasonWatch(draft, atMs);
     emit(

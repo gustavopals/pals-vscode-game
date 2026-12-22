@@ -398,7 +398,7 @@ export function heroPower(hero: Hero): number {
 export function teamPower(
   heroes: readonly Hero[],
   nodeWeights: PowerWeights | undefined,
-  posture: PostureId,
+  posture: PostureId | null,
   /** O laço de cada um com alguém desta equipe (`bondPower`). */
   bonus: (hero: Hero) => Ratio = () => ({ num: 1, den: 1 }),
 ): number {
