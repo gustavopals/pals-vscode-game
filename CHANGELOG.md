@@ -4,6 +4,15 @@ Todas as mudanças relevantes de Lords of the Guild ficam registradas aqui. O fo
 
 ## [Não lançado]
 
+## [0.7.0] — 2026-12-22
+
+O Sino Submerso. Estado 50, protocolo 4 por adição. Partida em andamento recebe as regras novas no ano seguinte.
+
+- **Um mistério de vários anos:** do lago vem um toque de sino. As folhas chegam a um caderno na aba Reino, sem prazo nem custo; o senhor anota, dá um palpite e uma única ordem. O fim muda o panorama e o mapa. A verdade é de cada feudo e não sai do servidor antes do final (ADR 0025).
+- **Cercos menos à sorte:** do Ano 2 em diante, um Ogro ocupa o lugar de dois inimigos na onda e um Troll, o de três (ADR 0026).
+- **Rei de Ferro:** a Horda cresce com os Cercos vencidos, e não com os anos.
+- O Ano 1 e a Temporada não mudam.
+
 ## [0.6.2] — 2026-12-22
 
 O rosto da guerra. Só o app e campos opcionais da visão: estado 49, protocolo 4, sem migração.

@@ -13,6 +13,21 @@ export type NewsEntry = {
 export const NEWS_ENTRIES: readonly NewsEntry[] = [
   // Publicada com a autorização do autor de 2026-12-22. Fonte: CHANGELOG.md.
   {
+    version: '0.7.0',
+    title: 'O Sino Submerso',
+    date: '2026-12-22',
+    status: 'published',
+    introduction: 'Do lago veio um toque de sino. Não há igreja naquela margem.',
+    changes: [
+      'Escute o que o vigia tem a contar e abra um caderno na aba Reino. As folhas chegam com os anos, sem prazo e sem custo.',
+      'Junte o que se diz no Salão, anote o seu palpite e, quando achar que sabe, dê a ordem. Ela é uma só e o feudo vai lembrar.',
+      'Enfrente ogros e trolls em menor número nos Cercos depois do primeiro inverno. Cada um ocupa mais lugar na onda, e a sorte pesa menos.',
+      'Na dificuldade mais dura, a Horda agora cresce contra quem a vence, e não só porque o tempo passou.',
+      'Em um feudo já em andamento, o sino e a nova conta da Horda começam com o ano novo. A Temporada continua igual.',
+    ],
+  },
+  // Publicada com a autorização do autor de 2026-12-22. Fonte: CHANGELOG.md.
+  {
     version: '0.6.2',
     title: 'O rosto da guerra',
     date: '2026-12-22',
