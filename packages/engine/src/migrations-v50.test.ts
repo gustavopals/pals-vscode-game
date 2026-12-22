@@ -18,7 +18,7 @@ it('v50 preserva o retrato v49 e abre o caderno no ano seguinte, com o envelope 
     ...before,
     schemaVersion: 50,
     migratedAtMs: before.lastProcessedAt,
-    rules: { ...before.rules, bell: 5 },
+    rules: { ...before.rules, bell: 5, siege: 5 },
   };
   const state = migrateState(before, { timeScale: 1, bellEnvelope: ENVELOPE });
   expect(before).toEqual(snapshot);
@@ -36,7 +36,7 @@ it('v50 preserva o retrato v49 e abre o caderno no ano seguinte, com o envelope 
 
   // O salto de uma versão antiga até a última leva o envelope inteiro.
   expect(migrateState(old, { timeScale: 1, bellEnvelope: ENVELOPE }).bell.envelope).toBe(ENVELOPE);
-  expect(newGame()).toMatchObject({ rules: { bell: 1 }, bell: NO_BELL });
+  expect(newGame()).toMatchObject({ rules: { bell: 1, siege: 1 }, bell: NO_BELL });
 });
 
 it('v50 recusa envelope malformado, e a mensagem não o repete', () => {
@@ -101,9 +101,16 @@ it('v50 confere a forma exata do caderno', () => {
     expect(bell(bad), JSON.stringify(bad)).toContain('bell');
   }
   for (const gone of [undefined, null, []]) expect(shape(gone)).toContain('bell');
-  const { bell: rule, ...withoutRule } = base.rules;
-  void rule;
-  for (const rules of [withoutRule, { ...base.rules, bell: 0 }, { ...base.rules, extra: 1 }]) {
+  const { bell: rule, ...withoutBell } = base.rules;
+  const { siege, ...withoutSiege } = base.rules;
+  void [rule, siege];
+  for (const rules of [
+    withoutBell,
+    withoutSiege,
+    { ...base.rules, bell: 0 },
+    { ...base.rules, siege: 0 },
+    { ...base.rules, extra: 1 },
+  ]) {
     expect(currentShape({ ...base, rules }, '')).toContain('rules');
   }
 });

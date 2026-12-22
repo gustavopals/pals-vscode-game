@@ -46,6 +46,7 @@ describe('versão 41 → 42: prazos das expedições liberadas por carta', () =>
           memory: before.clock.year + 1,
           bonds: before.clock.year + 1,
           bell: before.clock.year + 1,
+          siege: before.clock.year + 1,
         },
         bell: NO_BELL,
         guild: { ...before.guild, bonds: [] },

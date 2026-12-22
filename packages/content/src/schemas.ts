@@ -177,6 +177,7 @@ const difficulty = z.strictObject({
   heroCapture: z.enum(HERO_CAPTURE_RULE_IDS),
   cunning: ratio,
   siegeFactor: ratio,
+  siegeGrowth: z.enum(['years', 'victories']),
 });
 
 const storageBuilding = z.strictObject({
@@ -864,6 +865,7 @@ const balanceFields = z.strictObject({
     .strictObject({
       waveIntervalRealMs: positiveInt,
       waveYearFactors: HordeWaveYearFactorsSchema,
+      wavePlaces: z.partialRecord(z.enum(HORDE_UNIT_IDS), positiveInt),
       fall: z.strictObject({
         resourcesLost: ratio,
         populationLost: ratio,

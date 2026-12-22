@@ -563,7 +563,7 @@ export function catalogFixture(
           id: 'ironKing',
           label: 'Rei de Ferro',
           description:
-            'O Celeiro e o Armazém guardam 20% a menos, a fome longa faz aldeões desertarem e o Conselho, sem resposta sua, escolhe o caminho mais duro. Em expedição, seus heróis podem morrer.',
+            'O Celeiro e o Armazém guardam 20% a menos, a fome longa faz aldeões desertarem e o Conselho, sem resposta sua, escolhe o caminho mais duro. Em expedição, seus heróis podem morrer. A Horda volta maior contra quem a venceu.',
           recommended: false,
         },
       ],

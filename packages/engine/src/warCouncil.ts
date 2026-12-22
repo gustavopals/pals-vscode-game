@@ -4,6 +4,7 @@ import {
   hordeUnits,
   HORDE_UNIT_IDS,
   LINE_IDS,
+  waveUnitCount,
   WING_IDS,
   type HeroCaptureRuleId,
   type HordeUnitId,
@@ -68,6 +69,8 @@ export type PreviewInput = {
   readonly enemy: EnemyGuessPosts;
   /** Distribuição inferida só de relatos e tipos públicos; nunca da memória da Horda. */
   readonly mix?: Partial<Record<HordeUnitId, number>>;
+  /** Numa onda do Cerco, a contagem desconhecida é de lugares: a fera ocupa mais de um (ADR 0026). */
+  readonly wavePlaces?: true;
   readonly wall: Partial<Record<WingId, number>>;
   readonly watchtowerLevel: number;
   readonly heroCapture: HeroCaptureRuleId;
@@ -181,6 +184,9 @@ function sampleUnit(words: StreamWords, candidates: Candidates): HordeUnitId {
   throw new Error('Amostra do inimigo sem candidatos.');
 }
 
+const unknownCount = (input: PreviewInput, unit: HordeUnitId, count: number) =>
+  input.wavePlaces ? waveUnitCount(unit, count) : count;
+
 /** Uma simulação: o inimigo sorteado, depois a sorte de cada ataque, no mesmo gerador. */
 function runOnce(input: PreviewInput, words: StreamWords, sampled: Map<string, HordeUnitId>) {
   const { min, max } = balance.battle.luck;
@@ -200,7 +206,8 @@ function runOnce(input: PreviewInput, words: StreamWords, sampled: Map<string, H
         const key = `${wing}/${line}/${unit}`;
         sampled.set(key, unit);
       }
-      horde[wing][line] = { unit, count: guess.count };
+      const count = guess.kind === 'unknown' ? unknownCount(input, unit, guess.count) : guess.count;
+      horde[wing][line] = { unit, count };
     }
   }
   const battleInput: BattleInput = {
@@ -353,7 +360,8 @@ export function previewBattle(input: PreviewInput): PreviewResult {
           bestCount = count;
         }
       }
-      enemy.push({ wing, line, known: false, unit: best, count: guess.count });
+      const count = unknownCount(input, best, guess.count);
+      enemy.push({ wing, line, known: false, unit: best, count });
     }
   }
 

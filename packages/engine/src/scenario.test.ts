@@ -186,7 +186,7 @@ describe('cenário golden de 7 dias', () => {
           state: {
             ...day.state,
             schemaVersion: 50,
-            rules: { renown: 1, memory: 1, bonds: 1, bell: 1 },
+            rules: { renown: 1, memory: 1, bonds: 1, bell: 1, siege: 1 },
             bell: NO_BELL,
             guild: { ...day.state.guild, bonds: [] },
             offering: null,

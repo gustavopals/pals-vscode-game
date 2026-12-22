@@ -114,7 +114,7 @@ describe('Capela — V5B-T1', () => {
     const migrated = migrateState(old, { timeScale: 1 });
     expect(migrated).toEqual({
       ...fresh,
-      rules: { renown: 2, memory: 2, bonds: 2, bell: 2 },
+      rules: { renown: 2, memory: 2, bonds: 2, bell: 2, siege: 2 },
       horde: { ...fresh.horde, warlord: { ...fresh.horde.warlord, sinceYear: 2 } },
       migratedAtMs: fresh.lastProcessedAt,
     });

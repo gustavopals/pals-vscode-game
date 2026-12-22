@@ -71,6 +71,8 @@ export {
   siegeWaveGrowthFactor,
   previousYearMemoryFactor,
   hordeWaveMix,
+  hordeWavePlaces,
+  waveUnitCount,
 } from './horde';
 export type { HordeWaveDef } from './horde';
 export { COUNTER_CYCLE, militiaUnit, unitTexts, units } from './units';

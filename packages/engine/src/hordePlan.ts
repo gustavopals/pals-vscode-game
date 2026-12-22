@@ -12,6 +12,7 @@ import {
   omenTexts,
   siegeWaveYearFactor,
   siegeWaveGrowthFactor,
+  waveUnitCount,
   UNIT_IDS,
   WING_IDS,
   warRaids,
@@ -37,14 +38,31 @@ import type { GameEvent, GameState, ScheduledRaid } from './types';
 type Post = NonNullable<ScheduledRaid['composition']>[number];
 type Wave = NonNullable<GameState['horde']['wavePlan']>['waves'][number];
 
-/** Efetivos de base por posto, sem sorteio; compartilhados pela geração e pela sabotagem. */
+/** O ano de regra da guerra (ADR 0026): o Ano 1 nunca muda, e quem migrou espera a virada. */
+export const siegeRulesApply = (state: GameState, year: number) =>
+  year >= Math.max(2, state.rules.siege);
+
+/** Passos de +10%: os anos anteriores ou, onde a dificuldade diz, os Cercos vencidos neles. */
+function growthSteps(state: GameState, year: number): number {
+  const { siegeGrowth } = balance.difficulties[state.settings.difficulty];
+  if (siegeGrowth === 'years' || !siegeRulesApply(state, year)) return year - 1;
+  // Ano a ano, e não `siegesWon`: o Cerco vencido neste inverno só conta no próximo.
+  return Array.from(
+    { length: year - 1 },
+    (_, index) => state.stats[`siegeResult:${index + 1}`],
+  ).filter((result) => (result ?? 0) > 0).length;
+}
+
+const planYearOf = (draft: GameState, year?: number) =>
+  year ?? draft.horde.wavePlan?.year ?? draft.siege?.year ?? yearOf(draft.lastProcessedAt);
+
+/** Lugares de base por posto, sem sorteio; compartilhados pela geração e pela sabotagem. */
 function baseWaveLayout(draft: GameState, def: HordeWaveDef, year?: number) {
   const { num, den } = balance.difficulties[draft.settings.difficulty].siegeFactor;
-  const planYear =
-    year ?? draft.horde.wavePlan?.year ?? draft.siege?.year ?? yearOf(draft.lastProcessedAt);
+  const planYear = planYearOf(draft, year);
   const yearFactor = siegeWaveYearFactor(planYear);
   const baseCount = Math.floor((def.baseCount * yearFactor.num) / yearFactor.den);
-  const growth = siegeWaveGrowthFactor(planYear);
+  const growth = siegeWaveGrowthFactor(growthSteps(draft, planYear));
   const grown = Math.floor((baseCount * growth.num) / growth.den);
   const count = Math.floor((grown * num) / den);
   const remaining = count - def.fixed.filter((p) => !p.extra).reduce((sum, p) => sum + p.count, 0);
@@ -75,7 +93,11 @@ function baseWaveLayout(draft: GameState, def: HordeWaveDef, year?: number) {
   return { slots, amounts };
 }
 
-/** Um sorteio por posto, em ordem fixa; a contagem exata é repartida sem perder resto. */
+/** Quantos soldados daquele tipo ocupam os lugares do posto, no ano da onda. */
+const unitsIn = (draft: GameState, unit: HordeUnitId, places: number, year?: number) =>
+  siegeRulesApply(draft, planYearOf(draft, year)) ? waveUnitCount(unit, places) : places;
+
+/** Um sorteio por posto, em ordem fixa; os lugares são repartidos sem perder resto. */
 function generateWave(draft: GameState, def: HordeWaveDef, year?: number): Wave {
   const weights = compositionWeights(
     'autumn',
@@ -108,7 +130,12 @@ function generateWave(draft: GameState, def: HordeWaveDef, year?: number): Wave 
       }
       roll -= weights[candidate] ?? 0;
     }
-    posts.push({ wing: slot.wing, line: slot.line, unit, count: amount });
+    posts.push({
+      wing: slot.wing,
+      line: slot.line,
+      unit,
+      count: unitsIn(draft, unit, amount, year),
+    });
   }
   posts.sort(
     (a, b) =>
@@ -128,7 +155,7 @@ function reduceWave(draft: GameState, wave: Wave, year?: number): void {
     // Um posto nunca some com a redução: as ondas menores dos primeiros anos (resposta do
     // autor de 2026-11-04) deixariam postos sem ninguém, e a forma exige ao menos um.
     return {
-      count: fixed?.count ?? amounts[index] ?? 0,
+      count: fixed?.count ?? unitsIn(draft, post.unit, amounts[index] ?? 0, year),
       minimum: fixed?.count ?? 1,
       fixed: fixed !== undefined,
     };

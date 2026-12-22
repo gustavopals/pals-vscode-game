@@ -1,4 +1,4 @@
-import { hordeWaveYearFactors } from './horde';
+import { hordeWavePlaces, hordeWaveYearFactors } from './horde';
 import type {
   TerrainId,
   BuildingId,
@@ -82,6 +82,8 @@ export type DifficultyDef = {
   readonly cunning: Ratio;
   /** Tamanho das ondas preparadas para o Cerco (ADR 0020, decisão 19). */
   readonly siegeFactor: Ratio;
+  /** O que faz a Horda crescer 10%: cada ano anterior ou cada Cerco vencido (ADR 0026). */
+  readonly siegeGrowth: 'years' | 'victories';
 };
 
 /**
@@ -818,6 +820,7 @@ export type Balance = {
   readonly siege: {
     readonly waveIntervalRealMs: number;
     readonly waveYearFactors: readonly Ratio[];
+    readonly wavePlaces: typeof hordeWavePlaces;
     readonly fall: {
       readonly resourcesLost: Ratio;
       readonly populationLost: Ratio;
@@ -1066,6 +1069,7 @@ export const balance: Balance = {
       heroCapture: 'injury',
       cunning: { num: 3, den: 10 },
       siegeFactor: { num: 7, den: 10 },
+      siegeGrowth: 'years',
     },
     lord: {
       label: 'Senhor',
@@ -1077,17 +1081,19 @@ export const balance: Balance = {
       heroCapture: 'capture',
       cunning: { num: 1, den: 2 },
       siegeFactor: { num: 1, den: 1 },
+      siegeGrowth: 'years',
     },
     ironKing: {
       label: 'Rei de Ferro',
       description:
-        'O Celeiro e o Armazém guardam 20% a menos, a fome longa faz aldeões desertarem e o Conselho, sem resposta sua, escolhe o caminho mais duro. Em expedição, seus heróis podem morrer.',
+        'O Celeiro e o Armazém guardam 20% a menos, a fome longa faz aldeões desertarem e o Conselho, sem resposta sua, escolhe o caminho mais duro. Em expedição, seus heróis podem morrer. A Horda volta maior contra quem a venceu.',
       recommended: false,
       storageCapacity: { num: 4, den: 5 },
       famineDesertion: true,
       heroCapture: 'death',
       cunning: { num: 4, den: 5 },
       siegeFactor: { num: 13, den: 10 },
+      siegeGrowth: 'victories',
     },
   },
   // GDD §4.2 (ADR 0013, decisão 2). A descrição é a conta "ano de jogo ÷ ritmo", conferida pelo
@@ -1491,6 +1497,7 @@ export const balance: Balance = {
   siege: {
     waveIntervalRealMs: 60 * MINUTE_MS,
     waveYearFactors: hordeWaveYearFactors,
+    wavePlaces: hordeWavePlaces,
     fall: {
       resourcesLost: { num: 3, den: 10 },
       populationLost: { num: 1, den: 5 },

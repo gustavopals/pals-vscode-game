@@ -2508,9 +2508,10 @@ describe('os bots jogando contra o motor', () => {
       expect(late.filter((value) => value >= 60).length).toBeGreaterThan(80);
       // População civil medida com as escolhas da v0.6: as histórias e a Promessa mudam o caminho
       // desta semente (em 14 sementes, as Quedas ficaram iguais: 22 contra 21 em 42 anos).
+      // V7A-T5 (ADR 0026): com menos feras na onda, o econômico chega ao Ano 4 com 14, e não 11.
       expect(firstYearPopulation).toBe(strategy === 'economico' ? 27 : 28);
       expect(feudo.view().calendar.year).toBe(4);
-      expect(feudo.view().population.villagers).toBe(strategy === 'economico' ? 11 : 43);
+      expect(feudo.view().population.villagers).toBe(strategy === 'economico' ? 14 : 43);
     },
   );
 
