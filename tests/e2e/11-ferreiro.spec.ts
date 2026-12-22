@@ -2,6 +2,7 @@ import type { APIRequestContext, Page } from '@playwright/test';
 
 import {
   applyTheme,
+  choosePace,
   expect,
   HOUR,
   lowContrast,
@@ -367,11 +368,7 @@ test.describe('no ritmo da produção', () => {
     world,
   }) => {
     const page = await world.open(context);
-    await page
-      .getByRole('tabpanel', { name: 'Boas-vindas' })
-      .getByRole('radiogroup', { name: 'Ritmo' })
-      .getByRole('radio', { name: /^Rápido/ })
-      .check();
+    await choosePace(page, /^Rápido/);
     await openSmithy(world, page);
     const before = await serverView(page, request);
     expect(before.settlement.paceLabel).toBe('Rápido: um ano em 56 horas');

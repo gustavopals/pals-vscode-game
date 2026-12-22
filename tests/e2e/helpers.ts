@@ -405,14 +405,49 @@ function nextCycle(page: Page): { arm(): void; done: Promise<void> } {
 
 export { expect };
 
-/** "Jogar agora" pela aba de boas-vindas: dois campos e um clique. */
+/** O botão que funda o primeiro feudo, nas boas-vindas. */
+export const startButton = (page: Page) =>
+  page
+    .getByRole('tabpanel', { name: 'Boas-vindas' })
+    .getByRole('button', { name: 'Começar', exact: true });
+
+/**
+ * Clica em "Começar" e tira o ponteiro dali: parado no mesmo ponto, ele ficaria sobre um número
+ * do feudo novo, e a faixa que o explica cobriria a barra de atividades.
+ */
+export async function start(page: Page) {
+  await startButton(page).click();
+  await page.mouse.move(0, 0);
+}
+
+/** Abre a dificuldade, o ritmo e o cenário, que as boas-vindas trazem resumidos em uma linha. */
+export async function openChoices(page: Page) {
+  const choices = page.getByRole('tabpanel', { name: 'Boas-vindas' }).locator('details.terms');
+  await expect(choices).toBeVisible();
+  if (!(await choices.evaluate((element) => (element as HTMLDetailsElement).open))) {
+    await choices.locator('summary').click();
+  }
+  await expect(choices.getByRole('radiogroup', { name: 'Ritmo' })).toBeVisible();
+}
+
+/** Troca o ritmo antes de fundar o feudo. */
+export async function choosePace(page: Page, pace: RegExp) {
+  await openChoices(page);
+  await page
+    .getByRole('tabpanel', { name: 'Boas-vindas' })
+    .getByRole('radiogroup', { name: 'Ritmo' })
+    .getByRole('radio', { name: pace })
+    .check();
+}
+
+/** "Começar" pela aba de boas-vindas: dois campos e um clique. */
 export async function playNow(page: Page, name = 'Gustavo', settlement = 'Pedra Alta') {
   const welcome = page.getByRole('tabpanel', { name: 'Boas-vindas' });
   await welcome.getByLabel('Como devemos chamar quem governa?').fill(name);
   if (settlement !== 'Pedra Alta') {
     await welcome.getByLabel('Nome do feudo').fill(settlement);
   }
-  await welcome.getByRole('button', { name: 'Jogar agora' }).click();
+  await start(page);
   await expect(page.getByRole('heading', { name: settlement, level: 1 })).toBeVisible();
 }
 

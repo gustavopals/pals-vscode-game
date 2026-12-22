@@ -53,7 +53,7 @@ import {
 import { MoralePanel } from './Panels';
 import { ResourcesTable } from './ResourcesTable';
 import { Today } from './Today';
-import { Welcome } from './Welcome';
+import { nameProblem, Welcome } from './Welcome';
 import { WorkersPanel } from './WorkersPanel';
 
 // O CSS é lido como texto pelo Vitest, sem tocar o sistema de arquivos.
@@ -162,12 +162,12 @@ describe('formatação', () => {
 });
 
 describe('boas-vindas', () => {
-  it('primeira abertura: dois campos e "Jogar agora", mais as duas entradas de outro navegador', () => {
+  it('primeira abertura: dois campos e "Começar", mais as duas entradas de outro navegador', () => {
     const page = welcome();
     expect(page.match(/<input /g)).toHaveLength(2);
     expect(page).toContain('Como devemos chamar quem governa?');
     expect(page).toContain('value="Pedra Alta"');
-    expect(page).toContain('Jogar agora');
+    expect(page).toContain('Começar');
     expect(page).toContain('Entrar com GitHub');
     expect(page).toContain('Usar Código do Reino');
     // Sem as opções do servidor a tela é a da v0.1: nada de dificuldade nem de ritmo.
@@ -381,7 +381,44 @@ describe('boas-vindas: dificuldade e ritmo (GDD §13.9)', () => {
     const page = welcome({ options });
     expect(checked(page, 'difficulty')).toEqual(['lord']);
     expect(checked(page, 'pace')).toEqual(['3']);
-    expect(page).toContain('não mudam durante o ano');
+    // Fechadas, as escolhas dizem em uma linha o que se leva, e que não há volta.
+    expect(page).toMatch(/<details class="terms">/);
+    const summary = /<summary>(.*?)<\/summary>/s.exec(page)?.[1]?.replace(/<[^>]*>/g, '') ?? '';
+    expect(summary).toContain('Começo recomendado');
+    expect(summary).toContain('Dificuldade Senhor');
+    expect(summary).toContain('Ritmo Rápido: um ano em 56 horas');
+    expect(summary).toContain('Cenário Terras do Feudo');
+    expect(page.split('</details>')[1]).toContain('Os três não mudam depois de fundado o feudo.');
+  });
+
+  it('o resumo só diz "recomendado" quando tudo o que está marcado é', () => {
+    const page = welcome({
+      options: catalogFixture({ difficulty: 'lord', timeScale: 1 }).newGame,
+    });
+    expect(page).not.toContain('Começo recomendado');
+    expect(page).toContain('Seu começo');
+  });
+
+  it('quem chega por um link já encontra as escolhas abertas', () => {
+    const link = { pace: null, difficulty: null, scenario: null, warnings: [] };
+    expect(welcome({ options, initialLink: link })).toMatch(/<details class="terms" open/);
+    expect(welcome({ options, initialSeed: 'x' })).toMatch(/<details class="terms" open/);
+  });
+
+  it('enquanto as opções não chegam, o lugar delas fica guardado', () => {
+    const waiting = (
+      <Welcome
+        account={null}
+        busy={false}
+        online={true}
+        githubAvailable={false}
+        options={null}
+        optionsPending={true}
+        actions={actions}
+      />
+    );
+    expect(html(waiting)).toContain('terms-pending');
+    expect(welcome()).not.toContain('terms-pending');
   });
 
   it('o marcado é o padrão do servidor, mesmo quando o recomendado é outro', () => {
@@ -448,7 +485,7 @@ describe('boas-vindas: dificuldade e ritmo (GDD §13.9)', () => {
     );
   });
 
-  it('escolher é opcional: com os nomes válidos, "Jogar agora" já pode ser clicado', () => {
+  it('escolher é opcional: com os nomes válidos, "Começar" já pode ser clicado', () => {
     const page = welcome({ options, account: { displayName: 'Gustavo' } });
     expect(/<button type="submit"[^>]*>/.exec(page)?.[0]).not.toContain('disabled');
     // E continua sendo um botão só, depois das opções.
@@ -470,9 +507,6 @@ describe('boas-vindas: dificuldade e ritmo (GDD §13.9)', () => {
 
 describe('boas-vindas: texto e regra dos nomes', () => {
   const submit = (page: string) => /<button type="submit"[^>]*>/.exec(page)?.[0] ?? '';
-  // Sem DOM nos testes, o nome de quem governa entra pela conta já existente; o do feudo
-  // começa em "Pedra Alta", que é válido.
-  const submitFor = (displayName: string) => submit(welcome({ account: { displayName } }));
 
   it('não promete que "cada semana é um ano" (o ritmo é do servidor, ADR 0011)', () => {
     for (const page of [welcome(), welcome({ account: { displayName: 'Gustavo' } })]) {
@@ -488,25 +522,17 @@ describe('boas-vindas: texto e regra dos nomes', () => {
     expect(page.match(/<input [^>]*>/g)?.every((tag) => /maxlength="24"/i.test(tag))).toBe(true);
   });
 
-  it('sem nome de quem governa, não deixa enviar', () => {
-    expect(submit(welcome())).toContain('disabled');
-  });
-
-  it('nome com 1 caractere, com 25 ou só de espaços não deixa enviar', () => {
-    for (const name of ['a', ' a ', 'x'.repeat(25), '   ']) {
-      expect(submitFor(name), JSON.stringify(name)).toContain('disabled');
-    }
-  });
-
-  it('nomes com 2 e com 24 caracteres deixam enviar', () => {
-    for (const name of ['ab', 'x'.repeat(24), `  ${'x'.repeat(24)}  `]) {
-      expect(submitFor(name), JSON.stringify(name)).not.toContain('disabled');
-    }
+  it('o botão espera por quem escreve: o que falta é dito ao lado do campo, e não com ele apagado', () => {
+    expect(submit(welcome())).not.toContain('disabled');
+    expect(welcome()).not.toContain('gate-problem');
+    expect(nameProblem('  ', 'de quem governa')).toBe('Falta o nome de quem governa.');
+    expect(nameProblem('a', 'do feudo')).toContain('De 2 a 24 caracteres.');
   });
 
   it('aceita exatamente os nomes que o protocolo aceita', () => {
-    for (const name of ['', 'a', 'ab', 'Dona Urraca', 'x'.repeat(24), 'x'.repeat(25), 'a\u0000b']) {
-      expect(!submitFor(name).includes('disabled'), JSON.stringify(name)).toBe(
+    const names = ['', 'a', ' a ', '   ', 'ab', 'Dona Urraca', 'a\u0000b'];
+    for (const name of [...names, 'x'.repeat(24), `  ${'x'.repeat(24)}  `, 'x'.repeat(25)]) {
+      expect(nameProblem(name, 'do feudo') === null, JSON.stringify(name)).toBe(
         DisplayNameSchema.safeParse(name).success,
       );
     }
@@ -2858,6 +2884,7 @@ describe('cores', () => {
       '../art/years/years.css',
       '../styles.css',
       '../workbench/workbench.css',
+      './welcome.css',
     ]);
     for (const name of component) {
       const styles = sheets[name] ?? '';

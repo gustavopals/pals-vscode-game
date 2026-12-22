@@ -1163,7 +1163,7 @@ describe('Workbench', () => {
     const content = panel(markup);
     expect(content).toContain('Como devemos chamar quem governa?');
     expect(content).toContain('Nome do feudo');
-    expect(content).toMatch(/<button[^>]*type="submit"[^>]*>Jogar agora<\/button>/);
+    expect(content).toMatch(/<button[^>]*type="submit"[^>]*>Começar<\/button>/);
     // A barra de status também convida.
     expect(markup).toMatch(/<button[^>]*status-main[^>]*title="Jogar agora"/);
     expect(markup).not.toContain('activity-badge');

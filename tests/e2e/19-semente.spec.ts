@@ -1,6 +1,6 @@
 import { type Page } from '@playwright/test';
 
-import { expect, serverView, test } from './helpers';
+import { expect, serverView, start, test } from './helpers';
 
 const settings = (page: Page) => page.getByRole('tabpanel', { name: 'Preferências' });
 
@@ -21,7 +21,7 @@ test.describe('19 · Semente visível e escolhida (V5D-T1)', () => {
     const welcome = page.getByRole('tabpanel', { name: 'Boas-vindas' });
     await expect(welcome.getByLabel('Semente (opcional)')).toHaveValue(seed);
     await welcome.getByLabel('Como devemos chamar quem governa?').fill('Gustavo');
-    await welcome.getByRole('button', { name: 'Jogar agora' }).click();
+    await start(page);
 
     await expect(page.getByRole('heading', { name: 'Pedra Alta', level: 1 })).toBeVisible();
     expect((await serverView(page, request)).seed).toBe(seed);

@@ -111,6 +111,45 @@ export function choiceSummary(options: NewGameOptions, choice: NewGameChoice): s
     .join(' · ');
 }
 
+/** A escolha é toda a que o servidor recomenda. */
+export function isRecommended(options: NewGameOptions, choice: NewGameChoice): boolean {
+  return (
+    options.difficulties.some((entry) => entry.id === choice.difficulty && entry.recommended) &&
+    options.paces.some((entry) => entry.timeScale === choice.timeScale && entry.recommended) &&
+    (choice.scenario === undefined ||
+      options.scenarios?.some((entry) => entry.id === choice.scenario && entry.recommended) ===
+        true)
+  );
+}
+
+/** O campo da tela que uma recusa do servidor aponta. */
+export type FoundingField = 'displayName' | 'settlementName' | 'seed' | 'choices' | 'form';
+export type FoundingRefusal = { field: FoundingField; message: string };
+
+const FIELD_OF: Readonly<Record<string, FoundingField>> = {
+  displayName: 'displayName',
+  settlementName: 'settlementName',
+  seed: 'seed',
+  difficulty: 'choices',
+  timeScale: 'choices',
+  scenario: 'choices',
+};
+
+/** De que campo é a recusa: o primeiro que `details.issues` nomeia; sem nome conhecido, o formulário. */
+export function refusedField(details: unknown): FoundingField {
+  const issues = (details as { issues?: unknown } | null | undefined)?.issues;
+  if (!Array.isArray(issues)) {
+    return 'form';
+  }
+  for (const issue of issues as Array<{ path?: unknown } | null>) {
+    const field = typeof issue?.path === 'string' ? FIELD_OF[issue.path] : undefined;
+    if (field !== undefined) {
+      return field;
+    }
+  }
+  return 'form';
+}
+
 /** A frase do que a dificuldade muda, para uma partida que já existe. */
 export function difficultyDescription(
   options: NewGameOptions | null,

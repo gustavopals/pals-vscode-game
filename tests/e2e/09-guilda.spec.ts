@@ -4,6 +4,7 @@ import type { APIRequestContext, Page } from '@playwright/test';
 
 import {
   applyTheme,
+  choosePace,
   cutTreeRows,
   expect,
   fief,
@@ -991,11 +992,7 @@ test.describe('as expedições na interface (V3D-T4)', () => {
     const page = await world.open(context);
     // O feudo é fundado no Rápido pelas boas-vindas: o cenário roda com a suíte e também com
     // `GAME_TIME_SCALE=3 pnpm test:e2e 09-guilda -g "ritmo"`, que sobe o servidor como o da produção.
-    await page
-      .getByRole('tabpanel', { name: 'Boas-vindas' })
-      .getByRole('radiogroup', { name: 'Ritmo' })
-      .getByRole('radio', { name: /^Rápido/ })
-      .check();
+    await choosePace(page, /^Rápido/);
     await playNow(page);
     expect((await serverView(page, request)).settlement.paceLabel).toMatch(/^Rápido/);
     await world.hero('Aldo');

@@ -41,7 +41,7 @@ Esse é o ciclo completo de um ano em Pedra Alta: **as estações têm efeito** 
 ## Jogue agora, sem instalar nada
 
 1. Abra **[lords.palsincomehub.com](https://lords.palsincomehub.com)**.
-2. Escolha o seu nome e o nome do feudo e clique em **Jogar agora**. Não há e-mail, senha nem formulário. Dá para escolher ali a dificuldade e o ritmo, ou deixar os que vêm marcados.
+2. Escolha o seu nome e o nome do feudo e clique em **Começar**. Não há e-mail, senha nem formulário. Dá para escolher ali a dificuldade e o ritmo, ou deixar os que vêm marcados.
 3. Ponha os aldeões para trabalhar, comece uma obra, confira "Antes de partir" na aba Hoje e feche a aba. O servidor continua a conta; quando você voltar depois de algumas horas, o Relatório de Retorno diz o que prosperou, o que custou e o que ainda dá para decidir.
 
 Para mostrar o jogo a quem ainda não joga, há uma página de apresentação: **[lordsoftheguild.palsincomehub.com](https://lordsoftheguild.palsincomehub.com)**.

@@ -1,0 +1,607 @@
+/*
+ * A chegada (V7-ENTRADA): o feudo ao fundo, a faixa com o nome dele e a folha em que se funda o
+ * feudo. Quem volta entra por uma folha igual (`.dialog-gate`). Sem desenho, no modo discreto, a
+ * folha fica sozinha e diz o mesmo.
+ */
+
+.welcome,
+.dialog-gate {
+  --gate-title: var(--vscode-font-family);
+  --gate-paper: var(--vscode-editorWidget-background);
+  --gate-rule: var(--vscode-editorWidget-border);
+  --gate-rule-soft: var(--vscode-editorWidget-border);
+}
+
+/* Com desenho, é pergaminho; no modo discreto, uma folha comum da bancada. */
+.welcome:has(> .gate),
+.dialog-gate:has(.gate) {
+  --gate-title: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif;
+  --gate-paper: var(--vscode-card-paper);
+  --gate-rule: var(--vscode-card-rule);
+  --gate-rule-soft: var(--vscode-card-rule-soft);
+}
+
+.welcome {
+  position: relative;
+}
+
+/* --- O nome do jogo e a porta de quem já tem um feudo ------------------------------- */
+
+.gate-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 -16px;
+  padding: 9px 24px;
+  border-bottom: 1px solid var(--vscode-panel-border);
+}
+
+.gate-bar p {
+  margin: 0;
+}
+
+.gate-brand {
+  font-weight: 600;
+  font-size: 1.15em;
+  font-family: var(--gate-title);
+  line-height: 1.3;
+}
+
+.gate-bar .link {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* --- A cena ------------------------------------------------------------------------ */
+
+/* A caixa nasce no tamanho final: nada pula quando o desenho chega. */
+.panorama.gate {
+  overflow: hidden;
+}
+
+.gate-full {
+  height: clamp(180px, 38vh, 440px);
+}
+
+.gate-low {
+  height: 132px;
+}
+
+/* A faixa pende da cena, nas cores das bandeiras do castelo. */
+.gate-name {
+  position: absolute;
+  bottom: 52px;
+  left: 50%;
+  max-width: calc(100% - 32px);
+  padding: 7px 34px 8px;
+  transform: translateX(-50%);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 13px) 50%, 100% 100%, 0 100%, 13px 50%);
+  background: var(--vscode-card-wax-2);
+  color: var(--vscode-art-gold-1);
+  font-weight: 600;
+  font-size: 1.4em;
+  font-family: var(--gate-title);
+  line-height: 1.2;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* --- A folha ------------------------------------------------------------------------- */
+
+.gate-sheet {
+  position: relative;
+  max-width: 780px;
+  margin: 24px auto 0;
+  padding: 24px 40px 26px;
+  border: 1px solid var(--gate-rule);
+  border-radius: 3px;
+  background: var(--gate-paper);
+}
+
+.gate ~ .gate-sheet {
+  --vscode-foreground: var(--vscode-card-ink);
+  --vscode-descriptionForeground: var(--vscode-card-ink-soft);
+
+  color: var(--vscode-card-ink);
+  margin-top: -34px;
+  box-shadow: 0 10px 28px var(--vscode-widget-shadow);
+}
+
+.gate-sheet h1,
+.dialog-gate h2 {
+  font-family: var(--gate-title);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.gate-sheet h1 {
+  margin: 0;
+  font-size: 2.5em;
+  line-height: 1.12;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.gate-lead {
+  max-width: 62ch;
+  margin: 8px auto 18px;
+  color: var(--vscode-descriptionForeground);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.gate-hint {
+  margin: 0;
+  color: var(--vscode-descriptionForeground);
+  font-size: 0.92em;
+}
+
+/* --- Os campos ------------------------------------------------------------------------ */
+
+.gate-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 12px 20px;
+  margin-bottom: 6px;
+}
+
+.gate-field label {
+  display: block;
+  font-weight: 600;
+}
+
+.gate-field input[type='text'] {
+  min-height: 40px;
+  margin-top: 5px;
+  padding: 6px 11px;
+  border-radius: 3px;
+  font-weight: 400;
+  font-size: 1.15em;
+}
+
+.gate-field input[aria-invalid='true'],
+.dialog-gate input[aria-invalid='true'] {
+  border-color: var(--vscode-inputValidation-errorBorder);
+}
+
+.gate-problem {
+  margin: 5px 0 0;
+  color: var(--vscode-editorError-foreground);
+}
+
+.gate-seed {
+  max-width: 420px;
+  margin-top: 16px;
+}
+
+.gate-seed .gate-hint {
+  margin-top: 5px;
+}
+
+.gate-seed-open {
+  margin-top: 16px;
+}
+
+/* --- O que se leva, em uma linha ------------------------------------------------------ */
+
+.terms,
+.terms-pending {
+  margin: 14px 0 6px;
+  border: 1px solid var(--gate-rule-soft);
+  border-radius: 3px;
+}
+
+/* O lugar das escolhas e do aviso embaixo delas, sem moldura vazia enquanto não chegam. */
+.terms-pending {
+  min-height: 84px;
+  border-color: transparent;
+}
+
+.terms > summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 16px;
+  align-items: center;
+  padding: 9px 14px 10px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.terms > summary::-webkit-details-marker {
+  display: none;
+}
+
+.terms > summary:hover .terms-toggle {
+  text-decoration: underline;
+}
+
+.terms-title {
+  grid-column: 1;
+  color: var(--vscode-descriptionForeground);
+  font-size: 0.92em;
+}
+
+.terms-list {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 2px 22px;
+}
+
+.terms-key {
+  color: var(--vscode-descriptionForeground);
+}
+
+.terms-value {
+  font-weight: 600;
+}
+
+.terms-toggle {
+  grid-row: 1;
+  grid-column: 2;
+  color: var(--vscode-textLink-foreground);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.terms-toggle .codicon {
+  vertical-align: -3px;
+}
+
+/* --- As escolhas, para comparar -------------------------------------------------------- */
+
+.terms-body {
+  padding: 2px 14px 16px;
+  border-top: 1px solid var(--gate-rule-soft);
+}
+
+.terms-group {
+  min-width: 0;
+  margin: 14px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.terms-group legend {
+  padding: 0;
+  font-weight: 600;
+  font-size: 1.25em;
+  font-family: var(--gate-title);
+  line-height: 1.3;
+}
+
+.terms-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 7px;
+}
+
+.terms-scenario .terms-cards {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.terms-card {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 7px;
+  align-content: start;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--gate-rule-soft);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.terms-card:hover {
+  border-color: var(--vscode-descriptionForeground);
+}
+
+/* O marcado tem a borda dobrada e o nome em negrito: não depende só da cor. */
+.terms-card:has(input:checked) {
+  border-color: var(--vscode-focusBorder);
+  box-shadow: 0 0 0 1px var(--vscode-focusBorder);
+}
+
+.terms-card:has(input:checked) > .terms-line {
+  font-weight: 700;
+}
+
+.terms-card:has(:focus-visible) {
+  outline: 2px solid var(--vscode-focusBorder);
+  outline-offset: 2px;
+}
+
+.terms-card input[type='radio'] {
+  align-self: start;
+  margin: 2px 0 0;
+  outline: none;
+  accent-color: var(--vscode-button-background);
+}
+
+.terms-card-locked {
+  border-style: dashed;
+  cursor: not-allowed;
+}
+
+.terms-card-locked:hover {
+  border-color: var(--gate-rule-soft);
+}
+
+.terms-line {
+  font-weight: 600;
+}
+
+.terms-about {
+  grid-column: 1 / -1;
+  color: var(--vscode-descriptionForeground);
+  font-size: 0.95em;
+  line-height: 1.45;
+}
+
+.terms-lock .codicon {
+  font-size: 1em;
+  vertical-align: -2px;
+}
+
+/* O desenho no alto do cartão, de borda a borda. */
+.terms-card > .miniature {
+  display: block;
+  grid-row: auto;
+  grid-column: 1 / -1;
+  width: auto;
+  height: 104px;
+  margin: -10px -12px 6px;
+  border-radius: 3px 3px 0 0;
+}
+
+/* O recorte é estreito: o céu e o chão dele seguem até as beiras do cartão. */
+.terms-card > .miniature > .pan {
+  background:
+    linear-gradient(to top, var(--near) 7px, transparent 7px),
+    linear-gradient(var(--sky-a), var(--sky-b) 60%, var(--sky-c));
+}
+
+.terms-card > .gi {
+  grid-column: 1 / -1;
+  width: 38px;
+  height: 38px;
+  margin-bottom: 2px;
+}
+
+.terms-card-locked > .miniature {
+  filter: saturate(0.35);
+}
+
+/* --- Começar --------------------------------------------------------------------------- */
+
+.gate-go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  align-items: center;
+  margin-top: 14px;
+}
+
+.gate-go .gate-problem {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.gate-go .primary {
+  min-width: 220px;
+  min-height: 48px;
+  padding: 8px 32px;
+  border-radius: 3px;
+  font-weight: 600;
+  font-size: 1.45em;
+  font-family: var(--gate-title);
+  line-height: 1.2;
+}
+
+/* Com as escolhas abertas o botão acompanha a rolagem: escolher não o tira da vista. */
+.gate-go-held {
+  position: sticky;
+  /* O respiro do fim da aba fica por baixo dele. */
+  bottom: -40px;
+  z-index: 1;
+  margin: 10px -40px -26px;
+  padding: 12px 40px;
+  border-top: 1px solid var(--gate-rule-soft);
+  border-radius: 0 0 3px 3px;
+  background: var(--gate-paper);
+}
+
+.terms {
+  scroll-margin-top: 10px;
+}
+
+.terms-card input,
+.gate-field input {
+  scroll-margin-bottom: 90px;
+}
+
+/* --- O aviso de quem chegou por um link ------------------------------------------------- */
+
+.welcome-link {
+  margin: 0 0 14px;
+  padding: 8px 12px;
+  border: 1px solid var(--vscode-inputValidation-infoBorder, var(--vscode-panel-border));
+  background: var(--vscode-inputValidation-infoBackground, var(--vscode-editor-background));
+  overflow-wrap: anywhere;
+}
+
+.welcome-link p {
+  margin: 0;
+}
+
+.welcome-link-notes {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  color: var(--vscode-editorWarning-foreground);
+}
+
+/* --- Os outros jeitos de voltar ---------------------------------------------------------- */
+
+.gate-elsewhere {
+  max-width: 780px;
+  margin: 22px auto 0;
+  text-align: center;
+}
+
+.gate-elsewhere p {
+  margin: 0 0 8px;
+}
+
+.gate-elsewhere .row {
+  justify-content: center;
+}
+
+/* --- A entrada de quem volta --------------------------------------------------------------- */
+
+.dialog-gate:has(.gate) {
+  --vscode-foreground: var(--vscode-card-ink);
+  --vscode-descriptionForeground: var(--vscode-card-ink-soft);
+  --vscode-quickInput-foreground: var(--vscode-card-ink);
+
+  color: var(--vscode-card-ink);
+}
+
+.dialog-gate {
+  max-height: 84vh;
+  padding: 24px 28px 26px;
+  border-color: var(--gate-rule);
+  background: var(--gate-paper);
+}
+
+.dialog-gate .panorama.gate {
+  width: auto;
+  margin: -24px -28px 20px;
+}
+
+.dialog-gate h2 {
+  font-size: 1.85em;
+  line-height: 1.2;
+}
+
+.dialog-gate .login-form label:not(.login-show) {
+  font-weight: 600;
+}
+
+.dialog-gate .login-form label:not(.login-show) input {
+  min-height: 40px;
+  padding: 6px 11px;
+  border-radius: 3px;
+  font-size: 1.15em;
+}
+
+.dialog-gate .dialog-actions button {
+  min-height: 40px;
+  padding-inline: 20px;
+}
+
+.dialog-gate .dialog-actions button[type='submit'] {
+  min-width: 140px;
+  font-weight: 600;
+  font-size: 1.2em;
+  font-family: var(--gate-title);
+  line-height: 1.2;
+}
+
+/* Com a barra lateral aberta, a folha fica estreita e alta: a cena cede espaço ao botão. */
+@media (width <= 1000px) {
+  .gate-full {
+    height: clamp(150px, 26vh, 300px);
+  }
+
+  .gate-name {
+    font-size: 1.2em;
+  }
+}
+
+@media (width <= 720px) {
+  .gate-full {
+    height: clamp(130px, 22vh, 220px);
+  }
+
+  .gate-name {
+    bottom: 32px;
+    font-size: 1.2em;
+  }
+
+  .gate-bar {
+    gap: 2px 8px;
+    margin: 0 -10px;
+    padding: 9px 10px;
+  }
+
+  .gate-brand {
+    font-size: 1em;
+  }
+
+  .gate-sheet {
+    padding: 16px 16px 18px;
+  }
+
+  .gate ~ .gate-sheet {
+    margin-top: -22px;
+  }
+
+  .gate-sheet h1 {
+    font-size: 1.85em;
+  }
+
+  .gate-lead {
+    margin: 6px auto 12px;
+    text-wrap: pretty;
+  }
+
+  /* Abaixo de 16px o iOS aproxima a tela ao tocar no campo. */
+  .gate-field input[type='text'],
+  .dialog-gate .login-form label:not(.login-show) input {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .terms-list {
+    display: grid;
+    gap: 1px;
+  }
+
+  .terms-pending {
+    min-height: 125px;
+  }
+
+  .terms-cards,
+  .terms-scenario .terms-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .terms-body {
+    padding-inline: 10px;
+  }
+
+  .gate-go .primary {
+    width: 100%;
+  }
+
+  .gate-go .gate-hint {
+    display: none;
+  }
+
+  /* No celular o botão fica sempre à mão, também com o teclado ou a barra do navegador à vista. */
+  .gate-go {
+    position: sticky;
+    bottom: -40px;
+    z-index: 1;
+    margin: 4px -16px -18px;
+    padding: 10px 16px;
+    border-radius: 0 0 3px 3px;
+    background: var(--gate-paper);
+  }
+}

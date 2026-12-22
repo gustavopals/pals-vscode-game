@@ -1089,23 +1089,26 @@ Meta: de abrir o endereço ao primeiro comando em **menos de 30 segundos**, sem 
 **Primeira abertura (aba de boas-vindas):**
 
 ```
-LORDS OF THE GUILD
+Lords of the Guild                                Já tem um feudo? Entrar
+[ o feudo ilustrado, com o nome dele em uma faixa ]
 
-Como devemos chamar quem governa?    [ Gustavo           ]
-Nome do feudo                         [ Pedra Alta        ]   (sugerido, editável)
-Dificuldade   (•) Senhor   ( ) Camponês   ( ) Rei de Ferro
-Ritmo         (•) Rápido: um ano em 56 horas (recomendado)
-              ( ) Normal: um ano em 7 dias
-              ( ) Tranquilo: um ano em 14 dias
-Hora da Vigília  [ 20:00 ]   fuso: America/Sao_Paulo (detectado)
+                     Seu feudo espera por você
 
-                        [ Jogar agora ]
+Como devemos chamar quem governa?      Nome do feudo
+[                              ]       [ Pedra Alta                  ]  (editável)
 
-Já governa um feudo em outra máquina?   [ Entrar com GitHub ]   [ Usar Código do Reino ]
+Começo recomendado                                                 Mudar v
+Dificuldade Senhor   Ritmo Rápido: um ano em 56 horas   Cenário Terras do Feudo
+Os três não mudam depois de fundado o feudo.
+
+[ Começar ]
+
+Já governa um feudo em outro navegador?
+[ Entrar com GitHub ]  [ Entrar com nome e senha ]  [ Usar Código do Reino ]
 ```
 
-- **Jogar agora** cria uma **conta anônima** no servidor e a primeira partida. Nada mais é pedido. As credenciais ficam no armazenamento deste navegador.
-- `[v0.2]` **Dificuldade e ritmo** são escolhidos aqui e ficam gravados na partida. As opções, com rótulo, descrição e a marca de qual é o padrão, vêm de `GET /v1/catalog` (§14.5): o app não escreve número de regra. Os ritmos são os três da §4.2, com o Rápido como recomendado; a dificuldade padrão é Senhor (§12.1). Quem não mexe em nada joga com os padrões, e **Jogar agora** continua a um clique.
+- **Começar** cria uma **conta anônima** no servidor e a primeira partida. Nada mais é pedido. As credenciais ficam no armazenamento deste navegador.
+- `[v0.2]` **Dificuldade e ritmo** são escolhidos aqui e ficam gravados na partida. As opções, com rótulo, descrição e a marca de qual é o padrão, vêm de `GET /v1/catalog` (§14.5): o app não escreve número de regra. Os ritmos são os três da §4.2, com o Rápido como recomendado; a dificuldade padrão é Senhor (§12.1). Vêm resumidos em uma linha, que abre em cartões para comparar ("Mudar"). Quem não mexe em nada joga com os padrões, e **Começar** fica a um clique.
 - **Vincular conta (opcional, a qualquer momento):** `Lords: Vincular conta ao GitHub` mostra um código curto e abre `github.com/login/device`; o jogador confirma lá e o vínculo se completa sozinho (§14.7). Alternativa sem GitHub: `Lords: Gerar Código do Reino` mostra um código de recuperação (ex.: `PEDR-7F3A-K9QD-M2XW-4HTB`) **uma única vez**; quem digitar o código em outro navegador assume a conta.
 - **Nunca bloquear o jogo** por falta de vínculo. Um lembrete discreto aparece uma vez no dia 3 ("Proteja seu reino: vincule a conta para continuar de outra máquina") e pode ser dispensado para sempre. O lembrete importa mais no navegador: limpar os dados de navegação apaga a sessão de uma conta anônima sem vínculo.
 - A árvore ganha o item `Conta: Gustavo · anônima` (ou `· GitHub`) com as ações "Vincular ao GitHub", "Código do Reino", "Sair desta máquina" e "Excluir conta".
@@ -1503,7 +1506,7 @@ O servidor já guarda comandos e eventos. Métricas de balanceamento (sessões p
 
 **Critérios de aceitação:**
 
-1. Abrir o endereço, clicar em **Jogar agora** e dar o primeiro comando em menos de 30 segundos, sem instalar nada, sem e-mail, senha ou formulário.
+1. Abrir o endereço, clicar em **Começar** e dar o primeiro comando em menos de 30 segundos, sem instalar nada, sem e-mail, senha ou formulário.
 2. Alocar um trabalhador a mais na Serraria altera a taxa de madeira/h imediatamente e reduz os livres.
 3. Não é possível alocar mais que a população nem gastar o que não existe; o motivo da recusa aparece na UI.
 4. Uma melhoria desconta recursos uma única vez, ocupa a fila e conclui no tempo configurado.

@@ -9,6 +9,8 @@ Anos com nome (V7B). Estado 51, protocolo 4 por adição.
 - **Do Ano 3 em diante, cada ano tem nome:** oito nomes, 24 cartas próprias, 32 opções que só existem naquele ano e oito histórias que voltam cinco anos depois (ADR 0027).
 - **A carta velha descansa um ano**, e nenhuma sai duas vezes no mesmo ano. Os Anos 1 e 2 não mudam.
 
+- **A chegada refeita:** a primeira tela abre com o feudo ilustrado, na luz da hora de quem chega, dois campos e o botão **Começar** à vista sem rolar. Dificuldade, ritmo e cenário vêm resumidos em uma linha e abrem em cartões; o que faltar aparece ao lado do campo. A entrada com nome e senha ganhou o mesmo rosto.
+
 ## [0.7.0] — 2026-12-22
 
 O Sino Submerso. Estado 50, protocolo 4 por adição. Partida em andamento recebe as regras novas no ano seguinte.

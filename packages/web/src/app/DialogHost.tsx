@@ -1,6 +1,8 @@
 import { LoginNameSchema, PasswordSchema } from '@lotg/protocol';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 
+import { ArtMode } from '../art/mode';
+import { GateScene } from '../components/GateScene';
 import { QuickPick } from '../palette/CommandPalette';
 import { type DialogService, type DialogState, nextFocusIndex } from './dialogs';
 
@@ -55,7 +57,12 @@ function InputBody(props: { state: Extract<DialogState, { kind: 'input' }>; reso
 }
 
 /** Nome e senha em um formulário de verdade, que o gerenciador de senhas do aparelho reconhece. */
-function LoginBody(props: { state: Extract<DialogState, { kind: 'login' }>; resolve: Resolve }) {
+function LoginBody(props: {
+  state: Extract<DialogState, { kind: 'login' }>;
+  resolve: Resolve;
+  art: boolean;
+  motion: boolean;
+}) {
   const { state } = props;
   const create = state.mode === 'create';
   const [loginName, setLoginName] = useState(state.loginName ?? '');
@@ -91,7 +98,15 @@ function LoginBody(props: { state: Extract<DialogState, { kind: 'login' }>; reso
     }
   };
   return (
-    <form class="login-form" onSubmit={(event) => void submit(event)}>
+    <form
+      class={create ? 'login-form' : 'login-form login-gate'}
+      onSubmit={(event) => void submit(event)}
+    >
+      {create ? null : (
+        <ArtMode.Provider value={props.art}>
+          <GateScene size="low" motion={props.motion} />
+        </ArtMode.Provider>
+      )}
       <h2 id="dialog-title">{state.title}</h2>
       <div id="dialog-detail">
         {state.paragraphs.map((paragraph) => (
@@ -109,6 +124,7 @@ function LoginBody(props: { state: Extract<DialogState, { kind: 'login' }>; reso
           spellcheck={false}
           maxLength={100}
           value={loginName}
+          aria-invalid={problem !== null}
           aria-describedby="dialog-validation"
           onInput={(event) => setLoginName((event.target as HTMLInputElement).value)}
         />
@@ -125,6 +141,7 @@ function LoginBody(props: { state: Extract<DialogState, { kind: 'login' }>; reso
           spellcheck={false}
           maxLength={128}
           value={password}
+          aria-invalid={problem !== null}
           aria-describedby="dialog-validation"
           onInput={(event) => setPassword((event.target as HTMLInputElement).value)}
         />
@@ -250,6 +267,9 @@ function ConfirmBody(props: {
  */
 export function DialogHost(props: {
   dialogs: DialogService;
+  /** Fora do modo discreto, a entrada de quem volta abre com o feudo ao fundo. */
+  art: boolean;
+  motion: boolean;
   copy: (text: string) => Promise<void>;
 }) {
   const { dialogs } = props;
@@ -334,7 +354,13 @@ export function DialogHost(props: {
         // Um diálogo novo é um componente novo: o campo não herda o texto do anterior.
         key={id}
         ref={box}
-        class={pick ? 'dialog quickpick' : 'dialog'}
+        class={
+          pick
+            ? 'dialog quickpick'
+            : state.kind === 'login' && state.mode === 'enter'
+              ? 'dialog dialog-gate'
+              : 'dialog'
+        }
         role="dialog"
         aria-modal="true"
         aria-labelledby="dialog-title"
@@ -351,7 +377,9 @@ export function DialogHost(props: {
       >
         {state.kind === 'confirm' ? <ConfirmBody state={state} resolve={resolve} /> : null}
         {state.kind === 'input' ? <InputBody state={state} resolve={resolve} /> : null}
-        {state.kind === 'login' ? <LoginBody state={state} resolve={resolve} /> : null}
+        {state.kind === 'login' ? (
+          <LoginBody state={state} resolve={resolve} art={props.art} motion={props.motion} />
+        ) : null}
         {state.kind === 'info' ? (
           <InfoBody state={state} resolve={resolve} copy={props.copy} />
         ) : null}

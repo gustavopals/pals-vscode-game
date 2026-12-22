@@ -7,6 +7,7 @@ import {
   HOUR,
   lowContrast,
   MINUTE,
+  openChoices,
   overflow,
   playNow,
   serverView,
@@ -620,7 +621,7 @@ test.describe('temas', () => {
       await applyTheme(page, theme);
       await expect(page.getByRole('tabpanel', { name: 'Boas-vindas' })).toBeVisible();
       // Com as opções de dificuldade e ritmo já na tela: é com elas que o contraste é medido.
-      await expect(page.getByRole('radiogroup', { name: 'Ritmo' })).toBeVisible();
+      await openChoices(page);
       expect(await lowContrast(page), `contraste nas boas-vindas, tema ${theme}`).toEqual([]);
       expect(await unnamed(page), `rótulos nas boas-vindas, tema ${theme}`).toEqual([]);
       await shoot(theme, 'boas-vindas');

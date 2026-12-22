@@ -44,7 +44,12 @@ export function SideBar(props: {
               {props.signedIn ? 'Nada a mostrar aqui por enquanto.' : EMPTY[props.activity]}
             </p>
             {props.signedIn ? null : (
-              <button type="button" onClick={() => props.onCommand('lords.playNow')}>
+              // Discreto: na aba ao lado, o botão que chama é o "Começar".
+              <button
+                type="button"
+                class="secondary"
+                onClick={() => props.onCommand('lords.playNow')}
+              >
                 Jogar agora
               </button>
             )}

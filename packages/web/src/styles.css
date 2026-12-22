@@ -150,6 +150,7 @@ button:disabled {
 }
 
 input[type='text'],
+input[type='password'],
 input[type='number'],
 select {
   display: block;
@@ -811,7 +812,6 @@ progress::-webkit-progress-value {
 
 /* --- Boas-vindas e Hoje -------------------------------------------------- */
 
-.welcome,
 .loading {
   max-width: 440px;
   margin: 0 auto;
@@ -823,75 +823,7 @@ progress::-webkit-progress-value {
   color: var(--vscode-descriptionForeground);
 }
 
-/*
- * Largura para os dois grupos de opções ficarem lado a lado, com as frases em poucas linhas: em
- * uma janela de 720 px de altura, "Jogar agora" fica à vista sem rolar. Os campos de nome não
- * esticam.
- */
-.welcome {
-  max-width: 720px;
-  padding-top: 28px;
-  padding-bottom: 24px;
-}
-
-.welcome .lead {
-  margin-bottom: 16px;
-}
-
-.welcome input[type='text'] {
-  max-width: 440px;
-}
-
-.welcome label {
-  display: block;
-  margin-bottom: 12px;
-}
-
-.welcome .primary {
-  margin-top: 8px;
-}
-
-.welcome .welcome-seed {
-  margin-top: 12px;
-}
-
-.welcome .welcome-link {
-  margin: 0 0 14px;
-  padding: 8px 12px;
-  border: 1px solid var(--vscode-inputValidation-infoBorder, var(--vscode-panel-border));
-  background: var(--vscode-inputValidation-infoBackground, var(--vscode-editor-background));
-  overflow-wrap: anywhere;
-}
-
-.welcome .welcome-link p {
-  margin: 0;
-}
-
-.welcome .welcome-link-notes {
-  margin: 6px 0 0;
-  padding-left: 18px;
-  color: var(--vscode-editorWarning-foreground, var(--vscode-foreground));
-}
-
-.welcome .welcome-actions {
-  margin-top: 8px;
-}
-
-.welcome .welcome-actions .primary {
-  margin-top: 0;
-}
-
-/*
- * Dificuldade e ritmo: dois grupos lado a lado quando cabem, um sob o outro em tela estreita. A
- * frase de cada opção fica à vista, para comparar sem clicar.
- */
-.choices {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 0 24px;
-  margin-top: 12px;
-}
-
+/* Um grupo de opções em que uma só vale: a escolha dos heróis e da Postura de uma expedição. */
 .choice {
   min-width: 0;
   margin: 0 0 8px;
@@ -904,28 +836,9 @@ progress::-webkit-progress-value {
   font-weight: 600;
 }
 
-.welcome .choice-option {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 0 6px;
-  margin: 6px 0 0;
-  padding: 2px 4px;
-  border-radius: 2px;
-  cursor: pointer;
-}
-
 .choice-option:hover,
 .choice-option:focus-within {
   background: var(--vscode-list-hoverBackground);
-}
-
-.choice-option-locked {
-  cursor: not-allowed;
-  color: var(--vscode-descriptionForeground);
-}
-
-.choice-option-locked:hover {
-  background: transparent;
 }
 
 .choice-option input[type='radio'] {
@@ -941,20 +854,6 @@ progress::-webkit-progress-value {
 .choice-about {
   grid-column: 2;
   font-size: 0.92em;
-}
-
-.choices-note {
-  grid-column: 1 / -1;
-}
-
-.elsewhere {
-  margin-top: 32px;
-  padding-top: 16px;
-  border-top: 1px solid var(--vscode-panel-border);
-}
-
-.elsewhere p {
-  margin-bottom: 8px;
 }
 
 .today {

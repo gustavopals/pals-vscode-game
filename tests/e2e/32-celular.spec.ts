@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 
-import { expect, HOUR, MINUTE, test } from './helpers';
+import { expect, HOUR, MINUTE, startButton, test } from './helpers';
 
 /** O celular de quem joga (0.6.2): dedo no lugar do mouse, em 390 × 844. */
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
@@ -23,7 +23,7 @@ const toasts = (page: Page) => page.getByRole('region', { name: 'Avisos' });
 
 async function found(page: Page): Promise<void> {
   await page.getByLabel('Como devemos chamar quem governa?').fill('Isaura');
-  await page.getByRole('button', { name: 'Jogar agora' }).tap();
+  await startButton(page).tap();
   await expect(page.getByTestId('founding')).toBeVisible();
 }
 

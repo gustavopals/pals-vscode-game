@@ -171,6 +171,8 @@ function App() {
       />
       <DialogHost
         dialogs={dialogs}
+        art={!controller.preferences.discreetMode}
+        motion={controller.preferences.panoramaMotion}
         // Sem contexto seguro não há `navigator.clipboard`: o botão só não muda para "Copiado".
         copy={(text) =>
           navigator.clipboard?.writeText(text) ??

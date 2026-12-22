@@ -4,6 +4,7 @@ import { join } from 'node:path';
 
 import {
   applyTheme,
+  choosePace,
   expect,
   HOUR,
   lowContrast,
@@ -182,8 +183,7 @@ test.describe('o Cerco do Inverno (V4G-T4)', () => {
   }) => {
     const page = await world.open(context);
     // A opção é escolhida antes de fundar: o servidor confirma o ritmo na visão.
-    await expect(page.getByRole('radio', { name: /Rápido/ })).toBeVisible();
-    await page.getByRole('radio', { name: /Rápido/ }).check();
+    await choosePace(page, /^Rápido/);
     await openSiege(world, page);
     await world.passTime(2 * MINUTE, page);
     const view = await serverView(page, request);

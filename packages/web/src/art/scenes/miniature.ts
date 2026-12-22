@@ -31,7 +31,7 @@ export const CROPS: Readonly<Record<string, readonly [number, number, number, nu
 
 /** O Salão muda de porte: casa de madeira, solar de pedra, castelo. O recorte acompanha cada um. */
 const HALLS = [
-  [602, 238, 124, 2],
+  [602, 231, 124, 2],
   [604, 207, 160, 4],
   [602, 184, 206, 7],
 ] as const;
