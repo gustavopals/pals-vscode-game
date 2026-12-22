@@ -1,11 +1,26 @@
-import { siegeTexts } from '@lotg/content';
+import { balance, siegeTexts } from '@lotg/content';
 
 import { waveDecisionOpen } from './siege';
 import { seasonAt } from './clock';
 import { checkMilitiaCall } from './siegeOrders';
-import { realSecondsCeil } from './units';
+import { realSecondsCeil, realToGameMs } from './units';
 import type { GameState, SiegeView, SiegeWaveDecisionView, SiegeWaveNumber } from './types';
 import { wavePublicOmens } from './warCouncilOrders';
+
+/**
+ * O relatório da última onda, se ainda está guardado: o que aconteceu no instante dela. Uma
+ * incursão do mesmo instante vem antes do Cerco, e por isso vale o mais novo.
+ */
+function lastWaveReport(state: GameState): string | undefined {
+  const { siege } = state;
+  if (siege === null || siege.current === 0) return undefined;
+  const foughtAtMs =
+    siege.endedAtMs ??
+    siege.nextWaveAtMs! - realToGameMs(balance.siege.waveIntervalRealMs, state.settings.timeScale);
+  return state.army.reports
+    .filter((report) => report.mode === 'defense' && report.foughtAtMs === foughtAtMs)
+    .at(-1)?.id;
+}
 
 /** Só fatos públicos: data, plano e os presságios da versão atual; nenhuma composição crua. */
 export function siegeView(
@@ -19,6 +34,7 @@ export function siegeView(
   const next = (entry.current + 1) as SiegeWaveNumber;
   const militia = checkMilitiaCall(state, undefined, state.lastProcessedAt);
   const aftermathSeconds = entry.aftermathUntilMs === null ? 0 : until(entry.aftermathUntilMs);
+  const lastReportId = lastWaveReport(state);
   const repairDiscount = aftermathSeconds > 0 && seasonAt(state.lastProcessedAt).id === 'winter';
   return {
     siege: {
@@ -28,6 +44,8 @@ export function siegeView(
       nextWaveInSeconds: entry.nextWaveAtMs === null ? null : until(entry.nextWaveAtMs),
       plan: { ...entry.plan },
       result: entry.result,
+      ...(entry.current === 0 ? {} : { breached: entry.breached }),
+      ...(lastReportId === undefined ? {} : { lastReportId }),
       resultText: entry.result === null ? null : siegeTexts.result[entry.result],
       waves: entry.waves.map((w) => ({
         number: w.number,

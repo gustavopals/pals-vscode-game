@@ -35250,6 +35250,23 @@
             "center": "Centro: 0 de 60 de vida.",
             "right": "Ala direita: 0 de 60 de vida."
           },
+          "wings": [
+            {
+              "wing": "left",
+              "hp": 0,
+              "maxHp": 60
+            },
+            {
+              "wing": "center",
+              "hp": 0,
+              "maxHp": 60
+            },
+            {
+              "wing": "right",
+              "hp": 0,
+              "maxHp": 60
+            }
+          ],
           "repairOffer": {
             "canRepair": true,
             "stone": 25,

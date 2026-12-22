@@ -1158,6 +1158,13 @@ export type SiegeView = {
   resultText: string | null;
   waves: Array<{ number: SiegeWaveNumber; title: string; omens: string[] }>;
   militiaOffer: SiegeMilitiaOfferView;
+  /**
+   * A Horda já rompeu a defesa em alguma onda deste Cerco: uma frente vazia, uma frente perdida ou
+   * uma ala que cedeu. Não é a vida zero de uma ala da muralha. Ausente antes da primeira onda.
+   */
+  breached?: boolean;
+  /** O relatório da última onda enfrentada, em `army.reports`; ausente se já foi descartado. */
+  lastReportId?: string;
 };
 /** Alias mantido para os consumidores do motor anteriores à T2.7. */
 export type EngineViewState = ViewState;
@@ -1938,6 +1945,11 @@ export type ThreatWallView = {
   levelLabel: string;
   /** "Ala esquerda: 120 de 200 de vida.", uma frase por ala; "Sem muralha." no nível 0. */
   hpText: Record<WingId, string>;
+  /**
+   * A mesma vida em número, na ordem das alas, para quem a desenha (V7-D1). Ausente sem muralha:
+   * vida zero é uma ala caída, e não a falta dela.
+   */
+  wings?: Array<{ wing: WingId; hp: number; maxHp: number }>;
   repairOffer: ThreatWallRepairView;
 };
 

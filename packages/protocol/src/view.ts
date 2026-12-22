@@ -563,6 +563,10 @@ const SiegeSchema = z.strictObject({
     })
     .nullable()
     .optional(),
+  /** A Horda já rompeu a defesa neste Cerco (V7-D1); ausente antes da primeira onda. */
+  breached: z.boolean().optional(),
+  /** O relatório da última onda, em `army.reports`; ausente se já foi descartado. */
+  lastReportId: z.string().optional(),
 });
 
 /**
@@ -1424,6 +1428,10 @@ const ThreatDefenseSchema = z.strictObject({
   wall: z.strictObject({
     levelLabel: z.string(),
     hpText: z.strictObject({ left: z.string(), center: z.string(), right: z.string() }),
+    /** A mesma vida em número (V7-D1); ausente sem muralha e nas visões anteriores. */
+    wings: z
+      .array(z.strictObject({ wing: z.enum(WING_IDS), hp: z.number(), maxHp: z.number() }))
+      .optional(),
     repairOffer: z.strictObject({
       canRepair: z.boolean(),
       stone: z.number(),

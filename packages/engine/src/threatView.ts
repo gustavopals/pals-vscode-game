@@ -353,6 +353,15 @@ function wallView(state: GameState, timeScale: number): ThreatWallView {
         ? `Sem ${fence.label}`
         : `${buildingLabelAt('palisade', level)} Nv${level}`,
     hpText,
+    ...(level === 0
+      ? {}
+      : {
+          wings: WING_IDS.map((wing) => ({
+            wing,
+            hp: state.settlement.wall.hp[wing],
+            maxHp: full,
+          })),
+        }),
     repairOffer: {
       canRepair: blocked === null && missing === null,
       stone: quote.stone,
