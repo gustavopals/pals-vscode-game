@@ -19,6 +19,7 @@ import {
   type Guild,
   type Hero,
   heroFitPower,
+  pairLines,
   type Posture,
   REPORTS_ANCHOR,
   sabotageStatus,
@@ -31,6 +32,7 @@ import {
 } from '../ui/expeditions';
 import { isNewBuilding } from '../ui/format';
 import { GUILD_ICON, sheetLine } from '../ui/guild';
+import { BOND_ICONS } from '../ui/memory';
 import { workTerms } from '../ui/threat';
 import type { Actions } from './actions';
 import { CrossroadsCard } from './CrossroadsCard';
@@ -242,6 +244,11 @@ function SendForm(props: {
               <Icon name={fit.icon} /> <strong>{fit.label}.</strong> {fit.worth}
             </p>
           )}
+          {pairLines(destination, eligible, team).map((pair) => (
+            <p key={pair.text} class={`team-pair team-pair-${pair.kind}`}>
+              <Icon name={BOND_ICONS[pair.kind]} /> {pair.text}
+            </p>
+          ))}
           {fits ? null : (
             <p class="blocked">
               <Icon name="lock" /> A equipe deste destino leva {teamSize(destination)}.

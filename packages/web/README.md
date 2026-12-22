@@ -660,6 +660,22 @@ capturas da landing não foram executados nesta revisão; o playtest continua co
 
 `tests/e2e/29-memoria.spec.ts` usa `/__test/memory`, que dá ao servidor de teste duas histórias só dele.
 
+## Os laços e o ano em quadros (roadmap da v0.6, §5.6; V6D-T1 e T3)
+
+- **A história entre dois heróis** (`guild.bondMoment`) é a folha da lembrança no alto da aba Guilda:
+  `bondStoryOf` a põe na forma que `CouncilCard` desenha, com `BondPair` (`art/Bond.tsx`) no lugar da
+  cena. `lords.answerBond` usa a mesma trava e o mesmo UUID; o foco vai ao título dos heróis
+  (`useFocusAfterAnswer`). A visão não diz se é amizade ou rixa: o desenho decide pelo tema.
+- **Em Hoje** ela conta como história no limite de dois pedidos e nunca é decisão pendente.
+- **O laço** (`heroes[].bond`) é um selo na ficha. Na montagem da equipe, `teamFit` soma `pairFit` e
+  `pairLines` diz de onde vem; rivais só têm a frase.
+- **O ano em quatro quadros** (`YearPortraits`): `portraits`, opcional em `GET /chronicle?year=` e na
+  Crônica da Temporada, só com os quatro. O controlador lê uma vez por ano encerrado. São panoramas
+  `low`, parados e todos **à luz do dia**: os gradientes têm o mesmo id nos quatro e só podem se
+  repetir porque a hora é a mesma. A legenda vem do servidor; no modo discreto a seção some.
+
+`tests/e2e/30-lacos.spec.ts` usa `/__test/bond`, que dá a história ou o laço a uma dupla.
+
 ## Retorno com a guerra (V4H-T4)
 
 O Retorno continua montado apenas com a visão e os eventos, sem importar motor ou

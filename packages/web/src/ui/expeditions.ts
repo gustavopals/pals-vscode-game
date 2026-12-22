@@ -275,7 +275,7 @@ export function teamFits(
  * traz: o poder da equipe marcada (a soma do poder de cada herói contra a prova mais dura do
  * trecho, `heroFit`) ao lado dos dois poderes que o servidor diz (`fit`). `level` é só a
  * comparação desses números: com folga, no limite ou arriscado. `null` quando o trecho não tem
- * prova, ou sem ninguém marcado.
+ * prova, ou sem ninguém marcado. Companheiros marcados juntos somam o que a visão diz (`pairFit`).
  */
 export type TeamFit = {
   power: number;
@@ -289,15 +289,49 @@ export type TeamFit = {
   text: string;
 };
 
+/** As duplas de companheiros que estão inteiras na equipe marcada. */
+const pairsIn = ({ pairFit = [] }: Destination, heroIds: readonly string[]) =>
+  pairFit.filter((pair) => pair.heroIds.every((id) => heroIds.includes(id)));
+
+/**
+ * O que os laços fazem na equipe marcada, uma frase por dupla: a dos companheiros diz quanto do poder
+ * da régua vem do laço; a dos rivais, só o efeito, que é da visão. Vazio sem dupla completa.
+ */
+export function pairLines(
+  destination: Destination,
+  heroes: readonly Hero[],
+  heroIds: readonly string[],
+): { kind: 'companions' | 'rivals'; text: string }[] {
+  return heroes.flatMap((hero, index) => {
+    const other = heroes.findIndex(({ id }) => id === hero.bond?.withId);
+    if (hero.bond === undefined || other < index) {
+      return [];
+    }
+    const both = [hero.id, hero.bond.withId];
+    if (!both.every((id) => heroIds.includes(id))) {
+      return [];
+    }
+    const { kind, text } = hero.bond;
+    const names = joinList([hero.name, heroes[other]!.name]);
+    const power = pairsIn(destination, heroIds).find((pair) =>
+      pair.heroIds.includes(hero.id),
+    )?.power;
+    return kind === 'companions' && destination.fit !== null && power !== undefined
+      ? [{ kind, text: `${formatNumber(power)} desse poder vem do laço entre ${names}.` }]
+      : [{ kind, text: `${kind === 'rivals' ? 'Rixa' : 'Laço'} entre ${names}. ${text}` }];
+  });
+}
+
 export function teamFit(destination: Destination, heroIds: readonly string[]): TeamFit | null {
   const { fit, heroFit } = destination;
   if (fit === null || heroIds.length === 0) {
     return null;
   }
-  const power = heroIds.reduce(
-    (sum, heroId) => sum + (heroFit.find((entry) => entry.heroId === heroId)?.power ?? 0),
-    0,
-  );
+  const power =
+    heroIds.reduce(
+      (sum, heroId) => sum + (heroFit.find((entry) => entry.heroId === heroId)?.power ?? 0),
+      0,
+    ) + pairsIn(destination, heroIds).reduce((sum, pair) => sum + pair.power, 0);
   const level = power >= fit.comfortPower ? 'comfort' : power >= fit.riskPower ? 'tight' : 'risk';
   const label = { comfort: 'Com folga', tight: 'No limite', risk: 'Arriscado' }[level];
   const icon = { comfort: 'pass', tight: 'circle-large-outline', risk: 'warning' }[level];

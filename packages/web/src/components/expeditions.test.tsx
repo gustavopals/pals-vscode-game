@@ -91,6 +91,7 @@ const tab = (view: ViewState, online = true, focusedReport: string | null = null
       online={online}
       retryInSeconds={online ? null : 30}
       busy={NONE}
+      answering={NONE}
       focusedReport={focusedReport}
       actions={actions}
     />,

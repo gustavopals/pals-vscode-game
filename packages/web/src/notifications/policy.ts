@@ -13,6 +13,7 @@ import {
 } from '../ui/guild';
 import { CROSSROADS_ICON, type Expedition, ITEM_ICON, REPORT_ICON } from '../ui/expeditions';
 import { CARAVAN_ICON, MARKET_ICON, MASTER_ICON } from '../ui/market';
+import { STORY_ICON } from '../ui/memory';
 import { bandIcon } from '../ui/morale';
 import { isObjectiveCompleted, OBJECTIVE_DONE_ICON } from '../ui/objectives';
 import { SMITHY_ICON } from '../ui/smithy';
@@ -134,6 +135,8 @@ const GUILD: ReadonlyArray<GameEvent['type']> = [
   'itemFound',
   'hordeSabotaged',
   'hordeAlerted',
+  'bondStirred',
+  'bondEnded',
 ];
 /** O desfecho de uma incursão: depois dele, o alarme que a anunciou já não tem o que avisar. */
 const RAID_OUTCOMES: ReadonlyArray<GameEvent['type']> = ['raidSuffered', 'raidRepelled'];
@@ -279,6 +282,10 @@ const INFORMATIVE: ReadonlyArray<GameEvent['type']> = [
   // Postos avançados concluídos e reparados (V5F-T3): boa notícia sem ação imediata; o dano é alarme.
   'outpostClaimed',
   'outpostRepaired',
+  // Os laços (V6D-T1): a história entre dois heróis espera sem prazo, e o laço que acaba é notícia. A
+  // decisão (`bondDecided`) é ordem do jogador, e o quadro da estação (`seasonPortrait`) nunca avisa.
+  'bondStirred',
+  'bondEnded',
   // O fechamento anual é registro, sem decisão imediata: informa só em Todas.
   'featEarned',
   'yearEnded',
@@ -332,6 +339,9 @@ const ICONS: Partial<Record<GameEvent['type'], string>> = {
   heroDiscontent: HERO_ICON,
   heroLeft: 'sign-out',
   heroJoined: 'person-add',
+  bondStirred: STORY_ICON,
+  bondDecided: STORY_ICON,
+  bondEnded: STORY_ICON,
   festivalEnded: GUILD_ICON,
   // As expedições: a encruzilhada e a Postura que decidiu levam o ícone da encruzilhada; a
   // volta, o do relatório; quem ficou para trás, o da perda; o nível novo e o item, os deles.

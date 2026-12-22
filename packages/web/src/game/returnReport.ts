@@ -363,6 +363,11 @@ function placeOf(event: GameEvent): { block: 'prospered' | 'cost'; topic: string
     case 'heroJoined':
     case 'heroHired':
       return { block: 'prospered', topic: 'guild' };
+    // Uma amizade ou uma rixa nasceu na estrada; o laço que acaba é o preço de quem partiu.
+    case 'bondStirred':
+      return { block: 'prospered', topic: 'bond' };
+    case 'bondEnded':
+      return { block: 'cost', topic: 'bond' };
     case 'festivalHeld':
       return { block: 'prospered', topic: 'morale' };
     case 'wageArrearsEnded':

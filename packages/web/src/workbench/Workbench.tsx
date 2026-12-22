@@ -252,6 +252,7 @@ function TabContent(props: {
             online={online}
             retryInSeconds={retryInSeconds}
             busy={controller.guildOrders}
+            answering={controller.answering}
             focusedReport={controller.reportInFocus}
             actions={actions}
           />

@@ -40,6 +40,7 @@ import {
   keptReports,
   outcomeIcon,
   outcomeIsBad,
+  pairLines,
   reportOf,
   rescueDestination,
   sabotageStatus,
@@ -63,6 +64,41 @@ import { buildTree, type TreeNode } from './treeModel';
  */
 
 const guildOf = (view: ViewState) => view.guild;
+describe('os laços na equipe marcada (V6D-T1)', () => {
+  const [offer] = expeditionTravelingView.guild.available;
+  const [hero] = expeditionTravelingView.guild.heroes;
+  const pair = (kind: 'companions' | 'rivals') =>
+    (['a', 'b'] as const).map((id) => ({
+      ...hero!,
+      id,
+      name: id.toUpperCase(),
+      bond: { kind, withId: id === 'a' ? 'b' : 'a', label: '', text: 'Efeito da visão.' },
+    }));
+  const place = {
+    ...offer!,
+    fit: { ...offer!.fit!, comfortPower: 100, riskPower: 21 },
+    heroFit: ['a', 'b', 'c'].map((heroId) => ({ heroId, power: 10 })),
+    pairFit: [{ heroIds: ['a', 'b'] as [string, string], power: 1 }],
+  };
+
+  it('a régua soma o que a dupla de companheiros vale, e só com os dois', () => {
+    expect(teamFit(place, ['a', 'b'])).toMatchObject({ power: 21, level: 'tight' });
+    expect(teamFit(place, ['a', 'c'])?.power).toBe(20);
+    expect(teamFit({ ...place, pairFit: undefined }, ['a', 'b'])?.power).toBe(20);
+  });
+
+  it('a frase diz de onde vem a soma; a dos rivais só diz o efeito', () => {
+    expect(pairLines(place, pair('companions'), ['a', 'b'])).toEqual([
+      { kind: 'companions', text: '1 desse poder vem do laço entre A e B.' },
+    ]);
+    expect(pairLines(place, pair('rivals'), ['b', 'a'])).toEqual([
+      { kind: 'rivals', text: 'Rixa entre A e B. Efeito da visão.' },
+    ]);
+    expect(pairLines(place, pair('companions'), ['a'])).toEqual([]);
+    expect(pairLines(place, [hero!], [hero!.id])).toEqual([]);
+  });
+});
+
 const waitingOf = (view: ViewState) => {
   const [expedition] = waitingExpeditions(view.guild);
   if (expedition === undefined || expedition.crossroads === null) {

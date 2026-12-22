@@ -1,4 +1,5 @@
 import { CardCorners, CardRibbon, CardScene, CardSeal } from '../art/CardScene';
+import { BondPair } from '../art/Bond';
 import { WithoutArt } from '../art/Portrait';
 import type { PanoramaSeason } from '../art/panorama/types';
 import type { Actions } from './actions';
@@ -13,7 +14,15 @@ import {
   optionBlock,
 } from '../ui/council';
 import { capitalize } from '../ui/format';
-import { type Story, STORY_ICON } from '../ui/memory';
+import { type BondStory, type Story, STORY_ICON } from '../ui/memory';
+
+/** Quem leva a resposta de cada folha. */
+const commandOf = (card: Card | Story | BondStory) =>
+  'heroes' in card
+    ? 'lords.answerBond'
+    : 'origin' in card
+      ? 'lords.answerStory'
+      : 'lords.answerCard';
 
 /** Um id de elemento a partir do `instanceId` da carta, para ligar rótulos e descrições. */
 const elementId = (instanceId: string, suffix: string) =>
@@ -28,7 +37,7 @@ const elementId = (instanceId: string, suffix: string) =>
  * o preço antes de apertar `Enter`.
  */
 function Option(props: {
-  card: Card | Story;
+  card: Card | Story | BondStory;
   option: CouncilOption;
   disabled: boolean;
   actions: Actions;
@@ -44,7 +53,7 @@ function Option(props: {
         disabled={props.disabled || block !== null}
         aria-describedby={about}
         onClick={() =>
-          props.actions.run('origin' in card ? 'lords.answerStory' : 'lords.answerCard', {
+          props.actions.run(commandOf(card), {
             instanceId: card.instanceId,
             optionId: option.id,
           })
@@ -90,11 +99,14 @@ function Option(props: {
  * Uma história (V6C-T3) é a mesma folha com outra cera, outro papel e a fita de marcar página: diz de
  * que ano é a lembrança, não tem prazo e responde por `lords.answerStory`.
  *
+ * A história entre dois heróis (V6D-T1) é outra dessas, com os dois retratos no lugar da cena; mora na
+ * aba Guilda e responde por `lords.answerBond`.
+ *
  * A moldura, o lacre e a cena do tema (V6B-T5) são enfeite e somem no modo discreto; as opções
  * ficam sempre fora deles, na largura toda da folha.
  */
 export function CouncilCard(props: {
-  card: Card | Story;
+  card: Card | Story | BondStory;
   elapsed: number;
   /** Sem ligação com o servidor: a carta se lê, mas não se responde. */
   readOnly: boolean;
@@ -106,6 +118,7 @@ export function CouncilCard(props: {
 }) {
   const { card, elapsed } = props;
   const story = 'origin' in card;
+  const bond = 'heroes' in card;
   const overdue = !story && cardOverdue(card, elapsed);
   const soon = !story && !overdue && expiresSoon(card, elapsed);
   const title = elementId(card.instanceId, 'title');
@@ -118,7 +131,11 @@ export function CouncilCard(props: {
       <CardCorners />
       {story ? <CardRibbon /> : null}
       <div class="card-lead">
-        <CardScene theme={card.theme} season={props.season} />
+        {bond ? (
+          <BondPair heroes={card.heroes} theme={card.theme} />
+        ) : (
+          <CardScene theme={card.theme} season={props.season} />
+        )}
         <div class="card-words">
           <p class="card-kicker">
             <CardSeal />
@@ -159,7 +176,7 @@ export function CouncilCard(props: {
       </ul>
       {props.answering ? (
         <p class="card-foot" role="status">
-          <Icon name="sync" /> Levando a sua decisão ao conselho…
+          <Icon name="sync" /> Levando a sua decisão {bond ? 'à Guilda' : 'ao conselho'}…
         </p>
       ) : overdue ? (
         <p class="card-foot warning" role="status">
@@ -168,7 +185,11 @@ export function CouncilCard(props: {
         </p>
       ) : (
         <p class="card-foot muted">
-          {story ? 'Uma lembrança não tem pressa: espera a sua resposta.' : card.expiryNote}
+          {bond
+            ? `Sem pressa: a história espera a sua palavra. ${card.note}`
+            : story
+              ? 'Uma lembrança não tem pressa: espera a sua resposta.'
+              : card.expiryNote}
         </p>
       )}
     </article>

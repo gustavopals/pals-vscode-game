@@ -10,7 +10,7 @@ import {
   nextAudience,
   pendingDecisionsLabel,
 } from './council';
-import { storiesOf, STORY_ICON } from './memory';
+import { BOND_SECTION, bondStoryOf, storiesOf, STORY_ICON } from './memory';
 import {
   busyQueues,
   capExplanation,
@@ -505,14 +505,33 @@ function councilNode(view: ViewState, elapsedSeconds: number): TreeNode {
 function guildNode(view: ViewState, elapsedSeconds: number): TreeNode {
   const { guild, tavern } = view;
   const open = { id: 'lords.openPanel', args: ['guild'] };
+  const story = bondStoryOf(view);
   const children: TreeNode[] = [
+    // Como as lembranças do Conselho: sem prazo, uma linha discreta que só leva à folha.
+    ...(story === null
+      ? []
+      : [
+          {
+            id: `bond:${story.instanceId}`,
+            label: story.title,
+            description: 'história',
+            tooltip: [`${story.origin}.`, story.text].join('\n'),
+            icon: STORY_ICON,
+            command: { id: 'lords.openPanel', args: [BOND_SECTION] },
+          },
+        ]),
     ...guild.heroes.map((hero): TreeNode => ({
       id: `${HERO_NODE}${hero.id}`,
       label: hero.name,
       description:
         `${hero.classLabel} Nv${hero.level} · ${wageOf(hero.wagePerHour)}` +
         (hero.discontent ? ' · ⚠ descontente' : ''),
-      tooltip: [sheetLine(hero), ...traitLines(hero.traits), hero.powerBreakdown].join('\n'),
+      tooltip: [
+        sheetLine(hero),
+        ...traitLines(hero.traits),
+        hero.powerBreakdown,
+        ...(hero.bond === undefined ? [] : [`${hero.bond.label}. ${hero.bond.text}`]),
+      ].join('\n'),
       icon: HERO_ICON,
       command: open,
       // O botão "Dispensar" só existe em quem a visão diz que pode ser dispensado agora.
