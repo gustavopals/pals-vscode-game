@@ -1,8 +1,5 @@
 # CLAUDE.md
 
-> **v0.5.0 publicada em 2026-12-14: estado 46, protocolo 4.**
-> Plano atual: [roadmap da v0.6](docs/roadmap-v0.6.md), “Histórias que voltam”.
-
 ## O que é
 
 **Lords of the Guild**: jogo medieval assíncrono no navegador, aparência de editor;
@@ -12,15 +9,12 @@ motor determinístico TypeScript, servidor Fastify/PostgreSQL autoritativo, app 
 - [Roadmap v0.6](docs/roadmap-v0.6.md): decisões (§4), contratos (§5), tarefas (§6), registro (§10). O regime rápido é o do [roadmap v0.5](docs/roadmap-v0.5.md) (§2).
 - [Arquitetura](docs/architecture.md), [ADRs](docs/decisions/README.md), [histórico/conferência](docs/historico.md). Planos anteriores são históricos; leia as seções da tarefa.
 
-**Publicação e trabalho.** A v0.5.0 está publicada (CHANGELOG). A v0.6 vai ao ar por partes: A (estado 47),
-B (visual), C e D juntas (48 e 49). Raiz, pacotes e constantes públicas: 0.6.1; `CURRENT_SCHEMA_VERSION = 49`
-(`engine/src/migrations.ts`), `PROTOCOL_VERSION = 4` (`protocol/src/index.ts`).
-Confira `server`, `protocol` e `builtAt` em `/v1/version` para identificar produção.
+A versão em produção está em `/v1/version` (confira `server`, `protocol` e `builtAt`). O estado do trabalho está no
+registro do roadmap da versão em curso (`docs/roadmap-v*.md`) e no CHANGELOG; não repita versão ou fase aqui, porque muda a cada publicação.
 
 Coolify e domínio próprio: ADRs 0009/0012 e [deploy/README.md](deploy/README.md).
-GitHub permanece desligado, testado só com simulado: não ligar/remover sem pedido;
-produção usa Código do Reino. [Pendências herdadas](docs/historico.md#pendências-herdadas);
-automação não aprova aceite humano.
+GitHub permanece desligado, testado só com simulado: não ligar nem remover sem pedido; produção usa Código do Reino.
+[Pendências herdadas](docs/historico.md#pendências-herdadas). Automação não aprova aceite humano.
 
 ## Comandos
 
@@ -52,10 +46,9 @@ pnpm -s sim -- --seed pedra-alta-golden --days 7 --time-scale 3 > semana.csv
 pnpm -s sim -- --smoke <url>    # cria conta e a exclui; --keep preserva
 ```
 
-Portão rápido (§2): `test:guards` (sentinelas, segundos), `test:fast` (unit sem os
-pesados), `test:changed` (antes do push), `verify:fast` (lint + tipos + fast, ~4 min) e
-`test:matrix` (os quatro pesados, ~25 min: `balance`, `migrations`, `matrix`, `coverage`; CI).
-`test`/`verify` seguem completos.
+Portões de teste (roadmap §2): `test:guards` (sentinelas, segundos), `test:fast`, `test:changed` (antes do push),
+`verify:fast` (~4 min) e `test:matrix` (~25 min, só na CI). O que rodar conforme o que foi tocado está na skill
+`.claude/skills/o-que-rodar/SKILL.md`.
 Mais comandos nos READMEs dos pacotes e de deploy.
 
 Testes: [servidor §Testes](packages/server/README.md#testes) (banco/reset/relógio,
@@ -82,14 +75,16 @@ Landing sem pacotes do jogo; testes podem conferir conteúdo.
 
 ## Regras de arquitetura
 
-**Servidor orquestra, motor decide, app exibe.**
+Servidor orquestra, motor decide, app exibe.
 
 1. Regra só em `engine`; números e textos de jogo só em `content`; app exibe `ViewState`.
 2. Servidor autoritativo e relógio: cliente manda comandos, nunca estado, timestamps ou resultados. Névoa aplicada no servidor.
 3. Recursos em milésimos inteiros; avanço por segmentos, com divisão de intervalo exata (Motor).
 4. Ação do jogador: comando validado, idempotente por `commandId`.
 5. Bibliotecas permitidas: TypeScript, esbuild, Vitest, fast-check, zod, Preact, Fastify e plugins oficiais `@fastify/*`, `pg`, Drizzle, `jose`, `pino`, `tsx`, Vite, `@preact/preset-vite`, `@vscode/codicons`, `@playwright/test`, ESLint e Prettier (ADR 0008). Hash/HMAC com `node:crypto` só no servidor; não instalar `argon2`. Qualquer outra dependência exige ADR aprovado.
-6. **Não antecipar mecânicas nem estruturas vazias.** Base v0.4: economia/Conselho, Guilda/expedições, Mercado/Mestres, ferro/exército/Horda/Cerco, Crônica anual/Reino/Novidades. A tela de Votos permite escolher os desafios do ano e a aba Reino mostra o Legado da conta. O mapa gráfico está publicado. A Fase F permite reivindicar postos e produzir ferro no Veio de Ferro; a Fase G abre a Temporada semanal com ranking e Crônicas. A v0.6 traz Renome ao vivo, Feitos de coleção, Oferenda, Ecos, rival com nome, Promessa do Ano e laços entre heróis. **Ainda não existem:** Academia, plantas, mistério de vários anos e mercado entre jogadores (v0.7 ou depois; roadmap da v0.6, §9); outras lacunas da base estão no README do motor, “O que ainda não existe”. Só implementar a fase da tarefa, sem bloquear evolução do GDD. Fora de Rei de Ferro, morte de herói só com o Voto Heróis mortais (Fase C).
+6. Não antecipe mecânica nem estrutura vazia: implemente só a fase da tarefa, sem bloquear a evolução do GDD. O que
+   a base ainda não tem está no README do motor, "O que ainda não existe", e o plano por fase no roadmap da versão em curso. Fora de
+   Rei de Ferro, morte de herói só com o Voto Heróis mortais (Fase C).
 7. Desvio do GDD: ADR em `docs/decisions/`, aprovação do autor. D-1 aprovada; D-2…D-31 valem com recomendação (§4), sem nova espera ou escolha inventada. Hospedagem/OAuth App/nome/ícone/privacidade são do autor. Resposta datada prevalece; hipótese não é aprovação.
 8. Mudança de regra atualiza golden e GDD. Mecânica nova traz dados em `content`, recusa legível, evento na Crônica, explicação na visão e teste.
 
@@ -172,13 +167,15 @@ Título da aba deve diferir do jogo para o monitor distingui-los.
 um evento”, “A carta roteirizada” e “Taverna”. Essas regras continuam obrigatórias.
 
 - API: README §API pública e `ENGINE_VERSION`; `purity.test.ts` confere. Pureza, clonagem, próximos instantes e repouso seguem “O ciclo”/“Invariantes” do README. Sem relógio, `Math.random` ou I/O.
-- **Ordem fixa**, conferida em `advance.ts` (README ainda omite passos da guerra): reparo da muralha → obras → postos avançados → forja → recrutas → treino → aldeões curados → Mestres à porta → heróis curados → expiração de preço/caçada → calendário → Mestres à porta outra vez → Conselho (expirações/efeitos/continuações) → heróis prometidos → adaptação → incursões → Cerco → fim de milícia/Reconstrução → Taverna → retorno sem destino → expedições → campanha → Mestres à porta (terceira vez) → caravanas → planejadas/objetivos → Promessa do Ano (`settlePromise`) → laços (`settleBonds`) → fome/frio/soldo → `announceFilled`. Calendário: desperdício → retrato da estação que fecha (`recordSeasonPortrait`: no inverno, antes do fecho anual; nas outras viradas, antes de `turnSeasonWatch`) → fecho anual (inclui `closePromiseYear`) → ano novo (reinicia Conselho/Horda, sucessor do rival, restaura lobos antes da Ameaça, Queda abre Reconstrução) → estação → amanhecer → experiência → moral/sorteios/deserção → cobrança do soldo → Mercado → Conselho → história que volta (`turnStories`) → Ameaça. Não é ordem de imports. Evento novo tem lugar escolhido, teste e justificativa no README. Cobranças preservam janela de retomada (`famineLedgerAt`, `wageLedgerAt`).
+- A ordem dos passos do `advance.ts` é fixa e não é a ordem dos imports: leia o código e o golden, porque o README
+  omite passos da guerra. Evento novo tem lugar escolhido, teste e justificativa no README. Cobranças preservam a
+  janela de retomada (`famineLedgerAt`, `wageLedgerAt`).
 - Invariantes do README: milésimos/restos em `accumulators`, fatores `{ num, den }`, única fração `settings.timeScale` fora de conta contínua. Divisão exata em estado/eventos/gerador: `advanceTo(t2)` ≡ `advanceTo(t1)` seguido de `advanceTo(t2)`.
 - Comando exige estado avançado (mau uso lança, regra recusa sem lançar); repouso após comando/evento e antes de avançar migrado. `settlePlanned`/`settleScarcity`, emissão e deriváveis seguem o README.
 - Forma nova: passo/guarda exatos, retratos congelados com impressão digital. Na v0.5, D-4/roadmap §5.1 substitui cadência por tarefa: **uma versão por fase publicada**, B=43, C=44, E=45, F=46. Uma trilha de estado por vez; respeitar reservas. Passo sem `content`, sorteio, id ou evento; prazo de `context.boundaryMs`, nunca `state.migratedAtMs`.
-- **Sorteios do estado** (README §Sorteios): `xoshiro128**`, fluxos fixos por assunto e por entidade viva, família/tipo/contador válidos. Só `advanceTo` em evento marcado sorteia o possível; nunca ordem/criação/migração/visão/`nextEventAt`. `dropStream` por último, sem ressuscitar fluxo; caravana só o cria na chegada sem escolta/com risco, apaga ali. Nó: sorte → vítima → cobiça → quantidades por recurso → item → Mestre (Sucesso/elegível). Saque antes do ouro, entidades por id. Gerador fora da visão; troca de algoritmo/hash/redução exige `RNG_VERSION`, vetores e migração.
-- **Ids** (README §Identidades): `nextId`, contador só cresce; sem relógio/UUID/sorteio. Só ordem aceita/evento cria; criação/migração/visão/`nextEventAt` não. Contadores ocultos, ids visíveis inofensivos. Preserve módulos por entidade e hash da variante.
-- **Névoa:** ocultar flags/efeitos/continuações, gerador, Ameaça/incursões sem Torre, modelos/futuro da Taverna. Expedição só alcançado e, antes do envio, até primeira encruzilhada; ocultar outro lado/destinos/variante/chaves/sorte/fluxo. Provar visão igual se só oculto difere. Previsão não sorteia nem antecipa incursão; cópia da moral desliga Taverna/expedições. Mapa/semente de Temporada preservam névoa conforme fase.
+- Sorteios do estado (README §Sorteios): `xoshiro128**`, fluxos fixos por assunto e por entidade viva, família/tipo/contador válidos. Só `advanceTo` em evento marcado sorteia o possível; nunca ordem/criação/migração/visão/`nextEventAt`. `dropStream` por último, sem ressuscitar fluxo; caravana só o cria na chegada sem escolta/com risco, apaga ali. Nó: sorte → vítima → cobiça → quantidades por recurso → item → Mestre (Sucesso/elegível). Saque antes do ouro, entidades por id. Gerador fora da visão; troca de algoritmo/hash/redução exige `RNG_VERSION`, vetores e migração.
+- Ids (README §Identidades): `nextId`, contador só cresce; sem relógio/UUID/sorteio. Só ordem aceita/evento cria; criação/migração/visão/`nextEventAt` não. Contadores ocultos, ids visíveis inofensivos. Preserve módulos por entidade e hash da variante.
+- Névoa: ocultar flags/efeitos/continuações, gerador, Ameaça/incursões sem Torre, modelos/futuro da Taverna. Expedição só alcançado e, antes do envio, até primeira encruzilhada; ocultar outro lado/destinos/variante/chaves/sorte/fluxo. Provar visão igual se só oculto difere. Previsão não sorteia nem antecipa incursão; cópia da moral desliga Taverna/expedições. Mapa/semente de Temporada preservam névoa conforme fase.
 - Receitas do README: ids publicados estáveis (mudança pede migração), calibragem/catálogo, `{heroi}`, roteirizada e Taverna. R1: Paliçada segura sem batalha; Cerco luta. R2/R3: lotes/fila de recrutamento, treino e vagas do Quartel escalam pelo ritmo, nunca abaixo da base; custo/tempo unitários iguais.
 - Ritmo/dificuldade imutáveis; ofertas em `balance.paces`; `GAME_TIME_SCALE` só padrão (3; 0,5–10). Motor em tempo de jogo, visão em segundos/taxas reais; app não converte. Prazos reais de Conselho, deserção/janela de fome, Torre, quatro do atraso do soldo e encruzilhada usam `realToGameMs`; soldo por hora de jogo. Integração/e2e e golden base: ritmo 1.
 
@@ -189,8 +186,7 @@ Testes ao lado (`*.test.ts`/`*.test.tsx`), goldens `__golden__`, integração
 `tests/server`/`server/test`, e2e `tests/e2e/*.spec.ts`. Regra/contrato: testes primeiro.
 
 `main` sempre verde, sem commit direto de fase. Worktree/branch próprio `v5-*`;
-um commit por assunto: `V5A-T1: resumo no imperativo` (ajuste tarefa/fase), com
-`Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+um commit por assunto: `V5A-T1: resumo no imperativo` (ajuste tarefa/fase).
 Nunca registrar tokens, códigos de recuperação ou segredos em logs.
 
 ## Regime rápido da v0.5
@@ -199,34 +195,28 @@ Vale o [roadmap §2](docs/roadmap-v0.5.md#2-regime-rápido), aprovado na D-1.
 
 1. Uma tarefa por sessão, plano escrito, sem espera de rotina; fases/dependências obrigatórias. `pnpm typecheck` sempre.
 2. Foco com `nice -n 19`/`--maxWorkers=2` em todo Vitest; uma suíte pesada por vez. `UPDATE_GOLDEN=1` só no arquivo da tarefa; ler/explicar diff no commit. Golden alheio alterado é defeito. Bots só mudam na H, nunca para esconder regressão.
-3. Prettier nos tocados, ESLint se código; formatar só tocados. Roadmap §11: data/commit/agente, verificado **e não verificado**. Corrigir documentos falsos; não inventar aprovação humana.
+3. Prettier nos tocados, ESLint se código; formatar só tocados. Roadmap §11: data/commit/agente, verificado e não verificado. Corrigir documentos falsos; não inventar aprovação humana.
 
-| Toquei | Rodo além de tipos/formato |
-| --- | --- |
-| Conteúdo | Foco + `test:guards` + motor da mecânica. |
-| Motor/regra | Foco + `test:guards`. |
-| Forma do estado | Acima + `fixtures`, `migrations` (~20 min, fora das sentinelas), teste do passo. |
-| Protocolo | `test:guards`. |
-| Servidor | Integração focada, com banco e filtro **sem** `--`. |
-| App | Teste da aba/módulo + `bundle` + e2e alterado. |
-| Landing | `page`/estilos + cenário de tela alterado; capturas quando afetadas. |
-| Balanceamento | Acima + `test:matrix` **na CI**. |
+Antes de push, `test:changed`. Localmente não rode verify, matriz nem integração/e2e inteiros, salvo medição exigida: a CI é
+o portão pesado. Confira a saída sem `| tail`; concluir exige resultado.
 
-`test:guards` (§2.2); antes de push, `test:changed`. **Localmente não rodar verify, matriz,
-integração/e2e inteiros**, salvo medição exigida. CI é portão pesado. Conferir saída sem `| tail`; conclusão exige resultado.
-
-Publicação (§2.5): `v5-<fase>` rebaseado, PR **rascunho**, CI verde **naquele SHA**,
-revisão principal/capturas. D-3 permite push de branch/PR, respeitando restrições da tarefa.
-Autor autoriza a fase; backup manual se sobe estado, SHA de retorno anotado. Promover
-**mesmo SHA verde**, avanço rápido, sem merge novo; CI do `main` repete antes de
-implantar. Falhou, corrigir no branch. Conferir `/v1/version`/registro. `main` local
-só avança rápido para SHA verde. A sessão principal revisa diffs externos/capturas.
+Publicação (§2.5): `v5-<fase>` rebaseado, PR rascunho, CI verde naquele SHA, revisão principal e capturas. D-3 permite
+push de branch e PR, respeitando as restrições da tarefa. O autor autoriza a fase; faça backup manual se sobe estado e
+anote o SHA de retorno. Promova o mesmo SHA verde, com avanço rápido e sem merge novo; a CI do `main` repete antes de
+implantar. Se falhar, corrija no branch. Confira `/v1/version` e o registro. O `main` local só avança rápido para SHA
+verde.
 
 ## Nunca
 
-- Rodar `docker compose down -v` fora de dev: apaga volumes do banco.
-- Commitar `.env`/segredos ou regenerar `RECOVERY_CODE_SECRET` de ambiente que emitiu códigos.
-- Publicar/implantar sem pedido do autor. **Push no `main` com CI verde publica automaticamente no Coolify** (`deploy` em `.github/workflows/ci.yml`). Só com autorização do autor para a fase; backup manual antes de todo push que sobe o estado e SHA de retorno anotado. Push de branch/PR segue D-3 e restrições da tarefa.
+A primeira regra também é uma deny rule no `.claude/settings.json`, mas o porquê continua valendo para quem roda fora do
+Claude.
+
+- Rodar `docker compose down -v` fora de dev: apaga os volumes do banco.
+- Commitar `.env`/segredos ou regenerar `RECOVERY_CODE_SECRET` de ambiente que emitiu códigos: os códigos já emitidos
+  deixam de valer.
+- Publicar ou implantar sem pedido do autor. Push no `main` com CI verde publica sozinho no Coolify (`deploy` em
+  `.github/workflows/ci.yml`), então só com autorização para a fase, backup manual antes de todo push que sobe o
+  estado e SHA de retorno anotado. Push de branch e PR seguem a D-3.
 - Voltar imagem da API para antes de migração de estado sem restaurar backup; usar `v0.1.0` como reversão (ela não confere versão e sobrescreve). Ver deploy §Reverter depois de uma migração de estado.
 - Usar nome, logotipo ou marca do editor na interface (ADR 0008, ponto 6).
 - Mesclar estados de contas.
