@@ -4,6 +4,11 @@ Todas as mudanças relevantes de Lords of the Guild ficam registradas aqui. O fo
 
 ## [Não lançado]
 
+Anos com nome (V7B). Estado 51, protocolo 4 por adição.
+
+- **Do Ano 3 em diante, cada ano tem nome:** oito nomes, 24 cartas próprias, 32 opções que só existem naquele ano e oito histórias que voltam cinco anos depois (ADR 0027).
+- **A carta velha descansa um ano**, e nenhuma sai duas vezes no mesmo ano. Os Anos 1 e 2 não mudam.
+
 ## [0.7.0] — 2026-12-22
 
 O Sino Submerso. Estado 50, protocolo 4 por adição. Partida em andamento recebe as regras novas no ano seguinte.

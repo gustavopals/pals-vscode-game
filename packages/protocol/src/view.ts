@@ -420,6 +420,8 @@ const CouncilOptionSchema = z.strictObject({
   hint: z.string(),
   /** O Conselho vai lembrar desta escolha; não diz como nem quando. */
   remembered: z.string().optional(),
+  /** "Só no Ano da Feira.": a opção que o ano com nome pôs nesta carta. */
+  year: z.string().optional(),
 });
 
 /** As peças de um brasão. Os identificadores são texto livre: peça nova não derruba app antigo. */
@@ -1657,6 +1659,14 @@ export const ViewStateSchema = z.strictObject({
       slain: z.boolean(),
       crest: CrestSchema,
       text: z.string(),
+    })
+    .optional(),
+  /** Os anos com nome; ausente antes do primeiro sinal. O nome do ano que vem não sai aqui. */
+  years: z
+    .strictObject({
+      current: z.strictObject({ title: z.string(), text: z.string() }).nullable(),
+      sign: z.string().nullable(),
+      past: z.array(z.strictObject({ year: z.int().positive(), title: z.string() })),
     })
     .optional(),
   /** O caderno do sino; ausente enquanto o mistério não abre. */

@@ -185,9 +185,10 @@ describe('cenário golden de 7 dias', () => {
             (warlordSpoke.atMs <= day.state.lastProcessedAt ? 1 : 0),
           state: {
             ...day.state,
-            schemaVersion: 50,
-            rules: { renown: 1, memory: 1, bonds: 1, bell: 1, siege: 1 },
+            schemaVersion: 51,
+            rules: { renown: 1, memory: 1, bonds: 1, bell: 1, siege: 1, years: 1 },
             bell: NO_BELL,
+            years: { lived: [], next: null },
             guild: { ...day.state.guild, bonds: [] },
             offering: null,
             promise: null,
@@ -218,6 +219,7 @@ describe('cenário golden de 7 dias', () => {
                     : [],
                 ),
               stories: { open: [], told: [], nextAtMs: 0 },
+              seenLastYear: [],
             },
             horde: {
               ...day.state.horde,

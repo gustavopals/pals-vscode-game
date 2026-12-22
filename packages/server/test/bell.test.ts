@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 
 import { BELL_TRUTHS, bellEndings, bellSheets } from '@lotg/content';
-import type { GameState } from '@lotg/engine';
+import { CURRENT_SCHEMA_VERSION, type GameState } from '@lotg/engine';
 import {
   type ChronicleResponse,
   type CommandAccepted,
@@ -83,7 +83,7 @@ describe('O mistério do sino no servidor (V7A-T1)', () => {
   /** Volta a linha à forma da versão 49, como a imagem anterior a deixaria. */
   const downgrade = (gameId: string) =>
     server.pool.query(
-      "update games set schema_version = 49, state = jsonb_set(state - 'bell' #- '{rules,bell}' #- '{rules,siege}', '{schemaVersion}', '49') where id = $1",
+      "update games set schema_version = 49, state = jsonb_set(state - 'bell' - 'years' #- '{rules,bell}' #- '{rules,siege}' #- '{rules,years}' #- '{council,seenLastYear}', '{schemaVersion}', '49') where id = $1",
       [gameId],
     );
   const notes = (count: number) =>
@@ -123,7 +123,7 @@ describe('O mistério do sino no servidor (V7A-T1)', () => {
     await downgrade(id);
     await view(player);
     const saved = await stored(id);
-    expect(saved.schema_version).toBe(50);
+    expect(saved.schema_version).toBe(CURRENT_SCHEMA_VERSION);
     expect(saved.state.rules.bell).toBe(2);
     expect(saved.state.rules.siege).toBe(2);
     expect(saved.state.bell).toEqual({
@@ -179,7 +179,7 @@ describe('O mistério do sino no servidor (V7A-T1)', () => {
     const season = { ...player, game: { ...player.game, id } };
     expect((await view(season)).view.bell).toBeUndefined();
     const saved = await stored(id);
-    expect(saved.schema_version).toBe(50);
+    expect(saved.schema_version).toBe(CURRENT_SCHEMA_VERSION);
     expect(saved.state.bell.envelope).toBeNull();
     const refused = await send<GameRuleError>(
       server,

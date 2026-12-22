@@ -182,6 +182,8 @@ export type PendingCard = {
   instanceId: string;
   cardId: string;
   drawnAtMs: number;
+  /** O ano com nome cuja opção veio nesta carta: a carta pode ser respondida depois da virada. */
+  year?: string;
   heroes?: CouncilHero[];
   /**
    * Quando o conselho decide sozinho. O prazo é de tempo real (24 h) e foi convertido para
@@ -620,9 +622,21 @@ export type OpenStory = {
  * estados gravados em produção, e eles só chegam aqui por `migrateState`.
  */
 export type GameState = {
-  schemaVersion: 50;
+  schemaVersion: 51;
   /** O primeiro ano em que cada regra nova vale: 1 na partida nova, o ano seguinte na migrada. */
-  rules: { renown: number; memory: number; bonds: number; bell: number; siege: number };
+  rules: {
+    renown: number;
+    memory: number;
+    bonds: number;
+    bell: number;
+    siege: number;
+    years: number;
+  };
+  /**
+   * Os anos com nome (`years.ts`): os que já começaram, em ordem, e o que o sinal do outono escolheu
+   * para o ano seguinte. `next` é segredo até a virada: não sai na visão nem em evento.
+   */
+  years: { lived: Array<{ id: string; year: number }>; next: string | null };
   /**
    * O mistério do sino (`bell.ts`). `envelope` é o segredo da partida: **nunca** sai na visão, em
    * evento, em recusa nem em registro. `null` é partida sem mistério (a de Temporada).
@@ -824,6 +838,8 @@ export type GameState = {
     stories: { open: OpenStory[]; told: string[]; nextAtMs: number };
     /** As cartas que já chegaram neste ano de jogo: só as recorrentes saem de novo. Zera na virada do ano. */
     seenThisYear: string[];
+    /** As do ano anterior, que descansam; vazia antes do primeiro ano com nome. */
+    seenLastYear: string[];
     /**
      * O próximo sorteio. A cadência é ancorada: anda de intervalo em intervalo, sempre, haja
      * ou não carta sorteada. Cai sempre em uma virada de dia de jogo.
@@ -1801,6 +1817,16 @@ export type CouncilOptionView = {
   hint: string;
   /** "O Conselho vai lembrar desta escolha."; a visão não diz como nem quando. */
   remembered?: string | undefined;
+  /** "Só no Ano da Feira.": a opção que o ano com nome pôs nesta carta. */
+  year?: string | undefined;
+};
+
+/** Os anos com nome: o de agora, os que passaram e, no fim do outono, o sinal do que vem. */
+export type YearsView = {
+  current: { title: string; text: string } | null;
+  /** Diz que algo vem; o nome só aparece na virada. */
+  sign: string | null;
+  past: Array<{ year: number; title: string }>;
 };
 
 /** Uma história à espera de resposta (os Ecos): sem prazo, fora das vagas do Conselho. */
@@ -3232,6 +3258,8 @@ export type ViewState = {
   warlord?: WarlordView | undefined;
   promise?: PromiseView | undefined;
   bell?: BellView | undefined;
+  /** Ausente antes do primeiro sinal. */
+  years?: YearsView | undefined;
   yearProgress?: YearProgress | undefined;
   map: {
     radius: number;

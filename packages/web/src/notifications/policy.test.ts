@@ -358,6 +358,8 @@ describe('política de notificações', () => {
         'bellEnded',
         'bellScene',
         'bellYear',
+        'yearNamed',
+        'yearSign',
       ] as const;
       const events = [event('storyArrived', 1), ...quiet.map((type, i) => event(type, i + 2))];
       expect(

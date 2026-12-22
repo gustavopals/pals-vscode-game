@@ -463,6 +463,8 @@ describe('Oferenda no Santuário (V6A-T5)', () => {
     delete (v46.council as Record<string, unknown>).stories;
     delete (v46.horde as Record<string, unknown>).warlord;
     delete (v46 as Record<string, unknown>).bell;
+    delete v46.years;
+    delete (v46.council as Record<string, unknown>).seenLastYear;
     delete (v46.guild as Record<string, unknown>).bonds;
     const migrated = migrateState(v46, { timeScale: 1 });
     expect(migrated.rules.renown).toBe(2);

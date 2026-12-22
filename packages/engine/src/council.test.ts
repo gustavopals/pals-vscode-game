@@ -102,6 +102,7 @@ describe('estado inicial do Conselho', () => {
       pending: [],
       flags: {},
       seenThisYear: [],
+      seenLastYear: [],
       nextDrawAtMs: 4 * DAY,
       scheduled: [],
       delayed: [],

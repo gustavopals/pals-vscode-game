@@ -81,7 +81,7 @@ describe('cobertura do catálogo por estação e nível do Salão', () => {
   });
 
   it('as avulsas e o lote 3: contagens exatas por estação, Taverna, heróis livres e feridos', () => {
-    const additions = CATALOG.slice(39);
+    const additions = CATALOG.slice(39, 59);
     expect(additions).toHaveLength(20);
     const counts = (tavern: number, freeHeroes: number, injured: boolean, cleared = false) =>
       balance.calendar.seasons.map((season) => {

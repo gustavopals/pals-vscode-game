@@ -47,8 +47,10 @@ describe('versão 41 → 42: prazos das expedições liberadas por carta', () =>
           bonds: before.clock.year + 1,
           bell: before.clock.year + 1,
           siege: before.clock.year + 1,
+          years: before.clock.year + 1,
         },
         bell: NO_BELL,
+        years: { lived: [], next: null },
         guild: { ...before.guild, bonds: [] },
         offering: null,
         promise: null,
@@ -56,6 +58,7 @@ describe('versão 41 → 42: prazos das expedições liberadas por carta', () =>
           ...before.council,
           marks: [],
           stories: { open: [], told: [], nextAtMs: 0 },
+          seenLastYear: [],
         },
         stats: {
           ...before.stats,
@@ -128,6 +131,8 @@ describe('versão 41 → 42: prazos das expedições liberadas por carta', () =>
     delete old.council.stories;
     delete old.horde.warlord;
     delete old.bell;
+    delete old.years;
+    delete old.council.seenLastYear;
     delete old.guild.bonds;
     delete old.settlement.buildings.chapel;
     expect(stateV41(old, '')).toBeNull();

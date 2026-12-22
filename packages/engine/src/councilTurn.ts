@@ -26,6 +26,7 @@ import {
   freeCouncilHero,
 } from './councilHeroes';
 import type { CouncilHero, GameEvent, GameState } from './types';
+import { ownYearCard } from './years';
 
 /** Escolha sem reposição na chegada; guarda identidade e nome, nunca o desfecho. */
 export function drawCouncilHeroes(draft: GameState, card: CouncilCard): CouncilHero[] {
@@ -49,7 +50,8 @@ export function drawCouncilHeroes(draft: GameState, card: CouncilCard): CouncilH
  * 2. **Lugar.** Com a mesa cheia, o sorteio é pulado. Uma continuação cujo prazo já chegou tem
  *    prioridade: o lugar dela está reservado, e o sorteio só tira carta se sobrar outro. (As
  *    cartas que expiram neste mesmo instante ainda contam: a expiração vem depois da virada.)
- * 3. **Carta.** Uma roteirizada cujo dia chegou vai na frente; senão, sorteio por peso entre as
+ * 3. **Carta.** Uma roteirizada cujo dia chegou vai na frente; depois, a carta própria do ano com
+ *    nome (`years.ts`), que não anda o fluxo; senão, sorteio por peso entre as
  *    elegíveis, no fluxo `council`. Sem nenhuma elegível, nada acontece e o fluxo não anda.
  */
 export function drawCard(
@@ -81,6 +83,11 @@ export function drawCard(
       { source: 'scripted' },
       drawCouncilHeroes(draft, scripted),
     );
+    return;
+  }
+  const own = ownYearCard(draft, atMs, council.seenThisYear);
+  if (own !== null && cardOf(catalog, own.id) !== null) {
+    deliverCard(draft, own, atMs, events, { source: 'year' });
     return;
   }
   const card = pickWeighted(draft, 'council', eligibleCards(draft, atMs, catalog));

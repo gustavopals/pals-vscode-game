@@ -38,6 +38,7 @@ import {
   optionVisible,
   optionOf,
   scriptedCard,
+  seatedCard,
   seatedCards,
 } from './council';
 import { decimal, durationText, fillText, plural, sentenceCase, thousands } from './format';
@@ -58,6 +59,7 @@ import type {
   ResourceId,
 } from './types';
 import { MILLI, positiveEntries, realSecondsCeil, SECOND_MS } from './units';
+import { ownYearCard, yearCardTheme, yearOptionSeal } from './years';
 
 /**
  * O Conselho na visão (GDD §7): as cartas à espera, com o custo e a consequência **conhecida**
@@ -360,10 +362,14 @@ export function optionView(
  */
 function mayBringCard(state: GameState, atMs: number, catalog: Catalog): boolean {
   // Uma audiência em cima da virada do ano encontra a lista das cartas vistas já zerada.
-  const seen = isYearBoundary(atMs) ? [] : state.council.seenThisYear;
+  const turns = isYearBoundary(atMs);
+  const seen = turns ? [] : state.council.seenThisYear;
+  const rested = turns ? state.council.seenThisYear : state.council.seenLastYear;
+  const own = ownYearCard(state, atMs, seen);
   return (
     scriptedCard(state, atMs, catalog) !== null ||
-    eligibleCards(state, atMs, catalog, seen).length > 0
+    (own !== null && cardOf(catalog, own.id) !== null) ||
+    eligibleCards(state, atMs, catalog, seen, rested).length > 0
   );
 }
 
@@ -396,7 +402,7 @@ export function councilView(
 
   const pending: CouncilCardView[] = [];
   for (const entry of council.pending) {
-    const card = cardOf(catalog, entry.cardId);
+    const card = seatedCard(catalog, entry);
     const fallback = card === null ? null : defaultOption(state, card);
     // Uma carta que o catálogo já não tem não aparece nem ocupa lugar (`seatedCards`): ela sai
     // da mesa sozinha quando expira.
@@ -413,12 +419,18 @@ export function councilView(
       expiresInSeconds: until(entry.expiresAtMs),
       defaultOptionId: fallback.id,
       defaultOptionLabel: fallback.label,
-      ...themeOf(councilCardThemes[card.id]),
+      ...themeOf(councilCardThemes[card.id] ?? yearCardTheme(card.id)),
       expiryNote: `Sem resposta até o fim do prazo, o conselho decide sozinho: ${lowerFirst(fallback.label)}.`,
       followsFrom: followsFrom(entry, catalog),
       options: card.options
         .filter((option) => optionVisible(state, option))
-        .map((option) => optionView(state, option, timeScale, entry.heroes, card.id)),
+        .map((option) => {
+          const seal = yearOptionSeal(card.id, option, entry.year);
+          return {
+            ...optionView(state, option, timeScale, entry.heroes, card.id),
+            ...(seal === null ? {} : { year: seal }),
+          };
+        }),
     });
   }
 

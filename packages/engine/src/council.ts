@@ -19,11 +19,13 @@ import {
   type CouncilOption,
   type HeroTraitId,
   councilCards,
+  namedYears,
   councilHeroTexts,
   type MasterId,
   type UnitId,
   type ResourceAmounts,
   RESOURCE_IDS,
+  yearRules,
 } from '@lotg/content';
 
 import { grantSoldiers } from './armyTurn';
@@ -56,6 +58,7 @@ import type {
   ScheduledCard,
 } from './types';
 import { MILLI, positiveEntries, realToGameMs } from './units';
+import { firstNamedYear, twistYearAt, withYearOption } from './years';
 
 /**
  * O Conselho do Feudo (GDD §7; ADR 0014, decisões 1, 9, 18 e 20): as regras que não sorteiam.
@@ -71,14 +74,26 @@ const { council: rules } = balance;
 
 export type Catalog = readonly CouncilCard[];
 
-/** O catálogo do jogo: as cartas de `@lotg/content`, na ordem do conteúdo. */
-export const CATALOG: Catalog = councilCards;
+/**
+ * O catálogo do jogo: as cartas de `@lotg/content`, na ordem do conteúdo, e depois as dos anos com
+ * nome, que têm peso zero e por isso não entram no sorteio (`years.ts`).
+ */
+export const CATALOG: Catalog = [
+  ...councilCards,
+  ...namedYears.flatMap((year) => year.cards.map((entry) => entry.card)),
+];
 
 /** O intervalo entre dois sorteios, em tempo de jogo. */
 export const DRAW_INTERVAL_MS = rules.drawIntervalDays * DAY_MS;
 
 export function cardOf(catalog: Catalog, cardId: string): CouncilCard | null {
   return catalog.find((card) => card.id === cardId) ?? null;
+}
+
+/** A carta como está na mesa: a do catálogo, com a opção do ano em que chegou, se ganhou uma. */
+export function seatedCard(catalog: Catalog, pending: PendingCard): CouncilCard | null {
+  const card = cardOf(catalog, pending.cardId);
+  return card === null ? null : withYearOption(card, pending.year);
 }
 
 export function optionOf(card: CouncilCard, optionId: unknown): CouncilOption | null {
@@ -213,22 +228,35 @@ const isPending = (state: GameState, cardId: string) =>
  * sorteio): com peso, sem roteiro, com os requisitos em dia, que não estão na mesa nem
  * agendadas e que ainda não saíram neste ano, salvo as recorrentes. `seen` é a lista do ano;
  * quem pergunta por um instante depois da virada do ano passa a lista vazia.
+ *
+ * Do primeiro ano com nome em diante (`years.ts`), a carta que saiu no ano anterior (`rested`)
+ * descansa, e nenhuma sai duas vezes no mesmo ano, nem as recorrentes. A que ganhou opção do ano
+ * não descansa e pesa mais. Antes disso a lista e os pesos são os de sempre, e o sorteio também.
  */
 export function eligibleCards(
   state: GameState,
   atMs: number,
   catalog: Catalog,
   seen: readonly string[] = state.council.seenThisYear,
+  rested: readonly string[] = state.council.seenLastYear,
 ): CouncilCard[] {
-  return catalog.filter(
+  const named = yearOf(atMs) >= firstNamedYear(state);
+  const twisted = (card: CouncilCard) => named && twistYearAt(state, card.id, atMs) !== null;
+  const eligible = catalog.filter(
     (card) =>
       card.weight > 0 &&
       card.scripted === undefined &&
-      (card.recurring === true || !seen.includes(card.id)) &&
+      ((card.recurring === true && !named) || !seen.includes(card.id)) &&
+      (!named || twisted(card) || !rested.includes(card.id)) &&
       !isPending(state, card.id) &&
       !state.council.scheduled.some((entry) => entry.cardId === card.id) &&
       meetsRequirements(state, card, atMs),
   );
+  return named
+    ? eligible.map((card) =>
+        twisted(card) ? { ...card, weight: card.weight * yearRules.twistWeight } : card,
+      )
+    : eligible;
 }
 
 /**
@@ -353,8 +381,8 @@ export function cardReading(
   };
 }
 
-/** De onde uma carta veio: do sorteio, do roteiro, ou da escolha que a agendou. */
-export type CardOrigin = { source: 'draw' | 'scripted' } | ScheduledCard;
+/** De onde uma carta veio: do sorteio, do roteiro, do ano com nome ou da escolha que a agendou. */
+export type CardOrigin = { source: 'draw' | 'scripted' | 'year' } | ScheduledCard;
 
 /**
  * Põe uma carta na mesa em `atMs`: uma ocorrência nova, com o prazo de resposta convertido
@@ -373,10 +401,13 @@ export function deliverCard(
   // A ocorrência é o modelo e a ordem de chegada na partida: determinística, sem sorteio.
   stats.cardsDrawn = (stats.cardsDrawn ?? 0) + 1;
   stats[`cardsDrawn:${card.id}`] = timesDrawn(draft, card.id) + 1;
+  // A opção do ano vai com a carta, que pode atravessar a virada na mesa. A continuação não ganha.
+  const year = 'source' in origin ? twistYearAt(draft, card.id, atMs) : null;
   const pending: PendingCard = {
     instanceId: `${card.id}-${stats.cardsDrawn}`,
     cardId: card.id,
     ...(heroes.length === 0 ? {} : { heroes }),
+    ...(year === null ? {} : { year }),
     drawnAtMs: atMs,
     expiresAtMs:
       card.scripted !== undefined && 'beforeSiege' in card.scripted
@@ -401,7 +432,12 @@ export function deliverCard(
     atMs,
     'cardDrawn',
     'source' in origin
-      ? { cardId: card.id, instanceId: pending.instanceId, source: origin.source }
+      ? {
+          cardId: card.id,
+          instanceId: pending.instanceId,
+          source: origin.source,
+          ...(year === null ? {} : { yearId: year }),
+        }
       : {
           cardId: card.id,
           instanceId: pending.instanceId,
@@ -763,7 +799,7 @@ export function expireCards(
   }
   council.pending = council.pending.filter((entry) => entry.expiresAtMs > atMs);
   for (const pending of due) {
-    const card = cardOf(catalog, pending.cardId);
+    const card = seatedCard(catalog, pending);
     const option = card === null ? null : defaultOption(draft, card);
     if (card === null || option === null) {
       continue;
@@ -833,6 +869,9 @@ export function deliverContinuations(
  */
 export function turnCouncilYear(draft: GameState, atMs: number): void {
   if (isYearBoundary(atMs)) {
+    // Só guarda o que vai usar: antes dos anos com nome nenhuma carta descansa.
+    draft.council.seenLastYear =
+      yearOf(atMs) >= firstNamedYear(draft) ? draft.council.seenThisYear : [];
     draft.council.seenThisYear = [];
     draft.council.expired = [];
   }
@@ -962,7 +1001,7 @@ export function answerCard(
   const { council, stats } = draft;
   const index = council.pending.findIndex((entry) => entry.instanceId === instanceId);
   const pending = council.pending[index];
-  const card = pending === undefined ? null : cardOf(catalog, pending.cardId);
+  const card = pending === undefined ? null : seatedCard(catalog, pending);
   if (pending === undefined || card === null) {
     return reject(
       typeof instanceId === 'string' && council.expired.includes(instanceId)

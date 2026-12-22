@@ -38,8 +38,9 @@ export function createInitialState(seed: string, settings: GameCreationSettings)
   ) as Record<BuildingId, number>;
 
   return {
-    schemaVersion: 50,
-    rules: { renown: 1, memory: 1, bonds: 1, bell: 1, siege: 1 },
+    schemaVersion: 51,
+    rules: { renown: 1, memory: 1, bonds: 1, bell: 1, siege: 1, years: 1 },
+    years: { lived: [], next: null },
     bell: {
       envelope: settings.bellEnvelope ?? null,
       sheets: [],
@@ -112,6 +113,7 @@ export function createInitialState(seed: string, settings: GameCreationSettings)
       marks: [],
       stories: { open: [], told: [], nextAtMs: 0 },
       seenThisYear: [],
+      seenLastYear: [],
       // A primeira audiência do Conselho é um intervalo depois da fundação (GDD §7.1).
       nextDrawAtMs: balance.council.drawIntervalDays * balance.calendar.dayMs,
       scheduled: [],

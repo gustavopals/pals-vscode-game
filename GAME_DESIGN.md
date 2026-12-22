@@ -476,7 +476,7 @@ Prazos, ordem e conteúdo da v0.2 estão fechados no [ADR 0014](docs/decisions/0
 - Toda opção deve ser **a melhor em algum contexto**. Se uma opção é sempre dominante, a carta está mal escrita.
 - Traços de heróis (§9.2) `[v0.3]` e edifícios podem **abrir opções extras** ("Negociar — requer herói Carismático").
 
-**Ecos** `[v0.6]` ([ADR 0023](docs/decisions/0023-regras-da-v0.6.md)). Algumas escolhas ficam na memória do feudo, com o ano, seja do senhor ou do conselho quando o prazo acaba. A opção avisa: "O Conselho vai lembrar desta escolha", sem dizer como. De 1 a 3 anos depois chega uma **carta de história** que cita a decisão e muda conforme ela, inclusive no que se pode fazer.
+**Ecos** `[v0.6]` ([ADR 0023](docs/decisions/0023-regras-da-v0.6.md)). Algumas escolhas ficam na memória do feudo, com o ano, seja do senhor ou do conselho quando o prazo acaba. A opção avisa: "O Conselho vai lembrar desta escolha", sem dizer como. De 1 a 3 anos depois (5, nas dos anos com nome `[v0.7]`) chega uma **carta de história** que cita a decisão e muda conforme ela, inclusive no que se pode fazer.
 
 - São 24 histórias, em dois lotes. Além das cartas, deixam lembrança a decisão sobre dois heróis, o desfecho do Cerco e o primeiro posto avançado.
 - **Não são sorteadas**, não ocupam as duas vagas da mesa e não têm prazo. Chegam na virada do dia, no máximo uma por estação (21 dias de jogo), com até duas à espera; quem não cabe aguarda a vez e não se perde. A ordem é a das escolhas, da mais antiga à mais nova.
@@ -490,6 +490,14 @@ Prazos, ordem e conteúdo da v0.2 estão fechados no [ADR 0014](docs/decisions/0
 - Com a folha 7 anotada, o senhor pode dar **uma ordem**, sem prazo nem custo, e definitiva. O final chega 10 dias de jogo depois. Até lá, nada diz se ela foi a certa.
 - **Errar não é castigo:** o final é o mesmo, com outra entrada e outro título. Dá +20 de moral por 4 dias nos dois casos, e nenhum ponto, recurso, Feito ou Legado. Depois vêm três cenas, uma por ano, e uma frase na Crônica de cada ano.
 - A verdade vem de um segredo do servidor, e não da semente, que é pública. A **Temporada** não tem o mistério.
+
+**Anos com nome** `[v0.7]` ([ADR 0027](docs/decisions/0027-anos-com-nome.md)). Do **Ano 3** em diante, cada ano tem nome: do Lobo, da Feira, das Duas Colheitas, do Rio Alto, do Cometa, dos Peregrinos, das Bigornas e dos Casamentos. Os oito não se repetem antes de todos passarem, e a ordem é de cada partida.
+
+- No **19º dia do outono**, um sinal diz que algo vem, sem dizer o quê. O nome sai na virada.
+- O ano traz **três cartas próprias**, uma por estação fora do inverno, que tomam uma audiência em vez do sorteio. Quando o nome volta, voltam as de primavera e de verão; a de outono, não. Oito Ecos lembram a resposta de outono cinco anos depois.
+- Em **quatro cartas velhas**, uma opção dá lugar à do ano, com o aviso "Só no Ano da Feira.". Nunca há uma opção a mais do que as três, e a que o conselho aplica sozinho não muda.
+- **A carta velha descansa:** a que saiu num ano não sai no seguinte, e nenhuma sai duas vezes no mesmo ano, nem as recorrentes. A que ganhou opção do ano não descansa e aparece mais.
+- Nada disso mexe na guerra, na pontuação ou nos Anos 1 e 2. Na partida migrada, começa no ano seguinte à atualização. Ninguém perde por não responder.
 
 ### 7.2 Estrutura de dados (conceitual)
 
@@ -1289,8 +1297,9 @@ type UnitType = 'spearman' | 'swordsman' | 'archer' | 'knight' | 'shieldbearer' 
 type Wing = 'left' | 'center' | 'right'; type Row = 'front' | 'back';
 
 type GameState = {
-  schemaVersion: number;                                     // 50 na Fase A da v0.7
-  rules: { renown: number; memory: number; bonds: number; bell: number };  // primeiro ano de cada regra
+  schemaVersion: number;                                     // 51 na Fase B da v0.7
+  rules: { renown: number; memory: number; bonds: number; bell: number; siege: number; years: number };  // primeiro ano de cada regra
+  years: { lived: { id: string; year: number }[]; next: string | null };  // anos com nome (§7.1); `next` é segredo até a virada `[v0.7]`
   bell: { envelope: string | null;                           // segredo do servidor, nunca sai na API (§7.1); null na Temporada `[v0.7]`
           sheets: { number: number; year: number; note: string | null; bearer: string | null }[];
           order: { choice: 'works' | 'promise' | 'theft'; endsAtMs: number } | null;
@@ -1434,6 +1443,7 @@ Bots com estratégias (`econômico`, `militar`, `explorador`, `preguiçoso`) jog
 - **Estado 48** (Fase C). `council.marks` guarda as escolhas lembradas com o ano, `council.stories` as histórias à espera e as já contadas, `horde.warlord` a geração do rival e o último encontro, e `promise` a Promessa do Ano. As histórias, o rival e a Promessa valem a partir de `rules.memory`.
 - **Estado 49** (Fase D). `guild.bonds` guarda a convivência e os laços, e cada marca ganha `names`, com quem a lembrança fala. As histórias entre heróis e o efeito dos laços valem a partir de `rules.bonds`.
 - **Estado 50** (Fase A da v0.7, [ADR 0025](docs/decisions/0025-envelope-do-sino.md)). `bell` guarda o caderno do sino e o envelope, que o servidor dá na criação ou nesta migração e nunca troca. A Temporada fica com `envelope: null`. O mistério vale a partir de `rules.bell`, e as regras de guerra do [ADR 0026](docs/decisions/0026-peso-das-feras-e-crescimento-por-vitoria.md), a partir de `rules.siege`.
+- **Estado 51** (Fase B da v0.7, [ADR 0027](docs/decisions/0027-anos-com-nome.md)). `years` guarda os anos com nome já vividos e o escolhido pelo sinal; `council.seenLastYear`, as cartas em descanso; e a carta na mesa pode trazer `year`, o ano cuja opção veio nela. O passo só acrescenta campos, e a regra vale a partir de `rules.years`.
 
 - **Unitários:** produção, consumo, custos, gates, filas, escassez, moral, cartas, expedições, batalha (tabelas de contra-ataque, muralha, flanco, moral).
 - **Propriedade (fast-check):** invariante de `advanceTo` por segmentos; recursos nunca negativos nem acima do cap; nenhum comando duplica recursos.

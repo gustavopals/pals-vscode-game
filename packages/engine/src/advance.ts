@@ -37,6 +37,7 @@ import { hasUnsettledObjectives } from './objectives';
 import { recoverHeroes, restoreTiles } from './outcomes';
 import { hasStartablePlan, settlePlanned } from './planned';
 import { closeBellYear, turnBell } from './bell';
+import { nameYear, turnYearSign } from './years';
 import { settleBonds } from './bonds';
 import { recordSeasonPortrait } from './portrait';
 import { settlePromise } from './promises';
@@ -95,6 +96,8 @@ function processCalendar(
     draft.clock.year = yearOf(atMs);
     draft.clock.yearStartMs = atMs;
     emit(events, draft, atMs, 'yearStarted', { year: date.year });
+    // O nome que o sinal do outono anunciou (`years.ts`): já vale para a carta desta virada.
+    nameYear(draft, atMs, events);
     // O Conselho esquece as cartas vistas no ano que acabou; o resto da história continua.
     turnCouncilYear(draft, atMs);
     resetHordeYear(draft);
@@ -127,6 +130,8 @@ function processCalendar(
     );
   }
   emit(events, draft, atMs, 'dayStarted', { dayOfYear: date.dayOfYear });
+  // No fim do outono, o sinal do ano que vem. Não sorteia e não mexe em nada que conte.
+  turnYearSign(draft, atMs, events);
   activateRelics(draft, atMs);
   // O dia virou: cada ofício conta a experiência com quem está no edifício agora.
   tallyCraftExperience(draft, atMs, events);

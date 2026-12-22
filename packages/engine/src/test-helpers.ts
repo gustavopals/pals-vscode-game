@@ -101,9 +101,21 @@ export function beforeRenown<T extends { rules: object; offering: unknown }>(sta
   return rest;
 }
 
-/** Retira os campos da v50 (o mistério do sino e o ano de regra da guerra) ao montar uma entrada histórica. */
+/** Retira os campos da v51 (os anos com nome e as cartas em descanso) ao montar uma entrada histórica. */
+export function beforeYears(state: GameState) {
+  const { rules, years, council, ...rest } = state;
+  const { years: rule, ...oldRules } = rules;
+  const { seenLastYear, ...oldCouncil } = council;
+  void [rule, years, seenLastYear];
+  return { ...rest, rules: oldRules, council: oldCouncil };
+}
+
+/**
+ * Retira os campos da v50 (o mistério do sino e o ano de regra da guerra) e, antes deles, os da v51
+ * ao montar uma entrada histórica.
+ */
 export function beforeBell(state: GameState) {
-  const { rules, bell, ...rest } = state;
+  const { rules, bell, ...rest } = beforeYears(state);
   const { bell: rule, siege, ...oldRules } = rules;
   void [bell, rule, siege];
   return { ...rest, rules: oldRules };
