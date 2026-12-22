@@ -16,8 +16,8 @@ export function WorkSeal(props: { codicon?: string }) {
             <circle class="work-wax-1" cx="31" cy="30" r="22" />
             <path
               class="work-mark"
-              transform="rotate(38 31 30)"
-              d="M28.500 26H34.500V52H28.500ZM16 12H45V24H16L13 21V15Z"
+              transform="rotate(38 31 30) translate(3.1 3) scale(0.9)"
+              d="M28 23H34V52H28ZM16 12H45V24H16L13 21V15Z"
             />
           </svg>
         ) : props.codicon === undefined ? null : (
