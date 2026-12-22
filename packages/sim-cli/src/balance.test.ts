@@ -260,8 +260,8 @@ describe('faixas de balanceamento por ritmo (roadmap da v0.2, V2B-T4)', () => {
     // do Rápido com seis a sete heróis (nenhuma semente acumula os dois de carta com a casa cheia).
     // Na Fase C, o mínimo volta a seis na semana do Rápido.
     // desvio aceito pelo autor em 2026-12-02 (docs/balance-v0.5.md)
-    // Na semente 038, a folga para contratar cai com os gastos da semana do Rápido.
-    expect(heroes('week/3/explorador')).toEqual({ min: 4, max: 7 });
+    // v0.6 (docs/balance-v0.6.md): o mínimo sobe de quatro para cinco heróis.
+    expect(heroes('week/3/explorador')).toEqual({ min: 5, max: 7 });
     // Desde V3D-T2 o Explorador leva a Guilda até o nível 4 (320, 512 e 819 de ouro): no Normal,
     // em alguma das 50 sementes, o cofre não paga o sexto contrato com um dia de soldo de folga
     // antes de o ano acabar, e ele termina com cinco.
