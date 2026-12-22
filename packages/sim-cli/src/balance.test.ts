@@ -346,8 +346,9 @@ describe('faixas de balanceamento por ritmo (roadmap da v0.2, V2B-T4)', () => {
     // Na Fase C, o estoque final sobe nos dois perfis na semana do Rápido.
     // desvio aceito pelo autor em 2026-12-02 (docs/balance-v0.5.md)
     // O maior estoque do Explorador volta a superar o do Regular. Trave os dois valores medidos.
-    expect(gold('week/3/explorador')).toBe(32_430);
-    expect(gold('week/3/regular')).toBe(25_049);
+    // Remedido na v0.6 (2026-12-22, docs/balance-v0.6.md).
+    expect(gold('week/3/explorador')).toBe(48_087);
+    expect(gold('week/3/regular')).toBe(25_931);
   });
 
   it('registra a escassez e as partidas de aldeões por janela e ritmo', () => {
