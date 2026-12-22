@@ -165,7 +165,12 @@
   "flags": {
    "routine.masonsMeal": true
   },
-  "marks": [],
+  "marks": [
+   {
+    "id": "eddaTended",
+    "year": 1
+   }
+  ],
   "stories": {
    "open": [],
    "told": [],

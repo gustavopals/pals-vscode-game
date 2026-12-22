@@ -161,7 +161,20 @@
   "flags": {
    "itinerant.heardOfMarket": true
   },
-  "marks": [],
+  "marks": [
+   {
+    "id": "taxPaid",
+    "year": 1
+   },
+   {
+    "id": "eddaSheltered",
+    "year": 1
+   },
+   {
+    "id": "refugeesRefused",
+    "year": 1
+   }
+  ],
   "stories": {
    "open": [],
    "told": [],

@@ -1,3 +1,4 @@
+import { choiceMarks } from '@lotg/content';
 import { describe, expect, it } from 'vitest';
 
 import weekV44 from './__golden__/scenario-7-days.json';
@@ -140,7 +141,21 @@ describe('cenário golden de 7 dias', () => {
             promise: null,
             council: {
               ...day.state.council,
-              marks: [],
+              // V6C-T2: as cartas já resolvidas até ali, pela tabela do conteúdo.
+              marks: weekV44.events
+                .filter(
+                  ({ type, atMs }) =>
+                    (type === 'cardAnswered' || type === 'cardExpired') &&
+                    atMs <= day.state.lastProcessedAt,
+                )
+                .flatMap(({ data }) =>
+                  choiceMarks
+                    .filter(
+                      ({ cardId, optionId }) =>
+                        cardId === data.cardId && optionId === data.optionId,
+                    )
+                    .map(({ id }) => ({ id, year: 1 })),
+                ),
               stories: { open: [], told: [], nextAtMs: 0 },
             },
             horde: {

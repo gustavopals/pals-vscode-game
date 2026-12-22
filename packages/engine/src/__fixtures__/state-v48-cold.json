@@ -175,7 +175,16 @@
   "flags": {
    "itinerant.heardOfMarket": true
   },
-  "marks": [],
+  "marks": [
+   {
+    "id": "eddaSheltered",
+    "year": 1
+   },
+   {
+    "id": "crowsIgnored",
+    "year": 1
+   }
+  ],
   "stories": {
    "open": [],
    "told": [],

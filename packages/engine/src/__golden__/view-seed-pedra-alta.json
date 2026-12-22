@@ -27,16 +27,16 @@
           "title": "Senhor das Lareiras Acesas"
         },
         {
-          "id": "openRoads",
-          "label": "Abrir as estradas",
-          "goal": "Enviar 8 expedições neste ano.",
-          "title": "Senhor das Estradas"
-        },
-        {
           "id": "openDoors",
           "label": "Ouvir quem bate à porta",
-          "goal": "Responder a 5 cartas do Conselho neste ano.",
+          "goal": "Responder a 8 cartas do Conselho neste ano.",
           "title": "Senhor da Porta Aberta"
+        },
+        {
+          "id": "readyArms",
+          "label": "Formar quem nos guarde",
+          "goal": "Treinar 20 soldados neste ano.",
+          "title": "Mestre de Armas"
         }
       ],
       "made": null,
@@ -2155,16 +2155,16 @@
           "title": "Senhor das Lareiras Acesas"
         },
         {
-          "id": "openRoads",
-          "label": "Abrir as estradas",
-          "goal": "Enviar 8 expedições neste ano.",
-          "title": "Senhor das Estradas"
-        },
-        {
           "id": "openDoors",
           "label": "Ouvir quem bate à porta",
-          "goal": "Responder a 5 cartas do Conselho neste ano.",
+          "goal": "Responder a 8 cartas do Conselho neste ano.",
           "title": "Senhor da Porta Aberta"
+        },
+        {
+          "id": "readyArms",
+          "label": "Formar quem nos guarde",
+          "goal": "Treinar 20 soldados neste ano.",
+          "title": "Mestre de Armas"
         }
       ],
       "made": null,
@@ -4309,16 +4309,16 @@
           "title": "Senhor das Lareiras Acesas"
         },
         {
-          "id": "openRoads",
-          "label": "Abrir as estradas",
-          "goal": "Enviar 8 expedições neste ano.",
-          "title": "Senhor das Estradas"
-        },
-        {
           "id": "openDoors",
           "label": "Ouvir quem bate à porta",
-          "goal": "Responder a 5 cartas do Conselho neste ano.",
+          "goal": "Responder a 8 cartas do Conselho neste ano.",
           "title": "Senhor da Porta Aberta"
+        },
+        {
+          "id": "readyArms",
+          "label": "Formar quem nos guarde",
+          "goal": "Treinar 20 soldados neste ano.",
+          "title": "Mestre de Armas"
         }
       ],
       "made": null,
@@ -20943,16 +20943,16 @@
           "title": "Senhor das Lareiras Acesas"
         },
         {
-          "id": "openRoads",
-          "label": "Abrir as estradas",
-          "goal": "Enviar 8 expedições neste ano.",
-          "title": "Senhor das Estradas"
-        },
-        {
           "id": "openDoors",
           "label": "Ouvir quem bate à porta",
-          "goal": "Responder a 5 cartas do Conselho neste ano.",
+          "goal": "Responder a 8 cartas do Conselho neste ano.",
           "title": "Senhor da Porta Aberta"
+        },
+        {
+          "id": "readyArms",
+          "label": "Formar quem nos guarde",
+          "goal": "Treinar 20 soldados neste ano.",
+          "title": "Mestre de Armas"
         }
       ],
       "made": null,
@@ -23463,16 +23463,16 @@
           "title": "Senhor das Lareiras Acesas"
         },
         {
-          "id": "openRoads",
-          "label": "Abrir as estradas",
-          "goal": "Enviar 8 expedições neste ano.",
-          "title": "Senhor das Estradas"
-        },
-        {
           "id": "openDoors",
           "label": "Ouvir quem bate à porta",
-          "goal": "Responder a 5 cartas do Conselho neste ano.",
+          "goal": "Responder a 8 cartas do Conselho neste ano.",
           "title": "Senhor da Porta Aberta"
+        },
+        {
+          "id": "readyArms",
+          "label": "Formar quem nos guarde",
+          "goal": "Treinar 20 soldados neste ano.",
+          "title": "Mestre de Armas"
         }
       ],
       "made": null,
@@ -25303,7 +25303,8 @@
               "locked": false,
               "lockedReason": null,
               "effectsText": "Edda, Guerreira (Leal), entra para o feudo agora, com soldo de 6 ouro/h",
-              "hint": "Uma espada leal fica no feudo, e toda espada cobra soldo."
+              "hint": "Uma espada leal fica no feudo, e toda espada cobra soldo.",
+              "remembered": "O Conselho vai lembrar desta escolha."
             },
             {
               "id": "tend",
@@ -25313,7 +25314,8 @@
               "locked": false,
               "lockedReason": null,
               "effectsText": "+40 ouro; +5 de moral por 1 dia de jogo (40 min); Rolf, Arqueiro (Prudente), chega em 1 dia de jogo (40 min), com soldo de 6 ouro/h",
-              "hint": "Ela paga o cuidado em moedas, e diz que o irmão virá agradecer."
+              "hint": "Ela paga o cuidado em moedas, e diz que o irmão virá agradecer.",
+              "remembered": "O Conselho vai lembrar desta escolha."
             }
           ]
         }
@@ -38287,16 +38289,16 @@
           "title": "Senhor das Lareiras Acesas"
         },
         {
-          "id": "openRoads",
-          "label": "Abrir as estradas",
-          "goal": "Enviar 8 expedições neste ano.",
-          "title": "Senhor das Estradas"
-        },
-        {
           "id": "openDoors",
           "label": "Ouvir quem bate à porta",
-          "goal": "Responder a 5 cartas do Conselho neste ano.",
+          "goal": "Responder a 8 cartas do Conselho neste ano.",
           "title": "Senhor da Porta Aberta"
+        },
+        {
+          "id": "readyArms",
+          "label": "Formar quem nos guarde",
+          "goal": "Treinar 20 soldados neste ano.",
+          "title": "Mestre de Armas"
         }
       ],
       "made": null,
@@ -40703,16 +40705,16 @@
           "title": "Senhor das Lareiras Acesas"
         },
         {
-          "id": "openRoads",
-          "label": "Abrir as estradas",
-          "goal": "Enviar 8 expedições neste ano.",
-          "title": "Senhor das Estradas"
-        },
-        {
           "id": "openDoors",
           "label": "Ouvir quem bate à porta",
-          "goal": "Responder a 5 cartas do Conselho neste ano.",
+          "goal": "Responder a 8 cartas do Conselho neste ano.",
           "title": "Senhor da Porta Aberta"
+        },
+        {
+          "id": "readyArms",
+          "label": "Formar quem nos guarde",
+          "goal": "Treinar 20 soldados neste ano.",
+          "title": "Mestre de Armas"
         }
       ],
       "made": null,
@@ -43081,16 +43083,16 @@
           "title": "Senhor das Lareiras Acesas"
         },
         {
-          "id": "openRoads",
-          "label": "Abrir as estradas",
-          "goal": "Enviar 8 expedições neste ano.",
-          "title": "Senhor das Estradas"
-        },
-        {
           "id": "openDoors",
           "label": "Ouvir quem bate à porta",
-          "goal": "Responder a 5 cartas do Conselho neste ano.",
+          "goal": "Responder a 8 cartas do Conselho neste ano.",
           "title": "Senhor da Porta Aberta"
+        },
+        {
+          "id": "readyArms",
+          "label": "Formar quem nos guarde",
+          "goal": "Treinar 20 soldados neste ano.",
+          "title": "Mestre de Armas"
         }
       ],
       "made": null,
@@ -45220,16 +45222,16 @@
           "title": "Senhor das Lareiras Acesas"
         },
         {
-          "id": "openRoads",
-          "label": "Abrir as estradas",
-          "goal": "Enviar 8 expedições neste ano.",
-          "title": "Senhor das Estradas"
-        },
-        {
           "id": "openDoors",
           "label": "Ouvir quem bate à porta",
-          "goal": "Responder a 5 cartas do Conselho neste ano.",
+          "goal": "Responder a 8 cartas do Conselho neste ano.",
           "title": "Senhor da Porta Aberta"
+        },
+        {
+          "id": "readyArms",
+          "label": "Formar quem nos guarde",
+          "goal": "Treinar 20 soldados neste ano.",
+          "title": "Mestre de Armas"
         }
       ],
       "made": null,
@@ -52998,16 +53000,16 @@
           "title": "Senhor das Lareiras Acesas"
         },
         {
-          "id": "openRoads",
-          "label": "Abrir as estradas",
-          "goal": "Enviar 8 expedições neste ano.",
-          "title": "Senhor das Estradas"
-        },
-        {
           "id": "openDoors",
           "label": "Ouvir quem bate à porta",
-          "goal": "Responder a 5 cartas do Conselho neste ano.",
+          "goal": "Responder a 8 cartas do Conselho neste ano.",
           "title": "Senhor da Porta Aberta"
+        },
+        {
+          "id": "readyArms",
+          "label": "Formar quem nos guarde",
+          "goal": "Treinar 20 soldados neste ano.",
+          "title": "Mestre de Armas"
         }
       ],
       "made": null,
@@ -64361,16 +64363,16 @@
           "title": "Senhor das Lareiras Acesas"
         },
         {
-          "id": "openRoads",
-          "label": "Abrir as estradas",
-          "goal": "Enviar 8 expedições neste ano.",
-          "title": "Senhor das Estradas"
-        },
-        {
           "id": "openDoors",
           "label": "Ouvir quem bate à porta",
-          "goal": "Responder a 5 cartas do Conselho neste ano.",
+          "goal": "Responder a 8 cartas do Conselho neste ano.",
           "title": "Senhor da Porta Aberta"
+        },
+        {
+          "id": "readyArms",
+          "label": "Formar quem nos guarde",
+          "goal": "Treinar 20 soldados neste ano.",
+          "title": "Mestre de Armas"
         }
       ],
       "made": null,
@@ -67158,16 +67160,16 @@
           "title": "Senhor das Lareiras Acesas"
         },
         {
-          "id": "openRoads",
-          "label": "Abrir as estradas",
-          "goal": "Enviar 8 expedições neste ano.",
-          "title": "Senhor das Estradas"
-        },
-        {
           "id": "openDoors",
           "label": "Ouvir quem bate à porta",
-          "goal": "Responder a 5 cartas do Conselho neste ano.",
+          "goal": "Responder a 8 cartas do Conselho neste ano.",
           "title": "Senhor da Porta Aberta"
+        },
+        {
+          "id": "readyArms",
+          "label": "Formar quem nos guarde",
+          "goal": "Treinar 20 soldados neste ano.",
+          "title": "Mestre de Armas"
         }
       ],
       "made": null,
@@ -79727,16 +79729,16 @@
           "title": "Senhor das Lareiras Acesas"
         },
         {
-          "id": "openRoads",
-          "label": "Abrir as estradas",
-          "goal": "Enviar 8 expedições neste ano.",
-          "title": "Senhor das Estradas"
-        },
-        {
           "id": "openDoors",
           "label": "Ouvir quem bate à porta",
-          "goal": "Responder a 5 cartas do Conselho neste ano.",
+          "goal": "Responder a 8 cartas do Conselho neste ano.",
           "title": "Senhor da Porta Aberta"
+        },
+        {
+          "id": "readyArms",
+          "label": "Formar quem nos guarde",
+          "goal": "Treinar 20 soldados neste ano.",
+          "title": "Mestre de Armas"
         }
       ],
       "made": null,
@@ -82130,16 +82132,16 @@
           "title": "Senhor das Lareiras Acesas"
         },
         {
-          "id": "openRoads",
-          "label": "Abrir as estradas",
-          "goal": "Enviar 8 expedições neste ano.",
-          "title": "Senhor das Estradas"
-        },
-        {
           "id": "openDoors",
           "label": "Ouvir quem bate à porta",
-          "goal": "Responder a 5 cartas do Conselho neste ano.",
+          "goal": "Responder a 8 cartas do Conselho neste ano.",
           "title": "Senhor da Porta Aberta"
+        },
+        {
+          "id": "readyArms",
+          "label": "Formar quem nos guarde",
+          "goal": "Treinar 20 soldados neste ano.",
+          "title": "Mestre de Armas"
         }
       ],
       "made": null,
@@ -84541,16 +84543,16 @@
           "title": "Senhor das Lareiras Acesas"
         },
         {
-          "id": "openRoads",
-          "label": "Abrir as estradas",
-          "goal": "Enviar 8 expedições neste ano.",
-          "title": "Senhor das Estradas"
-        },
-        {
           "id": "openDoors",
           "label": "Ouvir quem bate à porta",
-          "goal": "Responder a 5 cartas do Conselho neste ano.",
+          "goal": "Responder a 8 cartas do Conselho neste ano.",
           "title": "Senhor da Porta Aberta"
+        },
+        {
+          "id": "readyArms",
+          "label": "Formar quem nos guarde",
+          "goal": "Treinar 20 soldados neste ano.",
+          "title": "Mestre de Armas"
         }
       ],
       "made": null,

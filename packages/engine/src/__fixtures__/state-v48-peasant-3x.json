@@ -50,7 +50,8 @@
  "ids": {
   "outpost": 0,
   "battle": 22,
-  "hero": 1
+  "hero": 1,
+  "story": 2
  },
  "settlement": {
   "name": "Pedra Alta",
@@ -188,11 +189,38 @@
    "itinerant.heardOfMarket": true,
    "routine.sawmillRest": true
   },
-  "marks": [],
+  "marks": [
+   {
+    "id": "eddaSheltered",
+    "year": 1
+   },
+   {
+    "id": "crowsIgnored",
+    "year": 2
+   }
+  ],
   "stories": {
-   "open": [],
-   "told": [],
-   "nextAtMs": 0
+   "open": [
+    {
+     "instanceId": "story-1",
+     "storyId": "oldWound",
+     "markId": "eddaSheltered",
+     "markYear": 1,
+     "arrivedAtMs": 619200000
+    },
+    {
+     "instanceId": "story-2",
+     "storyId": "crowThatStayed",
+     "markId": "crowsIgnored",
+     "markYear": 2,
+     "arrivedAtMs": 1224000000
+    }
+   ],
+   "told": [
+    "oldWound",
+    "crowThatStayed"
+   ],
+   "nextAtMs": 1324800000
   },
   "seenThisYear": [
    "springSeeds"

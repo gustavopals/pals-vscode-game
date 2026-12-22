@@ -46,6 +46,7 @@ it('v48 confere a forma exata das marcas, das histórias, do rival e da Promessa
   ];
   const withCouncil = (patch: Record<string, unknown>) => ({
     ...state,
+    ids: { ...state.ids, story: 2 },
     council: { ...state.council, ...patch },
   });
   const story = {
@@ -59,6 +60,16 @@ it('v48 confere a forma exata das marcas, das histórias, do rival e da Promessa
   expect(
     currentShape(withCouncil({ stories: { open: [story], told: ['s1'], nextAtMs: 5 } }), ''),
   ).toBeNull();
+
+  // Identificador que o contador ainda não deu.
+  expect(
+    currentShape(
+      withCouncil({
+        stories: { open: [{ ...story, instanceId: 'story-3' }], told: ['s1'], nextAtMs: 0 },
+      }),
+      '',
+    ),
+  ).toContain('contador');
 
   // Marca repetida, história aberta fora de `told` ou repetida, campos sobrando ou faltando.
   expect(currentShape(withCouncil({ marks: [marks[0], marks[0]] }), '')).toContain('marca');

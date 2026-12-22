@@ -333,7 +333,8 @@
      "locked": false,
      "lockedReason": null,
      "effectsText": "−15% do estoque de ouro na resolução",
-     "hint": "O ouro sai inteiro, e o arauto vai embora satisfeito."
+     "hint": "O ouro sai inteiro, e o arauto vai embora satisfeito.",
+     "remembered": "O Conselho vai lembrar desta escolha."
     },
     {
      "id": "negotiate",
@@ -353,7 +354,8 @@
      "locked": false,
      "lockedReason": null,
      "effectsText": "+10 de moral por 3 dias de jogo (6 h)",
-     "hint": "O povo gosta da altivez. O rei não gosta de nada."
+     "hint": "O povo gosta da altivez. O rei não gosta de nada.",
+     "remembered": "O Conselho vai lembrar desta escolha."
     }
    ]
   },
