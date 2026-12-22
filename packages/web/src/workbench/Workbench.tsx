@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 
 import type { Controller } from '../app/controller';
 import { GAME_ROUTES, type Route } from '../app/router';
@@ -28,6 +28,7 @@ import { todayRequests } from '../ui/memory';
 import { buildTree } from '../ui/treeModel';
 import { type Activity, ActivityBar } from './ActivityBar';
 import { EditorTabs } from './EditorTabs';
+import { useScrollMemory } from './scrollMemory';
 import { SideBar } from './SideBar';
 import { StatusBar } from './StatusBar';
 import { useOrderMark } from './useOrderMark';
@@ -308,6 +309,13 @@ export function Workbench(props: {
   const [activity, setActivity] = useState<Activity>('fief');
   const [sidebarOpen, setSidebarOpen] = useState(!props.narrow);
   const elapsed = useElapsedSeconds(controller.viewReceivedAt);
+  const area = useRef<HTMLDivElement>(null);
+  const onScroll = useScrollMemory(
+    area,
+    controller.route,
+    controller.gameOpening,
+    controller.report,
+  );
   const account = controller.account.state;
   const signedIn = account.kind !== 'signedOut';
   const accountId = account.kind === 'signedOut' ? null : account.accountId;
@@ -385,6 +393,8 @@ export function Workbench(props: {
             onClose={(route) => controller.closeTab(route)}
           />
           <div
+            ref={area}
+            onScroll={onScroll}
             class="editor-content"
             id="tabpanel"
             role="tabpanel"

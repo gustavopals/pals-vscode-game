@@ -163,18 +163,24 @@ function standard(kit: Kit, x: number, y: number, s: number): void {
   );
 }
 
+/** Clara e com contorno: no sopé tudo é escuro, e a madeira da cor da terra some na lavoura. */
 function catapult(kit: Kit, x: number, y: number): void {
   const { land } = kit;
+  const frame = `M${x - 25} ${y - 3}L${x + 24} ${y - 5}M${x - 15} ${y - 4}L${x + 1} ${y - 32}L${x + 14} ${y - 5}`;
+  const arm = `M${x + 17} ${y - 10}L${x - 21} ${y - 56}`;
   land
-    .line(
-      `M${x - 22} ${y}L${x + 20} ${y - 4}M${x - 12} ${y - 2}L${x} ${y - 24}L${x + 11} ${y - 3}`,
-      shade('wood'),
-      4,
-    ) // prettier-ignore
-    .line(`M${x + 14} ${y - 8}L${x - 18} ${y - 42}`, plain('wood'), 3.2)
-    .area(`M${x - 24} ${y - 42}q2 8 9 4l-2 -6Z`, shade('dark'));
-  for (const wheel of [x - 16, x + 14]) {
-    land.disc(wheel, y, 6, shade('dark')).disc(wheel, y, 2, plain('wood'));
+    .oval(x, y + 6, 32, 3, shade('ink'), 0.4)
+    .line(frame, shade('ink'), 7.4)
+    .line(arm, shade('ink'), 6.8)
+    .line(frame, plain('straw'), 4.2)
+    .line(arm, light('straw'), 3.8)
+    .disc(x - 22, y - 59, 7, shade('ink'))
+    .disc(x - 22, y - 59, 5.2, plain('steel'));
+  for (const wheel of [x - 18, x + 17]) {
+    land
+      .disc(wheel, y, 8, shade('ink'))
+      .disc(wheel, y, 5.8, plain('straw'))
+      .disc(wheel, y, 2, shade('ink'));
   }
 }
 
@@ -199,23 +205,24 @@ export function horde(kit: Kit): void {
       raider(kit, x, 368 + (i % 4) * 2.2, 0.56, i);
     }
   }
-  catapult(kit, 300, 388);
   campfire(kit, 560, 386, 0.7);
   standard(kit, 430, 386, 0.8);
   standard(kit, 790, 388, 0.84);
   siegeTower(kit);
   for (let i = 0; i < 27; i++) {
     const x = 214 + i * 27 + (i % 2) * 7;
-    if (x < 822 || x > 890) {
+    // Um vão para cada máquina: atrás dos saqueadores nenhuma das duas se lia.
+    if ((x < 316 || x > 386) && (x < 822 || x > 890)) {
       raider(kit, x, 393 + (i % 3) * 3, 0.92, i + 1);
     }
   }
+  catapult(kit, 350, 398);
   campfire(kit, 745, 402, 0.95);
-  campfire(kit, 386, 400, 0.85);
+  campfire(kit, 404, 400, 0.85);
   campfire(kit, 262, 396, 0.8);
   kit.glow(566, 214, 17);
   live
-    .line('M330 340Q430 170 560 214', `${glowing('ember')} dash`, 1.6, 0.5)
+    .line('M334 350Q430 170 560 214', `${glowing('ember')} dash`, 1.6, 0.5)
     .disc(562, 214, 4, glowing('lamp'));
   land.rect(0, 0, 1200, 480, glowing('warpaint'), 0.05);
 }

@@ -120,7 +120,7 @@ export const objectives: readonly ObjectiveDef[] = [
   {
     id: 'recruitVillagers',
     title: 'Recrute 3 aldeões',
-    hint: 'Mais braços, mais colheita, mais madeira.',
+    hint: 'Ponha gente na Fazenda antes: quem chega também come.',
     condition: { type: 'villagersRecruited', count: 3 },
     reward: { food: 40 },
   },

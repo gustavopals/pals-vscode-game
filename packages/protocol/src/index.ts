@@ -1,4 +1,4 @@
-export const PROTOCOL_PACKAGE_VERSION = '0.6.1';
+export const PROTOCOL_PACKAGE_VERSION = '0.6.2';
 
 /**
  * Versão do protocolo `/v1`. O cliente a envia em `X-Lords-Protocol`; um servidor que não a

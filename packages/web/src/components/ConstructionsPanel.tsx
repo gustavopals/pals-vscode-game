@@ -42,7 +42,7 @@ function UpgradeItem(props: { upgrade: Upgrade; disabled: boolean; actions: Acti
   const verb = fresh ? 'Construir' : 'Melhorar';
   return (
     <li class="upgrade">
-      <BuildingMiniature building={upgrade.building} />
+      <BuildingMiniature building={upgrade.building} level={upgrade.targetLevel} />
       <span class="upgrade-name">
         {fresh ? upgrade.label : upgradeName(upgrade)}
         <span class="muted"> · {formatDuration(upgrade.durationSeconds)}</span>
@@ -152,7 +152,7 @@ function PlannedItem(props: { plan: Plan; elapsed: number; disabled: boolean; ac
   const ready = plan.waiting === null;
   return (
     <li class="upgrade plan">
-      <BuildingMiniature building={plan.building} />
+      <BuildingMiniature building={plan.building} level={plan.targetLevel} />
       <span class="upgrade-name">
         {upgradeName(plan)}
         <span class="muted"> · {formatDuration(plan.durationSeconds)}</span>

@@ -166,6 +166,7 @@ function App() {
         // No modo discreto o controlador não gera avisos do jogo; o que resta aqui é resposta a
         // uma ação do próprio jogador (recusa, erro), e isso ele precisa ver.
         toasts={controller.toasts}
+        narrow={narrow}
         onDismiss={(id) => controller.dismissToast(id)}
       />
       <DialogHost

@@ -709,7 +709,7 @@ describe('a incursão na aba Hoje (GDD §2.3, §8.2 e critério 4 da §16.2)', (
   const cells = (markup: string, label: string) =>
     [
       ...(
-        new RegExp(`<tr><th scope="row">${label}</th>(.*?)</tr>`).exec(markup)?.[1] ?? ''
+        new RegExp(`<tr[^>]*><th scope="row"[^>]*>${label}</th>(.*?)</tr>`).exec(markup)?.[1] ?? ''
       ).matchAll(/<td[^>]*>([^<]*)<\/td>/g),
     ].map((match) => match[1]);
 
@@ -786,7 +786,7 @@ describe('a incursão na aba Hoje (GDD §2.3, §8.2 e critério 4 da §16.2)', (
     expect(cells(page, 'Ouro')[5]).toBe('—');
     expect(text(page)).toContain('Levado é o que as incursões e a Queda tiraram do estoque.');
     // A perda é dita com o tom de aviso e com o sinal: nunca só pela cor.
-    expect(page).toContain('<td class="num warning">−30</td>');
+    expect(page).toMatch(/<td [^>]*class="num warning"[^>]*>−30<\/td>/);
   });
 
   it('sem incursão com perdas a coluna não existe', () => {

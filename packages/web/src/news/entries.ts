@@ -13,6 +13,21 @@ export type NewsEntry = {
 export const NEWS_ENTRIES: readonly NewsEntry[] = [
   // Publicada com a autorização do autor de 2026-12-22. Fonte: CHANGELOG.md.
   {
+    version: '0.6.2',
+    title: 'O rosto da guerra',
+    date: '2026-12-22',
+    status: 'published',
+    introduction: 'Do alto da muralha dá para ver o estandarte dele fincado na neve.',
+    changes: [
+      'Abra o Exército quando o Cerco estiver marcado e veja o campo de batalha. A cena mostra as ondas que passaram e o estrago de cada ala da muralha.',
+      'Reconheça cada recurso, edifício e ofício pelo seu próprio desenho. Quem prefere o jogo quieto continua com o modo discreto.',
+      'Repare no panorama: há bicho novo na mata, a lua segue a de verdade e, no inverno, alguém fez um boneco de neve.',
+      'Jogue no celular com botões do tamanho do dedo, tabelas que cabem na tela e um aviso de cada vez.',
+      'Comece um feudo novo com os primeiros objetivos à frente, sem procurar por onde começar.',
+    ],
+  },
+  // Publicada com a autorização do autor de 2026-12-22. Fonte: CHANGELOG.md.
+  {
     version: '0.6.1',
     title: 'O feudo guardado',
     date: '2026-12-22',

@@ -11,7 +11,7 @@ export function WarBanner(props: { crest: CrestPieces; fallen: boolean }) {
     <Arch class={fallen ? 'war-banner war-banner-fallen' : 'war-banner'}>
       {fallen ? <path class="banner-snow" d="M9 143V104Q36 94 62 101T111 97V143Z" /> : null}
       <g
-        transform={fallen ? 'translate(60 90) rotate(62) scale(.64) translate(-60 -76)' : undefined}
+        transform={fallen ? 'translate(56 98) rotate(62) scale(.85) translate(-60 -76)' : undefined}
       >
         <path
           class="banner-pole"

@@ -81,8 +81,8 @@ export function StatusBar(props: {
           onClick={() => props.onCommand('lords.showCommands')}
         >
           <Icon name="search" />
-          <span class="status-optional">Comandos</span>
-          <span>F1</span>
+          <span class="status-optional touch-label">Comandos</span>
+          <span class="keyboard-only">F1</span>
         </button>
       </div>
     </footer>

@@ -464,7 +464,8 @@ test.describe('fechar e reabrir', () => {
     const first = await world.open(context);
     await playNow(first);
     await first.close();
-    await world.passTime(30 * MINUTE);
+    // No segundo dia: no primeiro, a aba não mostra o relatório vazio.
+    await world.passTime(2 * HOUR + MINUTE);
     const page = await world.open(context);
     await expect(page.getByRole('tab', { name: 'Feudo' })).toHaveAttribute('aria-selected', 'true');
     await page.getByRole('tab', { name: 'Hoje' }).click();
@@ -644,6 +645,12 @@ test.describe('antes de partir', () => {
     const page = await world.open(context);
     await playNow(page);
     await page.getByRole('tab', { name: 'Hoje' }).click();
+    // No primeiro dia os objetivos vêm antes, e a lista não repete o que eles pedem.
+    await expect(today(page).getByRole('heading', { level: 2 })).toHaveText([
+      'Objetivos',
+      'Decisões pendentes',
+    ]);
+    await world.passTime(2 * HOUR + MINUTE, page);
 
     // Sem relatório, a seção é a primeira da aba; logo depois dela, os objetivos em aberto.
     await expect(today(page).getByRole('heading', { level: 2 })).toHaveText([

@@ -228,8 +228,8 @@ test.describe('avisos', () => {
     // A menos de uma hora da virada, o aviso chega, no nível padrão: a estação, o prazo em
     // tempo de relógio e uma frase para cada coisa que muda.
     await world.passTime(31 * MINUTE, page);
-    // O prazo vem com a hora do relógio em que a estação vira: o aviso fica na tela até ser
-    // dispensado, e a hora não envelhece.
+    // O prazo vem com a hora do relógio em que a estação vira: o aviso pode ficar um tempo na
+    // tela, e a hora não envelhece.
     await expect(ahead).toContainText(/Verão à vista: chega em 5[89] min, às \d\d:\d\d\./);
     await expect(ahead.locator('.codicon-calendar')).toBeVisible();
     await expect(ahead.getByRole('listitem')).toHaveText(changes);
@@ -250,7 +250,9 @@ test.describe('avisos', () => {
     }
     expect([...seen].sort()).toEqual([...THEMES].sort());
 
-    // Um por virada: na leitura seguinte ele não se repete, e o que está à vista não muda.
+    // Um por virada: na leitura seguinte ele não se repete, e o que está à vista não muda. O
+    // aviso sai sozinho depois de 45 s, mas quem está com o ponteiro nele não o perde.
+    await ahead.hover();
     await world.passTime(MINUTE, page);
     await expect(ahead).toHaveCount(1);
     await expect(ahead).toContainText(/chega em 5[89] min/);

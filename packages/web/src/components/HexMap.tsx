@@ -18,6 +18,7 @@ import {
   hexTerrain,
   isExploredHex,
   isHomeHex,
+  isKnownHex,
   mapBounds,
   type MapHex,
   type MapView,
@@ -72,6 +73,8 @@ export function HexMap(props: {
   selectedKey: string | null;
   activeThreats?: ReadonlySet<string>;
   painting?: MapPainting | null;
+  /** Enquadra só as terras conhecidas: no toque, cada casa fica maior. */
+  framed?: boolean;
   onSelect: (key: string) => void;
   onActivate: (key: string) => void;
 }) {
@@ -90,7 +93,12 @@ export function HexMap(props: {
       ? props.selectedKey
       : defaultHexKey(map.hexes);
   const keys = new Set(byKey.keys());
-  const bounds = mapBounds(map.hexes);
+  // A casa escolhida pelas setas nunca fica fora do quadro.
+  const bounds = mapBounds(
+    props.framed
+      ? map.hexes.filter((hex) => isKnownHex(hex) || hexKey(hex.q, hex.r) === activeKey)
+      : map.hexes,
+  );
 
   useLayoutEffect(() => {
     if (moveFocus.current) {
@@ -127,7 +135,7 @@ export function HexMap(props: {
       )}
       <svg
         ref={svgRef}
-        class={painted ? 'hex-map-svg painted' : 'hex-map-svg'}
+        class={`hex-map-svg${painted ? ' painted' : ''}${props.framed ? ' framed' : ''}`}
         viewBox={bounds.viewBox}
         role="group"
         aria-label="Mapa hexagonal do reino"

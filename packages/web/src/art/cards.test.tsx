@@ -154,3 +154,12 @@ describe('a folha da carta', () => {
     }
   });
 });
+
+it('o Salão da obra tem o porte do nível de destino: madeira, solar e castelo', async () => {
+  const bodies = await Promise.all(
+    [1, 4, 7].map(async (level) => (await miniature('townHall', level).load())?.body),
+  );
+  expect(new Set(bodies).size).toBe(3);
+  // Os outros edifícios têm um desenho só, guardado uma vez.
+  expect(miniature('farm', 2).key).toBe(miniature('farm', 7).key);
+});

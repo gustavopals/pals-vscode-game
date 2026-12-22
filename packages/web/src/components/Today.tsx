@@ -11,12 +11,14 @@ import { hasMarket } from '../ui/market';
 import {
   BOND_SECTION,
   bondStoryOf,
+  isFirstDay,
   PROMISE_ICON,
   storiesOf,
   STORY_ICON,
   storyLine,
   todayRequests,
 } from '../ui/memory';
+import { coveredByObjectives, isLearning } from '../ui/objectives';
 import { moraleBurdened, moraleIcon, moraleSince } from '../ui/morale';
 import { waveDeadline } from '../ui/siege';
 import { hasVowOffer, isYearTurnVows } from '../ui/vows';
@@ -168,7 +170,8 @@ function BeforeLeaving(props: {
   /** Os assuntos que o Relatório de Retorno, logo acima, já trouxe com o botão que resolve. */
   skip?: readonly string[];
 }) {
-  const skip = props.skip ?? [];
+  const novice = isLearning(props.view);
+  const skip = [...(props.skip ?? []), ...coveredByObjectives(props.view)];
   const items = beforeLeaving(props.view, skip, props.elapsed);
   // Tudo o que havia a preparar já está no relatório: a seção não diz "preparado" à toa.
   const reported = items.length === 0 && leavingItems(props.view).length > 0;
@@ -176,6 +179,10 @@ function BeforeLeaving(props: {
   const offeringReminder =
     props.showOffering === true && asks.offering ? (props.view.offering?.reminder ?? null) : null;
   const promiseReminder = asks.promise ? (props.view.promise?.reminder ?? null) : null;
+  if (novice && items.length === 0 && offeringReminder === null && promiseReminder === null) {
+    // Só restava o que os objetivos, logo acima, já pedem: nem lista, nem "está preparado".
+    return null;
+  }
   return (
     <section aria-labelledby="leaving-title">
       <h2 id="leaving-title">Antes de partir</h2>
@@ -369,6 +376,43 @@ function StockTable(props: {
   market: boolean;
 }) {
   const raided = props.rows.some((row) => (row.raided ?? 0) > 0);
+  const rows = props.rows.map((row) => {
+    const wasted = row.wasted ?? 0;
+    // O que uma recompensa ou uma devolução perdeu por não caber: entra em
+    // Recebido, que mostra o ganho inteiro, e já está no Perdido.
+    const cut = row.cut ?? 0;
+    // O que o feudo rendeu, já descontado o consumo: o que entrou no estoque
+    // mais a produção que não coube. Assim a perda aparece como perda, e não
+    // como produção que não houve; e o corte de uma recompensa, que nunca foi
+    // produção, não entra aqui. O que uma incursão levou já foi somado de volta
+    // por quem montou o relatório: saiu do estoque, mas foi produzido.
+    const yielded = tidy((row.produced ?? row.delta) + Math.max(0, wasted - cut));
+    const taken = row.raided ?? 0;
+    return {
+      row,
+      cells: [
+        { title: 'Antes', text: formatNumber(row.before) },
+        {
+          title: 'Produção',
+          text: formatSigned(yielded),
+          tone: yielded < 0 ? 'negative' : '',
+        },
+        { title: 'Gasto', text: part(row.spent ?? 0, -1) },
+        { title: 'Recebido', text: part(tidy((row.received ?? 0) + cut), 1) },
+        { title: 'Perdido', text: part(wasted, -1), tone: wasted > 0 ? 'warning' : '' },
+        ...(raided
+          ? [{ title: 'Levado', text: part(taken, -1), tone: taken > 0 ? 'warning' : '' }]
+          : []),
+        { title: 'Agora', text: formatNumber(row.after) },
+      ],
+    };
+  });
+  // No painel estreito some a coluna em que nada houve; se ainda não couber, a linha vira ficha.
+  const titles = rows[0]?.cells.map((cell) => cell.title) ?? [];
+  const empty = titles.map((_, index) => rows.every(({ cells }) => cells[index]?.text === '—'));
+  const crowded = empty.filter((none) => !none).length > 5;
+  const cellClass = (index: number, tone = '') =>
+    ['num', tone, empty[index] === true ? 'report-empty' : ''].filter(Boolean).join(' ');
   return (
     <>
       <h3 id="stock-title">
@@ -378,68 +422,46 @@ function StockTable(props: {
        * A variação de estoque não é produção: a conta fica aberta, parcela por parcela.
        * Antes + produção − gasto + recebido − perdido − levado = agora.
        */}
-      <table class="resources report" aria-labelledby="stock-title">
-        <thead>
-          <tr>
-            <th scope="col">Recurso</th>
-            <th scope="col" class="num">
-              Antes
-            </th>
-            <th scope="col" class="num">
-              Produção
-            </th>
-            <th scope="col" class="num">
-              Gasto
-            </th>
-            <th scope="col" class="num">
-              Recebido
-            </th>
-            <th scope="col" class="num">
-              Perdido
-            </th>
-            {raided ? (
-              <th scope="col" class="num">
-                Levado
+      <div class="table-box">
+        <table
+          class={`resources report${crowded ? ' report-crowded' : ''}`}
+          role="table"
+          aria-labelledby="stock-title"
+        >
+          <thead role="rowgroup">
+            <tr role="row">
+              <th scope="col" role="columnheader">
+                Recurso
               </th>
-            ) : null}
-            <th scope="col" class="num">
-              Agora
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {props.rows.map((row) => {
-            const wasted = row.wasted ?? 0;
-            // O que uma recompensa ou uma devolução perdeu por não caber: entra em
-            // Recebido, que mostra o ganho inteiro, e já está no Perdido.
-            const cut = row.cut ?? 0;
-            // O que o feudo rendeu, já descontado o consumo: o que entrou no estoque
-            // mais a produção que não coube. Assim a perda aparece como perda, e não
-            // como produção que não houve; e o corte de uma recompensa, que nunca foi
-            // produção, não entra aqui. O que uma incursão levou já foi somado de volta
-            // por quem montou o relatório: saiu do estoque, mas foi produzido.
-            const yielded = tidy((row.produced ?? row.delta) + Math.max(0, wasted - cut));
-            const taken = row.raided ?? 0;
-            return (
-              <tr key={row.id}>
-                <th scope="row">
+              {titles.map((title, index) => (
+                <th key={title} scope="col" role="columnheader" class={cellClass(index)}>
+                  {title}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody role="rowgroup">
+            {rows.map(({ row, cells }) => (
+              <tr key={row.id} role="row">
+                <th scope="row" role="rowheader">
                   <GameIcon id={row.id} />
                   {row.label}
                 </th>
-                <td class="num">{formatNumber(row.before)}</td>
-                <td class={`num ${yielded < 0 ? 'negative' : ''}`}>{formatSigned(yielded)}</td>
-                <td class="num">{part(row.spent ?? 0, -1)}</td>
-                <td class="num">{part(tidy((row.received ?? 0) + cut), 1)}</td>
-                <td class={`num ${wasted > 0 ? 'warning' : ''}`}>{part(wasted, -1)}</td>
-                {raided ? (
-                  <td class={`num ${taken > 0 ? 'warning' : ''}`}>{part(taken, -1)}</td>
-                ) : null}
-                <td class="num">{formatNumber(row.after)}</td>
+                {cells.map((cell, index) => (
+                  <td
+                    key={cell.title}
+                    role="cell"
+                    class={cellClass(index, cell.tone)}
+                    data-label={cell.title}
+                  >
+                    {cell.text}
+                  </td>
+                ))}
               </tr>
-            );
-          })}
-        </tbody>
-      </table>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <p class="muted hint">
         Produção já desconta o que o feudo consumiu
         {props.wage
@@ -574,7 +596,8 @@ function Report(props: {
  * pendentes abrem a aba; sem nenhuma, "Antes de partir".
  *
  * Os objetivos vêm logo depois de "Antes de partir": primeiro o que o feudo pede hoje, depois o
- * que vale buscar a seguir, cada um com o botão que leva até lá. Nenhum deles obriga a nada.
+ * que vale buscar a seguir, cada um com o botão que leva até lá. Nenhum deles obriga a nada. No
+ * primeiro dia a ordem se inverte, e o relatório vazio e o Renome esperam: não houve visita antes.
  */
 export function Today(props: {
   showOffering?: boolean;
@@ -622,7 +645,7 @@ export function Today(props: {
   const objectives = (
     <>
       <ObjectivesPanel view={props.view} online={online} actions={props.actions} brief />
-      {yearProgress && (
+      {yearProgress && !isFirstDay(props.view) && (
         <p class="renown">
           Renome do Ano {yearProgress.year}: {yearProgress.score} até aqui.
           {yearProgress.previousScore !== null
@@ -677,15 +700,17 @@ export function Today(props: {
     );
   // Uma decisão com prazo passa na frente do que preparar; a seção vazia fica no fim.
   const waiting = props.view.pendingDecisions.length > 0;
+  const novice = isLearning(props.view);
   return (
     <div class="today">
       {report === null && waiting ? decisions : null}
       {report === null && openVows ? vows : null}
       {report === null ? story : null}
       {glance}
+      {report === null && novice ? objectives : null}
       {report === null ? leaving : null}
-      {report === null ? objectives : null}
-      {glance === null ? (
+      {report === null && !novice ? objectives : null}
+      {glance === null && (report !== null || !isFirstDay(props.view)) ? (
         <section aria-labelledby="report-title">
           <h2 id="report-title">Relatório de Retorno</h2>
           {report === null || blocks === null ? (

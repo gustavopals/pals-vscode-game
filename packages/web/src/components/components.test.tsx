@@ -65,6 +65,11 @@ const sheets = import.meta.glob<string>('../**/*.css', {
 const THEMES_FILE = '../theme/themes.css';
 
 const view = golden.afterFirstAllocation as unknown as ViewState;
+/** O feudo recém-fundado, já no segundo dia: a orientação da primeira hora saiu de cena. */
+const settledView: ViewState = {
+  ...initialView,
+  calendar: { ...initialView.calendar, dayOfYear: 2 },
+};
 const actions: Actions = { order: () => {}, run: () => {}, playNow: () => {} };
 /** Os componentes de classe só acendem ou selam números: não têm botão, e não se abrem aqui. */
 const isFunctional = (type: unknown): type is (props: unknown) => unknown =>
@@ -2353,7 +2358,7 @@ describe('aba Hoje', () => {
     const cells = (page: string, label: string) =>
       [
         ...(
-          new RegExp(`<tr><th scope="row">${label}</th>(.*?)</tr>`).exec(page)?.[1] ?? ''
+          new RegExp(`<tr[^>]*><th scope="row"[^>]*>${label}</th>(.*?)</tr>`).exec(page)?.[1] ?? ''
         ).matchAll(/<td[^>]*>([^<]*)<\/td>/g),
       ].map((match) => match[1]);
     const ledger: ReturnReport = {
@@ -2489,7 +2494,9 @@ describe('aba Hoje', () => {
     });
 
     it('a tabela tem título e fica abaixo dos três blocos', () => {
-      expect(page).toContain('<table class="resources report" aria-labelledby="stock-title">');
+      expect(page).toMatch(
+        /<table class="resources report[^"]*"[^>]* aria-labelledby="stock-title">/,
+      );
       expect(text(/<h3 id="stock-title">.*?<\/h3>/.exec(page)?.[0] ?? '')).toBe(
         'O saldo dos estoques',
       );
@@ -2598,7 +2605,12 @@ describe('aba Hoje', () => {
   });
 
   it('sem relatório, diz quando ele aparece; sem ligação, avisa', () => {
-    expect(today(null)).toContain('Nada de novo desde a sua última visita.');
+    expect(html(<Today report={null} view={settledView} actions={actions} />)).toContain(
+      'Nada de novo desde a sua última visita.',
+    );
+    // No primeiro dia não houve visita anterior: a seção vazia só confundiria.
+    expect(today(null)).not.toContain('Nada de novo');
+    expect(today(null)).not.toContain('id="report-title"');
     expect(today(null)).not.toContain('report-block');
     expect(today(null, false)).toContain('Sem ligação com o reino.');
   });
@@ -2631,10 +2643,10 @@ describe('aba Hoje', () => {
       const order = (page: string) =>
         [...page.matchAll(/<h2 id="([a-z]+)-title"[^>]*>/g)].map((match) => match[1]);
       // Primeiro o que o feudo pede hoje; logo depois, os objetivos em aberto.
-      expect(order(shown(initialView))).toEqual(['leaving', 'objectives', 'report', 'decisions']);
+      expect(order(shown(settledView))).toEqual(['leaving', 'objectives', 'report', 'decisions']);
       // Depois de uma ausência: o que aconteceu e o que espera resposta (os blocos do
       // relatório), depois o que preparar (GDD §2.3) e o que buscar a seguir.
-      expect(order(shown(initialView, report))).toEqual(['report', 'leaving', 'objectives']);
+      expect(order(shown(settledView, report))).toEqual(['report', 'leaving', 'objectives']);
     });
 
     it('com carta à espera, as decisões pendentes passam na frente de "Antes de partir"', () => {
@@ -2649,7 +2661,7 @@ describe('aba Hoje', () => {
 
     it('com o relatório à vista, não repete o que "Você ainda pode decidir" já traz com botão', () => {
       // As obras que não começam sozinhas e os aldeões livres estão no terceiro bloco.
-      const covered = shown(initialView, report);
+      const covered = shown(settledView, report);
       expect(items(covered)).toEqual([]);
       expect(text(section(covered))).toBe(
         'Antes de partir O que há a preparar já está no relatório, com o botão que resolve.',
@@ -2674,11 +2686,27 @@ describe('aba Hoje', () => {
         expect.stringContaining('O frio já dura 4 h'),
       ]);
       // Sem relatório, a lista é a inteira.
-      expect(items(shown(initialView))).toHaveLength(2);
+      expect(items(shown(settledView))).toHaveLength(2);
+    });
+
+    it('no primeiro dia quem conduz são os objetivos: vêm antes, e a lista não repete o que pedem', () => {
+      const order = [...shown(initialView).matchAll(/<h2 id="([a-z]+)-title"[^>]*>/g)].map(
+        (match) => match[1],
+      );
+      expect(order).toEqual(['objectives', 'decisions']);
+      expect(shown(initialView)).not.toContain('Planejar obras');
+      // O que é urgente aparece, abaixo dos objetivos.
+      const { calendar, objectives } = initialView;
+      const hungry = { ...impoverishedView, calendar, objectives };
+      const page = shown(hungry);
+      expect(items(page).length).toBeGreaterThan(0);
+      expect(page.indexOf('id="objectives-title"')).toBeLessThan(
+        page.indexOf('id="leaving-title"'),
+      );
     });
 
     it('uma linha por item, com a frase e o botão que resolve', () => {
-      const page = shown(initialView);
+      const page = shown(settledView);
       expect(text(section(page))).toBe(
         'Antes de partir O que vale resolver antes de sair, do mais urgente ao menos. ' +
           'Sugestão: Os pedreiros estão livres e nenhuma obra começa sozinha. Planejar obras ' +
@@ -2703,7 +2731,7 @@ describe('aba Hoje', () => {
       expect(storage).toContain('class="leaving-item leaving-warning"');
       expect(storage).toContain('codicon-warning');
       expect(storage).toContain('<span class="sr-only">Atenção: </span>');
-      expect(items(shown(initialView))[0]).toContain('codicon-info');
+      expect(items(shown(settledView))[0]).toContain('codicon-info');
     });
 
     it('cada botão executa o comando do item, com o edifício certo', () => {
@@ -2714,8 +2742,8 @@ describe('aba Hoje', () => {
       press(impoverishedView, 'Alocar na Fazenda');
       press(impoverishedView, 'Alocar na Serraria');
       press(proudView, 'Construir Celeiro');
-      press(initialView, 'Planejar obras');
-      press(initialView, 'Alocar trabalhadores');
+      press(settledView, 'Planejar obras');
+      press(settledView, 'Alocar trabalhadores');
       expect(ran).toEqual([
         ['lords.allocateWorkers', 'farm'],
         ['lords.allocateWorkers', 'lumberMill'],
@@ -2788,8 +2816,21 @@ describe('aba Hoje', () => {
     });
 
     it('a aba Hoje passa o estado da ligação adiante', () => {
-      expect(section(today(null, false))).toContain('disabled');
-      expect(section(today(null))).not.toContain('disabled');
+      const passed = (online: boolean) =>
+        section(
+          html(
+            <TodayTab
+              view={settledView}
+              elapsed={0}
+              online={online}
+              retryInSeconds={null}
+              report={null}
+              actions={actions}
+            />,
+          ),
+        );
+      expect(passed(false)).toContain('disabled');
+      expect(passed(true)).not.toContain('disabled');
     });
   });
 });

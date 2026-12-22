@@ -97,66 +97,83 @@ function PriceTable(props: {
   onPick: (resource: PriceRow['resource'], direction: TradeDirection) => void;
 }) {
   return (
-    <table class="market-prices" aria-label="Preços de hoje no Mercado">
-      <thead>
-        <tr>
-          <th scope="col">Recurso</th>
-          <th scope="col" class="num">
-            Compra
-          </th>
-          <th scope="col" class="num">
-            Venda
-          </th>
-          <th scope="col" class="num">
-            Base
-          </th>
-          <th scope="col">Tendência</th>
-          <th scope="col">Hoje</th>
-          <th scope="col">
-            <span class="sr-only">Negociar</span>
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {props.market.prices.map((row) => (
-          <tr key={row.resource} data-resource={row.resource} aria-label={priceLabel(row)}>
-            <th scope="row">
-              <GameIcon id={row.resource} />
-              {row.label}
+    <div class="table-box">
+      <table class="market-prices" role="table" aria-label="Preços de hoje no Mercado">
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">
+              Recurso
             </th>
-            <td class="num">
-              <Explained why={row.breakdown}>{row.buyText}</Explained>
-            </td>
-            <td class="num">
-              <Explained why={row.breakdown}>{row.sellText}</Explained>
-            </td>
-            <td class="num">{row.baseText}</td>
-            <td>
-              <Trend trend={row.trend} />
-            </td>
-            <td>{remainingLine(row)}</td>
-            <td class="market-row-actions">
-              {(['buy', 'sell'] as const).map((direction) => (
-                <button
-                  key={direction}
-                  type="button"
-                  data-direction={direction}
-                  disabled={props.disabled}
-                  aria-pressed={
-                    props.selected.resource === row.resource &&
-                    props.selected.direction === direction
-                  }
-                  onClick={() => props.onPick(row.resource, direction)}
-                >
-                  {directionVerb(direction)}
-                  <span class="sr-only"> {row.label.toLowerCase()}</span>
-                </button>
-              ))}
-            </td>
+            <th scope="col" role="columnheader" class="num">
+              Compra
+            </th>
+            <th scope="col" role="columnheader" class="num">
+              Venda
+            </th>
+            <th scope="col" role="columnheader" class="num">
+              Base
+            </th>
+            <th scope="col" role="columnheader">
+              Tendência
+            </th>
+            <th scope="col" role="columnheader" class="market-today">
+              Hoje
+            </th>
+            <th scope="col" role="columnheader">
+              <span class="sr-only">Negociar</span>
+            </th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody role="rowgroup">
+          {props.market.prices.map((row) => (
+            <tr
+              key={row.resource}
+              role="row"
+              data-resource={row.resource}
+              aria-label={priceLabel(row)}
+            >
+              <th scope="row" role="rowheader">
+                <GameIcon id={row.resource} />
+                {row.label}
+              </th>
+              <td role="cell" class="num">
+                <Explained why={row.breakdown}>{row.buyText}</Explained>
+              </td>
+              <td role="cell" class="num">
+                <Explained why={row.breakdown}>{row.sellText}</Explained>
+              </td>
+              <td role="cell" class="num">
+                {row.baseText}
+              </td>
+              <td role="cell">
+                <Trend trend={row.trend} />
+              </td>
+              <td role="cell" class="market-today">
+                {remainingLine(row)}
+              </td>
+              <td role="cell" class="market-row-actions">
+                {(['buy', 'sell'] as const).map((direction) => (
+                  <button
+                    key={direction}
+                    type="button"
+                    data-direction={direction}
+                    disabled={props.disabled}
+                    aria-pressed={
+                      props.selected.resource === row.resource &&
+                      props.selected.direction === direction
+                    }
+                    onClick={() => props.onPick(row.resource, direction)}
+                  >
+                    {directionVerb(direction)}
+                    <span class="sr-only"> {row.label.toLowerCase()}</span>
+                  </button>
+                ))}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 

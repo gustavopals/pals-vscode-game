@@ -225,6 +225,9 @@ export function hexPointsAttr(center: Point, radius: number = HEX_DRAW_RADIUS): 
     .join(' ');
 }
 
+/** Uma terra de que o feudo já sabe algo, nem que seja só o relevo. */
+export const isKnownHex = (hex: MapHex): boolean => hexFog(hex) !== 'unknown';
+
 /** Enquadramento (`viewBox`) que envolve todos os hexágonos da grade com margem uniforme. */
 export function mapBounds(
   hexes: readonly Pick<MapHex, 'q' | 'r'>[],

@@ -114,7 +114,7 @@ test.describe('primeira abertura', () => {
     await playNow(page);
     await page.getByRole('tab', { name: 'Hoje' }).click();
     await expect(page).toHaveURL(/#\/hoje$/);
-    await expect(page.getByRole('heading', { name: 'Relatório de Retorno' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Decisões pendentes' })).toBeVisible();
 
     await page.reload();
     await expect(page.getByRole('tab', { name: 'Hoje' })).toHaveAttribute('aria-selected', 'true');

@@ -261,6 +261,24 @@ body,
   scrollbar-width: none;
 }
 
+/* A ponta esmaecida diz que há mais abas daquele lado. A máscara só usa a opacidade da cor. */
+.more-left {
+  mask-image: linear-gradient(to right, transparent, var(--vscode-foreground) 28px);
+}
+
+.more-right {
+  mask-image: linear-gradient(to left, transparent, var(--vscode-foreground) 28px);
+}
+
+.more-left.more-right {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    var(--vscode-foreground) 28px calc(100% - 28px),
+    transparent
+  );
+}
+
 .editor-tab {
   display: inline-flex;
   align-items: center;
@@ -643,6 +661,20 @@ input::placeholder {
   gap: 6px;
 }
 
+.toasts-more {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: -4px;
+  padding: 4px 12px;
+  border: 1px solid var(--vscode-notifications-border);
+  border-radius: 4px;
+  color: var(--vscode-notifications-foreground);
+  background: var(--vscode-notifications-background);
+  box-shadow: 0 4px 16px var(--vscode-widget-shadow);
+}
+
 .toast .toast-close {
   padding: 0 2px;
   border: none;
@@ -717,5 +749,132 @@ input::placeholder {
   /* Abaixo de 16px o iOS aproxima a tela ao tocar no campo. */
   .login-form label:not(.login-show) input {
     font-size: 16px;
+  }
+}
+
+/* --- Dedo no lugar do ponteiro -------------------------------------------- */
+
+/*
+ * Toque: todo alvo com 44 px (V61, T-3). Só muda onde o ponteiro é grosso; com mouse e teclado
+ * nada muda. O link no meio de uma frase não cresce, para a linha não abrir: a área dele é que passa
+ * da letra.
+ */
+@media (pointer: coarse) {
+  .keyboard-only {
+    display: none;
+  }
+
+  button,
+  select,
+  input[type='text'],
+  input[type='number'],
+  summary,
+  .choice-pill,
+  label:has(> input[type='radio']),
+  label:has(> input[type='checkbox']) {
+    min-height: 44px;
+  }
+
+  label:has(> input[type='radio']),
+  label:has(> input[type='checkbox']) {
+    align-items: center;
+  }
+
+  input[type='radio'],
+  input[type='checkbox'] {
+    width: 20px;
+    height: 20px;
+  }
+
+  summary {
+    padding-block: 12px;
+  }
+
+  /* Só nos de uma letra ou de um ícone: em fila apertada, a medida deixaria cortar uma palavra. */
+  .trade-amount button,
+  .toast .toast-close {
+    min-width: 44px;
+  }
+
+  button.link {
+    position: relative;
+    min-height: 0;
+  }
+
+  button.link::after {
+    position: absolute;
+    inset: -12px -8px;
+    content: '';
+  }
+
+  .stepper button {
+    min-width: 44px;
+    padding: 0;
+    font-size: 1.3em;
+    line-height: 1;
+  }
+
+  .panorama-full > .panorama-toggle,
+  .panorama-low > .panorama-toggle {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .editor-tab {
+    height: 45px;
+    padding-right: 0;
+  }
+
+  .editor-tab [role='tab'] {
+    padding-right: 12px;
+  }
+
+  .editor-tab .tab-close {
+    width: 44px;
+    height: 44px;
+    margin: 0;
+  }
+
+  .toast {
+    padding: 4px 4px 8px 12px;
+  }
+
+  .toast > .codicon,
+  .toast > span {
+    margin-top: 10px;
+  }
+
+  .toast-details {
+    padding-right: 8px;
+  }
+
+  .tree-row {
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .tree-actions button {
+    min-width: 44px;
+  }
+
+  .quickpick-item {
+    align-content: center;
+    min-height: 44px;
+  }
+
+  .statusbar button {
+    line-height: 20px;
+  }
+
+  .statusbar .touch-label {
+    display: inline;
+  }
+
+  .toasts {
+    bottom: 54px;
+  }
+
+  .sidebar {
+    bottom: 45px;
   }
 }

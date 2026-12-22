@@ -754,8 +754,10 @@ test.describe('telas estreitas', () => {
     for (const viewport of [
       { width: 480, height: 800, sticky: false },
       { width: 720, height: 480, sticky: false },
-      { width: 720, height: 700, sticky: true },
-      { width: 1000, height: 700, sticky: true },
+      { width: 720, height: 739, sticky: false },
+      { width: 720, height: 740, sticky: true },
+      { width: 1000, height: 739, sticky: false },
+      { width: 1000, height: 740, sticky: true },
       { width: 1280, height: 560, sticky: false },
       { width: 1280, height: 720, sticky: true },
     ]) {

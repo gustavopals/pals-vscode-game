@@ -289,8 +289,20 @@ it('Hoje mostra uma linha e Reino traz as parcelas recolhidas, mesmo enquanto ca
     breakdown: [{ label: 'Registro do escriba', points: 87 }],
   };
   const today = html(
-    <Today view={{ ...initialView, yearProgress }} actions={actions} report={null} />,
+    <Today
+      view={{
+        ...initialView,
+        calendar: { ...initialView.calendar, dayOfYear: 2 },
+        yearProgress,
+      }}
+      actions={actions}
+      report={null}
+    />,
   );
+  // No primeiro dia, o Renome e o próximo Feito seriam ruído.
+  expect(
+    html(<Today view={{ ...initialView, yearProgress }} actions={actions} report={null} />),
+  ).not.toContain('Renome do Ano');
   expect(today.match(/Renome do Ano 2/g)).toHaveLength(1);
   expect(today).toContain('87 até aqui. O ano passado fechou em 214.');
   expect(today).toContain(yearProgress.nextFeat);

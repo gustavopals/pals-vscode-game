@@ -4,6 +4,19 @@ Todas as mudanças relevantes de Lords of the Guild ficam registradas aqui. O fo
 
 ## [Não lançado]
 
+## [0.6.2] — 2026-12-22
+
+O rosto da guerra. Só o app e campos opcionais da visão: estado 49, protocolo 4, sem migração.
+
+- **O Cerco ilustrado:** a aba Exército abre com a cena da batalha em sete momentos, com a muralha rachada ou aberta onde de fato está, o estandarte do rival e o relógio da próxima onda. A cena não revela a composição da Horda.
+- **Ícones próprios:** 76 desenhos no lugar dos ícones de editor, pinturas nas telas vazias, a flâmula de cada aba e o lacre da obra pronta. O modo discreto continua como era.
+- **Detalhes:** o estoque e os botões acenam quando algo muda (até 400 ms, com chave nas Preferências); boneco de neve, lua na fase real, cegonha, raposa e velas no panorama.
+- **Celular:** a aba abre do alto e lembra onde ficou; um aviso por vez, com "mais N"; alvos de 44 px no toque; Exército, Mercado e saldo do retorno sem rolagem lateral; a aba ativa sempre à vista.
+- **Mapa no toque:** enquadra as terras conhecidas, com "Ver o reino inteiro".
+- **No panorama:** a catapulta do Cerco à vista, o estandarte tombado maior e a miniatura do Salão no porte do nível de destino.
+- **Primeira hora:** objetivos à frente, o prazo do Conselho na cena da fundação e menos ruído em Hoje.
+- O aviso de um acontecimento sai sozinho depois de 45 s à vista; o erro com "Tentar de novo" continua fixo.
+
 ## [0.6.1] — 2026-12-22
 
 O feudo guardado. Estado 49, protocolo 4 por adição. Migração do banco `0004`.

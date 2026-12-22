@@ -29,16 +29,29 @@ export const CROPS: Readonly<Record<string, readonly [number, number, number, nu
   chapel: [694, 242, 94, 1],
 };
 
+/** O Salão muda de porte: casa de madeira, solar de pedra, castelo. O recorte acompanha cada um. */
+const HALLS = [
+  [602, 238, 124, 2],
+  [604, 207, 160, 4],
+  [602, 184, 206, 7],
+] as const;
+
+/** A faixa do Salão que o panorama desenha em cada nível (`hall`, em `panorama/buildings.ts`). */
+const hallOf = (level: number) => HALLS[level <= 2 ? 0 : level <= 5 ? 1 : 2];
+
 /** O desenho do panorama, recortado em um edifício só; `null` para o que ele não conhece. */
-export function drawMiniature(building: string): (Scene & { readonly viewBox: string }) | null {
-  const crop = CROPS[building];
+export function drawMiniature(
+  building: string,
+  level?: number,
+): (Scene & { readonly viewBox: string }) | null {
+  const crop = building === 'townHall' && level !== undefined ? hallOf(level) : CROPS[building];
   if (crop === undefined) {
     return null;
   }
-  const [x, y, width, level] = crop;
+  const [x, y, width, drawn] = crop;
   const height = width * 0.75;
   const [west, top, foot] = [x - width / 2, y - height / 2, y + height / 2];
-  const kit = new SceneKit(`mini-${building}`, 'day', 'summer', { [building]: level });
+  const kit = new SceneKit(`mini-${building}`, 'day', 'summer', { [building]: drawn });
   kit.land
     .rect(west, top, width, height, kit.url('s'))
     .oval(x, foot, width * 0.75, height * 0.17, 'p-near');

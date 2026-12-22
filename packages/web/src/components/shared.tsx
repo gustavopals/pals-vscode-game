@@ -16,6 +16,22 @@ export function useElapsedSeconds(since: number): number {
   return since === 0 ? 0 : Math.max(0, (now - since) / 1000);
 }
 
+/** O ponteiro principal é o dedo: muda instruções e enquadramentos, nunca o que se pode fazer. */
+export function useTouch(): boolean {
+  const query = () =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(pointer: coarse)')
+      : null;
+  const [touch, setTouch] = useState(() => query()?.matches ?? false);
+  useEffect(() => {
+    const media = query();
+    const onChange = () => setTouch(media?.matches ?? false);
+    media?.addEventListener('change', onChange);
+    return () => media?.removeEventListener('change', onChange);
+  }, []);
+  return touch;
+}
+
 /**
  * Um número com o seu "por quê". A explicação aparece ao passar o mouse e ao focar pelo
  * teclado, e é lida por leitores de tela: nada fica escondido atrás do mouse.
