@@ -1,8 +1,12 @@
 import { expect, it } from 'vitest';
 import marked from './__fixtures__/state-v48-peasant-3x.json';
 import original from './__fixtures__/state-v48-outposts.json';
-import { migrateState, currentShape } from './migrations';
-import { newGame } from './test-helpers';
+import { migrateState } from './migrations';
+import { stateV49 } from './migrations/v49';
+import { beforeBell, newGame } from './test-helpers';
+
+/** A forma da versão 49, que é a que estes retratos têm: o passo 49 → 50 vem depois. */
+const currentShape = stateV49;
 
 it('v49 preserva o retrato v48, abre os laços no ano seguinte e dá lista de nomes às marcas', () => {
   const before = {
@@ -13,7 +17,8 @@ it('v49 preserva o retrato v48, abre os laços no ano seguinte e dá lista de no
   const snapshot = JSON.parse(JSON.stringify(before));
   const state = migrateState(before, { timeScale: 1 });
   expect(before).toEqual(snapshot);
-  expect(state).toEqual({
+  // O passo 49 → 50 vem depois: a comparação tira o que só a v50 grava.
+  expect({ ...beforeBell(state), schemaVersion: 49 }).toEqual({
     ...before,
     schemaVersion: 49,
     migratedAtMs: before.lastProcessedAt,
@@ -32,11 +37,11 @@ it('v49 preserva o retrato v48, abre os laços no ano seguinte e dá lista de no
 
   const fresh = newGame();
   expect(fresh).toMatchObject({ rules: { bonds: 1 }, guild: { bonds: [] } });
-  expect(currentShape(fresh, '')).toBeNull();
+  expect(currentShape({ ...beforeBell(fresh), schemaVersion: 49 }, '')).toBeNull();
 });
 
 it('v49 confere a forma exata dos laços, dos nomes das marcas e da regra', () => {
-  const base = migrateState(original, { timeScale: 1 });
+  const base = { ...beforeBell(migrateState(original, { timeScale: 1 })), schemaVersion: 49 };
   // Um estado com quatro heróis já nomeados e a regra valendo desde o Ano 1.
   const state = {
     ...base,

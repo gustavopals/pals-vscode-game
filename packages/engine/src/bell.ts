@@ -1,7 +1,6 @@
 import {
   BELL_TRUTHS,
   bellEndings,
-  bellMistakes,
   bellRules,
   bellSheets,
   type BellSheet,
@@ -155,8 +154,7 @@ export function orderBell(
     choice: truth,
     endsAtMs: nextDayBoundary(nowMs) + (bellRules.endingDays - 1) * DAY_MS,
   };
-  // A folha aberta, se havia, fica sem nota: quem decide antes não a lê.
-  draft.bell.sheets = draft.bell.sheets.filter((entry) => entry.note !== null);
+  // A folha aberta, se havia, já foi mostrada: continua no caderno e ainda pode ser anotada.
   emit(events, draft, nowMs, 'bellOrdered', { choice: truth });
   return null;
 }
@@ -164,7 +162,6 @@ export function orderBell(
 function endBell(draft: GameState, atMs: number, events: GameEvent[]): void {
   const { bell } = draft;
   const truth = bellTruth(bell.envelope!);
-  const right = bell.order!.choice === truth;
   const ending = bellEndings[truth];
   bell.endedYear = yearOf(atMs);
   addMoraleEffect(draft, {
@@ -179,7 +176,7 @@ function endBell(draft: GameState, atMs: number, events: GameEvent[]): void {
     atMs,
     'bellEnded',
     { morale: bellRules.morale.amount, moraleDays: bellRules.morale.durationDays },
-    { titulo: right ? ending.honor : bellMistakes[bell.order!.choice].honor },
+    {},
     ending.chronicle,
   );
 }

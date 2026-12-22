@@ -8,7 +8,17 @@ import { netRates, productionRate } from './economy';
 import { currentShape, migrateState } from './migrations';
 import { readySiege } from './siege.test-helpers';
 import { storageCapacity } from './storage';
-import { accept, apply, command, DAY, HOUR, MINUTE, SUMMER, outpostYard } from './test-helpers';
+import {
+  accept,
+  apply,
+  command,
+  DAY,
+  HOUR,
+  MINUTE,
+  NO_BELL,
+  SUMMER,
+  outpostYard,
+} from './test-helpers';
 import { nextEventAt } from './timeline';
 import type { GameState } from './types';
 import { deriveViewState } from './view';
@@ -245,8 +255,9 @@ describe('postos avançados', () => {
   it('migra o v45 por adição e só aceita postos com identidade, hexágono e prazo coerentes', () => {
     expect(migrateState(v45, { timeScale: 1 })).toEqual({
       ...v45,
-      schemaVersion: 49,
-      rules: { renown: 2, memory: 2, bonds: 2 },
+      schemaVersion: 50,
+      rules: { renown: 2, memory: 2, bonds: 2, bell: 2 },
+      bell: NO_BELL,
       guild: { ...v45.guild, bonds: [] },
       offering: null,
       promise: null,

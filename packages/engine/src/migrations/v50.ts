@@ -36,7 +36,10 @@ type Bell = {
   scenes: number;
 };
 
-/** As folhas vêm em sequência, uma aberta no máximo, e sem envelope não há mistério nenhum. */
+/**
+ * As folhas vêm em sequência, uma aberta no máximo (mesmo depois da ordem, que só pede a sétima
+ * anotada), e sem envelope não há mistério nenhum.
+ */
 function coherent(bell: Bell): boolean {
   const { envelope, sheets, order, endedYear, scenes } = bell;
   return (
@@ -44,7 +47,7 @@ function coherent(bell: Bell): boolean {
     sheets.length <= 10 &&
     sheets.every((sheet, index) => sheet.number === index + 1) &&
     sheets.every((sheet, index) => sheet.note !== null || index === sheets.length - 1) &&
-    (order === null || (sheets.length >= 7 && sheets.every((sheet) => sheet.note !== null))) &&
+    (order === null || (sheets.length >= 7 && sheets[6]!.note !== null)) &&
     (endedYear === null || order !== null) &&
     scenes <= (endedYear === null ? 0 : 3)
   );

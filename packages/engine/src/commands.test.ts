@@ -301,6 +301,8 @@ describe('catálogo de recusas', () => {
       newGame(),
       command('answerBond', { bondId: 'hero-1+hero-2', optionId: 'toast' }),
     ],
+    BELL_NOT_OPEN: [newGame(), command('noteBellSheet', { sheet: 1, noteId: 'a' })],
+    BELL_NOT_READY: [newGame(), command('orderBell', { choice: 'works' })],
     INVALID_PROMISE: [newGame(), command('makePromise', { year: 1, promiseId: 'nada' })],
     HEX_NOT_EXPLORED: [newGame(), command('claimOutpost', { hex: '0,1' })],
     NOT_CLAIMABLE: [outpostYard(), command('claimOutpost', { hex: '3,-2' })],

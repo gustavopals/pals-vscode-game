@@ -344,6 +344,7 @@ function beforeSecondJoin<T>(state: T): T {
     siege?: unknown;
     vows?: unknown;
     rules?: unknown;
+    bell?: unknown;
     offering?: unknown;
     promise?: unknown;
     stats?: Record<string, unknown>;
@@ -376,6 +377,7 @@ function beforeSecondJoin<T>(state: T): T {
   delete copy.council?.marks;
   delete copy.council?.stories;
   delete copy.horde?.warlord;
+  delete copy.bell;
   delete copy.guild?.bonds;
   delete copy.stats?.renownRecord;
   delete copy.map?.expeditionUnlocks;

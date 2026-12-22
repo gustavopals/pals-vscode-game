@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import weekV44 from './__golden__/scenario-7-days.json';
 import weekV45 from './__fixtures__/state-v45-week-scripted.json';
 
-import { HOUR, MINUTE, NO_TAVERN, runWeekScenario as runScenario } from './test-helpers';
+import { HOUR, MINUTE, NO_BELL, NO_TAVERN, runWeekScenario as runScenario } from './test-helpers';
 import { hexDistance } from './hexmap';
 import { CURRENT_SCHEMA_VERSION } from './migrations';
 import { deriveViewState } from './view';
@@ -185,8 +185,9 @@ describe('cenário golden de 7 dias', () => {
             (warlordSpoke.atMs <= day.state.lastProcessedAt ? 1 : 0),
           state: {
             ...day.state,
-            schemaVersion: 49,
-            rules: { renown: 1, memory: 1, bonds: 1 },
+            schemaVersion: 50,
+            rules: { renown: 1, memory: 1, bonds: 1, bell: 1 },
+            bell: NO_BELL,
             guild: { ...day.state.guild, bonds: [] },
             offering: null,
             promise: null,

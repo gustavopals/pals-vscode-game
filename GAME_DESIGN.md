@@ -483,6 +483,14 @@ Prazos, ordem e conteúdo da v0.2 estão fechados no [ADR 0014](docs/decisions/0
 - Cada história acontece uma vez por partida e **nunca castiga**: só há ganho, o preço está à vista e sempre existe uma opção sem custo.
 - Uma resposta pode virar lembrança de outra história, anos depois.
 
+**O Sino Submerso** `[v0.7]` ([ADR 0025](docs/decisions/0025-envelope-do-sino.md)). Um sino toca debaixo do lago nas noites sem vento. O senhor junta até **10 folhas** num caderno e decide o que fazer.
+
+- Abre no **Ano 2** (na partida migrada, no ano seguinte à atualização). As folhas têm dia marcado, fora do inverno: dois por ano no ritmo Rápido, três no Normal e quatro no Tranquilo. Uma folha aberta por vez; quem se ausenta acha uma só, e as atrasadas chegam uma por dia de jogo. No dia de uma folha, o Eco espera o seguinte.
+- São **três verdades** possíveis. Seis folhas são pistas, e cada uma desmente uma explicação, nunca a verdadeira. Na ordem de chegada, a terceira pista basta; fora de ordem, cinco quaisquer. O jogo não diz qual folha é pista nem quantas faltam.
+- Com a folha 7 anotada, o senhor pode dar **uma ordem**, sem prazo nem custo, e definitiva. O final chega 10 dias de jogo depois. Até lá, nada diz se ela foi a certa.
+- **Errar não é castigo:** o final é o mesmo, com outra entrada e outro título. Dá +20 de moral por 4 dias nos dois casos, e nenhum ponto, recurso, Feito ou Legado. Depois vêm três cenas, uma por ano, e uma frase na Crônica de cada ano.
+- A verdade vem de um segredo do servidor, e não da semente, que é pública. A **Temporada** não tem o mistério.
+
 ### 7.2 Estrutura de dados (conceitual)
 
 ```ts
@@ -1274,8 +1282,12 @@ type UnitType = 'spearman' | 'swordsman' | 'archer' | 'knight' | 'shieldbearer' 
 type Wing = 'left' | 'center' | 'right'; type Row = 'front' | 'back';
 
 type GameState = {
-  schemaVersion: number;                                     // 49 na Fase D da v0.6
-  rules: { renown: number; memory: number; bonds: number };  // primeiro ano de cada regra
+  schemaVersion: number;                                     // 50 na Fase A da v0.7
+  rules: { renown: number; memory: number; bonds: number; bell: number };  // primeiro ano de cada regra
+  bell: { envelope: string | null;                           // segredo do servidor, nunca sai na API (§7.1); null na Temporada `[v0.7]`
+          sheets: { number: number; year: number; note: string | null; bearer: string | null }[];
+          order: { choice: 'works' | 'promise' | 'theft'; endsAtMs: number } | null;
+          endedYear: number | null; scenes: number };
   promise: { year: number; promiseId: string; fulfilledAtMs: number | null } | null;
   offering: { year: number; blessingId: BlessingId; activeFromMs: number; previousId: BlessingId | null } | null;
   vows: { year: number; taken: VowId[]; nextTaken: VowId[] | null; closesAtMs: number };  // `[v0.5]`, estado 44
@@ -1414,6 +1426,7 @@ Bots com estratégias (`econômico`, `militar`, `explorador`, `preguiçoso`) jog
 - **Estado 47** ([ADR 0023](docs/decisions/0023-regras-da-v0.6.md)). O teto de envios (§11.4) vale desde o Ano 1 nas partidas novas. Em partida migrada, `rules.renown` marca o ano seguinte ao que estava em curso no estado salvo, inclusive na Temporada. A migração toma o último resultado conhecido como recorde inicial e preserva os resultados e créditos já registrados. Os postos começam sem nome e a Oferenda começa nula.
 - **Estado 48** (Fase C). `council.marks` guarda as escolhas lembradas com o ano, `council.stories` as histórias à espera e as já contadas, `horde.warlord` a geração do rival e o último encontro, e `promise` a Promessa do Ano. As histórias, o rival e a Promessa valem a partir de `rules.memory`.
 - **Estado 49** (Fase D). `guild.bonds` guarda a convivência e os laços, e cada marca ganha `names`, com quem a lembrança fala. As histórias entre heróis e o efeito dos laços valem a partir de `rules.bonds`.
+- **Estado 50** (Fase A da v0.7, [ADR 0025](docs/decisions/0025-envelope-do-sino.md)). `bell` guarda o caderno do sino e o envelope, que o servidor dá na criação ou nesta migração e nunca troca. A Temporada fica com `envelope: null`. O mistério vale a partir de `rules.bell`.
 
 - **Unitários:** produção, consumo, custos, gates, filas, escassez, moral, cartas, expedições, batalha (tabelas de contra-ataque, muralha, flanco, moral).
 - **Propriedade (fast-check):** invariante de `advanceTo` por segmentos; recursos nunca negativos nem acima do cap; nenhum comando duplica recursos.
