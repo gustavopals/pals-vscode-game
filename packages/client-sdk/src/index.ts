@@ -1,4 +1,4 @@
-export const CLIENT_SDK_VERSION = '0.7.2';
+export const CLIENT_SDK_VERSION = '0.7.3';
 
 export { createClient } from './client';
 export type { Client, ClientOptions, CommandResult, ViewResult } from './client';

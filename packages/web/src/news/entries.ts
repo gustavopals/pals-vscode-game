@@ -13,6 +13,22 @@ export type NewsEntry = {
 export const NEWS_ENTRIES: readonly NewsEntry[] = [
   // Publicada com a autorização do autor de 2026-12-22. Fonte: CHANGELOG.md.
   {
+    version: '0.7.3',
+    title: 'A Academia',
+    date: '2026-12-23',
+    status: 'published',
+    introduction: 'Alguém bateu à porta disposto a ensinar. Trouxe cinco pás e nenhuma pergunta.',
+    changes: [
+      'Erga a Academia do segundo ano em diante, com o Salão no nível que ela pede, e acenda os vitrais, um para cada estação.',
+      'Escolha quem vai ensinar. Cada lição vira costume do feudo, com um ganho e um preço, e fica até você trocar.',
+      'Leia o que muda antes de pagar. Quem não quiser lição nenhuma não perde nada.',
+      'Procure os Feitos longos na coleção: eles contam anos e valem também para o que o feudo já viveu.',
+      'Ouça a Torre com mais gosto: os vigias não repetem o mesmo presságio nem avisam de um Cerco que já passou.',
+      'Em um feudo já em andamento, a Academia e os Feitos longos começam com o ano novo.',
+    ],
+  },
+  // Publicada com a autorização do autor de 2026-12-22. Fonte: CHANGELOG.md.
+  {
     version: '0.7.2',
     title: 'Os vizinhos',
     date: '2026-12-23',

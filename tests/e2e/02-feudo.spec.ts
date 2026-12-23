@@ -243,7 +243,8 @@ test.describe('governar o feudo', () => {
     await playNow(page);
     await fief(page).getByRole('button', { name: 'Recrutar 1 aldeão' }).click();
     await expect(fief(page).getByText('A caminho 1')).toBeVisible();
-    expect(await stock(page, 'Comida')).toBe(130);
+    // Custou 20 de 150. Os aldeões comem enquanto o teste corre: passado um segundo, já são 129.
+    expect([129, 130]).toContain(await stock(page, 'Comida'));
     // O painel diz quanto falta para o aldeão chegar: 16 min, o prazo da primavera no ritmo dos
     // testes, e diz por que o prazo é esse.
     await expect(fief(page).getByText(/Chega em (16:00|15:5\d)/)).toBeVisible();
