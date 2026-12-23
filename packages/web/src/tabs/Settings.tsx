@@ -1,3 +1,5 @@
+import { useState } from 'preact/hooks';
+
 import { formatNewGameHash } from '../app/router';
 import { Icon } from '../components/shared';
 import type { NotificationLevel } from '../notifications/policy';
@@ -30,6 +32,29 @@ export type GameSettings = {
  * Preferências deste navegador (a Vigília também vai para o feudo aberto) e, no fim, a dificuldade e o
  * ritmo do feudo aberto, só para leitura: foram escolhidos ao fundá-lo.
  */
+/** O texto digitado fica aqui até sair do campo: a tela se redesenha a cada segundo e o apagaria. */
+function TimezoneField(props: {
+  value: string;
+  current: string | undefined;
+  onChange: (timezone: string) => void;
+}) {
+  const [draft, setDraft] = useState<string | null>(null);
+  return (
+    <input
+      name="vigilTimezone"
+      type="text"
+      value={draft ?? props.value}
+      placeholder="America/Sao_Paulo"
+      onInput={(event) => setDraft((event.target as HTMLInputElement).value)}
+      onBlur={(event) => {
+        const timezone = (event.target as HTMLInputElement).value.trim();
+        setDraft(null);
+        if (timezone.length > 0 && timezone !== props.current) props.onChange(timezone);
+      }}
+    />
+  );
+}
+
 export function SettingsTab(props: {
   preferences: Preferences;
   /** O tema em uso (a escolha ou o do sistema). */
@@ -197,16 +222,10 @@ export function SettingsTab(props: {
         </label>
         <label>
           Fuso horário IANA
-          <input
-            name="vigilTimezone"
-            type="text"
+          <TimezoneField
             value={preferences.vigilTimezone ?? props.game?.vigil?.timezone ?? ''}
-            placeholder="America/Sao_Paulo"
-            onBlur={(event) => {
-              const vigilTimezone = (event.target as HTMLInputElement).value.trim();
-              if (vigilTimezone.length > 0 && vigilTimezone !== props.game?.vigil?.timezone)
-                props.onChange({ vigilTimezone });
-            }}
+            current={props.game?.vigil?.timezone}
+            onChange={(vigilTimezone) => props.onChange({ vigilTimezone })}
           />
         </label>
         {props.game?.vigil === undefined ? null : (

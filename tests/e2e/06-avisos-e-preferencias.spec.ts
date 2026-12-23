@@ -433,6 +433,9 @@ test.describe('preferências, sobre e privacidade', () => {
     );
     const zoneReply = changed();
     await settings(page).getByLabel('Fuso horário IANA').fill('Asia/Tokyo');
+    // A tela se redesenha a cada segundo: o que se digita sem pressa não pode sumir.
+    await page.waitForTimeout(2_500);
+    await expect(settings(page).getByLabel('Fuso horário IANA')).toHaveValue('Asia/Tokyo');
     await settings(page).getByLabel('Fuso horário IANA').press('Tab');
     expect((await zoneReply).status()).toBe(200);
     await expect(settings(page)).toContainText('Fuso do feudo: Asia/Tokyo');
