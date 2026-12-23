@@ -1,7 +1,8 @@
 # ADR 0030 — As lições da primavera e do verão, e a Companhia que se paga
 
 - **Data:** 2026-12-23
-- **Estado:** textos e nomes aprovados pelo autor em 2026-12-23; motor na V7E-T1 e ensaio na V7E-T2. A tela e as
+- **Estado:** textos e nomes aprovados pelo autor em 2026-12-23, salvo três frases da Companhia, mudadas depois do ensaio
+  e à espera da leitura dele; motor na V7E-T1 e V7E-T5, ensaio na V7E-T2. A tela e as
   pinturas ficam pendentes.
 - **Escopo:** GDD §7.1, §14.11 e Apêndice E; estado 54. Continua a [ADR 0029](0029-academia-e-feitos-longos.md).
 
@@ -25,7 +26,8 @@ ficava escondido, e o ouro do fim de jogo seguia parado.
    - custam ouro e comida uma vez, sem devolução, no máximo um contrato por ano, do verão à primeira onda;
    - não ocupam Quartel nem casa, não comem, não recebem soldo, não desertam e não viram aldeões nem armas;
    - não entram em incursão, campanha, Renome, baixas do Cerco nem na conta da Finta;
-   - formam primeiro em posto de Frente vazio e depois completam os de Espadachins, até o limite do posto;
+   - só completam posto da Frente que já tem Espadachins do feudo, até o limite dele. Nunca abrem posto vazio: no ensaio,
+     tapar os buracos das ondas 2 e 3 subia a Vitória em Rei de Ferro 16 pontos, e nem 5 soldados cabiam no corte;
    - são os primeiros a cair no posto deles e não se recuperam depois da onda;
    - saem na virada do ano, com Queda ou sem ela, antes do fechamento.
 
