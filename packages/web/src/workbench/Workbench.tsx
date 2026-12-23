@@ -298,6 +298,12 @@ function TabContent(props: {
           missed={controller.missed}
           founding={controller.foundingScene}
           yearArriving={controller.yearArriving}
+          night={{
+            open: controller.nightOpen,
+            told: controller.nightTold,
+            answering: controller.nightAnswering,
+          }}
+          gatesShutHere={controller.gatesShutHere}
           busy={controller.guildOrders}
           bellWaiting={controller.bellWaiting}
           panorama={panorama}

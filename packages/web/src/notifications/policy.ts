@@ -15,6 +15,7 @@ import { CROSSROADS_ICON, type Expedition, ITEM_ICON, REPORT_ICON } from '../ui/
 import { CARAVAN_ICON, MARKET_ICON, MASTER_ICON } from '../ui/market';
 import { STORY_ICON } from '../ui/memory';
 import { bandIcon } from '../ui/morale';
+import { GATES_ICON, NIGHT_ICON } from '../ui/night';
 import { isObjectiveCompleted, OBJECTIVE_DONE_ICON } from '../ui/objectives';
 import { SMITHY_ICON } from '../ui/smithy';
 import { ARMY_ICON, isCampAssaultDuplicate } from '../ui/army';
@@ -139,7 +140,12 @@ const GUILD: ReadonlyArray<GameEvent['type']> = [
   'bondEnded',
 ];
 /** O desfecho de uma incursão: depois dele, o alarme que a anunciou já não tem o que avisar. */
-const RAID_OUTCOMES: ReadonlyArray<GameEvent['type']> = ['raidSuffered', 'raidRepelled'];
+const RAID_OUTCOMES: ReadonlyArray<GameEvent['type']> = [
+  'raidSuffered',
+  'raidRepelled',
+  // Os portões estavam fechados: a incursão deu meia-volta.
+  'raidTurnedAway',
+];
 /**
  * A virada de estação: muda a produção e os prazos do feudo inteiro, e por isso chega a todos,
  * no nível "Essenciais", mas sem o tom de alarme. O aviso de uma hora antes é `seasonAhead`.
@@ -339,6 +345,12 @@ const ICONS: Partial<Record<GameEvent['type'], string>> = {
   raidAnnounced: RAID_ICON,
   raidSuffered: RAID_ICON,
   raidRepelled: DEFENSE_ICON,
+  raidTurnedAway: GATES_ICON,
+  siegeTurnedAway: GATES_ICON,
+  gatesClosed: GATES_ICON,
+  gatesOpened: GATES_ICON,
+  firstNightArrived: NIGHT_ICON,
+  firstNightAnswered: NIGHT_ICON,
   wallDamaged: DEFENSE_ICON,
   wallRepaired: DEFENSE_ICON,
   omenSeen: THREAT_ICON,

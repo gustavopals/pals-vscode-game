@@ -14,18 +14,32 @@ import { Icon } from './shared';
  * sobre o panorama e o caminho para o primeiro objetivo. Está no fluxo da página: não cobre nada nem
  * toma o foco. Sai pelo botão, com Esc ou quando o primeiro dia acaba, e não volta.
  */
-export function Founding(props: { view: ViewState; elapsed?: number; actions: Actions }) {
+export function Founding(props: {
+  view: ViewState;
+  elapsed?: number;
+  /**
+   * A cena da primeira noite logo abaixo. Com ela, a apresentação perde um parágrafo; se está aberta,
+   * o "Agora não" é o dela, e a dispensa daqui a reduz junto.
+   */
+  scene?: 'open' | 'reduced' | undefined;
+  actions: Actions;
+}) {
   const { actions } = props;
   const audience = props.view.council.nextCardInSeconds;
   const { crest } = props.view.settlement;
   const art = useArt() && crest !== undefined;
   const root = useRef<HTMLElement>(null);
+  const sceneOpen = useRef(false);
+  sceneOpen.current = props.scene === 'open';
   const dismiss = () => {
     // Quem estava aqui dentro com o teclado volta à aba, e não ao começo da página.
     if (root.current?.contains(document.activeElement)) {
       document.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus();
     }
     actions.run('lords.dismissFounding');
+    if (sceneOpen.current) {
+      actions.run('lords.showFirstNight', false);
+    }
   };
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -47,7 +61,9 @@ export function Founding(props: { view: ViewState; elapsed?: number; actions: Ac
           Há fumaça nas primeiras chaminés e lama nova no caminho. A sua bandeira subiu esta manhã,
           e a gente que veio com você espera uma palavra.
         </p>
-        <p>O mundo anda mesmo quando você não está. Comece pequeno: o resto é história.</p>
+        {props.scene === undefined ? (
+          <p>O mundo anda mesmo quando você não está. Comece pequeno: o resto é história.</p>
+        ) : null}
         {/* Na primeira hora nenhuma carta chega: sem o prazo, o silêncio parece defeito. */}
         {audience === null ? null : (
           <p>
@@ -65,9 +81,11 @@ export function Founding(props: { view: ViewState; elapsed?: number; actions: Ac
           >
             <Icon name="arrow-right" /> Ver por onde começar
           </button>
-          <button type="button" class="link" onClick={dismiss}>
-            Agora não
-          </button>
+          {props.scene === 'open' ? null : (
+            <button type="button" class="link" onClick={dismiss}>
+              Agora não
+            </button>
+          )}
         </p>
       </div>
     </section>

@@ -87,6 +87,7 @@ import {
   isCouncilEvent,
 } from '../ui/council';
 import { isFirstDay } from '../ui/memory';
+import { type NightSceneId, openNightScene } from '../ui/night';
 import { waitingExpeditions } from '../ui/expeditions';
 import { cardDecisions, documentTitle, formatAway, type StatusBarInput } from '../ui/format';
 import { isObjectiveCompleted, OBJECTIVES_SECTION, objectivesCompleted } from '../ui/objectives';
@@ -122,6 +123,9 @@ export const hasLinkContent = (link: PendingLink | null): link is PendingLink =>
     link.warnings.length > 0);
 
 /** Os eventos anuais preservados fora da janela de 20 linhas da Crônica recente (V5C-T4). */
+/** A trava de uma cena da primeira noite, ao lado das cartas à espera da resposta. */
+const nightAnswerKey = (scene: unknown) => `firstNight:${String(scene)}`;
+
 const isYearRecordEvent = (event: GameEvent): boolean =>
   event.type === 'featEarned' || event.type === 'yearEnded' || event.type === 'vowsTaken';
 
@@ -146,6 +150,8 @@ const seasonHistoryKey = (accountId: string) => `lords.seasonHistory:${accountId
 const foundingPrefix = (accountId: string) => `lords.founding:${accountId}:`;
 /** O último ano com nome cuja chegada este navegador já mostrou nesta partida (V7B-T3). */
 const yearSeenPrefix = (accountId: string) => `lords.yearSeen:${accountId}:`;
+/** A cena da primeira noite que o jogador abriu ou reduziu a uma linha neste navegador. */
+const nightPrefix = (accountId: string) => `lords.firstNight:${accountId}:`;
 const offeringReminderPrefix = (accountId: string) => `lords.offering:${accountId}:`;
 const offeringReminderKey = (accountId: string, gameId: string) =>
   `${offeringReminderPrefix(accountId)}${gameId}`;
@@ -337,6 +343,8 @@ export class Controller {
   private foundingGame: string | null = null;
   /** A partida e o ano cuja chegada está à vista nesta página. */
   private arrivedYear: { gameId: string; year: number } | null = null;
+  /** O que a última resposta à primeira noite escreveu na Crônica, enquanto está à vista em Hoje. */
+  nightTold: { scene: NightSceneId; text: string } | null = null;
   /** Novidades ainda não vistas: destaques do Relatório de Retorno e avisos que viraram badge. */
   unseen = 0;
   busy = false;
@@ -447,7 +455,11 @@ export class Controller {
   /** Algo mudou: a bancada deve se redesenhar. */
   readonly onChange = this.changes.on;
 
+  /** Quando esta página abriu. */
+  private readonly openedAt: number;
+
   constructor(private readonly options: ControllerOptions) {
+    this.openedAt = options.now?.() ?? Date.now();
     this.preferences = loadPreferences(options.store);
     this.newsRead = new NewsReadState(options.store);
     this.client = createClient({
@@ -871,6 +883,7 @@ export class Controller {
     this.missed = [];
     this.foundingGame = null;
     this.arrivedYear = null;
+    this.nightTold = null;
     this.unseen = 0;
     this.viewReceivedAt = 0;
     this.seasonChanges.clear();
@@ -916,9 +929,13 @@ export class Controller {
         await this.options.store.update(`lords.linkReminder:${beforeId}`, undefined);
         await this.options.store.update(fiefChoiceKey(beforeId), undefined);
         await this.options.store.update(seasonHistoryKey(beforeId), undefined);
-        const marks = [offeringReminderPrefix, foundingPrefix, bellWaitPrefix, yearSeenPrefix].map(
-          (prefix) => prefix(beforeId),
-        );
+        const marks = [
+          offeringReminderPrefix,
+          foundingPrefix,
+          bellWaitPrefix,
+          yearSeenPrefix,
+          nightPrefix,
+        ].map((prefix) => prefix(beforeId));
         for (const key of this.options.store
           .keys()
           .filter((entry) => marks.some((prefix) => entry.startsWith(prefix)))) {
@@ -948,6 +965,7 @@ export class Controller {
       await this.options.store.update(foundingPrefix(before.accountId) + before.gameId, undefined);
       await this.options.store.update(bellWaitPrefix(before.accountId) + before.gameId, undefined);
       await this.options.store.update(yearSeenPrefix(before.accountId) + before.gameId, undefined);
+      await this.options.store.update(nightPrefix(before.accountId) + before.gameId, undefined);
     }
     if (state.kind === 'signedOut') {
       this.opened = this.opened.filter((route) => route !== 'chronicle');
@@ -1102,6 +1120,46 @@ export class Controller {
     }
   }
 
+  private get nightKey(): string | null {
+    const account = this.account.state;
+    const { gameId } = this.session;
+    return account.kind === 'signedOut' || gameId === null
+      ? null
+      : nightPrefix(account.accountId) + gameId;
+  }
+
+  /** A cena da primeira noite aberta por inteiro ou em uma linha; `null` se o jogador não escolheu. */
+  get nightOpen(): boolean | null {
+    const { nightKey: key, view } = this;
+    const scene = view === null ? null : openNightScene(view);
+    const kept =
+      key === null ? undefined : this.options.store.get<{ scene: string; open: boolean }>(key);
+    return scene !== null && kept?.scene === scene.id ? kept.open : null;
+  }
+
+  /** "Agora não" e "Ver a cena". A cena não tem prazo: reduzida, ela só ocupa menos lugar. */
+  async showNight(open: boolean): Promise<void> {
+    const { nightKey: key, view } = this;
+    const scene = view === null ? null : openNightScene(view);
+    if (scene === null) {
+      this.nightTold = null;
+    } else if (key !== null) {
+      await this.options.store.update(key, { scene: scene.id, open });
+    }
+    this.changes.emit();
+  }
+
+  /** A resposta à cena da primeira noite está a caminho do servidor. */
+  get nightAnswering(): boolean {
+    return [...this.answering].some((key) => key.startsWith('firstNight:'));
+  }
+
+  /** Os portões se fecharam com esta página aberta; senão, quem chega é que os acha fechados. */
+  get gatesShutHere(): boolean {
+    const since = this.view?.gates?.closedSince ?? null;
+    return since !== null && this.viewReceivedAt - since.secondsAgo * 1000 > this.openedAt;
+  }
+
   /** Um ano com nome visto pela primeira vez neste navegador: a chegada dele, em Hoje. */
   private noticeYear(view: ViewState): void {
     const account = this.account.state;
@@ -1241,6 +1299,14 @@ export class Controller {
       }
     }
 
+    for (const event of events) {
+      if (
+        event.type === 'firstNightAnswered' &&
+        this.answering.has(nightAnswerKey(event.data.scene))
+      ) {
+        this.nightTold = { scene: event.data.scene as NightSceneId, text: event.text };
+      }
+    }
     this.tellOwnAnswers(events);
 
     if (this.session.catchingUp) {
@@ -1291,6 +1357,14 @@ export class Controller {
           event.type === 'storyAnswered' ||
           event.type === 'bondDecided') &&
         this.answering.has(String(event.data.instanceId ?? event.data.bondId))
+      ) {
+        this.toast({ kind: 'info', icon: eventIcon(event), text: event.text });
+      }
+      // Em Hoje, quem diz a frase é o cartão da própria cena, em `nightTold`.
+      if (
+        event.type === 'firstNightAnswered' &&
+        this.route !== 'today' &&
+        this.answering.has(nightAnswerKey(event.data.scene))
       ) {
         this.toast({ kind: 'info', icon: eventIcon(event), text: event.text });
       }
@@ -2147,7 +2221,12 @@ export class Controller {
     return this.answer('answerBond', bondId, { bondId, optionId });
   }
 
-  private async answer<T extends 'answerCard' | 'answerStory' | 'answerBond'>(
+  /** Responde a uma cena da primeira noite (v0.8): o mesmo caminho, com a cena no lugar da carta. */
+  answerFirstNight(scene: NightSceneId, optionId: string): Promise<boolean> {
+    return this.answer('answerFirstNight', nightAnswerKey(scene), { scene, optionId });
+  }
+
+  private async answer<T extends 'answerCard' | 'answerStory' | 'answerBond' | 'answerFirstNight'>(
     type: T,
     instanceId: string,
     payload: Extract<Command, { type: T }>['payload'],
@@ -2177,7 +2256,9 @@ export class Controller {
           text:
             type === 'answerBond'
               ? 'A sessão terminou antes de a resposta chegar à Guilda. A história continua à espera: entre de novo para decidir.'
-              : 'A sessão terminou antes de a resposta chegar ao conselho. A carta continua à espera: entre de novo para decidir.',
+              : type === 'answerFirstNight'
+                ? 'A sessão terminou antes de a resposta chegar ao feudo. A cena continua à espera: entre de novo para responder.'
+                : 'A sessão terminou antes de a resposta chegar ao conselho. A carta continua à espera: entre de novo para decidir.',
         });
       } finally {
         if (this.gameOpening === opening) this.setAnswering(instanceId, false);

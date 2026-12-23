@@ -12,6 +12,7 @@ import type { YearSign } from '../art/years/types';
 import { customsAtWork } from './academy';
 import { lakeSigns, lakeText } from './bell';
 import { joinList } from './format';
+import { nightHeld, nightTexts } from './night';
 
 /**
  * Da visão do servidor para o panorama (V6B-T2): escolhe o que a cena mostra, sem regra nenhuma.
@@ -168,12 +169,13 @@ export function panoramaProps(
   neighbors: readonly YearSign[] = [],
   customs: readonly YearSign[] = [],
   company = false,
+  night?: YearSign | null,
 ): PanoramaProps {
   const { wall } = view.threat.defense;
   const lake = lakeSigns(view.bell);
   return {
     size,
-    hour,
+    hour: nightHeld(view) ? 'night' : hour,
     season: view.calendar.season,
     mood: panoramaMood(view),
     ...(moon === undefined ? {} : { moon }),
@@ -183,6 +185,7 @@ export function panoramaProps(
     ...(neighbors.length === 0 ? {} : { neighbors }),
     ...(customs.length === 0 ? {} : { customs }),
     ...(company ? { company } : {}),
+    ...(night ? { night } : {}),
     levels: Object.fromEntries(
       standingBuildings(view).map(({ id, level }) => [id, level ?? LARGEST]),
     ),
@@ -289,6 +292,7 @@ export function panoramaDetails(view: ViewState, company = false): string {
       ? ''
       : `Costumes do feudo: ${joinList(customs.map(({ label }) => label))}.`,
     company ? 'Fora da muralha, as barracas dos soldados de contrato.' : '',
+    ...nightTexts(view),
     lakeText(view.bell, view.calendar.season === 'winter'),
   ]
     .filter((sentence) => sentence !== '')

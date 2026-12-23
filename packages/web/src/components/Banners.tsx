@@ -2,8 +2,10 @@ import type { ViewState } from '@lotg/protocol';
 
 import { GameIcon } from '../art/GameIcon';
 import { firewoodSeasonSoon } from '../game/beforeLeaving';
+import { GATES_ICON } from '../ui/night';
 import type { Actions } from './actions';
 import { formatApprox } from './format';
+import { Icon } from './shared';
 
 /**
  * A fome. O conselho de pôr gente na Fazenda só vale enquanto o servidor não prevê o fim dela:
@@ -101,6 +103,27 @@ export function FirewoodNote(props: { view: ViewState }) {
         </strong>{' '}
         {ahead.text}
       </div>
+    </div>
+  );
+}
+
+/**
+ * Os portões fechados do Ano 1 (v0.8): o que aconteceu e, logo ao lado, a regra. As frases são do
+ * servidor. Não é alarme: o feudo se guardou, e a primeira ordem abre a porta.
+ */
+export function GatesBanner(props: { gates: ViewState['gates']; shutHere: boolean }) {
+  const { gates } = props;
+  const text = props.shutHere ? gates?.text : (gates?.returnText ?? gates?.text);
+  if (gates?.closed !== true || !text) {
+    return null;
+  }
+  return (
+    <div class="banner banner-gates" role="status" data-testid="gates">
+      <Icon name={GATES_ICON} />
+      <p>
+        <strong>{text}</strong>
+      </p>
+      {gates.explanation === null ? null : <p class="gates-why">{gates.explanation}</p>}
     </div>
   );
 }
