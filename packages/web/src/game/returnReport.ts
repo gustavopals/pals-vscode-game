@@ -621,12 +621,111 @@ function battleText(view: ViewState, event: GameEvent, events: readonly GameEven
   const factors =
     report === undefined
       ? []
-      : report.factors.length === 0
-        ? [report.noFactorText]
-        : report.factors.map(
-            (entry) => `${entry.text}${entry.wingLabel === null ? '' : ` (${entry.wingLabel})`}`,
-          );
+      : // Sem fator decisivo, a frase da Crônica já diz o que pesou.
+        report.factors.map(
+          (entry) => `${entry.text}${entry.wingLabel === null ? '' : ` (${entry.wingLabel})`}`,
+        );
   return [...(wave === undefined ? [] : [wave.text]), event.text, ...factors].join(' ');
+}
+
+/** A partir de quantos acontecimentos iguais o relatório soma, em vez de contar um a um. */
+const MANY = 3;
+
+/** O que se repete em uma ausência longa: os tipos que viram uma linha só, com a soma. */
+const REPEATED: ReadonlyArray<GameEvent['type']> = [
+  'raidSuffered',
+  'raidRepelled',
+  'cardExpired',
+  'craftMastered',
+  'moraleBandChanged',
+  'wallDamaged',
+];
+
+/**
+ * Três dias fora eram trinta e cinco caixas, uma por ataque. Do terceiro acontecimento igual em
+ * diante sai uma linha com o total, no lugar do primeiro; cada um continua, com a data, na Crônica da
+ * ausência. Os números são os dos eventos, somados.
+ */
+function repeatedItems(
+  view: ViewState,
+  events: GameEvent[],
+): { items: Array<Placed & { block: 'prospered' | 'cost' }>; told: Set<GameEvent> } {
+  const told = new Set<GameEvent>();
+  const items: Array<Placed & { block: 'prospered' | 'cost' }> = [];
+  const battleOf = (raid: GameEvent) =>
+    events.find(
+      (event) => event.type === 'battleFought' && event.data.battleId === raid.data.battleId,
+    );
+  const groups = new Map<string, GameEvent[]>();
+  for (const event of events.filter(({ type }) => REPEATED.includes(type))) {
+    const place = placeOf(event)!;
+    const key = `${place.block}:${event.type}`;
+    groups.set(key, [...(groups.get(key) ?? []), event]);
+    // O ataque que passou sem encontrar soldado: a "batalha" dele é a mesma notícia.
+    const battle = event.type === 'raidSuffered' ? battleOf(event) : undefined;
+    if (battle !== undefined && battle.data.playerLost === 0) {
+      told.add(battle);
+    }
+  }
+  for (const group of groups.values()) {
+    const [first] = group;
+    if (first === undefined || group.length < MANY) {
+      continue;
+    }
+    group.forEach((event) => told.add(event));
+    const { block, topic } = placeOf(first)!;
+    const text = (): string => {
+      switch (first.type) {
+        case 'raidSuffered': {
+          const battles = group.flatMap((raid) => battleOf(raid) ?? []);
+          battles.forEach((battle) => told.add(battle));
+          const people = (amount: number, one: string, many: string) =>
+            amount === 0 ? [] : [`${formatNumber(amount)} ${amount === 1 ? one : many}`];
+          const taken = view.resources.flatMap((row) => {
+            const amount = total(group, `raided_${row.id}`);
+            return amount === 0 ? [] : [`${formatNumber(amount)} de ${row.label.toLowerCase()}`];
+          });
+          const price = [
+            ...taken,
+            ...people(total(group, 'injured'), 'aldeão ferido', 'aldeões feridos'),
+            ...people(total(battles, 'playerLost'), 'soldado', 'soldados'),
+          ];
+          return `${group.length} ataques passaram pela defesa${
+            price.length === 0 ? '' : ` e custaram ${joinList(price)}`
+          }.`;
+        }
+        case 'raidRepelled':
+          return `${group.length} ataques foram contidos: nada saiu do estoque.`;
+        case 'cardExpired':
+          return `Sem a sua resposta no prazo, o conselho decidiu ${group.length} cartas sozinho.`;
+        case 'craftMastered': {
+          const crafts = group.flatMap(
+            (event) =>
+              view.workers.find((row) => row.building === event.data.building)?.label ?? [],
+          );
+          return `${group.length} ofícios dominados${
+            crafts.length === group.length ? `: ${joinList(crafts)}` : ''
+          }.`;
+        }
+        case 'moraleBandChanged':
+          return `A moral ${block === 'cost' ? 'caiu' : 'subiu'} de faixa ${group.length} vezes.`;
+        default:
+          return `A muralha foi atingida ${group.length} vezes.`;
+      }
+    };
+    items.push({
+      block,
+      at: first.seq,
+      item: {
+        text: text(),
+        topic,
+        ...(block === 'cost'
+          ? { severity: 'warning' as const, action: costAction(view, topic) }
+          : {}),
+      },
+    });
+  }
+  return { items, told };
 }
 
 /**
@@ -648,7 +747,7 @@ function battleText(view: ViewState, event: GameEvent, events: readonly GameEven
  * - **Você ainda pode decidir:** `pendingItems`, com a visão de agora.
  *
  * As frases dos eventos são as da Crônica. Dentro de cada bloco a ordem é a dos acontecimentos;
- * o que é soma fica onde aconteceu o primeiro.
+ * o que é soma fica onde aconteceu o primeiro (`repeatedItems`), e a Queda vem na frente de tudo.
  */
 export function buildBlocks(
   after: ViewState,
@@ -703,7 +802,14 @@ export function buildBlocks(
         : [],
     ),
   );
+  const repeated = repeatedItems(after, events);
+  for (const { block, at, item } of repeated.items) {
+    (block === 'cost' ? cost : prospered).push({ at, item });
+  }
   for (const event of events) {
+    if (repeated.told.has(event)) {
+      continue;
+    }
     // A onda conserva seu nome em battleText, sem uma segunda linha para a mesma batalha.
     if (
       isCampAssaultDuplicate(event, events) ||
@@ -742,7 +848,8 @@ export function buildBlocks(
       );
     } else if (place?.block === 'cost') {
       price(
-        event.seq,
+        // A Queda abre o bloco: é o que mais pesa em uma ausência, e não some entre os depósitos.
+        event.type === 'siegeFell' ? -1 : event.seq,
         place.topic === 'battle' ? battleText(after, event, events) : event.text,
         place.topic,
       );

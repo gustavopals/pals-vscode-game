@@ -674,10 +674,12 @@ progress::-webkit-progress-value {
 }
 
 /* As linhas da Crônica da ausência ficam recolhidas: os blocos são o que se lê primeiro. */
+.report-legend,
 .report-chronicle {
   margin-top: 10px;
 }
 
+.report-legend > summary,
 .report-chronicle > summary {
   color: var(--vscode-descriptionForeground);
   cursor: pointer;

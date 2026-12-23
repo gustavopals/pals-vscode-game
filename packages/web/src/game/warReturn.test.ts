@@ -95,11 +95,9 @@ describe('a guerra nos três blocos do Retorno (V4H-T4.1)', () => {
     expect(item?.action).toMatchObject({ command: 'lords.openPanel', arg: 'army' });
   });
 
-  it('sem fator decisivo, repete o texto da visão; sem relatório guardado, preserva só o evento', () => {
+  it('sem fator decisivo, a frase da Crônica basta: ela já diz o que pesou', () => {
     const empty = { ...view, army: { ...view.army, reports: [{ ...report, factors: [] }] } };
-    expect(blocksOf([fought()], empty).cost[0]?.text).toBe(
-      `${fought().text} ${report.noFactorText}`,
-    );
+    expect(blocksOf([fought()], empty).cost[0]?.text).toBe(fought().text);
     expect(blocksOf([fought('battle-antiga')]).cost[0]?.text).toBe(fought().text);
     expect(blocksOf([{ ...fought(), data: {} }]).cost[0]?.text).toBe(fought().text);
   });

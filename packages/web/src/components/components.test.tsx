@@ -2166,7 +2166,9 @@ describe('aba Hoje', () => {
     expect(page).toMatch(
       /<details class="report-chronicle"><summary>A Crônica da ausência \(1 linha\)<\/summary><ul class="chronicle"><li>No 1º dia da Primavera, os pedreiros ergueram as Habitações ao 2º nível\.<\/li><\/ul><\/details>/,
     );
-    expect(today({ ...report, highlights: [] })).not.toContain('<details');
+    expect(today({ ...report, highlights: [] })).not.toContain('report-chronicle');
+    // A legenda da tabela também: quem volta lê os números, e abre a conta se quiser.
+    expect(page).toContain('<details class="report-legend"><summary>Como ler esta conta</summary>');
     expect(today({ ...report, highlights: ['uma', 'duas'] })).toContain(
       'A Crônica da ausência (2 linhas)',
     );
@@ -2690,15 +2692,15 @@ describe('aba Hoje', () => {
       const covered = shown(settledView, report);
       expect(items(covered)).toEqual([]);
       expect(text(section(covered))).toBe(
-        'Antes de partir O que há a preparar já está no relatório, com o botão que resolve.',
+        'Antes de partir O que há a preparar já está acima, com o botão que resolve.',
       );
       // E não afirma que o feudo está pronto: há o que fazer, só que mais acima.
       expect(section(covered)).not.toContain('O feudo está preparado');
       expect(
         covered.match(/Os pedreiros estão livres e nenhuma obra começa sozinha\./g),
       ).toHaveLength(1);
-      // O que está acontecendo agora (a fome, o frio, o depósito que segue cheio) continua
-      // aqui, mesmo que o relatório conte a perda da ausência: são coisas diferentes.
+      // O que está acontecendo agora (a fome, o frio) continua à vista, mesmo que o relatório conte
+      // a perda da ausência: são coisas diferentes. Por ser urgente, abre a aba, antes do relatório.
       const hungry = shown(impoverishedView, {
         ...report,
         blocks: {
@@ -2707,10 +2709,14 @@ describe('aba Hoje', () => {
           pending: [],
         },
       });
-      expect(items(hungry).map((item) => text(item))).toEqual([
-        'Urgente: A fome já dura 40 h: saldo de comida de −3/h. Alocar na Fazenda',
-        expect.stringContaining('O frio já dura 4 h'),
-      ]);
+      expect(items(hungry)).toEqual([]);
+      const urgent =
+        /<section aria-labelledby="urgent-title".*?<\/section>/.exec(hungry)?.[0] ?? '';
+      expect(text(urgent)).toMatch(
+        /^Não pode esperar Urgente: A fome já dura 40 h: .* Alocar na Fazenda Urgente: O frio já dura 4 h/,
+      );
+      expect(hungry.indexOf(urgent)).toBeLessThan(hungry.indexOf('id="report-title"'));
+      expect(covered).not.toContain('Não pode esperar');
       // Sem relatório, a lista é a inteira.
       expect(items(shown(settledView))).toHaveLength(2);
     });
