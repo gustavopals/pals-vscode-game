@@ -9,7 +9,7 @@ import {
   SEASON_IDS,
 } from '@lotg/content';
 
-import { recordJourney } from './bonds';
+import { bondOf, recordJourney } from './bonds';
 import { recordMark } from './choiceMarks';
 import { emit } from './chronicle';
 import { calendarAt, DAY_MS, seasonAt, yearOf } from './clock';
@@ -31,7 +31,7 @@ import type {
   RejectionCode,
 } from './types';
 import { MILLI, realSecondsCeil, scaleDown } from './units';
-import { vowIsActive } from './vows';
+import { firesNotice, vowIsActive } from './vows';
 
 /**
  * A Academia (v0.7, Fase D; ADR 0029): pedir, cancelar e terminar uma lição, os serões do inverno e
@@ -64,7 +64,9 @@ function blocked(state: GameState, lesson: Lesson, nowMs: number): Rejection | n
   if (!built(state)) return reject('ACADEMY_REQUIRED');
   if (state.academy.active !== null) return reject('LESSON_UNDERWAY');
   if (customHeld(state, lesson.id)) return reject('LESSON_IN_USE');
-  if (lesson.id === 'decoyFires' && vowIsActive(state, 'cunningHorde', nowMs)) {
+  // Vale o Voto do ano em que a lição termina, que pode já estar escolhido para o próximo.
+  const endsAtMs = nowMs + academyRules.lessonDays * DAY_MS;
+  if (lesson.id === 'decoyFires' && vowIsActive(state, 'cunningHorde', endsAtMs)) {
     return reject('LESSON_VOW');
   }
   if (lessonsLeft(state, yearOf(nowMs)) === 0) return reject('LESSONS_SPENT');
@@ -193,11 +195,15 @@ export function openEvenings(draft: GameState, atMs: number, events: GameEvent[]
   showCustom(draft, 'evenings', atMs, events);
 }
 
-/** Os dois que mais serões e viagens já dividiram sem decidir o laço; no empate, os mais antigos. */
+/**
+ * Os dois que mais serões e viagens já dividiram sem decidir o laço; no empate, os mais antigos. Quem
+ * já tem par fica de fora: `settleBonds` nunca lhe abriria outra história.
+ */
 function eveningPair(draft: GameState, heroes: readonly Hero[]): Hero[] {
   let best: { pair: Hero[]; journeys: number } | null = null;
-  for (const [index, first] of heroes.entries()) {
-    for (const second of heroes.slice(index + 1)) {
+  const free = heroes.filter((hero) => bondOf(draft, hero.id) === null);
+  for (const [index, first] of free.entries()) {
+    for (const second of free.slice(index + 1)) {
       const bond = draft.guild.bonds.find(
         ({ heroIds }) => heroIds.includes(first.id) && heroIds.includes(second.id),
       );
@@ -262,9 +268,9 @@ function noticeOf(state: GameState, lesson: Lesson): string | null {
   if (lesson.id === 'evenings' && winter && state.academy.evenings === null) {
     return academyTexts.nextWinter;
   }
-  return lesson.id === 'decoyFires' && vowIsActive(state, 'cunningHorde')
-    ? academyTexts.suspended
-    : null;
+  if (lesson.id !== 'decoyFires') return null;
+  const learning = customHeld(state, lesson.id) ? 0 : academyRules.lessonDays * DAY_MS;
+  return firesNotice(state, state.lastProcessedAt + learning);
 }
 
 function replacesText(state: GameState, season: SeasonId): string | null {

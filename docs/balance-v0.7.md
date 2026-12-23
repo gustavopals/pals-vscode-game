@@ -108,7 +108,8 @@ erro-padrão.
   (`--skip 40`): +0,6 (3,2) e 0,0 (4,7). Na média das 80 sementes e dos dois perfis, +2,5. **Fica.**
 - **Fogueiras falsas: fica, com ressalva.** Não melhora a Vitória (de −5,6 a −0,4, tudo a menos de dois erros), mas rende mais
   Vitórias Gloriosas nos dois perfis ativos, até +15 pontos em Senhor. É uma troca: vence-se melhor, não mais vezes. Merece
-  nova medida depois da tela.
+  nova medida depois da tela. Medida de novo em Senhor depois que o ganho e o preço passaram a seguir o plano da Horda:
+  números idênticos.
 - **Porões e passagens: fica.** Não muda a Vitória. Ajuda quem cai: o Preguiçoso, que perde todo Cerco, termina o ano com
   50 aldeões em vez de 35 e com 7 níveis a mais.
 - **Panela comum: fica.** O frio cai à metade ou a menos, e nos dois perfis ativos sobra madeira. O +5,6 do Explorador em

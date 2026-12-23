@@ -1,5 +1,6 @@
 import {
   academyRules,
+  academyTexts,
   balance,
   VOW_IDS,
   vows,
@@ -8,7 +9,7 @@ import {
   type Ratio,
   type VowId,
 } from '@lotg/content';
-import { seasonAt, YEAR_MS, yearOf } from './clock';
+import { isSeasonBoundary, seasonAt, YEAR_MS, yearOf } from './clock';
 import { customHeld } from './customs';
 import type { GameState } from './types';
 import { realToGameMs } from './units';
@@ -79,16 +80,35 @@ export function heroCaptureRule(state: GameState): HeroCaptureRuleId {
 }
 
 /**
- * As fogueiras falsas (`academy.ts`): no outono e no inverno, quando a Horda se prepara. Sob o Voto
- * Horda astuta o costume fica suspenso.
+ * As fogueiras falsas (`academy.ts`) decidem-se quando a Horda se prepara, e a marca do plano dela
+ * vale até a virada: trocar a lição não desfaz o ganho nem o preço, e quem a aprende depois espera
+ * o próximo outono. Sob o Voto Horda astuta o costume fica suspenso.
  */
 export function fakeFires(state: GameState, atMs = state.lastProcessedAt): boolean {
+  const { wavePlan } = state.horde;
+  if (wavePlan !== null) return wavePlan.decoy === true;
   const season = seasonAt(atMs).id;
   return (
     (season === 'autumn' || season === 'winter') &&
     customHeld(state, 'decoyFires') &&
     !vowIsActive(state, 'cunningHorde', atMs)
   );
+}
+
+/** Por que as fogueiras não valem, ou ainda não valem, para quem as terá em `fromMs`. */
+export function firesNotice(state: GameState, fromMs = state.lastProcessedAt): string | null {
+  const year = yearOf(state.lastProcessedAt);
+  const from = yearOf(fromMs);
+  if (from === year && vowIsActive(state, 'cunningHorde')) return academyTexts.suspended;
+  if (vowsForYear(state, year + 1).includes('cunningHorde')) return academyTexts.suspendedNext;
+  if (from !== year) return null;
+  const { wavePlan } = state.horde;
+  const season = seasonAt(fromMs).id;
+  const late =
+    wavePlan === null
+      ? season === 'winter' || (season === 'autumn' && !isSeasonBoundary(fromMs))
+      : wavePlan.decoy !== true;
+  return late ? academyTexts.nextAutumn : null;
 }
 
 export function hordeCunning(state: GameState): Ratio {

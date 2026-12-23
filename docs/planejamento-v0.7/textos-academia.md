@@ -197,6 +197,8 @@ Com o costume dos Serões, a Crônica guarda uma por inverno, nesta ordem.
 - **Fim da lição repetida:** No 9º dia do Outono, Pedra Alta lembrou o que já soubera. Leocádia disse que esquecer é metade de aprender, e cobrou a outra metade.
 - **Lição interrompida:** No 9º dia do Outono, o senhor de Pedra Alta interrompeu a lição. Leocádia devolveu quase todo o ouro e ficou com o do almoço.
 - **Fogueiras com o Voto da Horda astuta:** Sem efeito neste ano: o Voto da Horda astuta manda que ela estude você.
+- **Fogueiras com esse Voto já escolhido para o ano seguinte:** Sem efeito no ano que vem: o Voto da Horda astuta já está feito, e ela vai estudar você, não o morro.
+- **Fogueiras que chegam depois de a Horda se preparar:** A Horda já contou a sua gente este ano. As fogueiras só a enganam no próximo outono, e até lá os corvos continuam certos.
 - **Panela com o Manto do Inverno:** O Manto do Inverno já poupa mais lenha: enquanto ele estiver na Capela, vale só o Manto.
 - **Serões escolhidos com o inverno já começado:** O primeiro serão é o do próximo inverno: conta quem o passar inteiro em casa.
 - **Milícia, com os Porões:** Convoque até um quarto dos aldeões em condição de lutar: os outros guardam os porões.

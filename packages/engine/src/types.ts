@@ -927,6 +927,8 @@ export type GameState = {
         composition: NonNullable<ScheduledRaid['composition']>;
         reductionPercent?: number;
       }>;
+      /** O plano nasceu sob as Fogueiras falsas: o ganho e o preço delas valem até a virada. */
+      decoy?: true;
     } | null;
     omens: Array<{
       atMs: number;

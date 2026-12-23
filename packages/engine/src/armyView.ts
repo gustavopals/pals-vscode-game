@@ -1,7 +1,7 @@
-import { academyTexts, offerings } from '@lotg/content';
+import { type Lesson, offerings } from '@lotg/content';
 import { blessed } from './offerings';
-import { customAt } from './customs';
-import { vowIsActive } from './vows';
+import { customAt, lessonOf } from './customs';
+import { firesNotice } from './vows';
 import { relicIsActive } from './relics';
 import { relics } from '@lotg/content';
 import {
@@ -149,10 +149,13 @@ function maxAmount(state: GameState, unit: keyof typeof units): number {
 /** O costume do outono é o da guerra: os três que cabem ali falam do Cerco. */
 function warCustom(state: GameState): string[] {
   const custom = customAt(state, 'autumn')?.lesson;
-  if (custom === undefined) return [];
-  return custom.id === 'decoyFires' && vowIsActive(state, 'cunningHorde')
-    ? [`${custom.label}: ${academyTexts.suspended}`]
-    : [`${custom.label}: ${custom.effect} ${custom.price}`];
+  const said = ({ label, effect, price }: Lesson) => `${label}: ${effect} ${price}`;
+  // As fogueiras já trocadas ainda valem para o plano que a Horda fez sob elas.
+  const fires = state.horde.wavePlan?.decoy === true ? [said(lessonOf('decoyFires')!)] : [];
+  if (custom?.id !== 'decoyFires')
+    return [...(custom === undefined ? [] : [said(custom)]), ...fires];
+  const notice = firesNotice(state);
+  return fires.length > 0 || notice === null ? [said(custom)] : [`${custom.label}: ${notice}`];
 }
 
 export function armyView(state: GameState, timeScale: number): ArmyView {
