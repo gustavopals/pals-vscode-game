@@ -69,6 +69,12 @@ export const MARK_SOURCES = {
   'lesson:cellars': [],
   'lesson:commonPot': [],
   'lesson:evenings': [],
+  'lesson:winterRye': [],
+  'lesson:families': [],
+  'lesson:rammedEarth': [],
+  'lesson:scouts': [],
+  'lesson:company': [],
+  'lesson:salting': [],
 } as const;
 
 /**
@@ -164,6 +170,12 @@ export const choiceMarks: readonly ChoiceMark[] = [
   { id: 'cellarsLeft', cardId: 'lesson:cellars', optionId: 'left' },
   { id: 'commonPotLeft', cardId: 'lesson:commonPot', optionId: 'left' },
   { id: 'eveningsLeft', cardId: 'lesson:evenings', optionId: 'left' },
+  { id: 'winterRyeLeft', cardId: 'lesson:winterRye', optionId: 'left' },
+  { id: 'familiesLeft', cardId: 'lesson:families', optionId: 'left' },
+  { id: 'rammedEarthLeft', cardId: 'lesson:rammedEarth', optionId: 'left' },
+  { id: 'scoutsLeft', cardId: 'lesson:scouts', optionId: 'left' },
+  { id: 'companyLeft', cardId: 'lesson:company', optionId: 'left' },
+  { id: 'saltingLeft', cardId: 'lesson:salting', optionId: 'left' },
 ];
 
 /**

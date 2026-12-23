@@ -1,6 +1,6 @@
 import { relicIsActive } from './relics';
 import { relics } from '@lotg/content';
-import { balance, type Ratio, RESOURCE_IDS, type SeasonDef } from '@lotg/content';
+import { academyRules, balance, type Ratio, RESOURCE_IDS, type SeasonDef } from '@lotg/content';
 
 import {
   DAY_MS,
@@ -17,6 +17,7 @@ import { handsAt } from './craft';
 import { inhabitants, masterOf } from './masters';
 import { type CraftForecast, craftForecast, type CraftOutlook, inMs } from './craftProjection';
 import { firewoodRate, foodRunsOutIn, netRates, producerOf, productionRate } from './economy';
+import { lessonOf, rammedEarthNow, recruitmentFactor } from './customs';
 import { decimal, durationText, joinList, plural, sentenceCase, thousands } from './format';
 import { planCost } from './planned';
 import { planStartsIn } from './plannedView';
@@ -134,7 +135,10 @@ export function seasonChanges(from: SeasonDef, to: SeasonDef, timeScale: number)
 }
 
 /** "No Inverno, o prazo de uma obra iniciada agora é × 1,5."; `null` se a estação não mexe nele. */
-export function constructionDurationNote(season: SeasonDef): string | null {
+export function constructionDurationNote(state: GameState, season: SeasonDef): string | null {
+  if (rammedEarthNow(state)) {
+    return `${lessonOf('rammedEarth')!.label}: o prazo de uma obra iniciada agora é ${times(academyRules.rammedEarth.duration)}.`;
+  }
   const factor = season.effects.constructionDuration;
   return isNeutral(factor)
     ? null
@@ -142,7 +146,11 @@ export function constructionDurationNote(season: SeasonDef): string | null {
 }
 
 /** "Na Primavera, o prazo de um recrutamento ordenado agora é × 0,8."; `null` sem efeito. */
-export function recruitmentDurationNote(season: SeasonDef): string | null {
+export function recruitmentDurationNote(state: GameState, season: SeasonDef): string | null {
+  const slower = recruitmentFactor(state, season);
+  if (!isNeutral(slower)) {
+    return `${lessonOf('families')!.label}: o prazo de um recrutamento ordenado agora é ${times(slower)}.`;
+  }
   const factor = season.effects.recruitmentDuration;
   return isNeutral(factor)
     ? null
@@ -202,7 +210,7 @@ function autoStartWood(
 ): { units: number; buildings: BuildingId[]; starts: WoodTaken[] } {
   const now = state.lastProcessedAt;
   const starting = state.settlement.planned
-    .filter((plan) => plan.autoStart && (planCost(plan).wood ?? 0) > 0)
+    .filter((plan) => plan.autoStart && (planCost(plan, state).wood ?? 0) > 0)
     .map((plan) => ({ plan, startsIn: planStartsIn(state, plan, rates, forecast) }))
     .filter(
       (entry): entry is typeof entry & { startsIn: number } =>
@@ -215,7 +223,7 @@ function autoStartWood(
   const buildings: BuildingId[] = [];
   const starts: WoodTaken[] = [];
   for (const { plan, startsIn } of starting) {
-    const wood = planCost(plan).wood ?? 0;
+    const wood = planCost(plan, state).wood ?? 0;
     if (wood * MILLI <= left) {
       left -= wood * MILLI;
       units += wood;

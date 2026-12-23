@@ -1,11 +1,12 @@
 import { heroCaptureRule } from './vows';
-import { balance, siegeTexts, vigilRules, type UnitId, WING_IDS } from '@lotg/content';
+import { balance, siegeTexts, vigilRules, type UnitId, WING_IDS, type WingId } from '@lotg/content';
 
 import { availableUnits } from './campaign';
 import { applyBattleOutcome } from './battleOutcome';
-import { buildBattleReport } from './battleReport';
+import { type BattleReport, buildBattleReport } from './battleReport';
 import { fightBattle } from './battleTurn';
 import { emit } from './chronicle';
+import { companyInput } from './company';
 import { showCustom } from './customNews';
 import { ditchesAt } from './customs';
 import { warlordSpeaks } from './warlord';
@@ -72,6 +73,22 @@ export function scheduleSiege(draft: GameState, atMs: number, events: GameEvent[
   warlordSpeaks(draft, year, atMs, events);
 }
 
+/** O relatório com a parte da Companhia, e as baixas dela já fora do contrato. */
+function withCompany(
+  draft: GameState,
+  report: BattleReport,
+  placed: Record<WingId, number>,
+): BattleReport {
+  const { company } = draft.academy;
+  const fielded = WING_IDS.reduce((sum, wing) => sum + placed[wing], 0);
+  if (company === null || fielded === 0) return report;
+  const lost = report.casualties
+    .filter(({ owner, line }) => owner === 'player' && line === 'front')
+    .reduce((sum, entry) => sum + Math.min(placed[entry.wing], entry.lost), 0);
+  company.left -= lost;
+  return { ...report, company: { fielded, lost } };
+}
+
 /** Uma onda por instante; o intervalo real nasce no fim da anterior. */
 export function settleSiege(draft: GameState, atMs: number, events: GameEvent[]): void {
   const siege = draft.siege;
@@ -95,16 +112,17 @@ export function settleSiege(draft: GameState, atMs: number, events: GameEvent[])
   const wave = siege.waves.find((w) => w.number === number)!;
   const formationId = siege.plan[number] ?? draft.army.activeFormationId;
   const formation = draft.army.formations.find((f) => f.id === formationId) ?? null;
-  const defender = buildDefender(
-    formation,
-    availableUnits(draft),
-    (heroId) => {
-      const hero = draft.guild.heroes.find((h) => h.id === heroId);
-      return hero === undefined || nominationReason(hero) !== null ? null : hero.classId;
-    },
-    draft.settlement.militia?.count ?? 0,
-  );
-  if (number === 1) recordYearFeint(draft, defender.posts);
+  const classOf = (heroId: string) => {
+    const hero = draft.guild.heroes.find((h) => h.id === heroId);
+    return hero === undefined || nominationReason(hero) !== null ? null : hero.classId;
+  };
+  const units = availableUnits(draft);
+  const militia = draft.settlement.militia?.count ?? 0;
+  const defender = buildDefender(formation, units, classOf, militia, companyInput(draft));
+  // A finta é da tropa da casa: soldado de contrato não muda a formação que a Horda ensaiou.
+  if (number === 1) {
+    recordYearFeint(draft, buildDefender(formation, units, classOf, militia).posts);
+  }
   const { id, resolution } = fightBattle(
     draft,
     {
@@ -118,7 +136,11 @@ export function settleSiege(draft: GameState, atMs: number, events: GameEvent[])
     },
     true,
   );
-  const report = buildBattleReport(id, atMs, resolution, formation?.id ?? null);
+  const report = withCompany(
+    draft,
+    buildBattleReport(id, atMs, resolution, formation?.id ?? null),
+    defender.company,
+  );
   applyWallDamage(draft, report, atMs, events);
   for (const casualty of report.casualties) {
     if (casualty.owner !== 'player') continue;
@@ -133,8 +155,12 @@ export function settleSiege(draft: GameState, atMs: number, events: GameEvent[])
       continue;
     }
     const unit = casualty.unit as keyof typeof draft.army.units;
-    draft.army.units[unit] = Math.max(0, draft.army.units[unit] - casualty.lost);
-    siege.deaths += casualty.lost;
+    // No posto dividido cai primeiro quem é pago para estar na frente.
+    const hired =
+      casualty.line === 'front' ? Math.min(defender.company[casualty.wing], casualty.lost) : 0;
+    const own = casualty.lost - hired;
+    draft.army.units[unit] = Math.max(0, draft.army.units[unit] - own);
+    siege.deaths += own;
   }
   siege.deaths += report.commanders.filter((c) => c.fate === 'died').length;
   const wingFellInBattle = resolution.rounds.some((r) =>
@@ -193,6 +219,7 @@ export function settleSiege(draft: GameState, atMs: number, events: GameEvent[])
       desfecho: report.outcome === 'defeat' ? siegeTexts.result.fall : siegeTexts.result.victory,
     },
   );
+  if (report.company !== undefined) showCustom(draft, 'company', atMs, events);
   if (report.ditches === true) showCustom(draft, 'ditches', atMs, events);
   if (report.outcome !== 'defeat') draft.stats.siegeWavesWon = (draft.stats.siegeWavesWon ?? 0) + 1;
   if (report.outcome === 'defeat' || number === 3) {

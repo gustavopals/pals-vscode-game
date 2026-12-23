@@ -106,24 +106,26 @@ const panel = (view: AcademyView, extra: object = {}) => (
   />
 );
 
+/* As da primavera e do verão (V7E) ficam com a reserva até a arte delas entrar. */
+const PAINTED = content.lessons.slice(0, 5);
+const PAINTED_ECHOES = content.academyEchoes.slice(0, 5);
+
 beforeAll(async () => {
-  for (const { id, season } of content.lessons) {
+  for (const { id, season } of PAINTED) {
     await prepareScene(glassSource(litPane({ id, season })));
     await prepareTeacher(id);
   }
   await prepareTeacher('moonlight');
-  for (const { id } of content.academyEchoes) {
+  for (const { id } of PAINTED_ECHOES) {
     await prepareScene(lessonCard(id, 'spring'));
   }
 });
 
 describe('a arte da Academia', () => {
   it('cada lição tem rosto, vitral e despedida próprios, e nenhum desenho sai quebrado', () => {
-    const faces = content.LESSON_IDS.map((id) => renderToString(<TeacherFace lesson={id} />));
-    const glass = content.lessons.map((lesson) =>
-      renderToString(<LessonGlass pane={litPane(lesson)} />),
-    );
-    const cards = content.academyEchoes.map(({ id }) =>
+    const faces = PAINTED.map(({ id }) => renderToString(<TeacherFace lesson={id} />));
+    const glass = PAINTED.map((lesson) => renderToString(<LessonGlass pane={litPane(lesson)} />));
+    const cards = PAINTED_ECHOES.map(({ id }) =>
       renderToString(<CardScene theme="court" season="spring" scene={id} />),
     );
     for (const drawn of [faces, glass, cards]) {
@@ -132,7 +134,7 @@ describe('a arte da Academia', () => {
       expect(drawn.filter((html) => !html.includes('<path'))).toEqual([]);
       expect(drawn.filter((html) => /NaN|undefined|Infinity|style=/.test(html))).toEqual([]);
     }
-    expect(content.academyEchoes.filter(({ id }) => !hasLessonCard(id))).toEqual([]);
+    expect(PAINTED_ECHOES.filter(({ id }) => !hasLessonCard(id))).toEqual([]);
   });
 
   it('o que esta versão não conhece fica com a reserva', async () => {

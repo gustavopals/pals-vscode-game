@@ -428,6 +428,8 @@ export const CancelLessonCommandSchema = command(
   z.strictObject({ lessonId: shortText }),
 );
 
+export const HireCompanyCommandSchema = command('hireCompany', z.strictObject({}));
+
 export const MakePromiseCommandSchema = command(
   'makePromise',
   z.strictObject({ year: z.number().int(), promiseId: shortText }),
@@ -441,6 +443,7 @@ export const CommandSchema = z.discriminatedUnion('type', [
   MakePromiseCommandSchema,
   StartLessonCommandSchema,
   CancelLessonCommandSchema,
+  HireCompanyCommandSchema,
   NameOutpostCommandSchema,
   MakeOfferingCommandSchema,
   ClaimOutpostCommandSchema,

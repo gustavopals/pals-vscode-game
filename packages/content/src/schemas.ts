@@ -2625,6 +2625,12 @@ const MARK_SOURCE_OPTIONS: Record<keyof typeof MARK_SOURCES, readonly string[]> 
   'lesson:cellars': ['left'],
   'lesson:commonPot': ['left'],
   'lesson:evenings': ['left'],
+  'lesson:winterRye': ['left'],
+  'lesson:families': ['left'],
+  'lesson:rammedEarth': ['left'],
+  'lesson:scouts': ['left'],
+  'lesson:company': ['left'],
+  'lesson:salting': ['left'],
 };
 const markSource = (cardId: string | undefined) =>
   cardId !== undefined && Object.hasOwn(MARK_SOURCES, cardId)

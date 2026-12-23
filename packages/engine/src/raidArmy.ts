@@ -4,6 +4,7 @@ import {
   LINE_IDS,
   WING_IDS,
   warRaids,
+  academyRules,
   type HeroClassId,
   type HordeUnitId,
   type LineId,
@@ -153,6 +154,8 @@ export function toHordePosts(composition: readonly RaidPost[]): BattlePosts<Hord
 export type Defender = {
   readonly posts: BattlePosts<UnitId | 'militia'>;
   readonly commanders: Record<WingId, BattleCommanderInput | null>;
+  /** Quantos da Companhia de passagem entraram na Frente de cada ala. */
+  readonly company: Record<WingId, number>;
 };
 
 export const MILITIA_POST_PRIORITY: readonly { wing: WingId; line: 'front' }[] = [
@@ -160,6 +163,38 @@ export const MILITIA_POST_PRIORITY: readonly { wing: WingId; line: 'front' }[] =
   { wing: 'left', line: 'front' },
   { wing: 'right', line: 'front' },
 ];
+
+/** A Companhia de passagem no Cerco: quantos estão de pé e quantos cabem em um posto. */
+export type CompanyInput = { readonly count: number; readonly postMax: number };
+
+type MutablePosts = {
+  [W in WingId]: { [L in LineId]: { unit: UnitId | 'militia'; count: number } | null };
+};
+
+/**
+ * Põe a Companhia na Frente: primeiro em um posto vazio (centro, esquerda, direita), depois junto
+ * dos Espadachins que já estão nela, até o limite do posto. Devolve quantos entraram em cada ala.
+ */
+export function placeCompany(
+  posts: MutablePosts,
+  { count, postMax }: CompanyInput,
+): Record<WingId, number> {
+  const placed: Record<WingId, number> = { left: 0, center: 0, right: 0 };
+  const { unit } = academyRules.company;
+  let left = count;
+  const seats = MILITIA_POST_PRIORITY.map(({ wing }) => wing);
+  const empty = seats.filter((wing) => posts[wing].front === null);
+  const joined = seats.filter((wing) => posts[wing].front?.unit === unit);
+  for (const wing of [...empty, ...joined]) {
+    const before = posts[wing].front?.count ?? 0;
+    const entering = Math.min(left, Math.max(0, postMax - before));
+    if (entering === 0) continue;
+    posts[wing].front = { unit, count: before + entering };
+    placed[wing] = entering;
+    left -= entering;
+  }
+  return placed;
+}
 
 /**
  * O defensor a partir da Defesa ativa: cada posto leva o que o exército tem da unidade, na ordem
@@ -175,12 +210,11 @@ export function buildDefender(
   army: Readonly<Record<UnitId, number>>,
   classOf: (heroId: string) => HeroClassId | null,
   militiaCount: number = 0,
+  companyInput: CompanyInput | null = null,
 ): Defender {
   const posts = Object.fromEntries(
     WING_IDS.map((wing) => [wing, Object.fromEntries(LINE_IDS.map((line) => [line, null]))]),
-  ) as unknown as {
-    [W in WingId]: { [L in LineId]: { unit: UnitId | 'militia'; count: number } | null };
-  };
+  ) as unknown as MutablePosts;
   const commanders = Object.fromEntries(WING_IDS.map((wing) => [wing, null])) as Record<
     WingId,
     BattleCommanderInput | null
@@ -203,6 +237,8 @@ export function buildDefender(
       commanders[wing] = heroId !== null && heroClass !== null ? { heroId, heroClass } : null;
     }
   }
+  // A Companhia entra antes da milícia, que fica com o posto vazio seguinte.
+  const company = placeCompany(posts, companyInput ?? { count: 0, postMax: 0 });
   if (militiaCount > 0) {
     for (const slot of MILITIA_POST_PRIORITY) {
       if (posts[slot.wing][slot.line] === null) {
@@ -211,7 +247,7 @@ export function buildDefender(
       }
     }
   }
-  return { posts, commanders };
+  return { posts, commanders, company };
 }
 
 /**

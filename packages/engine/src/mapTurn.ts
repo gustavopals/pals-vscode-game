@@ -28,16 +28,21 @@ function advanceFog(hex: Hex, next: 'sighted' | 'explored'): number {
 }
 
 /** Desempata pela ordem da grade, independente das chaves do JSONB. */
-function nearestFrontier(hexes: Grid, origin: Axial): Axial | undefined {
+function nearestFrontier(
+  hexes: Grid,
+  origin: Axial,
+  taken: readonly Axial[] = [],
+): Axial | undefined {
+  // Quem já foi escolhido nesta mesma volta conta como explorado.
+  const known = ({ q, r }: Axial) =>
+    isExplored(hexes[`${q},${r}`]) || taken.some((one) => one.q === q && one.r === r);
   let nearest: Axial | undefined;
   let bestDistance = Infinity;
   for (const candidate of mapCoordinates) {
     const { q, r } = candidate;
     const distance = hexDistance(q - origin.q, r - origin.r);
-    if (distance >= bestDistance || isExplored(hexes[`${q},${r}`])) continue;
-    if (
-      hexNeighbors(candidate).some((neighbor) => isExplored(hexes[`${neighbor.q},${neighbor.r}`]))
-    ) {
+    if (distance >= bestDistance || known(candidate)) continue;
+    if (hexNeighbors(candidate).some(known)) {
       nearest = candidate;
       bestDistance = distance;
     }
@@ -92,6 +97,42 @@ function claimSanctuary(draft: GameState, key: string, atMs: number, events: Gam
   );
 }
 
+const home: Axial = { q: 0, r: 0 };
+
+/** Não há mais hexágono por explorar. */
+export const mapDone = (state: GameState): boolean =>
+  nearestFrontier(state.map.hexes, home) === undefined;
+
+/**
+ * Os hexágonos que uma expedição concluída explora: o destino, um a mais com o Rastreador e, dos
+ * Batedores, mais um no verão. A expedição sem lugar no mapa só desenha com eles, perto de casa.
+ * `drawn` diz se os Batedores acharam o que desenhar. Não sorteia.
+ */
+export function expeditionHexes(
+  state: GameState,
+  modelId: string,
+  tracker: boolean,
+  scouts: boolean,
+): { found: Axial[]; drawn: boolean } {
+  const { hexes } = state.map;
+  const patrol = modelId === 'patrol';
+  const target = patrol
+    ? nearestFrontier(hexes, home)
+    : mapCoordinates.find(({ q, r }) => {
+        const site = hexes[`${q},${r}`]!.site;
+        return site !== undefined && siteDestination(site) === modelId;
+      });
+  const found: Axial[] = target === undefined ? [] : [target];
+  const origin = patrol || target === undefined ? home : target;
+  const more = () => {
+    const extra = nearestFrontier(hexes, origin, found);
+    if (extra !== undefined) found.push(extra);
+    return extra !== undefined;
+  };
+  if (tracker && target !== undefined) more();
+  return { found, drawn: scouts && more() };
+}
+
 export function revealExpedition(
   draft: GameState,
   atMs: number,
@@ -99,33 +140,16 @@ export function revealExpedition(
   { id, modelId }: Pick<Expedition, 'id' | 'modelId'>,
   label: string,
   tracker: boolean,
+  scouts = false,
 ): void {
   const { hexes } = draft.map;
-  const patrol = modelId === 'patrol';
-  const home = { q: 0, r: 0 };
-  const target = patrol
-    ? nearestFrontier(hexes, home)
-    : mapCoordinates.find(({ q, r }) => {
-        const site = hexes[`${q},${r}`]!.site;
-        return site !== undefined && siteDestination(site) === modelId;
-      });
-  if (target === undefined) return;
-
+  const { found } = expeditionHexes(draft, modelId, tracker, scouts);
   const newlyExplored: `${number},${number}`[] = [];
-  const targetKey = `${target.q},${target.r}` as const;
-  let count = advanceFog(hexes[targetKey]!, 'explored');
-  if (count > 0) newlyExplored.push(targetKey);
-  if (tracker) {
-    const extra = nearestFrontier(hexes, patrol ? home : target);
-    if (extra !== undefined) {
-      const extraKey = `${extra.q},${extra.r}` as const;
-      const added = advanceFog(hexes[extraKey]!, 'explored');
-      if (added > 0) {
-        count += added;
-        newlyExplored.push(extraKey);
-      }
-    }
+  for (const { q, r } of found) {
+    const key = `${q},${r}` as const;
+    if (advanceFog(hexes[key]!, 'explored') > 0) newlyExplored.push(key);
   }
+  const count = newlyExplored.length;
   if (count > 0) {
     emit(
       events,

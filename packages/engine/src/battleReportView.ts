@@ -69,6 +69,13 @@ function reportView(state: GameState, report: BattleReport): ArmyReportView {
       }),
     })),
     noFactorText: texts.noFactor,
+    ...(report.company === undefined
+      ? {}
+      : {
+          companyText: academyTexts.company.report
+            .replace('{total}', String(report.company.fielded))
+            .replace('{baixas}', String(report.company.lost)),
+        }),
     rounds: report.log.map((round) => ({
       round: round.round,
       attacks: [

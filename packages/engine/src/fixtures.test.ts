@@ -132,6 +132,23 @@ const scenarios: Record<string, () => GameState> = {
     winter.academy.learned[1]!.year = 2;
     return accept(winter, command('startLesson', { lessonId: 'commonPot' })).state;
   },
+  // Primavera e verão no Ano 2: a conta das Famílias aberta e a Companhia no meio do Cerco.
+  customs: () => {
+    const siege = readySiege('lord', 1, 2);
+    siege.settlement.buildings.academy = 1;
+    siege.army.formations[0]!.posts.center.front = null;
+    siege.academy = {
+      active: null,
+      learned: [
+        { id: 'families', year: 2, sinceMs: YEAR, untilMs: null },
+        { id: 'company', year: 2, sinceMs: YEAR + 1, untilMs: null },
+      ],
+      evenings: null,
+      families: 3,
+      company: { hired: 20, left: 20 },
+    };
+    return advanceTo(siege, siege.siege!.atMs + MINUTE).state;
+  },
   outposts: () => {
     const started = accept(outpostYard(), command('claimOutpost', { hex: '-3,0' })).state;
     const producing = advanceTo(started, 45 * MINUTE + 1234).state;

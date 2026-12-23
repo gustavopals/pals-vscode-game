@@ -1,4 +1,5 @@
 import {
+  academyRules,
   balance,
   type ExpeditionOutcomeId,
   expeditionOutcomes,
@@ -13,7 +14,10 @@ import {
 
 import { bondPower, bondXp, recordJourney } from './bonds';
 import { emit } from './chronicle';
+import { seasonAt } from './clock';
 import { deliverContinuations, lowerFirst } from './council';
+import { showCustom } from './customNews';
+import { customHeld } from './customs';
 import { stowItem, wearTeam } from './equipment';
 import {
   enterNode,
@@ -34,7 +38,7 @@ import { joinList } from './format';
 import { durabilityOf, itemDefOf } from './heroes';
 import { alertHordeFortress, applyWaveSabotage, revealWaveThree } from './hordePlan';
 import { nextId } from './ids';
-import { revealExpedition } from './mapTurn';
+import { expeditionHexes, revealExpedition } from './mapTurn';
 import { deliverMaster, masterCanArrive } from './masterTurn';
 import {
   applyHarm,
@@ -479,6 +483,17 @@ function returnHome(
 ): void {
   const team = heroesOf(draft, expedition.heroIds);
   const label = expeditionLabel(expedition.modelId);
+  // Os Batedores: quem desenha um hexágono a mais traz menos carga. Sem mapa por fazer, traz tudo.
+  const scouting = completed && seasonAt(atMs).id === 'summer' && customHeld(draft, 'scouts');
+  const tracker = hasTracker(team);
+  const { drawn } = expeditionHexes(draft, expedition.modelId, tracker, scouting);
+  if (drawn) {
+    const { num, den } = academyRules.scouts.loot;
+    for (const resource of RESOURCE_IDS) {
+      const carried = expedition.loot.resources[resource];
+      expedition.loot.resources[resource] = Math.floor((carried * num) / den);
+    }
+  }
   const stored = noAmounts();
   const wasted = noAmounts();
   for (const resource of RESOURCE_IDS) {
@@ -550,7 +565,8 @@ function returnHome(
   // O desgaste é de quem concluiu o caminho (a recolhida antes e a perdida não contam), cobrado
   // no instante da volta, depois da linha dela e antes de o saque ir ao arsenal.
   if (completed) {
-    revealExpedition(draft, atMs, events, expedition, label, hasTracker(team));
+    revealExpedition(draft, atMs, events, expedition, label, tracker, scouting);
+    if (drawn) showCustom(draft, 'scouts', atMs, events);
     wearTeam(draft, team, atMs, events);
     recordJourney(
       draft,

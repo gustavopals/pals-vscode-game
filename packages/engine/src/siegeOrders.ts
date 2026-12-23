@@ -2,6 +2,7 @@ import { academyRules, academyTexts, balance, siegeTexts } from '@lotg/content';
 
 import { emit } from './chronicle';
 import { availableUnits } from './campaign';
+import { companyInput } from './company';
 import { customHeld } from './customs';
 import { missingResources, payResources } from './construction';
 import { ableVillagers, releaseExcessWorkers } from './population';
@@ -229,7 +230,13 @@ export function checkMilitiaCall(
       ? (siege.plan[waveNumber] ?? state.army.activeFormationId)
       : state.army.activeFormationId;
   const formation = state.army.formations.find((f) => f.id === formationId) ?? null;
-  const defender = buildDefender(formation, availableUnits(state), () => null);
+  const defender = buildDefender(
+    formation,
+    availableUnits(state),
+    () => null,
+    0,
+    isSiege ? companyInput(state) : null,
+  );
   const hasFreeSlot = MILITIA_POST_PRIORITY.some(
     (slot) => defender.posts[slot.wing][slot.line] === null,
   );

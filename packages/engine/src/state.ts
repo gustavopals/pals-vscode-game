@@ -39,7 +39,7 @@ export function createInitialState(seed: string, settings: GameCreationSettings)
   ) as Record<BuildingId, number>;
 
   return {
-    schemaVersion: 53,
+    schemaVersion: 54,
     rules: {
       renown: 1,
       memory: 1,
@@ -50,7 +50,7 @@ export function createInitialState(seed: string, settings: GameCreationSettings)
       neighbors: 1,
       academy: academyRules.firstYear,
     },
-    academy: { active: null, learned: [], evenings: null },
+    academy: { active: null, learned: [], evenings: null, families: 0, company: null },
     years: { lived: [], next: null },
     neighbors: { letters: [], regard: {} },
     bell: {

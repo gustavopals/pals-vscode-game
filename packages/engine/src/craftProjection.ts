@@ -466,7 +466,7 @@ function woodRunsOutAfter(
   if (plain !== null && plain <= autoStart.inMs) {
     return plain;
   }
-  const cost = planCost(autoStart.plan);
+  const cost = planCost(autoStart.plan, state);
   const at = state.lastProcessedAt + autoStart.inMs;
   if ((cost.wood ?? 0) <= 0 || at >= nextSeasonBoundary(state.lastProcessedAt)) {
     return plain;

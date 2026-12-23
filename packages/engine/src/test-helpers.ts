@@ -101,6 +101,13 @@ export function beforeRenown<T extends { rules: object; offering: unknown }>(sta
   return rest;
 }
 
+/** Retira os campos da v54 (as Famílias e a Companhia) ao montar uma entrada histórica. */
+export function beforeSpring(state: GameState) {
+  const { families, company, ...academy } = state.academy;
+  void [families, company];
+  return { ...state, academy };
+}
+
 /** Retira os campos da v53 (a Academia) ao montar uma entrada histórica. */
 export function beforeAcademy(state: GameState) {
   const { rules, academy, settlement, ...rest } = state;

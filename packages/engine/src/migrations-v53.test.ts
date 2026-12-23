@@ -4,8 +4,8 @@ import { expect, it } from 'vitest';
 import original from './__fixtures__/state-v52-council.json';
 import { advanceTo } from './advance';
 import { currentShape, migrateState } from './migrations';
-import { LESSON_SEASON_V53 } from './migrations/v53';
-import { AUTUMN, DAY, gameAt, YEAR } from './test-helpers';
+import { LESSON_SEASON_V53, stateV53 } from './migrations/v53';
+import { AUTUMN, beforeSpring, DAY, gameAt, YEAR } from './test-helpers';
 import type { GameState } from './types';
 
 it.each([
@@ -21,7 +21,7 @@ it.each([
   const snapshot = JSON.parse(JSON.stringify(before));
   const state = migrateState(before, { timeScale: 1 });
   expect(before).toEqual(snapshot);
-  expect(state).toEqual({
+  expect({ ...beforeSpring(state), schemaVersion: 53 }).toEqual({
     ...before,
     schemaVersion: 53,
     migratedAtMs: before.lastProcessedAt,
@@ -47,10 +47,13 @@ it('v53 conta a Promessa do ano já cumprida, e não a que ainda está aberta', 
   expect(kept(original.lastProcessedAt)).toBe(1);
 });
 
-it('v53 confere a forma exata da Academia', () => {
-  const base = gameAt(2 * YEAR, (state) => {
+const at2 = () =>
+  gameAt(2 * YEAR, (state) => {
     state.settlement.buildings.academy = 1;
   });
+
+it('v53 confere a forma exata da Academia', () => {
+  const base = { ...beforeSpring(at2()), schemaVersion: 53 };
   const at = base.lastProcessedAt;
   const pot = { id: 'commonPot', year: 2, sinceMs: YEAR + 40 * DAY, untilMs: null };
   const old = { ...pot, id: 'evenings', sinceMs: YEAR, untilMs: YEAR + 40 * DAY };
@@ -59,7 +62,7 @@ it('v53 confere a forma exata da Academia', () => {
     const state = JSON.parse(JSON.stringify(base)) as GameState;
     state.academy = academy as GameState['academy'];
     edit(state);
-    return currentShape(state, '');
+    return stateV53(state, '');
   };
   for (const good of [
     { active: null, learned: [], evenings: null },
@@ -91,9 +94,10 @@ it('v53 confere a forma exata da Academia', () => {
   expect(shape(taught, (state) => (state.rules.academy = 0))).toContain('rules.academy');
 });
 
-it('v53 conhece o lugar de cada lição do conteúdo', () => {
+it('v53 conhece o lugar das lições do outono e do inverno', () => {
+  const old = lessons.filter(({ season }) => season === 'autumn' || season === 'winter');
   expect(LESSON_SEASON_V53).toEqual(
-    Object.fromEntries(lessons.map((lesson) => [lesson.id, lesson.season])),
+    Object.fromEntries(old.map((lesson) => [lesson.id, lesson.season])),
   );
 });
 

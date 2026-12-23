@@ -178,4 +178,217 @@ export const academyEchoes: readonly Story[] = [
       },
     ],
   },
+  {
+    id: 'sackWithoutName',
+    title: 'O saco de Simeão',
+    theme: 'hearth',
+    afterYears: 1,
+    readings: [
+      {
+        mark: 'winterRyeLeft',
+        text: 'Simeão foi embora e deixou no Celeiro um saco de sementes, sem dizer de quê. O padeiro jura que é centeio, a parteira jura que é remédio. O gato dorme em cima dele e não dá opinião.',
+        arrival:
+          'No {dia}º dia {daEstacao}, o padeiro e a parteira de {feudo} levaram ao Salão o saco que Simeão deixou, cada um segurando uma ponta.',
+        options: [
+          {
+            id: 'sow',
+            label: 'Plantar e ver o que nasce',
+            effects: [
+              { type: 'resources', amounts: { food: 80 } },
+              { type: 'morale', amount: 5, durationDays: 3 },
+            ],
+            hint: 'Deve ser centeio. Se não for, é mato com boa fama.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, plantaram em {feudo} o saco de Simeão. Nasceu centeio, e no meio dele uma abóbora que ninguém explica.',
+          },
+          {
+            id: 'trade',
+            label: 'Trocar o saco na feira, sem abrir',
+            cost: { food: 30 },
+            effects: [{ type: 'resources', amounts: { gold: 130 } }],
+            hint: 'Saco fechado vale mais do que saco aberto.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} trocou na feira o saco de Simeão. O comprador também não o abriu, e os dois voltaram para casa contentes.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'oneGodchildLeft',
+    title: 'O afilhado que ficou',
+    theme: 'hearth',
+    afterYears: 1,
+    readings: [
+      {
+        mark: 'familiesLeft',
+        text: 'Damiana levou os afilhados, contou depressa e deixou um. Tem seis anos, come por três e já mudou o nome do porco. Pergunta todo dia se a estrada dela passa por aqui.',
+        arrival:
+          'No {dia}º dia {daEstacao}, o afilhado que Damiana esqueceu em {feudo} subiu ao Salão para saber com quem se fala sobre o jantar.',
+        options: [
+          {
+            id: 'plate',
+            label: 'Pôr mais um prato na mesa',
+            cost: { food: 40 },
+            effects: [{ type: 'morale', amount: 20, durationDays: 4 }],
+            hint: 'Um prato. Ele diz que são dois.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o afilhado de Damiana ganhou prato, banco e tarefa em {feudo}. A tarefa ele ainda está estudando.',
+          },
+          {
+            id: 'word',
+            label: 'Mandar recado à madrinha',
+            effects: [
+              { type: 'resources', amounts: { gold: 60 } },
+              { type: 'morale', amount: 5, durationDays: 4 },
+            ],
+            hint: 'Ela vai mandar presente. Vir buscar é outra coisa.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, Damiana respondeu ao recado de {feudo} com uma bolsa de moedas e um casaco muito grande. O menino entendeu que era para crescer aqui.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'wallInBloom',
+    title: 'A parede que deu flor',
+    theme: 'works',
+    afterYears: 1,
+    readings: [
+      {
+        mark: 'rammedEarthLeft',
+        text: 'Veridiana deixou cair sementes no barro da última parede, por capricho ou por descuido. Agora a parede deu flor, e dois guardas já foram vistos com o regador. O pedreiro quer saber se aquilo se poda ou se reboca.',
+        arrival:
+          'No {dia}º dia {daEstacao}, o pedreiro de {feudo} veio perguntar se a parede que Veridiana deixou se poda ou se reboca.',
+        options: [
+          {
+            id: 'water',
+            label: 'Regar a parede',
+            effects: [{ type: 'morale', amount: 15, durationDays: 4 }],
+            hint: 'Um balde por dia. A guarda já fez a escala.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} mandou regar a parede de Veridiana. Os guardas passaram a render-se com um balde.',
+          },
+          {
+            id: 'plaster',
+            label: 'Rebocar e guardar o que sobrar',
+            cost: { gold: 40 },
+            effects: [{ type: 'resources', amounts: { wood: 60, stone: 80 } }],
+            hint: 'O pedreiro fica em paz. As abelhas, não.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, rebocaram em {feudo} a parede de Veridiana. Sobraram pedra, madeira e, depois da primeira chuva, uma margarida.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'mapThatWontFold',
+    title: 'O mapa que não dobra',
+    theme: 'road',
+    afterYears: 1,
+    readings: [
+      {
+        mark: 'scoutsLeft',
+        text: 'Jordão deixou na Academia um mapa do tamanho de um lençol. Abriram-no, e ninguém consegue dobrá-lo de novo. Já tentaram três guardas e a costureira. Ele ocupa a mesa, o banco e um pedaço do corredor.',
+        arrival:
+          'No {dia}º dia {daEstacao}, o mapa que Jordão deixou em {feudo} chegou ao Salão, carregado por quatro pessoas e ainda aberto.',
+        options: [
+          {
+            id: 'hang',
+            label: 'Pendurar o mapa na parede',
+            effects: [
+              { type: 'revealDestination' },
+              { type: 'morale', amount: 5, durationDays: 3 },
+            ],
+            hint: 'Aberto de vez, mostra um canto que vivia na dobra.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, penduraram em {feudo} o mapa de Jordão. No lugar da dobra havia um caminho.',
+          },
+          {
+            id: 'sell',
+            label: 'Vender o mapa a um mercador',
+            cost: { food: 20 },
+            effects: [{ type: 'resources', amounts: { gold: 120 } }],
+            hint: 'Ele compra aberto. Levar é problema dele.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, um mercador comprou em {feudo} o mapa de Jordão e saiu com ele aberto. Foi visto pela última vez com o vento a favor.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'soupOnAccount',
+    title: 'A conta da sopa',
+    theme: 'war',
+    afterYears: 1,
+    readings: [
+      {
+        mark: 'companyLeft',
+        text: 'O Capitão Ildefonso partiu com as contas certas, menos uma: a da sopa, na Taverna. Deixou de garantia o tambor da Companhia. O taverneiro não sabe tocar, e isso não o tem impedido.',
+        arrival:
+          'No {dia}º dia {daEstacao}, o taverneiro de {feudo} apresentou ao senhor a conta de sopa do Capitão Ildefonso, com acompanhamento de tambor.',
+        options: [
+          {
+            id: 'drum',
+            label: 'Ficar com o tambor',
+            effects: [
+              { type: 'addWeapons', amount: 5 },
+              { type: 'morale', amount: 5, durationDays: 3 },
+            ],
+            hint: 'Pesa demais para um tambor.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} ficou com o tambor do Capitão Ildefonso. Estava cheio de espadas, o que explicava o som.',
+          },
+          {
+            id: 'pay',
+            label: 'Pagar a sopa',
+            cost: { gold: 60 },
+            effects: [{ type: 'morale', amount: 20, durationDays: 4 }],
+            hint: 'O taverneiro promete parar.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o senhor de {feudo} pagou a sopa do Capitão Ildefonso. O tambor calou-se, e a rua inteira veio agradecer.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'hamOfIron',
+    title: 'O presunto de Tomásia',
+    theme: 'works',
+    afterYears: 1,
+    readings: [
+      {
+        mark: 'saltingLeft',
+        text: 'Tomásia deixou pendurado no Celeiro um presunto que ninguém consegue cortar. Já levou duas facas e o melhor machado do lenhador. O ferreiro foi vê-lo e saiu de lá pensativo.',
+        arrival:
+          'No {dia}º dia {daEstacao}, quatro homens trouxeram ao senhor de {feudo} o presunto que Tomásia deixou, e puseram-no no chão com cuidado, por causa do chão.',
+        options: [
+          {
+            id: 'soak',
+            label: 'Pôr o presunto de molho no rio',
+            effects: [
+              { type: 'resources', amounts: { food: 90 } },
+              { type: 'morale', amount: 5, durationDays: 3 },
+            ],
+            hint: 'Três dias bastam. Os peixes que bebam menos.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, tiraram do rio o presunto de Tomásia, já macio. Em {feudo} comeu-se bem, e os peixes daquela semana vieram temperados.',
+          },
+          {
+            id: 'anvil',
+            label: 'Emprestar o presunto ao ferreiro',
+            cost: { gold: 40 },
+            effects: [{ type: 'addWeapons', amount: 8 }],
+            hint: 'Não racha, não amassa e cheira bem.',
+            chronicle:
+              'No {dia}º dia {daEstacao}, o ferreiro de {feudo} bateu espadas em cima do presunto de Tomásia. Saíram retas, e os cães seguem a tropa desde então.',
+          },
+        ],
+      },
+    ],
+  },
 ];

@@ -1,4 +1,5 @@
 import {
+  academyRules,
   balance,
   BUILDING_IDS,
   buildings,
@@ -12,6 +13,8 @@ import {
 import { emit } from './chronicle';
 import { raiseWall, repairDelayMs } from './wallRepair';
 import { seasonAt } from './clock';
+import { showCustom } from './customNews';
+import { rammedEarthNow, rebuilding } from './customs';
 import { sentenceCase } from './format';
 import { revealWatchtower } from './mapTurn';
 import { reject } from './rejections';
@@ -113,11 +116,15 @@ export function upgradeCost(
       cost[resource] = growRounded(base, factor, upgradeSteps(building, fromLevel));
     }
   }
-  if (
-    state !== undefined &&
-    state.settlement.reconstructionUntilMs !== null &&
-    state.lastProcessedAt < state.settlement.reconstructionUntilMs
-  ) {
+  if (state !== undefined && rammedEarthNow(state)) {
+    const { num, den } = academyRules.rammedEarth.cost;
+    for (const resource of ['wood', 'stone'] as const) {
+      const amount = cost[resource];
+      if (amount !== undefined) cost[resource] = Math.floor((amount * num) / den);
+    }
+    return cost;
+  }
+  if (state !== undefined && rebuilding(state)) {
     const { num, den } = balance.siege.reconstruction.costFactor;
     const discounted: ResourceAmounts = {};
     for (const [resource, amount] of positiveEntries(cost)) {
@@ -155,9 +162,15 @@ export function upgradeDurationMs(
   return Math.min(maxDurationMs, duration);
 }
 
-/** Duração da obra a partir de `fromLevel` se ela começar no instante `atMs`. */
-export function upgradeDurationAt(building: BuildingId, fromLevel: number, atMs: number): number {
-  return upgradeDurationMs(building, fromLevel, seasonAt(atMs).effects.constructionDuration);
+/** Duração da obra a partir de `fromLevel` se ela começar agora: a estação e, com ela, a Taipa. */
+export function upgradeDurationNow(
+  state: GameState,
+  building: BuildingId,
+  fromLevel: number,
+): number {
+  const { num, den } = seasonAt(state.lastProcessedAt).effects.constructionDuration;
+  const slower = rammedEarthNow(state) ? academyRules.rammedEarth.duration : { num: 1, den: 1 };
+  return upgradeDurationMs(building, fromLevel, { num: num * slower.num, den: den * slower.den });
 }
 
 /** A Academia ainda não existe neste ano. */
@@ -387,7 +400,7 @@ export function upgradeQuote(
     fromLevel,
     targetLevel,
     cost,
-    durationMs: upgradeDurationAt(building, fromLevel, state.lastProcessedAt),
+    durationMs: upgradeDurationNow(state, building, fromLevel),
     missing,
     blocked,
   };
@@ -428,6 +441,7 @@ export function startConstruction(
     return quote.blocked;
   }
   const { settlement, stats } = draft;
+  const rammed = rammedEarthNow(draft);
   payResources(draft, quote.cost);
   settlement.constructionQueues[freeQueue(draft)] = {
     building,
@@ -450,6 +464,7 @@ export function startConstruction(
     { edificio: buildingWithArticle(building), nivel: quote.targetLevel },
     isFounding(quote.fromLevel) ? foundingTemplates[type] : undefined,
   );
+  if (rammed) showCustom(draft, 'rammedEarth', nowMs, events);
   return null;
 }
 

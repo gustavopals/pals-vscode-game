@@ -624,7 +624,7 @@ export type OpenStory = {
  * estados gravados em produção, e eles só chegam aqui por `migrateState`.
  */
 export type GameState = {
-  schemaVersion: 53;
+  schemaVersion: 54;
   /** O primeiro ano em que cada regra nova vale: 1 na partida nova, o ano seguinte na migrada. */
   rules: {
     renown: number;
@@ -652,6 +652,10 @@ export type GameState = {
     } | null;
     learned: Array<{ id: string; year: number; sinceMs: number; untilMs: number | null }>;
     evenings: string[] | null;
+    /** Recrutados da primavera desde a última família que veio inteira. */
+    families: number;
+    /** A Companhia de passagem deste ano (`company.ts`): quantos vieram e quantos estão de pé. */
+    company: { hired: number; left: number } | null;
   };
   /**
    * As casas vizinhas (`neighbors.ts`): toda carta que já chegou, em ordem, com a resposta (`null`
@@ -1265,6 +1269,7 @@ export type Command =
   | { commandId: string; type: 'orderBell'; payload: { choice: BellTruth } }
   | { commandId: string; type: 'startLesson'; payload: { lessonId: string } }
   | { commandId: string; type: 'cancelLesson'; payload: { lessonId: string } }
+  | { commandId: string; type: 'hireCompany'; payload: Record<string, never> }
   | { commandId: string; type: 'claimOutpost'; payload: { hex: string } }
   | { commandId: string; type: 'repairOutpost'; payload: { outpostId: string } }
   | { commandId: string; type: 'takeVows'; payload: { vows: string[] } }
@@ -1464,6 +1469,10 @@ export const REJECTION_CODES = [
   'LESSON_IN_USE',
   'LESSON_VOW',
   'WINTER_POT',
+  'COMPANY_CUSTOM',
+  'COMPANY_SEASON',
+  'COMPANY_SIEGE',
+  'COMPANY_HIRED',
   'OUTPOST_LIMIT',
   'OUTPOST_NOT_DAMAGED',
   'VOWS_CLOSED',
@@ -3115,6 +3124,8 @@ export type ArmyReportView = {
   }>;
   /** A formação para a qual "Ajustar formação" leva: a Defesa ativa que existe; `null` se não. */
   adjustFormationId: string | null;
+  /** O que a Companhia de passagem fez nesta batalha; ausente sem ela. */
+  companyText?: string | undefined;
   /** Posto avançado danificado quando esta batalha rompeu a defesa; ausente quando nenhum posto sofreu. */
   damagedOutpost?: { outpostId: string; hex: string; text: string } | undefined;
 };
@@ -3373,7 +3384,24 @@ export type AcademyView = {
     fromYear: number;
     toYear: number;
   }>;
+  /** A Companhia de passagem; ausente sem o costume e sem contrato. */
+  company?: CompanyView | undefined;
   reminder: string | null;
+};
+
+/** O contrato da Companhia de passagem (`company.ts`). */
+export type CompanyView = {
+  text: string;
+  /** O nome do botão. */
+  action: string;
+  /** Quantos viriam ou, com contrato, quantos estão de pé. */
+  soldiers: number;
+  hired: boolean;
+  cost: ResourceCostView[];
+  /** Falta lugar na formação de agora; `null` quando cabem todos. */
+  notice: string | null;
+  blockedCode: RejectionCode | null;
+  blockedReason: string | null;
 };
 
 /** O altar do Santuário: custo, bênçãos e por que alguma está fechada (`offeringOrders.ts`). */

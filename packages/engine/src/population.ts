@@ -1,9 +1,16 @@
-import { balance, BUILDING_IDS, PRODUCTION_BUILDING_IDS, type SeasonDef } from '@lotg/content';
+import {
+  academyRules,
+  balance,
+  BUILDING_IDS,
+  PRODUCTION_BUILDING_IDS,
+  type SeasonDef,
+} from '@lotg/content';
 
 import { emit } from './chronicle';
 import { seasonAt } from './clock';
 import { missingResources, payResources } from './construction';
-import { customHeld } from './customs';
+import { showCustom } from './customNews';
+import { customHeld, recruitmentFactor } from './customs';
 import { beginAdaptation, leaveAdaptation } from './craft';
 import { inhabitants } from './masters';
 import { reject } from './rejections';
@@ -158,11 +165,13 @@ export function recruitmentBlock(state: GameState, quantity: unknown): Rejection
 
 /**
  * Tempo de treinamento de cada aldeão de uma ordem dada na estação `season`: na primavera,
- * × 0,8 (GDD §4.1). Uma conta só, arredondada para baixo.
+ * × 0,8 (GDD §4.1), e com as Famílias inteiras, fora dela, × 1,5. Uma conta só, arredondada para
+ * baixo.
  */
-export function recruitmentDurationMs(season: SeasonDef): number {
+export function recruitmentDurationMs(state: GameState, season: SeasonDef): number {
   const { num, den } = season.effects.recruitmentDuration;
-  return Math.floor((balance.recruitment.durationMs * num) / den);
+  const slower = recruitmentFactor(state, season);
+  return Math.floor((balance.recruitment.durationMs * num * slower.num) / (den * slower.den));
 }
 
 /**
@@ -183,7 +192,7 @@ export function recruitVillagers(
   }
   const wanted = quantity as number;
   const { cost } = balance.recruitment;
-  const durationMs = recruitmentDurationMs(seasonAt(nowMs));
+  const durationMs = recruitmentDurationMs(draft, seasonAt(nowMs));
   const { recruitmentQueue } = draft.settlement;
   payResources(draft, cost, wanted);
   const startsAt = recruitmentQueue[recruitmentQueue.length - 1]?.finishesAtMs ?? nowMs;
@@ -204,6 +213,30 @@ export function recruitVillagers(
   return null;
 }
 
+/**
+ * Famílias inteiras: a cada quatro que chegam na primavera, um a mais, se houver casa que ninguém
+ * reservou. Sem casa, a conta fica cheia e espera a chegada seguinte. Ele não é recruta: não conta
+ * em `villagersRecruited`.
+ */
+function welcomeFamily(draft: GameState, atMs: number, events: GameEvent[]): void {
+  if (seasonAt(atMs).id !== 'spring' || !customHeld(draft, 'families')) return;
+  const { every } = academyRules.families;
+  draft.academy.families = Math.min(every, draft.academy.families + 1);
+  const { settlement } = draft;
+  if (
+    draft.academy.families < every ||
+    housingVacancy(draft) <= 0 ||
+    settlement.mastersWaiting.length > 0
+  ) {
+    return;
+  }
+  draft.academy.families = 0;
+  settlement.population.villagers += 1;
+  if (!showCustom(draft, 'families', atMs, events)) {
+    emit(events, draft, atMs, 'familyArrived', { villagers: settlement.population.villagers });
+  }
+}
+
 /** Conclui os treinamentos que vencem até `atMs`. Um evento por aldeão. */
 export function finishRecruitments(draft: GameState, atMs: number, events: GameEvent[]): void {
   const { settlement, stats } = draft;
@@ -218,5 +251,6 @@ export function finishRecruitments(draft: GameState, atMs: number, events: GameE
     stats.villagersRecruited = (stats.villagersRecruited ?? 0) + 1;
     const villagers = settlement.population.villagers;
     emit(events, draft, atMs, 'recruitmentFinished', { villagers }, { quantidade: villagers });
+    welcomeFamily(draft, atMs, events);
   }
 }

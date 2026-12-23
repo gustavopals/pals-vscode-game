@@ -89,6 +89,8 @@ describe('a lição: pedir, esperar, cancelar e trocar', () => {
       active: null,
       learned: [{ id: 'cellars', year: 2, sinceMs: YEAR + LESSON, untilMs: null }],
       evenings: null,
+      families: 0,
+      company: null,
     });
     expect(currentShape(done.state, '')).toBeNull();
   });
@@ -242,7 +244,7 @@ describe('Ano 1 e Temporada', () => {
     const work = accept(next, command('startConstruction', { building: 'academy' }));
     const built = advanceTo(work.state, YEAR + 2 * HOUR).state;
     expect(built.settlement.buildings.academy).toBe(1);
-    expect(see(built).academy!.options).toHaveLength(5);
+    expect(see(built).academy!.options).toHaveLength(11);
     expect(refuse(built, command('startConstruction', { building: 'academy' }))).toMatchObject({
       code: 'MAX_LEVEL',
     });
@@ -639,7 +641,7 @@ describe('a visão', () => {
     expect(swap.replaces).toBe(
       'Entra no lugar de Valas e estrepes, e Leocádia vai embora quando a lição terminar. Aqui Valas e estrepes já é tradição. Trocar acaba com ela.',
     );
-    expect(view.windows.find(({ season }) => season === 'spring')!.text).toBe(academyTexts.notYet);
+    expect(view.windows.find(({ season }) => season === 'spring')!.text).toBe(academyTexts.empty);
   });
 
   it('não conta quem ficou nos serões, e olhar não muda o estado', () => {

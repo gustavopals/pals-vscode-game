@@ -4,15 +4,15 @@ import { emit } from './chronicle';
 import { lessonOf } from './customs';
 import type { GameEvent, GameState } from './types';
 
-/** A primeira vez que um costume age, uma vez por partida. */
+/** A primeira vez que um costume age, uma vez por partida; `true` quando foi esta. */
 export function showCustom(
   draft: GameState,
   id: LessonId,
   atMs: number,
   events: GameEvent[],
-): void {
+): boolean {
   const key = `customShown:${id}`;
-  if (draft.stats[key] !== undefined) return;
+  if (draft.stats[key] !== undefined) return false;
   draft.stats[key] = 1;
   const lesson = lessonOf(id)!;
   emit(
@@ -24,4 +24,5 @@ export function showCustom(
     { mestre: lesson.teacher.name },
     lesson.first,
   );
+  return true;
 }

@@ -317,7 +317,7 @@ export function marketReserve(
   let planned = 0;
   for (const plan of settlement.planned) {
     if (plan.autoStart) {
-      planned += planCost(plan)[resource] ?? 0;
+      planned += planCost(plan, state)[resource] ?? 0;
     }
   }
   if (planned > 0) {

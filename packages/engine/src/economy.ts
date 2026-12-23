@@ -2,7 +2,7 @@ import { blessed } from './offerings';
 import { offerings } from '@lotg/content';
 import { vowIsActive } from './vows';
 import { vows } from '@lotg/content';
-import { firewoodFactor } from './customs';
+import { customProduction, firewoodFactor } from './customs';
 import { relicIsActive } from './relics';
 import { relics } from '@lotg/content';
 import {
@@ -65,6 +65,7 @@ export type ProductionFactor = {
     | 'relic'
     | 'vow'
     | 'blessing'
+    | 'custom'
     | 'outpost';
   ratio: Ratio;
   label: string;
@@ -139,6 +140,10 @@ export function productionFactors(
       label: offerings.seed.label,
     });
   }
+  const custom = customProduction(state, building, season);
+  if (custom !== null) {
+    factors.push({ id: 'custom', ratio: custom.ratio, label: custom.lesson.label });
+  }
   if (famine) {
     factors.push({ id: 'famine', ratio: balance.famine.productionMultiplier, label: 'fome' });
   }
@@ -197,7 +202,11 @@ export function productionRate(
   let num = workers.num * balance.production.perWorkerPerHour[building] * MILLI;
   let den = workers.den;
   const factors = productionFactors(state, building, season, hands.master);
-  if (state.map.outposts.length > 0 || blessed(state, 'seed')) {
+  if (
+    state.map.outposts.length > 0 ||
+    blessed(state, 'seed') ||
+    factors.some(({ id }) => id === 'custom')
+  ) {
     // Três Florestas, Coração de Carvalho, Mestre e verão podem levar o numerador
     // além do inteiro seguro mesmo depois de simplificar as frações.
     let numerator = BigInt(num);

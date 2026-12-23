@@ -21,7 +21,9 @@ import { availableUnits } from './campaign';
 import { barracksLevel, barracksRequiresText } from './army';
 import type { BattleCommanderInput, BattlePosts } from './battle';
 import { emit } from './chronicle';
+import { companyInput } from './company';
 import { ditchesAt } from './customs';
+import { placeCompany } from './raidArmy';
 import { seasonAt } from './clock';
 import { findFormation, nominationReason, postEntries } from './formations';
 import { hashText } from './hash';
@@ -110,6 +112,9 @@ export function formationSignature(
         ? []
         : [battleRelicModifiers(state, siegeWave !== undefined)]),
       ...(ditchesAt(state, siegeWave) ? ['valas'] : []),
+      ...(siegeWave === undefined || companyInput(state) === null
+        ? []
+        : [['companhia', companyInput(state)]]),
       watchtowerLevel(state),
       WING_IDS.map((wing) => state.settlement.wall.hp[wing]),
       siegeWave === undefined
@@ -126,7 +131,11 @@ export function formationSignature(
  * Os postos que o feudo preenche hoje: a formação é um plano, e a prévia (como a batalha) lança
  * os soldados que há, posto a posto, na ordem fixa dos postos; o posto sem ninguém fica vazio.
  */
-function filledPosts(state: GameState, formation: Formation): BattlePosts<UnitId> {
+function filledPosts(
+  state: GameState,
+  formation: Formation,
+  siegeWave?: SiegeWaveNumber,
+): BattlePosts<UnitId> {
   const left = availableUnits(state);
   const posts = {} as BattlePosts<UnitId>;
   for (const wing of WING_IDS) {
@@ -142,6 +151,8 @@ function filledPosts(state: GameState, formation: Formation): BattlePosts<UnitId
       posts[wing][line] = { unit: post.unit, count };
     }
   }
+  const company = siegeWave === undefined ? null : companyInput(state);
+  if (company !== null) placeCompany(posts, company);
   return posts;
 }
 
@@ -265,7 +276,7 @@ export function previewInputFor(
     formationId: formation.id,
     season: seasonAt(state.lastProcessedAt).id,
     mode: 'defense',
-    player: { posts: filledPosts(state, formation), commanders },
+    player: { posts: filledPosts(state, formation, siegeWave), commanders },
     ...(siegeWave === undefined
       ? publicEnemyKnowledge(state)
       : { enemy: publicWaveKnowledge(state, siegeWave) }),

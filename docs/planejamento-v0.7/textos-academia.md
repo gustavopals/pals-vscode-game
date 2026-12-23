@@ -4,7 +4,8 @@
 
 **Como funciona.** Do Ano 2 em diante, com o Salão no nível 3, o feudo pode erguer a Academia. Uma pessoa chega, ensina
 durante 12 dias de jogo, e o que ela ensinou vira costume: uma regra do feudo que muda e fica assim até ser trocada. São
-quatro lugares, um por estação. Só há lições para o outono e o inverno; as outras duas janelas esperam.
+quatro lugares, um por estação. Aqui estão as lições do outono e do inverno; as da primavera e do
+verão estão em [textos-academia-2.md](textos-academia-2.md).
 
 No ritmo Rápido cabe uma lição por ano; nos outros, duas. A primeira custa 500 de ouro e cada uma custa mais que a anterior, até
 2500. Aprender de novo custa metade. Trocar manda embora quem ensinou o costume antigo, e no ano seguinte chega uma
@@ -240,8 +241,8 @@ os que já estavam feitos saem juntos, em uma linha só.
 - **Costume da Casa.** Atravesse quatro viradas do ano sem trocar um costume da Academia.
   - Na coleção: Ninguém lembra quem ensinou. Todos juram que foi a própria avó.
 
-**Três Vezes de Pé** só aparece na lista depois da segunda Queda. **As Quatro Janelas** só aparece quando houver lições
-para as quatro estações.
+**Três Vezes de Pé** só aparece na lista depois da segunda Queda. **As Quatro Janelas** apareceu com as lições
+da primavera e do verão.
 
 **Palavra de Senhor, numa partida antiga:** Cumpra cinco Promessas do Ano. Contando desde o Ano 2.
 

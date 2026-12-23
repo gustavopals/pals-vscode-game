@@ -16,7 +16,9 @@ import { calendarAt, DAY_MS, seasonAt, yearOf } from './clock';
 import { amountsData, missingResources, payResources } from './construction';
 import { costView } from './costView';
 import { showCustom } from './customNews';
-import { customAt, customHeld, lessonOf } from './customs';
+import { companyView } from './company';
+import { customAt, customHeld, lessonOf, rebuilding, ryeSown } from './customs';
+import { mapDone } from './mapTurn';
 import { grantXp } from './outcomes';
 import { reject } from './rejections';
 import { relicIsActive } from './relics';
@@ -164,6 +166,7 @@ export function finishLesson(draft: GameState, atMs: number, events: GameEvent[]
   );
   if (before === null) return;
   if (before.lesson.id === 'evenings') draft.academy.evenings = null;
+  if (before.lesson.id === 'families') draft.academy.families = 0;
   recordMark(draft, `lesson:${before.lesson.id}`, 'left', atMs);
   emit(
     events,
@@ -264,6 +267,12 @@ export const yearsHeld = (sinceMs: number, atMs: number): number => yearOf(atMs)
 /** O que a lição tem de saber de quem a escolhe, ou por que o costume não age. */
 function noticeOf(state: GameState, lesson: Lesson): string | null {
   if (lesson.id === 'commonPot' && relicIsActive(state, 'wintersCloak')) return academyTexts.cloak;
+  if (lesson.id === 'winterRye') return ryeSown(state) ? null : academyTexts.nextSpring;
+  if (lesson.id === 'rammedEarth') return rebuilding(state) ? academyTexts.reconstruction : null;
+  if (lesson.id === 'scouts') return mapDone(state) ? academyTexts.mapDone : null;
+  if (lesson.id === 'salting') {
+    return relicIsActive(state, 'saltStone') ? academyTexts.saltStone : null;
+  }
   const winter = seasonAt(state.lastProcessedAt).id === 'winter';
   if (lesson.id === 'evenings' && winter && state.academy.evenings === null) {
     return academyTexts.nextWinter;
@@ -329,6 +338,7 @@ export function academyView(state: GameState): AcademyView | undefined {
       ? 0
       : storable(state, 'gold', scaleDown(active.paid * MILLI, academyRules.cancelRefund));
   const seconds = realSecondsCeil(academyRules.lessonDays * DAY_MS, timeScale);
+  const company = companyView(state);
   return {
     built: built(state),
     text: !built(state)
@@ -393,6 +403,7 @@ export function academyView(state: GameState): AcademyView | undefined {
             },
           ];
     }),
+    ...(company === undefined ? {} : { company }),
     reminder: academyReminder(state),
   };
 }

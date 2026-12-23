@@ -1,6 +1,7 @@
 import { closeEvenings, finishLesson, openEvenings, settleEvenings } from './academy';
 import { showCustom } from './customNews';
-import { customHeld } from './customs';
+import { dismissCompany } from './company';
+import { customHeld, ryeSown } from './customs';
 import { turnLongFeats } from './longFeats';
 import { settleCartographer } from './feats';
 import { offerings } from '@lotg/content';
@@ -92,6 +93,7 @@ function processCalendar(
     } else {
       draft.offering = null;
     }
+    dismissCompany(draft, atMs, events);
     // Antes do fecho: a Crônica do ano termina no evento dele, e o inverno tem de caber nela.
     closeEvenings(draft, atMs, events);
     recordSeasonPortrait(draft, atMs, events);
@@ -139,6 +141,10 @@ function processCalendar(
   if (date.season.id === 'winter') {
     if (isSeasonBoundary(atMs)) openEvenings(draft, atMs, events);
     if (customHeld(draft, 'commonPot')) showCustom(draft, 'commonPot', atMs, events);
+    if (ryeSown(draft)) showCustom(draft, 'winterRye', atMs, events);
+  }
+  if (date.season.id === 'summer' && customHeld(draft, 'salting')) {
+    showCustom(draft, 'salting', atMs, events);
   }
   // No fim do outono, o sinal do ano que vem. Não sorteia e não mexe em nada que conte.
   turnYearSign(draft, atMs, events);

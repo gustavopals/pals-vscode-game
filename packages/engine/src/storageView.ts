@@ -20,6 +20,7 @@ import {
 } from './construction';
 import { type CraftForecast, type CraftOutlook, inMs } from './craftProjection';
 import { producerOrNull } from './economy';
+import { foodCapacityFactor } from './customs';
 import { decimal, joinList, sentenceCase, thousands } from './format';
 import { planCost } from './planned';
 import { recruitmentBlock } from './population';
@@ -73,12 +74,10 @@ function capBreakdown(state: GameState, resource: ResourceId): string | null {
       : `${thousands(units)} iniciais`;
   const difficulty = balance.difficulties[state.settings.difficulty];
   const { num, den } = difficulty.storageCapacity;
-  const relicTerm =
-    resource === 'food' && relicIsActive(state, 'saltStone')
-      ? ` × ${decimal(relics.saltStone.foodCapacity.num / relics.saltStone.foodCapacity.den)} (${relics.saltStone.label})`
-      : '';
-  if (relicTerm !== '')
-    return `${source} × ${decimal(num / den)} (${difficulty.label})${relicTerm} = ${thousands(cap / MILLI)}`;
+  const more =
+    resource === 'food' ? foodCapacityFactor(state, relicIsActive(state, 'saltStone')) : null;
+  if (more !== null)
+    return `${source} × ${decimal(num / den)} (${difficulty.label}) × ${decimal(more.ratio.num / more.ratio.den)} (${more.label}) = ${thousands(cap / MILLI)}`;
   return num === den
     ? source
     : `${source} × ${decimal(num / den)} (${difficulty.label}) = ${thousands(cap / MILLI)}`;
@@ -169,7 +168,7 @@ function nextRateChange(
   }
   // A próxima obra que começa sozinha paga o custo com o que está juntando.
   const { autoStart } = outlook;
-  if (autoStart !== null && (planCost(autoStart.plan)[resource] ?? 0) > 0) {
+  if (autoStart !== null && (planCost(autoStart.plan, state)[resource] ?? 0) > 0) {
     changes.push({
       atMs: now + autoStart.inMs,
       before: `do início da obra ${ofBuilding(autoStart.plan.building)}`,

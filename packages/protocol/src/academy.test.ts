@@ -26,11 +26,11 @@ it('a Academia cabe no contrato: antes, por erguer, na lição, no costume e na 
     expect(ViewStateSchema.safeParse(view).error).toBeUndefined();
     return view.academy;
   };
-  const order = (type: 'startLesson' | 'cancelLesson', lessonId: string) => {
+  const order = (type: 'startLesson' | 'cancelLesson' | 'hireCompany', lessonId?: string) => {
     const command = {
       commandId: '0b2f7d0e-6f0a-4c35-9f43-6f5a0c1d2e3f',
       type,
-      payload: { lessonId },
+      payload: lessonId === undefined ? {} : { lessonId },
     } as Command;
     expect(CommandSchema.safeParse(command).error).toBeUndefined();
     const result = applyCommand(state, command, state.lastProcessedAt);
@@ -43,7 +43,7 @@ it('a Academia cabe no contrato: antes, por erguer, na lição, no costume e na 
   expect(check()).toMatchObject({ built: false, options: [], active: null });
   state.settlement.buildings.academy = 1;
   state.settlement.resources.gold = 9_000_000;
-  expect(check()!.options).toHaveLength(5);
+  expect(check()!.options).toHaveLength(11);
   order('startLesson', 'ditches');
   expect(check()!.active).toMatchObject({ id: 'ditches' });
   order('cancelLesson', 'ditches');
@@ -53,6 +53,18 @@ it('a Academia cabe no contrato: antes, por erguer, na lição, no costume e na 
   order('startLesson', 'cellars');
   state = advanceTo(state, YEAR + 24 * DAY).state;
   expect(check()!.gallery).toHaveLength(1);
+  // A Companhia de passagem: o botão, o contrato e o aviso cabem no contrato da visão.
+  state = advanceTo(state, YEAR + 25 * DAY).state;
+  state.academy.learned.push({
+    id: 'company',
+    year: 2,
+    sinceMs: state.lastProcessedAt,
+    untilMs: null,
+  });
+  state.settlement.resources.food = 450_000;
+  expect(check()!.company).toMatchObject({ hired: false, blockedCode: null });
+  order('hireCompany');
+  expect(check()!.company).toMatchObject({ hired: true, blockedCode: 'COMPANY_HIRED' });
 });
 
 it('o comando da lição só confere a forma; quem diz se ela existe é o motor', () => {

@@ -142,7 +142,7 @@ describe.each([0.5, 1, 3])('lotes crescem com o ritmo %s (R2)', (timeScale) => {
     const ordered = accept(before, command('recruitVillagers', { quantity: max }));
     expect(ordered.state.settlement.recruitmentQueue).toHaveLength(max);
     expect(ordered.state.settlement.recruitmentQueue.at(-1)!.finishesAtMs).toBe(
-      max * recruitmentDurationMs(seasonAt(0)),
+      max * recruitmentDurationMs(before, seasonAt(0)),
     );
     expect(before.settlement.resources.food - ordered.state.settlement.resources.food).toBe(
       balance.recruitment.cost.food! * max * MILLI,

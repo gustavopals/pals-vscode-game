@@ -73,6 +73,10 @@ export const REJECTION_CODES = [
   'LESSON_IN_USE',
   'LESSON_VOW',
   'WINTER_POT',
+  'COMPANY_CUSTOM',
+  'COMPANY_SEASON',
+  'COMPANY_SIEGE',
+  'COMPANY_HIRED',
   'OUTPOST_LIMIT',
   'OUTPOST_NOT_DAMAGED',
   'VOWS_CLOSED',
@@ -1290,6 +1294,7 @@ const ArmySchema = z.strictObject({
         }),
       ),
       adjustFormationId: z.string().nullable(),
+      companyText: z.string().optional(),
       /** Posto avançado danificado quando esta batalha rompeu a defesa; ausente quando nenhum sofreu. */
       damagedOutpost: z
         .strictObject({
@@ -1783,6 +1788,19 @@ export const ViewStateSchema = z.strictObject({
           toYear: z.int().positive(),
         }),
       ),
+      /** A Companhia de passagem; ausente sem o costume e sem contrato. */
+      company: z
+        .strictObject({
+          text: z.string(),
+          action: z.string(),
+          soldiers: z.int().nonnegative(),
+          hired: z.boolean(),
+          cost: z.array(ResourceCostSchema),
+          notice: z.string().nullable(),
+          blockedCode: RejectionCodeSchema.nullable(),
+          blockedReason: z.string().nullable(),
+        })
+        .optional(),
       reminder: z.string().nullable(),
     })
     .optional(),

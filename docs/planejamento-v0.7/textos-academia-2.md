@@ -1,14 +1,10 @@
 # Os textos da Academia: primavera e verão
 
-As seis lições que faltavam, no mesmo formato de [textos-academia.md](textos-academia.md). **Aguarda a leitura do autor.**
+As seis lições que faltavam, no mesmo formato de [textos-academia.md](textos-academia.md). **Aprovado pelo autor em 2026-12-23.**
 
 **O que não muda.** Uma lição dura 12 dias de jogo e vira costume. Cabe um costume por estação, e com estas seis os quatro
 lugares passam a ter quem os ocupe. Os preços em ouro, a troca, a despedida e a história do ano seguinte são os de antes.
 Não escolher nada não custa nada, e nada aqui tem prazo para pressionar.
-
-**Para o autor decidir.** Dois nomes do plano já eram de outra gente do jogo: Nicolau é o cavalariço do ano dos peregrinos,
-e Gaspar é o moleiro do rio. Para ninguém parecer a mesma pessoa, o Centeio ficou com Simeão e os Batedores, com Jordão.
-A Escola de ofícios e o Mutirão saíram na medida; no lugar entraram a Taipa e a Salga.
 
 Nos exemplos, o feudo é Pedra Alta, e o dia escrito serve só para ler a frase inteira.
 

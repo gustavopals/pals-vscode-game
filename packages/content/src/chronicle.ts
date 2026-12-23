@@ -109,6 +109,9 @@ export const EVENT_TYPES = [
   'teacherLeft',
   'customShown',
   'eveningTale',
+  'familyArrived',
+  'companyHired',
+  'companyLeft',
   'featsRemembered',
   'outpostStarted',
   'outpostClaimed',
@@ -295,6 +298,12 @@ export const chronicleTemplates: Record<GameEventType, string> = {
   teacherLeft: 'No {dia}º dia {daEstacao}, {mestre} despediu-se de {feudo}.',
   customShown: 'No {dia}º dia {daEstacao}, viu-se em {feudo} o que {mestre} ensinou.',
   eveningTale: 'Naquele inverno, {feudo} passou as noites ouvindo histórias.',
+  familyArrived:
+    'No {dia}º dia {daEstacao}, com os recém-chegados a {feudo} veio mais um da família, que não estava na conta.',
+  companyHired:
+    'No {dia}º dia {daEstacao}, {feudo} pagou adiantado à Companhia do Capitão Ildefonso. Os homens armaram as barracas, e o cozinheiro pediu um ajudante.',
+  // A partida tem três frases (`academyTexts.company.left`); esta é a reserva.
+  companyLeft: 'No {dia}º dia {daEstacao}, acabou o contrato da Companhia em {feudo}.',
   featsRemembered:
     'Na virada para o Ano {ano}, os escribas de {feudo} releram as Crônicas antigas e registraram o que já estava feito: {feito}.',
   outpostStarted: 'No {dia}º dia {daEstacao}, os pedreiros começaram um posto avançado em {lugar}.',

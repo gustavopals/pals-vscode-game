@@ -34,7 +34,7 @@ import {
   cancelRefund,
   constructionOf,
   queuesUnlocked,
-  upgradeDurationAt,
+  upgradeDurationNow,
   upgradeDurationMs,
   upgradeQuote,
 } from './construction';
@@ -234,10 +234,9 @@ function refundView(
  * de 8 h absorve o fator inteiro, o prazo é o de tabela e não há o que explicar.
  */
 function durationNote(state: GameState, building: BuildingId, fromLevel: number): string | null {
-  const now = state.lastProcessedAt;
-  return upgradeDurationAt(building, fromLevel, now) === upgradeDurationMs(building, fromLevel)
+  return upgradeDurationNow(state, building, fromLevel) === upgradeDurationMs(building, fromLevel)
     ? null
-    : constructionDurationNote(calendarAt(now).season);
+    : constructionDurationNote(state, calendarAt(state.lastProcessedAt).season);
 }
 
 /**
@@ -287,7 +286,7 @@ function plannedView(
   forecast: CraftForecast,
 ): PlannedUpgradeView {
   const { building, targetLevel } = plan;
-  const costs = costView(state, planCost(plan));
+  const costs = costView(state, planCost(plan, state));
   return {
     building,
     label: buildingLabelAt(building, targetLevel),
@@ -295,7 +294,7 @@ function plannedView(
     targetLevel,
     cost: costs,
     durationSeconds: realSecondsCeil(
-      upgradeDurationAt(building, targetLevel - 1, state.lastProcessedAt),
+      upgradeDurationNow(state, building, targetLevel - 1),
       timeScale,
     ),
     durationNote: durationNote(state, building, targetLevel - 1),
@@ -569,8 +568,8 @@ export function deriveViewState(
     },
     recruitment: {
       cost: costView(state, recruitCost),
-      secondsPerVillager: realSecondsCeil(recruitmentDurationMs(date.season), timeScale),
-      durationNote: recruitmentDurationNote(date.season),
+      secondsPerVillager: realSecondsCeil(recruitmentDurationMs(state, date.season), timeScale),
+      durationNote: recruitmentDurationNote(state, date.season),
       maxQuantity,
       blockedReason: recruitmentBlock(state, 1)?.message ?? null,
       // Na fome ninguém se junta ao feudo: não há ordem cujo custo mostrar.

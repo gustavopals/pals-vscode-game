@@ -1,5 +1,4 @@
 import { relicIsActive } from './relics';
-import { relics } from '@lotg/content';
 import {
   balance,
   type BuildingId,
@@ -11,6 +10,7 @@ import {
 
 import { emit } from './chronicle';
 import { calendarAt, ofSeason } from './clock';
+import { foodCapacityFactor } from './customs';
 import { joinList, thousands } from './format';
 import type { GameEvent, GameState, ResourceId } from './types';
 import { HOUR_MS, MILLI, positiveEntries } from './units';
@@ -68,10 +68,10 @@ export function storageCapacity(
   const { num, den } = balance.difficulties[state.settings.difficulty].storageCapacity;
   const units = storeCapacityUnits(store.def, level ?? state.settlement.buildings[store.building]);
   const factor =
-    resource === 'food' && relicIsActive(state, 'saltStone')
-      ? relics.saltStone.foodCapacity
-      : { num: 1, den: 1 };
-  return Math.floor((units * MILLI * num * factor.num) / (den * factor.den));
+    resource === 'food'
+      ? foodCapacityFactor(state, relicIsActive(state, 'saltStone'))?.ratio
+      : undefined;
+  return Math.floor((units * MILLI * num * (factor?.num ?? 1)) / (den * (factor?.den ?? 1)));
 }
 
 /** O estoque está no limite, ou acima dele (estoque herdado de antes dos limites). */

@@ -5,7 +5,19 @@ import type { SeasonId } from './ids';
  * uma regra do feudo que muda e fica até ser trocada. São quatro lugares, um por estação, e
  * escolher é também escolher o que abandonar. Os ids ficam gravados no estado.
  */
-export const LESSON_IDS = ['ditches', 'decoyFires', 'cellars', 'commonPot', 'evenings'] as const;
+export const LESSON_IDS = [
+  'ditches',
+  'decoyFires',
+  'cellars',
+  'commonPot',
+  'evenings',
+  'winterRye',
+  'families',
+  'rammedEarth',
+  'scouts',
+  'company',
+  'salting',
+] as const;
 export type LessonId = (typeof LESSON_IDS)[number];
 
 export const academyRules = {
@@ -33,6 +45,15 @@ export const academyRules = {
   },
   commonPot: { firewood: { num: 3, den: 5 } },
   evenings: { xp: 60 },
+  /** O inverno multiplica por 5/2 a estação de 2/5: a Fazenda rende o de verão, sem fator. */
+  winterRye: { spring: { num: 3, den: 4 }, winter: { num: 5, den: 2 } },
+  /** Um a mais a cada `every` recrutados que chegam na primavera; fora dela, a fila é mais lenta. */
+  families: { every: 4, slower: { num: 3, den: 2 } },
+  rammedEarth: { cost: { num: 4, den: 5 }, duration: { num: 5, den: 4 } },
+  scouts: { hexes: 1, loot: { num: 3, den: 4 } },
+  /** O mesmo número em todo ritmo: é um contrato, e não vaga de Quartel. */
+  company: { soldiers: 20, unit: 'swordsman', cost: { gold: 3_000, food: 400 } },
+  salting: { foodCapacity: { num: 3, den: 2 }, gold: { num: 3, den: 4 } },
 } as const;
 
 export type Lesson = {
@@ -54,7 +75,12 @@ export type Lesson = {
 };
 
 const percent = ({ num, den }: { num: number; den: number }) => `${(100 * num) / den}%`;
-const { cellars, commonPot, evenings } = academyRules;
+/** Quanto a mais, ou a menos, uma fração dá sobre o inteiro. */
+const change = ({ num, den }: { num: number; den: number }) =>
+  percent({ num: Math.abs(num - den), den });
+const thousands = (value: number) => String(value).replace(/\B(?=(\d{3})+$)/g, '.');
+const { cellars, commonPot, company, evenings, families, rammedEarth, salting, scouts, winterRye } =
+  academyRules;
 
 export const lessons: readonly Lesson[] = [
   {
@@ -158,6 +184,127 @@ export const lessons: readonly Lesson[] = [
     farewell:
       'No {dia}º dia {daEstacao}, Zulmira despediu-se de {feudo} no meio de uma história. Quem quiser o fim, que vá atrás.',
   },
+  {
+    id: 'winterRye',
+    season: 'spring',
+    label: 'Centeio de inverno',
+    teacher: {
+      name: 'Simeão',
+      about: 'Lavrador velho. Conversa com a terra e não com o resto.',
+    },
+    effect: 'O centeio cresce debaixo da neve: no inverno a Fazenda rende tanto quanto no verão.',
+    price: `Um pedaço do campo é dele desde cedo: na primavera a Fazenda rende ${change(winterRye.spring)} menos.`,
+    saying: 'Aqui, no inverno, até a neve paga aluguel.',
+    arrival:
+      'No {dia}º dia {daEstacao}, Simeão, lavrador velho, chegou a {feudo}, provou a terra com a língua e disse que dava. Ninguém quis conferir.',
+    learned:
+      'No {dia}º dia {daEstacao}, {feudo} reservou um pedaço do campo para o centeio. Simeão mandou semear e esquecer, e o escrivão anotou, para não esquecer de esquecer.',
+    first:
+      'No {dia}º dia {daEstacao}, com neve até o joelho, {feudo} ceifou centeio. Os corvos, que já tinham dado o ano por encerrado, voltaram.',
+    farewell:
+      'No {dia}º dia {daEstacao}, Simeão pôs a enxada no ombro e deixou {feudo}. Despediu-se do campo, canteiro por canteiro, e das pessoas com um aceno só.',
+  },
+  {
+    id: 'families',
+    season: 'spring',
+    label: 'Famílias inteiras',
+    teacher: {
+      name: 'Damiana',
+      about: 'Madrinha de meia estrada. Nunca viajou com menos de doze.',
+    },
+    effect: `Na primavera ninguém vem sozinho: a cada ${families.every} aldeões recrutados que chegam, vem mais um de graça, se houver casa.`,
+    price: `Família viaja devagar: no resto do ano, cada recruta demora ${change(families.slower)} a mais para chegar.`,
+    saying: 'Aqui a gente chama um e põe cinco pratos.',
+    arrival:
+      'No {dia}º dia {daEstacao}, Damiana chegou a {feudo} com onze afilhados e perguntou onde ficavam os quartos. Depois perguntou onde ficavam os outros quartos.',
+    learned:
+      'No {dia}º dia {daEstacao}, {feudo} aprendeu a receber família inteira. Damiana ensinou a contar as cabeças antes de apagar a vela, e a não discutir quando sobra uma.',
+    first:
+      'No {dia}º dia {daEstacao}, chegou a {feudo} uma família inteira: o pai, a mãe, a tia e um homem que cada um pensava ser parente do outro. Ficou também.',
+    farewell:
+      'No {dia}º dia {daEstacao}, Damiana partiu de {feudo} com os afilhados. Na ponte contou doze, na curva contou quinze, e não voltou para devolver ninguém.',
+  },
+  {
+    id: 'rammedEarth',
+    season: 'spring',
+    label: 'Taipa',
+    teacher: {
+      name: 'Veridiana',
+      about: 'Taipeira. Acha que pedra é barro com pressa.',
+    },
+    effect: `Obra começada na primavera gasta ${change(rammedEarth.cost)} menos madeira e pedra.`,
+    price: `Barro precisa secar: essa mesma obra demora ${change(rammedEarth.duration)} a mais.`,
+    saying: 'Aqui a casa já estava no chão. Foi só levantar.',
+    arrival:
+      'No {dia}º dia {daEstacao}, Veridiana, taipeira, chegou descalça a {feudo}, sapateou no barro do pátio e disse que ali havia três casas. Ninguém tinha visto nenhuma.',
+    learned:
+      'No {dia}º dia {daEstacao}, {feudo} levantou a primeira parede de taipa. Veridiana mandou o pedreiro dar um pontapé nela. A parede passa bem.',
+    first:
+      'No {dia}º dia {daEstacao}, começou em {feudo} uma obra de barro socado. Gastou menos pedra, menos madeira e todos os sapatos.',
+    farewell:
+      'No {dia}º dia {daEstacao}, Veridiana lavou os pés no poço de {feudo} e foi embora. A água passou uma semana cor de parede.',
+  },
+  {
+    id: 'scouts',
+    season: 'summer',
+    label: 'Batedores',
+    teacher: {
+      name: 'Jordão',
+      about: 'Faz mapas a pé. Perde-se de propósito e anota.',
+    },
+    effect: 'Cada expedição concluída no verão explora mais um hexágono do mapa.',
+    price: `Quem desenha não carrega: no verão, a expedição volta com ${change(scouts.loot)} menos recursos.`,
+    saying: 'Aqui ninguém se perde. A gente chama de conhecer.',
+    arrival:
+      'No {dia}º dia {daEstacao}, Jordão, que faz mapas a pé, chegou a {feudo} pelo lado errado, agradeceu e anotou que havia um lado errado.',
+    learned:
+      'No {dia}º dia {daEstacao}, a gente de {feudo} aprendeu a desenhar andando. No primeiro mapa, o feudo saiu do tamanho de uma mosca. Era uma mosca.',
+    first:
+      'No {dia}º dia {daEstacao}, uma expedição voltou a {feudo} com menos carga e mais mapa. No canto novo alguém escreveu que ali venta.',
+    farewell:
+      'No {dia}º dia {daEstacao}, Jordão despediu-se de {feudo} e saiu pelo portão da frente. À tarde entrou pelo de trás e despediu-se outra vez.',
+  },
+  {
+    id: 'company',
+    season: 'summer',
+    label: 'Companhia de passagem',
+    teacher: {
+      name: 'Capitão Ildefonso',
+      about: 'Comanda vinte homens e uma cadeira de dobrar.',
+    },
+    effect: `Uma vez por ano, do verão até o Cerco, você pode contratar ${company.soldiers} Espadachins por ${thousands(company.cost.gold)} de ouro e ${company.cost.food} de comida. Eles lutam na Frente, e não ocupam o Quartel nem recebem soldo.`,
+    price:
+      'É contrato: paga-se adiantado e não há devolução. Eles só lutam no Cerco, e na virada do ano quem sobrou vai embora.',
+    saying: 'Aqui o reforço chega cedo e já pergunta do almoço.',
+    arrival:
+      'No {dia}º dia {daEstacao}, o Capitão Ildefonso chegou a {feudo} com vinte homens, abriu a cadeira no meio do pátio e perguntou quem era o inimigo. Pediram que esperasse.',
+    learned:
+      'No {dia}º dia {daEstacao}, {feudo} aprendeu a ler o contrato do Capitão Ildefonso. São quatro folhas, e três falam de sopa.',
+    first:
+      'No {dia}º dia {daEstacao}, a Companhia formou na Frente de {feudo}, diante da Horda. O Capitão mandou esperar um instante e conferiu o pagamento.',
+    farewell:
+      'No {dia}º dia {daEstacao}, o Capitão Ildefonso dobrou a cadeira, bateu continência ao tesoureiro de {feudo} e partiu. O tesoureiro chorou, e era de alívio.',
+  },
+  {
+    id: 'salting',
+    season: 'summer',
+    label: 'Salga',
+    teacher: {
+      name: 'Tomásia',
+      about: 'Salgadeira. Chora pouco, para não gastar.',
+    },
+    effect: `O que se salga não estraga: cabe ${change(salting.foodCapacity)} mais comida no feudo, o ano inteiro.`,
+    price: `Sal também se cava: no verão, a Mina de Ouro rende ${change(salting.gold)} menos.`,
+    saying: 'Aqui a comida dura mais que a visita.',
+    arrival:
+      'No {dia}º dia {daEstacao}, Tomásia, salgadeira, chegou a {feudo} com três burros carregados, provou a sopa da guarda e descarregou o primeiro ali mesmo.',
+    learned:
+      'No {dia}º dia {daEstacao}, {feudo} salgou tudo o que parava quieto. O gato aprendeu a não parar.',
+    first:
+      'No {dia}º dia {daEstacao}, os mineiros de {feudo} largaram o ouro e foram cavar sal. Há presunto pendurado até na porta, e para entrar é preciso pedir licença a um.',
+    farewell:
+      'No {dia}º dia {daEstacao}, Tomásia partiu de {feudo} com os burros leves. A sopa da guarda ficou sem graça, e ninguém soube dizer se era falta dela ou de sal.',
+  },
 ];
 
 /**
@@ -198,6 +345,12 @@ export const academyTexts = {
     'A Horda já contou a sua gente este ano. As fogueiras só a enganam no próximo outono, e até lá os corvos continuam certos.',
   cloak: 'O Manto do Inverno já poupa mais lenha: enquanto ele estiver na Capela, vale só o Manto.',
   nextWinter: 'O primeiro serão é o do próximo inverno: conta quem o passar inteiro em casa.',
+  nextSpring:
+    'O centeio só entra no campo na próxima primavera. Até lá, nada muda na Fazenda, nem para mais nem para menos.',
+  mapDone: 'O mapa está todo explorado: os Batedores já não acham o que desenhar.',
+  saltStone: 'A Pedra de Sal também guarda comida, mas as duas não somam: vale só a Salga.',
+  reconstruction:
+    'Durante a Reconstrução vale só o desconto dela: a Taipa não barateia nem atrasa obra nenhuma.',
   replaces: 'Entra no lugar de {licao}, e {mestre} vai embora quando a lição terminar.',
   replacesTradition: 'Aqui {licao} já é tradição. Trocar acaba com ela.',
   /** As janelas do vitral, por estação. */
@@ -217,7 +370,30 @@ export const academyTexts = {
   /** No relatório da batalha. */
   ditchesReport:
     'As valas seguram a Frente inimiga do Centro nesta rodada. Os nossos Cavaleiros também esperam.',
+  /** A Companhia de passagem: o botão, o acampamento e as contas. */
+  company: {
+    action: 'Contratar a Companhia',
+    offer:
+      'São {total} Espadachins até a virada do ano. Entram primeiro na Frente vazia, depois completam os postos de Espadachins.',
+    camped:
+      'A Companhia está acampada, com {total} Espadachins. Luta no Cerco e parte na virada do ano.',
+    fallen: 'A Companhia não tem mais ninguém de pé. O Capitão assina os papéis sozinho.',
+    room: 'Com a formação de agora, só cabem {cabem} de {total} na Frente. Os outros ficam olhando.',
+    noRoom:
+      'Com a formação de agora, não cabe ninguém da Companhia. Esvazie um posto da Frente ou deixe lugar entre os Espadachins.',
+    /** No relatório da batalha. */
+    report: 'A Companhia de passagem lutou com {total} Espadachins e perdeu {baixas}.',
+    left: {
+      all: 'No {dia}º dia {daEstacao}, acabou o contrato da Companhia em {feudo}. Partiram os {total} que vieram, e o Capitão levou a panela por engano.',
+      some: 'No {dia}º dia {daEstacao}, acabou o contrato da Companhia em {feudo}. Vieram {total}, e foi menor a fila que partiu. O Capitão leu os nomes todos.',
+      none: 'No {dia}º dia {daEstacao}, acabou o contrato da Companhia em {feudo}. Não sobrou quem partisse, e o Capitão desarmou as barracas sozinho.',
+    },
+  },
   errors: {
+    COMPANY_CUSTOM: 'A Companhia só vem a quem aprendeu a chamá-la: é uma lição do verão.',
+    COMPANY_SEASON: 'A Companhia passa por aqui do verão em diante.',
+    COMPANY_SIEGE: 'O Cerco já começou. O Capitão não assina contrato com pressa.',
+    COMPANY_HIRED: 'A Companhia já foi contratada este ano. O Capitão só anda com uma.',
     ACADEMY_YEAR: 'A Academia só abre no Ano {ano}.',
     ACADEMY_REQUIRED: 'Construa a Academia antes de pedir uma lição.',
     INVALID_LESSON: 'Escolha uma das lições da Academia.',

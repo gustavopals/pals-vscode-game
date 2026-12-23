@@ -22,6 +22,7 @@ import {
   HOUR,
   newGame,
   outpostYard,
+  SUMMER,
   DAY,
   play,
   refuse,
@@ -287,6 +288,16 @@ describe('catálogo de recusas', () => {
     });
     state.academy.learned = [{ id: 'commonPot', year: 2, sinceMs: YEAR, untilMs: null }];
   });
+  const withCompany = (atMs: number) =>
+    gameAt(atMs, (state) => {
+      state.settlement.buildings.academy = 1;
+      Object.assign(state.settlement.resources, {
+        gold: 9_000_000,
+        food: 450_000,
+        wood: 9_000_000,
+      });
+      state.academy.learned = [{ id: 'company', year: 2, sinceMs: YEAR, untilMs: null }];
+    });
   const learning = accept(taught, command('startLesson', { lessonId: 'cellars' })).state;
   const scenarios: Record<(typeof REJECTION_CODES)[number], [typeof rich, Command]> = {
     INVALID_OUTPOST_NAME: [
@@ -353,6 +364,13 @@ describe('catálogo de recusas', () => {
     WINTER_POT: [
       advanceTo(taught, YEAR + WINTER).state,
       command('recruitVillagers', { quantity: 1 }),
+    ],
+    COMPANY_CUSTOM: [taught, command('hireCompany', {})],
+    COMPANY_SEASON: [withCompany(YEAR), command('hireCompany', {})],
+    COMPANY_SIEGE: [withCompany(YEAR + WINTER), command('hireCompany', {})],
+    COMPANY_HIRED: [
+      accept(withCompany(YEAR + SUMMER), command('hireCompany', {})).state,
+      command('hireCompany', {}),
     ],
     INVALID_PROMISE: [newGame(), command('makePromise', { year: 1, promiseId: 'nada' })],
     HEX_NOT_EXPLORED: [newGame(), command('claimOutpost', { hex: '0,1' })],

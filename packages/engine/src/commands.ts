@@ -1,4 +1,5 @@
 import { cancelLesson, settleEvenings, startLesson } from './academy';
+import { hireCompany } from './company';
 import { noteBellSheet, orderBell } from './bell';
 import { answerBond, settleBonds } from './bonds';
 import { makeOffering } from './offeringOrders';
@@ -93,6 +94,8 @@ function dispatch(
       return startLesson(draft, payload.lessonId, nowMs, events);
     case 'cancelLesson':
       return cancelLesson(draft, payload.lessonId, nowMs, events);
+    case 'hireCompany':
+      return hireCompany(draft, nowMs, events);
     case 'claimOutpost':
       return claimOutpost(draft, payload.hex, nowMs, events);
     case 'repairOutpost':

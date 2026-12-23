@@ -116,6 +116,8 @@ export type BattleReport = {
   readonly log: readonly BattleReportRound[];
   /** As valas seguraram a primeira rodada. */
   readonly ditches?: true;
+  /** A Companhia de passagem: quantos entraram e quantos caíram. */
+  readonly company?: { readonly fielded: number; readonly lost: number };
   /** Posto avançado danificado quando esta batalha rompeu a defesa (V5F-T2; D-24). */
   readonly damagedOutpost?: { readonly id: string; readonly hex: `${number},${number}` };
 };
