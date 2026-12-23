@@ -1,3 +1,4 @@
+import { StateMigrationError } from '@lotg/engine';
 import {
   type ApiError as ApiErrorBody,
   type ApiErrorCode,
@@ -9,6 +10,9 @@ import { ZodError } from 'zod';
 
 import { ApiError } from '../api-error';
 import { safeError } from '../safe-error';
+
+/** Quanto o cliente espera antes de repetir, durante a troca de versão. */
+const SWAP_RETRY_SECONDS = 2;
 
 function codeForStatus(status: number): ApiErrorCode {
   switch (status) {
@@ -31,6 +35,7 @@ function codeForStatus(status: number): ApiErrorCode {
  * Todo erro sai no formato `{ code, message, details? }`:
  * `ZodError` → 400 `VALIDATION`; `ApiError` → o status do código; erros 4xx do próprio Fastify
  * (JSON malformado, corpo grande demais) → o código equivalente; o resto → 500 `INTERNAL`,
+ * salvo a partida que uma versão mais nova da API já migrou (503 com `Retry-After`);
  * com o `requestId` para achar a causa no log sem expor detalhes ao cliente.
  */
 export function registerErrorHandling(app: FastifyInstance): void {
@@ -66,10 +71,18 @@ export function registerErrorHandling(app: FastifyInstance): void {
         };
       } else {
         request.log.error({ failure: safeError(error) }, 'erro inesperado');
-        status = 500;
+        // Na troca de versão as duas imagens atendem juntas por cerca de um minuto, e a antiga
+        // encontra partidas que a nova já migrou. Nada foi gravado: o cliente repete a chamada.
+        const swapping = error instanceof StateMigrationError && error.reason === 'future';
+        status = swapping ? 503 : 500;
+        if (swapping) {
+          void reply.header('retry-after', String(SWAP_RETRY_SECONDS));
+        }
         body = {
           code: 'INTERNAL',
-          message: 'Algo deu errado no reino. Tente de novo em instantes.',
+          message: swapping
+            ? 'O reino está trocando a guarda. Tente de novo em instantes.'
+            : 'Algo deu errado no reino. Tente de novo em instantes.',
           details: { requestId: request.id },
         };
       }

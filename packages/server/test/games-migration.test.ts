@@ -2286,7 +2286,7 @@ describe('estado que este servidor não sabe ler', () => {
     };
   }
 
-  it('versão mais nova: leitura e ordem respondem 500 sem gravar por cima', async () => {
+  it('versão mais nova: leitura e ordem respondem 503, para repetir, sem gravar por cima', async () => {
     const game = await insertGame(server, futureState(), { stateVersion: 9 });
     const before = await rowOf(server, game.id);
     server.clock.advance(5 * HOUR);
@@ -2295,7 +2295,8 @@ describe('estado que este servidor não sabe ler', () => {
     const view = await call<ApiError>(server, 'GET', `/games/${game.id}/view`, {
       token: game.token,
     });
-    expect(view.status).toBe(500);
+    expect(view.status).toBe(503);
+    expect(view.headers['retry-after']).toBe('2');
     expect(view.body.code).toBe('INTERNAL');
     // O corpo não descreve o estado nem a causa: só o protocolo de erro e o requestId.
     expect(JSON.stringify(view.body)).not.toContain('carta-do-futuro');
@@ -2307,11 +2308,11 @@ describe('estado que este servidor não sabe ler', () => {
       game.id,
       order('setWorkers', { building: 'farm', count: 0 }),
     );
-    expect(command.status).toBe(500);
+    expect(command.status).toBe(503);
     const events = await call<ApiError>(server, 'GET', `/games/${game.id}/events?after=0`, {
       token: game.token,
     });
-    expect(events.status).toBe(500);
+    expect(events.status).toBe(503);
 
     expect(await rowOf(server, game.id)).toEqual(before);
     const { rows } = await server.pool.query<{ total: string }>(

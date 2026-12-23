@@ -131,6 +131,10 @@ function readErrorBody(text: string): ErrorBody | null {
   }
 }
 
+/** Tentativas e espera máxima diante de um 503 com `Retry-After`. */
+const SWAP_ATTEMPTS = 5;
+const SWAP_MAX_WAIT_SECONDS = 5;
+
 /** Cliente HTTP tipado da API `/v1`. Não depende de nenhuma plataforma além do `fetch`. */
 export function createClient(options: ClientOptions) {
   const base = `${options.baseUrl.replace(/\/+$/, '')}${API_PREFIX}`;
@@ -269,6 +273,22 @@ export function createClient(options: ClientOptions) {
     throw toError(response);
   }
 
+  /**
+   * Na troca de versão da API, quem responde pode ser a imagem que está saindo: ela devolve 503
+   * com `Retry-After` e nada grava. Só passa por aqui o que já pode ser repetido (leituras e
+   * comandos com `commandId` fixo). Um 503 sem o cabeçalho sobe na hora.
+   */
+  async function patient(attempt: () => Promise<RawResponse>): Promise<RawResponse> {
+    for (let left = SWAP_ATTEMPTS - 1; ; left -= 1) {
+      const response = await attempt();
+      const seconds = Number(response.headers.get('retry-after') ?? NaN);
+      if (response.status !== 503 || !(seconds > 0) || left <= 0) {
+        return response;
+      }
+      await sleep(Math.min(seconds, SWAP_MAX_WAIT_SECONDS) * 1000);
+    }
+  }
+
   async function send(method: string, path: string, request: RequestOptions): Promise<RawResponse> {
     const attempt = async (): Promise<RawResponse> => {
       if (!request.auth) {
@@ -304,7 +324,7 @@ export function createClient(options: ClientOptions) {
       }
       return second;
     };
-    return request.retry ? withRetry(attempt, retry) : attempt();
+    return request.retry ? withRetry(() => patient(attempt), retry) : attempt();
   }
 
   async function json<T>(

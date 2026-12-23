@@ -78,6 +78,36 @@ const account = {
   createdAt: '2026-10-01T12:00:00.000Z',
 };
 
+describe('troca de versão da API (503 com Retry-After)', () => {
+  const swapping = {
+    status: 503,
+    body: { code: 'INTERNAL', message: 'O reino está trocando a guarda.' },
+    headers: { 'retry-after': '2' },
+  };
+
+  it('repete a chamada até a versão nova responder', async () => {
+    let asked = 0;
+    const { client, calls, waits } = setup(() =>
+      ++asked < 3 ? swapping : { status: 200, body: account },
+    );
+    await expect(client.getMe()).resolves.toMatchObject({ id: gameId });
+    expect(calls).toHaveLength(3);
+    expect(waits).toEqual([2000, 2000]);
+  });
+
+  it('desiste depois de cinco tentativas e mostra o erro do servidor', async () => {
+    const { client, calls } = setup(() => swapping);
+    await expect(client.getMe()).rejects.toMatchObject({ status: 503 });
+    expect(calls).toHaveLength(5);
+  });
+
+  it('um 503 sem o cabeçalho sobe na hora', async () => {
+    const { client, calls } = setup(() => ({ status: 503, body: { status: 'down', db: 'down' } }));
+    await expect(client.health()).rejects.toMatchObject({ status: 503 });
+    expect(calls).toHaveLength(1);
+  });
+});
+
 describe('cabeçalhos e sessão', () => {
   it('envia a versão do protocolo, a do cliente e o token nas chamadas autenticadas', async () => {
     const { client, calls } = setup(() => ({ status: 200, body: account }));

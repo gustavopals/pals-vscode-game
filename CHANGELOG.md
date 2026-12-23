@@ -8,6 +8,7 @@ Os vizinhos. Estado 52, protocolo 4 por adição. Partida em andamento recebe os
 
 - **Casas vizinhas:** quatro casas escrevem duas cartas por ano, sem prazo. Lembram como foram tratadas, brigam entre si, envelhecem e passam a herdeiros. São 26 cartas (ADR 0028). Cada carta tem remetente, pintura própria e diz quem se agrada e quem se ofende; o Reino mostra as casas conhecidas, com rosto que envelhece, e o panorama ganha uma casinha por vizinho.
 - **Histórias que voltam:** Ecos e cartas de vizinhos se alternam, uma chegada por estação.
+- **Troca de versão sem susto:** no minuto em que as duas versões atendem juntas, a que sai pede para repetir (503 com `Retry-After`) e o jogo repete sozinho, em vez de mostrar erro.
 
 ## [0.7.1] — 2026-12-22
 
