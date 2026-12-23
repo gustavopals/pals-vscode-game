@@ -1,4 +1,4 @@
-export const SIM_CLI_VERSION = '0.7.5';
+export const SIM_CLI_VERSION = '0.8.0';
 
 export { idleQueue, simulate, strategies } from './simulate';
 export type { HourRow, SimulationOptions, SimulationResult, StrategyName } from './simulate';

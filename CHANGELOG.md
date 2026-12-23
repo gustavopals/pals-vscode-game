@@ -2,6 +2,15 @@
 
 Todas as mudanças relevantes de Lords of the Guild ficam registradas aqui. O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e a numeração, o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.8.0] — 2026-12-23
+
+A primeira noite. Estado 55, protocolo 4 por adição. Partida em andamento não ganha a primeira noite; se for pessoal e estiver no Ano 1, os portões passam a contar da atualização.
+
+- **A primeira noite:** quatro cenas ilustradas entre a fundação e a primeira carta, sem prazo, preço ou prêmio. As respostas ficam no panorama e voltam como histórias nos Anos 3 e 4 (ADR 0031).
+- **Portões fechados:** no Ano 1 de uma partida pessoal, depois de 24 horas reais sem ordens, os ataques dão meia-volta sem perda. Se o Cerco chegaria com os portões fechados, não há Cerco naquele ano. Qualquer ordem os abre, menos a resposta à primeira noite; com o Cerco marcado, Hoje, Feudo e Exército avisam antes.
+- **Temporada:** nunca fecha os portões, e só tem a primeira noite se tiver sido aberta com ela.
+- **Formações:** o editor não passa mais da largura da tela em celulares estreitos.
+
 ## [0.7.5] — 2026-12-23
 
 As quatro janelas. Estado 54, protocolo 4 por adição. Em partida que já tem a Academia, as lições novas aparecem logo; nada muda sem ordem do jogador.
