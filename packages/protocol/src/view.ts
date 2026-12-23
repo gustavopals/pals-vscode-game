@@ -10,6 +10,7 @@ import {
   DIFFICULTY_IDS,
   ENEMY_IDS,
   EVENT_TYPES,
+  FIRST_NIGHT_SCENE_IDS,
   ITEM_SLOT_IDS,
   LINE_IDS,
   MARKET_RESOURCE_IDS,
@@ -57,6 +58,8 @@ export const REJECTION_CODES = [
   'VIGIL_ENDED',
   'INVALID_BLESSING',
   'STORY_NOT_OPEN',
+  'FIRST_NIGHT_NOT_OPEN',
+  'FIRST_NIGHT_ANSWERED',
   'PROMISE_YEAR',
   'PROMISE_CLOSED',
   'ALREADY_PROMISED',
@@ -1802,6 +1805,59 @@ export const ViewStateSchema = z.strictObject({
         })
         .optional(),
       reminder: z.string().nullable(),
+    })
+    .optional(),
+  /** A primeira noite: as cenas que já chegaram, em ordem; ausente na partida que nasceu sem ela. */
+  firstNight: z
+    .strictObject({
+      scenes: z.array(
+        z.strictObject({
+          id: z.enum(FIRST_NIGHT_SCENE_IDS),
+          title: z.string(),
+          theme: z.enum(ART_THEME_IDS),
+          text: z.string(),
+          reducedText: z.string(),
+          chosen: z.strictObject({ id: z.string(), label: z.string() }).nullable(),
+          options: z.array(
+            z.strictObject({
+              id: z.string(),
+              label: z.string(),
+              hint: z.string(),
+              effectText: z.string().optional(),
+              remembered: z.string().optional(),
+            }),
+          ),
+        }),
+      ),
+      waiting: z.string().nullable(),
+      panorama: z.strictObject({
+        stake: z.enum(['well', 'road']).nullable(),
+        visitor: z.string().nullable(),
+        light: z.enum(['unknown', 'brigida']).nullable(),
+        night: z.boolean(),
+        texts: z.array(z.string()),
+      }),
+    })
+    .optional(),
+  /** Os portões do Ano 1; ausente enquanto não há fechamento a contar. */
+  gates: z
+    .strictObject({
+      closed: z.boolean(),
+      closedSince: z
+        .strictObject({
+          year: z.int().positive(),
+          season: z.enum(SEASON_IDS),
+          dayOfSeason: z.int().positive(),
+          text: z.string(),
+          secondsAgo: z.int().nonnegative(),
+        })
+        .nullable(),
+      turnedAway: z.int().nonnegative(),
+      text: z.string().nullable(),
+      returnText: z.string().nullable(),
+      explanation: z.string().nullable(),
+      noSiegeText: z.string().nullable(),
+      report: z.array(z.string()),
     })
     .optional(),
   /** O caderno do sino; ausente enquanto o mistério não abre. */

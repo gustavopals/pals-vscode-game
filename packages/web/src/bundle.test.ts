@@ -27,6 +27,8 @@ const ALLOWED_CONTENT_EXPORTS: readonly string[] = [
   'EVENT_TYPES',
   // Os oito temas públicos das cenas (V6B-T1): o schema da visão os usa.
   'ART_THEME_IDS',
+  // As quatro cenas da primeira noite (V8B-T3): o schema da visão as usa.
+  'FIRST_NIGHT_SCENE_IDS',
   // Os espaços de equipamento (V3D-T2): o schema da visão os usa, como usa os recursos.
   'ITEM_SLOT_IDS',
   // O que o Mercado negocia e os dois sentidos (V3E-T1): os schemas da ordem e da visão os usam.
