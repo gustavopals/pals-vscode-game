@@ -758,6 +758,38 @@ progress::-webkit-progress-value {
   margin-top: 6px;
 }
 
+/* O objetivo que acabou de se cumprir: o bilhete com o lacre e o prêmio. */
+.objective-cheer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0;
+  padding: 8px 12px;
+  color: var(--vscode-card-ink);
+  background: var(--vscode-card-paper);
+  border: 1px solid var(--vscode-card-rule);
+  border-radius: 3px;
+  outline: 1px solid var(--vscode-card-rule-soft);
+  outline-offset: -4px;
+}
+
+.objective-cheer > .work-seal {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  margin: 0;
+}
+
+.objective-cheer strong {
+  display: block;
+  font-family: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif;
+  font-size: 1.1em;
+}
+
+.objective-prize {
+  color: var(--vscode-card-ink-soft);
+}
+
 /* Os cumpridos ficam recolhidos: o que se lê primeiro é o que ainda há a fazer. */
 .objectives-done {
   margin-top: 6px;

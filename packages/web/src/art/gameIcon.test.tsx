@@ -15,6 +15,7 @@ import {
 } from '../../../content/src/index';
 import { GAME_ROUTES } from '../app/router';
 import { FinishedWork } from '../components/FinishedWork';
+import { ObjectiveCheer } from '../components/ObjectiveCheer';
 import { Changed } from './Changed';
 import { EmptyScene, emptyScene } from './EmptyScene';
 import { GameIcon } from './GameIcon';
@@ -178,6 +179,29 @@ describe('os acenos de resposta', () => {
     // O tique que só atualiza o prazo da mesma obra não a dá por pronta.
     expect(after(building, constructions([{ ...work }], 1))?.done).toBeNull();
     expect(renderToString(<FinishedWork constructions={constructions([null], 2)} />)).toBe('');
+  });
+
+  it('o objetivo que se cumpre à vista deixa o bilhete com o prêmio; o que já veio cumprido, não', () => {
+    const goal = (id: string, status: string) =>
+      ({ id, status, title: `Meta ${id}`, reward: '+20 ouro' }) as never;
+    type Goals = Parameters<typeof ObjectiveCheer.getDerivedStateFromProps>[0]['objectives'];
+    const first: Goals = [goal('a', 'active'), goal('b', 'completed')];
+    const start = { objectives: first, done: [] };
+    const next = ObjectiveCheer.getDerivedStateFromProps(
+      { objectives: [goal('a', 'completed'), goal('b', 'completed'), goal('c', 'active')] },
+      start,
+    )!;
+    expect(next.done.map(({ id }) => id)).toEqual(['a']);
+    // A leitura seguinte, sem novidade, não apaga o bilhete.
+    const later = ObjectiveCheer.getDerivedStateFromProps(
+      { objectives: [...next.objectives] },
+      next,
+    );
+    expect(later?.done.map(({ id }) => id)).toEqual(['a']);
+    expect(ObjectiveCheer.getDerivedStateFromProps({ objectives: first }, start)).toBeNull();
+    expect(renderToString(<ObjectiveCheer objectives={first} />)).toBe(
+      '<div class="objective-cheers" role="status"></div>',
+    );
   });
 
   it('a chave de movimento e o modo discreto desligam os acenos', () => {

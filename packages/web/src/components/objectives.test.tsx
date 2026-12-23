@@ -67,6 +67,9 @@ function click(node: unknown, label: string): void {
   }
   const { type, props } = node as VNodeLike;
   if (typeof type === 'function') {
+    if ('getDerivedStateFromProps' in type) {
+      return; // Um componente com estado, sem botão: o bilhete do objetivo cumprido.
+    }
     click((type as (props: unknown) => unknown)(props), label);
     return;
   }
