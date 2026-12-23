@@ -34,6 +34,7 @@ O GDD define o contrato vigente; o roadmap divide sua implementação em tarefas
 | [0028](0028-casas-vizinhas.md) | Do Ano 4 em diante, quatro casas vizinhas escrevem pela fila dos Ecos | Desenho aceito em 2026-12-22; implementado na V7C-T1 e V7C-T2; textos à espera do autor |
 | [0029](0029-academia-e-feitos-longos.md) | A Academia ensina lições que viram costume, oito Feitos contam anos e a Torre não repete presságio | Desenho aceito em 2026-12-22; implementado na V7D-T1 e V7D-T2; textos à espera do autor |
 | [0030](0030-licoes-da-primavera-e-do-verao.md) | As lições da primavera e do verão, e a Companhia que se paga (estado 54) | Textos aprovados pelo autor em 2026-12-23; tela pendente |
+| [0031](0031-primeira-noite-e-portoes-fechados.md) | A primeira noite em quatro cenas, e os portões que fecham para quem some no Ano 1 (estado 55) | Regra e textos aprovados pelo autor em 2026-12-23; tela pendente |
 
 Os ADRs 0003–0005 atendem aos pontos 1, 2 e 3 da revisão documental solicitados pelo usuário. Estão refletidos no GDD desde a versão 0.4 e no roadmap desde a 1.1 ([GAME_DESIGN.md](../../GAME_DESIGN.md), [MVP-ROADMAP.md](../../MVP-ROADMAP.md)). Não renumerar decisões existentes ao preencher os números reservados.
 

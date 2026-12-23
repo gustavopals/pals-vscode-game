@@ -244,7 +244,7 @@ vezes por ano a frase é outra: uma loba parou do lado de dentro da cerca. Aí, 
 | --- | --- | --- | ---: | --- |
 | **0. Régua** | `pnpm novelty` mostra opções do ano, dias vazios e segunda partida; o simulador abre o Sino | Não | 0 | Sem ela não dá para dizer se funcionou |
 | **A. Silêncio e teto** | Lobos em uma linha (só a Crônica) e teto da Horda em Senhor | Não¹ | 1 | Barato, e conserta um defeito que piora com o tempo |
-| **B. A primeira noite** | 2.1 | Sim | 4 | Todo jogador passa por ela |
+| **B. A primeira noite** | 2.1 | Sim | 4 | Todo jogador passa por ela. **Motor, protocolo e servidor prontos em 2026-12-23** ([ADR 0031](decisions/0031-primeira-noite-e-portoes-fechados.md)); falta a tela |
 | **C. Grandes Obras** | 2.2, as quatro obras | Sim | 20 | É o coração da versão |
 | **D. Terra herdada** | 2.4 | Sim | 8 | Só presta quando há o que reencontrar |
 | **E. Peregrinos** | 2.5, como experiência, se o autor quiser | Não² | 10 | Depende de haver gente bastante |

@@ -72,7 +72,7 @@ O jogo **não é sobre programação**. A interface imita a bancada de um editor
 ### 1.1 Pilares de design
 
 1. **Toda sessão tem uma decisão com custo real.** Nunca "clique para coletar". Alocar, construir, enviar, escolher um caminho, montar uma formação: cada ação fecha uma porta e abre outra.
-2. **Tempo é o adversário, não o jogador ausente.** O calendário avança sozinho e o inverno chega para todos. Mas a ausência nunca é punida: produção offline respeita o estoque, incursões usam a formação salva, expedições seguem a postura definida. Quem volta encontra um relatório, não um castigo.
+2. **Tempo é o adversário, não o jogador ausente.** O calendário avança sozinho e o inverno chega para todos. Mas a ausência nunca é punida: produção offline respeita o estoque, incursões usam a formação salva, expedições seguem a postura definida. Quem volta encontra um relatório, não um castigo. No Ano 1 da partida pessoal, quem some por mais de 24 horas reais fica de portões fechados (§8.2) `[v0.8]`.
 3. **Legível e explicável.** Cada número tem um "por quê" no tooltip. Cada batalha tem um relatório que diz **o que decidiu o resultado**. Nada de dados ocultos sem pista: o que você não sabe, você pode descobrir (vigias, batedores, presságios).
 4. **O inimigo reage a você.** A Horda observa a sua última formação e traz contramedidas. Quem repete a mesma receita perde. Quem engana a Horda com uma formação-isca vence com estilo.
 5. **Interface discreta, com cara de editor.** Parece uma ferramenta de trabalho aberta em uma aba do navegador: temas claro/escuro, teclado, barra de status com uma linha, notificações contidas. Jogável no trabalho sem constrangimento.
@@ -607,6 +607,11 @@ Os números da v0.2 estão fechados no [ADR 0014](docs/decisions/0014-conselho-e
 - `[v0.4]` As demais incursões usam a **Formação de Defesa ativa**; saqueadores entram no jogo, e ataques médios ou mais causam dano à paliçada. **A incursão que a Paliçada não segura vira batalha** ([ADR 0019](docs/decisions/0019-ferro-exercito-formacoes-e-combate-na-v0.4.md), decisão 14): sem Defesa ativa, só a muralha e as torres lutam. O que passa aplica a regra da v0.2 acima (10% ou 15% e feridos) **na proporção do que passou**, e a Paliçada Nv1 e Nv2 continuam segurando, por nível, o que seguravam: **quem joga hoje, sem exército, não piora**, e a incursão de lobos do 16º dia de jogo sai igual à de hoje. A composição de cada incursão sai da regra da Horda que aprende (§10.6): peso-base pela estação mais a astúcia da dificuldade contra a **última formação vista**, sem usar a memória anual nas incursões (ADR 0022, D-14; essa memória vale só no primeiro plano de ondas, §10.6). Quem tem a Torre de Vigia Nv3 a Nv5 é avisado com **3, 4 e 5 h reais** de antecedência e a Torre revela a composição por partes (decisão 16).
 - `[v0.4]` **O Acampamento de Saqueadores** nasce no 25º dia de jogo (o "dia 3" do ritmo Normal), soma +2 de Ameaça por dia como o Covil, é limpo pelo ataque (§10.9) e volta na virada do ano, como o Covil de Lobos ([ADR 0020](docs/decisions/0020-horda-cerco-e-cronica-do-ano.md)), decisão 16).
 - `[v0.4]` Repelir incursões em batalha dá experiência aos heróis-comandantes e **informação**: o relatório mostra a composição inimiga completa, alimentando a leitura da Horda (§10.6).
+- `[v0.8]` **Portões fechados** ([ADR 0031](docs/decisions/0031-primeira-noite-e-portoes-fechados.md)). No Ano 1 da partida pessoal, mais de **24 horas reais sem nenhuma ordem aceita** fecham os portões:
+  - ataque que chega dá meia-volta, sem batalha nem perda, e não conta como repelido; a Ameaça desce como depois de qualquer ataque;
+  - se a primeira onda do Cerco viria com eles fechados, não há Cerco no ano: sem Queda, sem Vitória e sem os pontos dela. Um Cerco já começado vai até o fim;
+  - produção, fome e frio não mudam. Qualquer ordem aceita abre tudo na hora, e o Ano 2 abre sozinho;
+  - nunca valem na Temporada nem do Ano 2 em diante.
 
 ### 8.3 Fortaleza da Horda `[v0.4]`
 
@@ -977,6 +982,8 @@ Depois da sequência inicial, os objetivos passam a ser **sazonais** (outono: "E
 
 ### 12.3 Tutorial
 
+`[v0.8]` **A primeira noite** ([ADR 0031](docs/decisions/0031-primeira-noite-e-portoes-fechados.md)). Entre a fundação e a primeira carta, quatro cenas curtas em tempo real: onde bater a primeira estaca, quem reage a ela (8 min), uma luz no mato (18 min) e quem a acende (2 h depois da resposta). Não expiram e não dão recurso, moral nem ponto. A estaca volta em um Eco do Ano 3, e a luz, em um do Ano 4. É a única mudança no Ano 1 que a Temporada também recebe, e só a que foi aberta com ela.
+
 Não há tutorial em telas. O tutorial são: os Objetivos, os tooltips em todos os números, a carta roteirizada do dia 2, a incursão leve de lobos (a derrota custa pouco e ensina a paliçada) e a prévia do Conselho de Guerra, que explica o risco em uma frase.
 
 ---
@@ -1321,13 +1328,16 @@ type UnitType = 'spearman' | 'swordsman' | 'archer' | 'knight' | 'shieldbearer' 
 type Wing = 'left' | 'center' | 'right'; type Row = 'front' | 'back';
 
 type GameState = {
-  schemaVersion: number;                                     // 53 na Fase D da v0.7
+  schemaVersion: number;                                     // 55 na Fase B da v0.8
   rules: { renown: number; memory: number; bonds: number; bell: number; siege: number; years: number; neighbors: number; academy: number };  // primeiro ano de cada regra
   years: { lived: { id: string; year: number }[]; next: string | null };  // anos com nome (§7.1); `next` é segredo até a virada `[v0.7]`
   neighbors: { letters: { id: string; instanceId: string; atMs: number; optionId: string | null }[]; regard: Record<string, number> };  // casas vizinhas (§7.1) `[v0.7]`
   academy: { active: { id: string; year: number; startedAtMs: number; endsAtMs: number; paid: number } | null;  // Academia (§7.1) `[v0.7]`
              learned: { id: string; year: number; sinceMs: number; untilMs: number | null }[]; evenings: string[] | null;
              families: number; company: { hired: number; left: number } | null };
+  firstNight: null | { scenes: { id: string; arrivedAtMs: number; optionId: string | null; answeredAtMs: number | null }[] };  // a primeira noite (§12.3) `[v0.8]`
+  gates: null | { lastOrderAtMs: number; noSiege: boolean;  // os portões do Ano 1 (§8.2) `[v0.8]`
+                  closure: null | { closedAtMs: number; openedAtMs: number | null; turnedAway: number; siege: boolean } };
   bell: { envelope: string | null;                           // segredo do servidor, nunca sai na API (§7.1); null na Temporada `[v0.7]`
           sheets: { number: number; year: number; note: string | null; bearer: string | null }[];
           order: { choice: 'works' | 'promise' | 'theft'; endsAtMs: number } | null;
@@ -1474,6 +1484,7 @@ Bots com estratégias (`econômico`, `militar`, `explorador`, `preguiçoso`) jog
 - **Estado 51** (Fase B da v0.7, [ADR 0027](docs/decisions/0027-anos-com-nome.md)). `years` guarda os anos com nome já vividos e o escolhido pelo sinal; `council.seenLastYear`, as cartas em descanso; e a carta na mesa pode trazer `year`, o ano cuja opção veio nela. O passo só acrescenta campos, e a regra vale a partir de `rules.years`.
 - **Estado 52** (Fase C da v0.7, [ADR 0028](docs/decisions/0028-casas-vizinhas.md)). `neighbors` guarda as cartas que já chegaram, com a resposta, e a estima de cada casa. O passo só acrescenta campos, e a regra vale a partir de `rules.neighbors`.
 - **Estado 53** (Fase D da v0.7, [ADR 0029](docs/decisions/0029-academia-e-feitos-longos.md)). `academy` guarda a lição em curso, as aprendidas com as datas e quem está nos serões; `buildings.academy`, 0 ou 1; `stats.promisesKept`, as Promessas cumpridas. O passo só acrescenta campos, e a regra vale a partir de `rules.academy`, nunca antes do Ano 2.
+- **Estado 55** (Fase B da v0.8, [ADR 0031](docs/decisions/0031-primeira-noite-e-portoes-fechados.md)). `firstNight` guarda as cenas que chegaram e as respostas; `gates`, a última ordem aceita e o fechamento. O passo 54 → 55 grava `firstNight: null` e conta os portões da fronteira, só na partida pessoal do Ano 1. Nada é retroativo.
 
 - **Unitários:** produção, consumo, custos, gates, filas, escassez, moral, cartas, expedições, batalha (tabelas de contra-ataque, muralha, flanco, moral).
 - **Propriedade (fast-check):** invariante de `advanceTo` por segmentos; recursos nunca negativos nem acima do cap; nenhum comando duplica recursos.

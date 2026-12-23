@@ -3,6 +3,7 @@
 > Fase B da [v0.8](../planejamento-v0.8.md). Textos prontos em [textos-v0.8-lote-1.md](textos-v0.8-lote-1.md).
 > **FATO** foi medido ou lido no código em 2026-12-23. O resto é desenho.
 > **Decidido pelo autor em 2026-12-23:** os textos do lote 1 estão aprovados, e quem some no Ano 1 fica de portões fechados (seção 6).
+> **Feito em 2026-12-23 (V8B):** conteúdo, motor (estado 55), protocolo e servidor, na [ADR 0031](../decisions/0031-primeira-noite-e-portoes-fechados.md). Falta a tela.
 
 ## Em resumo
 
@@ -132,3 +133,26 @@ mudam. Qualquer ordem reabre tudo na hora.
 
 **Limites:** nunca na Temporada, que é a mesma prova para todos, e nunca do Ano 2 em diante. **Medida:** repetir a tabela; ataques depois
 de 24 h e Quedas iguais a zero, e nenhuma mudança em quem dá ao menos uma ordem por dia.
+
+### Medido depois de pronto (2026-12-23)
+
+`pnpm absence`, com o mesmo robô, dificuldade e ritmo, 8 sementes por linha. As sementes são outras, então a linha "sem" fica perto da
+tabela de cima, mas não igual. As colunas dão o menor e o maior valor entre as sementes.
+
+| Portões | Jogou antes | Ataques | Sofridos | Depois de 24 h, no Ano 1 | Depois de 24 h, já no Ano 2 | Meia-volta | Quedas |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| sem | 1 h | 11 a 12 | 11 a 12 | 4 a 6 | — | 0 | 8 em 8 |
+| sem | 8 h | 12 a 13 | 3 a 9 | 4 a 6 | — | 0 | 8 em 8 |
+| sem | 24 h | 10 a 14 | 0 | 1 a 2 | — | 0 | 8 em 8 |
+| **com** | 1 h | 5 a 7 | 5 a 7 | **0** | 2 a 4 | 4 a 6 | **0 em 8** |
+| **com** | 8 h | 7 a 8 | 2 a 5 | **0** | 4 a 5 | 5 a 7 | **0 em 8** |
+| **com** | 24 h | 8 a 11 | 0 | **0** | 6 a 8 | 2 | **0 em 8** |
+
+- **Quedas: zero.** Ataques no Ano 1 depois de 24 horas: zero.
+- **FATO: ainda há ataques depois de 24 horas, todos no Ano 2.** No Rápido o Ano 1 dura 56 horas, e quem some por 72 acorda no Ano 2, onde a
+  regra não vale. É o limite decidido acima, não um defeito.
+- **Quem dá ordens todo dia:** com uma ou quatro visitas por dia, os portões nunca fecharam, e as 16 partidas saíram iguais, evento por
+  evento, às sem a regra.
+
+**Conferido por dentro.** Fome, frio, produção, objetivos e Feitos seguem o de sempre. O ano sem Cerco fecha como o da partida migrada tarde. Não
+existe no motor uma mecânica de adubo que a ausência pudesse afetar.
