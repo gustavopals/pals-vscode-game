@@ -834,6 +834,12 @@
   align-items: start;
 }
 
+/* Sem a regra ao lado, a frase usa a largura toda, e não encosta na cena do Cerco. */
+.banner.banner-gates-compact {
+  grid-template-columns: auto 1fr;
+  margin-bottom: 12px;
+}
+
 .banner-gates p {
   margin: 0;
 }

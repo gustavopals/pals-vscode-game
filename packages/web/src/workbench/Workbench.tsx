@@ -257,6 +257,7 @@ function TabContent(props: {
             retryInSeconds={retryInSeconds}
             busy={controller.guildOrders}
             motion={panorama.motion}
+            gatesShutHere={controller.gatesShutHere}
             actions={actions}
           />
         );
@@ -317,6 +318,12 @@ function TabContent(props: {
           retryInSeconds={retryInSeconds}
           chronicle={controller.chronicle}
           founding={controller.foundingScene}
+          night={{
+            open: controller.nightOpen,
+            told: controller.nightTold,
+            answering: controller.nightAnswering,
+          }}
+          gatesShutHere={controller.gatesShutHere}
           busy={controller.guildOrders}
           panorama={panorama}
           actions={actions}

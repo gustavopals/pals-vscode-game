@@ -15,7 +15,7 @@ import {
 } from '../ui/panorama';
 import { customsAtWork } from '../ui/academy';
 import { BELL_SECTION } from '../ui/bell';
-import { nightSigns } from '../ui/night';
+import { nightHeld, nightSigns } from '../ui/night';
 import type { Actions } from './actions';
 import { Icon } from './shared';
 
@@ -40,6 +40,8 @@ export function FiefPanorama(props: {
   actions?: Actions;
   /** A Companhia está contratada: as barracas dela aparecem fora da muralha. */
   company?: boolean;
+  /** A cena da primeira noite está aberta, e não em uma linha (`useNightOpen`). */
+  nightOpen?: boolean;
 }) {
   const { view, size, choice, company = false } = props;
   const art = useArt();
@@ -67,7 +69,7 @@ export function FiefPanorama(props: {
   const now = new Date();
   const scene = panoramaProps(
     view,
-    panoramaHour(now.getHours()),
+    nightHeld(view, props.nightOpen ?? false) ? 'night' : panoramaHour(now.getHours()),
     size,
     moonPhase(now.getTime()),
     year?.sign,

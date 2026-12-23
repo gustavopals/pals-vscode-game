@@ -181,12 +181,9 @@ test.describe('Panorama do feudo', () => {
     await expect(scene(page)).toHaveClass(/pan-night/);
 
     await shots(page, 'app-novo-noite');
-    // Enquanto a luz da primeira noite espera resposta, é noite no feudo a qualquer hora.
+    // A luz da primeira noite está no mato, mas a cena dela não está aberta: vale o relógio.
     await world.passTime(12 * HOUR, page);
     await expect(panorama(page)).toContainText('luz');
-    await expect(scene(page)).toHaveClass(/pan-night/);
-    await world.control('first-night', { scene: 'done' });
-    await world.passTime(MINUTE, page);
     await expect(scene(page)).toHaveClass(/pan-day/);
     await shots(page, 'app-novo-dia');
 

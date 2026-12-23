@@ -14,14 +14,17 @@ import { isRaidOutcome } from '../notifications/policy';
 import { goldenView } from '../test-helpers';
 import {
   nightEchoArt,
+  nightHeld,
   type NightScene,
   nightSceneArt,
   nightSigns,
   openNightScene,
   toldNight,
 } from '../ui/night';
-import { gateScene, panoramaDetails, panoramaProps } from '../ui/panorama';
-import { GatesBanner } from './Banners';
+import { gateScene, panoramaDetails } from '../ui/panorama';
+import { GatesBanner, GatesNote } from './Banners';
+import { ArmyTab } from '../tabs/Army';
+import { FiefTab } from '../tabs/Fief';
 import { FirstNight } from './FirstNight';
 
 type Night = NonNullable<ViewState['firstNight']>;
@@ -160,12 +163,23 @@ const closed: NonNullable<ViewState['gates']> = {
 };
 
 describe('o panorama', () => {
-  it('a luz que espera faz noite, e tudo o que se vê está em texto', () => {
+  it('a noite dura enquanto a cena da luz está aberta; reduzida ou na fila, vale o relógio', () => {
+    const lit = { light: 'unknown', night: true } as const;
+    const light = withNight([sceneFace('stake', 'well'), sceneFace('light')], lit);
+    expect(nightHeld(light, true)).toBe(true);
+    expect(nightHeld(light, false)).toBe(false);
+    expect(nightHeld(withNight([sceneFace('stake'), sceneFace('light')], lit), true)).toBe(false);
+    expect(nightHeld(withNight([sceneFace('light', 'send')]), true)).toBe(false);
+    expect(nightHeld(goldenView, true)).toBe(false);
+    // Reduzida, a luz continua no mato.
+    expect(nightSigns(light)?.light).toBe('unknown');
+  });
+
+  it('tudo o que se vê está em texto', () => {
     const view: ViewState = {
       ...withNight([], { light: 'unknown', night: true, texts: ['Há uma luz no mato.'] }),
       gates: closed,
     };
-    expect(panoramaProps(view, 'day', 'full').hour).toBe('night');
     expect(panoramaDetails(view)).toContain('Há uma luz no mato. Fecharam agora.');
     expect(nightSigns(view)).toEqual({
       stake: null,
@@ -220,6 +234,25 @@ describe('os portões', () => {
     const html = banner({ siegeWarning: 'A Horda vem.' });
     expect(html).toContain('A Horda vem.');
     expect(html).toContain('banner-warning');
+  });
+
+  it('no Feudo e no Exército ele vem compacto, e só com o Cerco marcado, antes de qualquer ordem', () => {
+    const note = (change: Partial<typeof closed>) =>
+      renderToString(<GatesNote gates={{ ...closed, ...change }} shutHere={false} />);
+    expect(note({})).toBe('');
+    expect(note({ closed: false, siegeWarning: 'A Horda vem.' })).toBe('');
+    const view = { ...goldenView, gates: { ...closed, siegeWarning: 'A Horda vem.' } };
+    const props = { view, elapsed: 0, online: true, retryInSeconds: null, actions };
+    for (const html of [
+      renderToString(<FiefTab {...props} chronicle={[]} />),
+      renderToString(<ArmyTab {...props} busy={new Set()} />),
+    ]) {
+      expect(html).toContain('Já estavam fechados.');
+      expect(html).not.toContain('A regra do Ano 1.');
+      const orders = html.search(/class="(fief|column|siege)/);
+      expect(orders).toBeGreaterThan(-1);
+      expect(html.indexOf('A Horda vem.')).toBeLessThan(orders);
+    }
   });
 
   it('o ataque que deu meia-volta encerra o alarme', () => {

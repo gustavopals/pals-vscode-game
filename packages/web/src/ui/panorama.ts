@@ -12,7 +12,7 @@ import type { YearSign } from '../art/years/types';
 import { customsAtWork } from './academy';
 import { lakeSigns, lakeText } from './bell';
 import { joinList } from './format';
-import { nightHeld, nightTexts } from './night';
+import { nightTexts } from './night';
 
 /**
  * Da visão do servidor para o panorama (V6B-T2): escolhe o que a cena mostra, sem regra nenhuma.
@@ -175,7 +175,7 @@ export function panoramaProps(
   const lake = lakeSigns(view.bell);
   return {
     size,
-    hour: nightHeld(view) ? 'night' : hour,
+    hour,
     season: view.calendar.season,
     mood: panoramaMood(view),
     ...(moon === undefined ? {} : { moon }),

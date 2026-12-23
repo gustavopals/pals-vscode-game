@@ -3,10 +3,17 @@ import type { GameEvent, ViewState } from '@lotg/protocol';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 
 import type { Actions } from '../components/actions';
-import { ColdBanner, FamineBanner, FirewoodNote, OfflineBanner } from '../components/Banners';
+import {
+  ColdBanner,
+  FamineBanner,
+  FirewoodNote,
+  GatesNote,
+  OfflineBanner,
+} from '../components/Banners';
 import { ConstructionsPanel } from '../components/ConstructionsPanel';
 import { FiefPanorama, type PanoramaChoice } from '../components/FiefPanorama';
 import { Founding } from '../components/Founding';
+import { type NightChoice, useNightOpen } from '../components/FirstNight';
 import { Header } from '../components/Header';
 import { ObjectivesPanel } from '../components/ObjectivesPanel';
 import { ChroniclePanel, MoralePanel, RecruitPanel } from '../components/Panels';
@@ -61,11 +68,15 @@ export function FiefTab(props: {
   panorama?: PanoramaChoice | undefined;
   /** A cena do feudo recém-fundado (`controller.foundingScene`). */
   founding?: boolean;
+  /** A cena da primeira noite, que se lê em Hoje: aberta, ela faz noite também aqui. */
+  night?: NightChoice;
+  gatesShutHere?: boolean;
   actions: Actions;
 }) {
   const { view, elapsed, actions } = props;
   const disabled = !props.online;
   const { columns, stacked } = useStacked();
+  const [frame, scene] = useNightOpen(view, props.night);
   const objectives = <ObjectivesPanel view={view} online={props.online} actions={actions} />;
   // Em uma coluna, o que fazer ficaria no fim de seis telas: sobe para logo depois dos estoques,
   // no próprio documento, para o foco seguir a vista. Em duas, abrem a coluna das obras: no fim dela,
@@ -73,16 +84,18 @@ export function FiefTab(props: {
   const open = activeObjectives(view).length > 0;
   const early = stacked && open;
   return (
-    <div class="panel">
+    <div class="panel" ref={frame}>
       <FiefPanorama
         view={view}
         size="full"
         choice={props.panorama}
         company={view.academy?.company?.hired === true}
+        nightOpen={scene === 'open'}
         actions={actions}
       />
       {props.founding ? <Founding view={view} elapsed={elapsed} actions={actions} /> : null}
       <Header view={view} elapsed={elapsed} />
+      <GatesNote gates={view.gates} shutHere={props.gatesShutHere ?? false} />
       <OfflineBanner
         online={props.online}
         retryInSeconds={props.retryInSeconds}

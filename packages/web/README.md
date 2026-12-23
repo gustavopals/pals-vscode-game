@@ -737,7 +737,9 @@ capturas da landing não foram executados nesta revisão; o playtest continua co
 - **Arte:** `art/night/` vem sob demanda. `art/NightArt.tsx` liga cada chave à pintura, e `art/night/signs.ts` põe no
   panorama a estaca, o visitante, a luz e o portão. A visão não manda a cena dos quatro Ecos: `nightEchoArt` os acha
   pelo par de opções, e um teste acusa par repetido.
-- **Portões:** o aviso de Hoje traz `gates` e destaca `siegeWarning`. No Relatório, `splitGates` separa o bloco
+- **Noite no panorama:** `nightHeld` a segura só com a cena da luz aberta; reduzida, vale o relógio, em Hoje e no Feudo.
+- **Portões:** o aviso de Hoje traz `gates` e destaca `siegeWarning`. Com ele preenchido, `GatesNote` repete o
+  aviso, sem a regra, no Feudo e no Exército. No Relatório, `splitGates` separa o bloco
   "Portões fechados" do que exigiu preço.
 - **Provas:** `firstNight.test.tsx`, `returnReport.test.ts`, `bundle.test.ts` e `37-primeira-noite.spec.ts`, que usa
   `/__test/first-night` e `/__test/gates`.

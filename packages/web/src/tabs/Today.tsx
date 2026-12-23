@@ -41,6 +41,7 @@ export function TodayTab(props: {
         size="low"
         choice={props.panorama}
         company={props.view.academy?.company?.hired === true}
+        nightOpen={scene === 'open'}
         actions={props.actions}
       />
       {props.founding ? (

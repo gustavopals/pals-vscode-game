@@ -112,7 +112,12 @@ export function FirewoodNote(props: { view: ViewState }) {
  * servidor. Não é alarme: o feudo se guardou, e a primeira ordem abre a porta. Com o Cerco já marcado, ela
  * também traz a batalha: aí o aviso ganha o tom de cuidado e diz isso antes da ordem.
  */
-export function GatesBanner(props: { gates: ViewState['gates']; shutHere: boolean }) {
+export function GatesBanner(props: {
+  gates: ViewState['gates'];
+  shutHere: boolean;
+  /** Sem a regra ao lado: ela se lê em Hoje. */
+  compact?: boolean;
+}) {
   const { gates } = props;
   const text = props.shutHere ? gates?.text : (gates?.returnText ?? gates?.text);
   if (gates?.closed !== true || !text) {
@@ -120,7 +125,7 @@ export function GatesBanner(props: { gates: ViewState['gates']; shutHere: boolea
   }
   return (
     <div
-      class={`banner banner-gates${gates.siegeWarning ? ' banner-warning' : ''}`}
+      class={`banner banner-gates${props.compact ? ' banner-gates-compact' : ''}${gates.siegeWarning ? ' banner-warning' : ''}`}
       role="status"
       data-testid="gates"
     >
@@ -135,10 +140,19 @@ export function GatesBanner(props: { gates: ViewState['gates']; shutHere: boolea
           </p>
         ) : null}
       </div>
-      {gates.explanation === null ? null : <p class="gates-why">{gates.explanation}</p>}
+      {props.compact || gates.explanation === null ? null : (
+        <p class="gates-why">{gates.explanation}</p>
+      )}
     </div>
   );
 }
+
+/**
+ * O mesmo aviso no Feudo e no Exército, onde se dão ordens: só com o Cerco já marcado, para ninguém abrir
+ * os portões sem ter lido o que vem junto.
+ */
+export const GatesNote = (props: { gates: ViewState['gates']; shutHere: boolean }) =>
+  props.gates?.siegeWarning ? <GatesBanner {...props} compact /> : null;
 
 export function OfflineBanner(props: {
   online: boolean;

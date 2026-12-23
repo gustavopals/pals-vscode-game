@@ -2,7 +2,7 @@ import type { ViewState } from '@lotg/protocol';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 
 import type { Actions } from '../components/actions';
-import { OfflineBanner } from '../components/Banners';
+import { GatesNote, OfflineBanner } from '../components/Banners';
 import { BattleReports } from '../components/BattleReport';
 import { BarracksPanel } from '../components/BarracksPanel';
 import { CampaignPanel } from '../components/CampaignPanel';
@@ -120,6 +120,7 @@ export function ArmyTab(props: {
   busy: ReadonlySet<string>;
   /** O movimento leve dos desenhos, das Preferências; sem dizer nada, vale o padrão. */
   motion?: boolean;
+  gatesShutHere?: boolean;
   actions: Actions;
 }) {
   const { view, elapsed, actions } = props;
@@ -143,6 +144,8 @@ export function ArmyTab(props: {
   );
   return (
     <div class="panel">
+      {/* Antes do Plano do Cerco, que já é uma ordem. */}
+      <GatesNote gates={view.gates} shutHere={props.gatesShutHere ?? false} />
       {view.siege === null ? null : offline}
       {/* O Cerco abre a aba, como o panorama abre o Feudo: a cena vai de borda a borda. */}
       <SiegePanel

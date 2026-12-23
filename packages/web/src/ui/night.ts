@@ -66,6 +66,9 @@ export const nightTexts = ({ firstNight, gates }: ViewState): string[] => [
   ...(gates?.closed && gates.text !== null ? [gates.text] : []),
 ];
 
-/** A luz do mato espera resposta: é noite na cena, seja qual for a hora do aparelho. */
-export const nightHeld = ({ firstNight }: ViewState): boolean =>
-  firstNight?.panorama.night === true;
+/**
+ * É noite no panorama, seja qual for a hora do aparelho: a luz do mato espera resposta e a cena dela é a
+ * que está aberta. Reduzida, ou ainda atrás de outra cena, vale o relógio de quem joga, e a luz fica.
+ */
+export const nightHeld = (view: ViewState, open: boolean): boolean =>
+  open && view.firstNight?.panorama.night === true && openNightScene(view)?.id === 'light';

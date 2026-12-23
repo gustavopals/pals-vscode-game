@@ -137,6 +137,33 @@ test('a primeira noite inteira, do poço à sopa, sem abrir janela nem tomar o f
     await expect(page.getByTestId('panorama')).toContainText(text);
   }
   await shot(page, 'cena-3-luz-1280');
+
+  // Reduzida, o panorama volta ao relógio de quem joga, em Hoje e no Feudo, e a luz fica no mato.
+  const hour = await page.evaluate(() => new Date().getHours());
+  await world.passTime(((12 - hour + 24) % 24) * HOUR, page);
+  const pan = page.locator('.editor-content .panorama .pan');
+  const everywhere = async (look: RegExp) => {
+    for (const [hash, tab] of [
+      ['feudo', 'Feudo'],
+      ['hoje', 'Hoje'],
+    ] as const) {
+      await go(page, hash, tab);
+      await expect(pan).toHaveClass(look);
+      for (const text of (await serverView(page, request)).firstNight!.panorama.texts) {
+        await expect(page.getByTestId('panorama')).toContainText(text);
+      }
+    }
+  };
+  await everywhere(/pan-night/);
+  await night(page).getByRole('button', { name: 'Agora não' }).click();
+  await expect(pan).toHaveClass(/pan-day/);
+  await shot(page, 'cena-3-reduzida-1280');
+  await everywhere(/pan-day/);
+  await page.reload();
+  await expect(pan).toHaveClass(/pan-day/);
+  await night(page).getByRole('button', { name: 'Ver a cena' }).click();
+  await expect(pan).toHaveClass(/pan-night/);
+  await everywhere(/pan-night/);
   await night(page).getByRole('button', { name: light.options[1]!.label }).click();
   await expect(painting(page, 'night.light.kindle')).toBeVisible();
   const { waiting } = (await serverView(page, request)).firstNight!;
@@ -363,5 +390,27 @@ test('com o Cerco já marcado, o aviso diz o que a primeira ordem traz', async (
   await expect(banner.locator('strong').first()).toHaveText(gates!.returnText!);
   await expect(banner.locator('.gates-siege')).toHaveText(gates!.siegeWarning!);
   await everyLook(page, 'portoes-cerco', () => expect(banner).toBeVisible());
+
+  // No Feudo e no Exército, a mesma frase à vista antes de qualquer ordem, sem janela.
+  for (const [width, height] of WIDTHS) {
+    await page.setViewportSize({ width, height });
+    for (const [hash, tab] of [
+      ['feudo', 'Feudo'],
+      ['exercito', 'Exército'],
+    ] as const) {
+      for (const theme of THEMES) {
+        await applyTheme(page, theme);
+        await go(page, hash, tab);
+        const where = `portoes-${hash}-${theme}-${width}`;
+        await expect(banner.locator('.gates-siege'), where).toHaveText(gates!.siegeWarning!);
+        await expect(banner.locator('.gates-siege'), where).toBeInViewport({ ratio: 1 });
+        await expect(banner).not.toContainText(gates!.explanation!);
+        expect(await lowContrast(page), where).toEqual([]);
+        expect(await overflow(page), where).toEqual({ content: 0, page: 0 });
+        await shot(page, where);
+      }
+    }
+  }
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   expect(world.problems).toEqual([]);
 });
