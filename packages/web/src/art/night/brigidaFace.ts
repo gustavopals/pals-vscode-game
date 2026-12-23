@@ -13,7 +13,7 @@ const bee = (x: number, y: number) =>
 
 /** Brígida, das velas e das abelhas: chapéu largo, véu levantado, xale cor de mel. */
 export const face: HouseFace = {
-  pieces: { face: 'round', hair: 'loose', brow: 'thin', beard: 'none', hash: '00000001', skin: 'fair', hairColor: 'red' },
+  pieces: { face: 'round', hair: 'long', brow: 'thin', beard: 'none', hash: '00000001', skin: 'fair', hairColor: 'red' },
   mood: { resolve: -1.6, smile: 1.8 },
   tint: 'beeswax',
   motif: motif('l4 2.300v4.600l-4 2.300l-4 -2.300v-4.600Z'),
@@ -47,7 +47,7 @@ export const face: HouseFace = {
   front: [
     ['linen', 'M14 118H22V150H14ZM26 126H34V150H26Z'],
     ['linen-2', 'M19 118H22V150H19ZM31 126H34V150H31Z'],
-    ['ember', 'M18 100Q24 109 18 117Q12 109 18 100ZM30 110Q35 118 30 125Q25 118 30 110Z'],
+    ['gules', 'M18 100Q24 109 18 117Q12 109 18 100ZM30 110Q35 118 30 125Q25 118 30 110Z'],
     ['flame', 'M18 107Q21 112 18 116Q15 112 18 107ZM30 116Q32.500 120 30 124Q27.500 120 30 116Z'],
     ['skin', 'M8 140Q10 130 20 133Q38 134 40 141Q41 148 30 148L30 152H8Z'],
     ['fold', 'M20 138l16 2M19 143l15 2', 1.1],

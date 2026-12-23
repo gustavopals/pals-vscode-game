@@ -709,7 +709,8 @@
 }
 
 .night-head .portrait-box {
-  width: 52px;
+  width: 60px;
+  height: 75px;
 }
 
 .night-title {
@@ -777,6 +778,10 @@
 
 .night.night-line > .card-scene {
   box-shadow: 0 0 0 1px var(--vscode-card-rule);
+}
+
+.night.night-line > .portrait-box {
+  height: 42px;
 }
 
 @media (max-width: 720px) {

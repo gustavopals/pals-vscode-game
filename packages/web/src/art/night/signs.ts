@@ -87,13 +87,22 @@ function closedGates(kit: Kit): void {
   }
   // A tranca, de ponta a ponta.
   land.rect(585, 291, 30, 4, light('log')).rect(585, 294, 30, 1.2, shade('log'));
-  // O vigia, na frente, com a chave no ombro.
-  land.oval(612, 312, 7, 1.6, shade('ink'), 0.35);
-  person(kit, 612, 312, 'blue', 'steel');
-  land.line('M616 306L623 291', plain('gold'), 2).line('M618 302l3.400 1.600M619.400 299l3 1.400', plain('gold'), 1.8).disc(624, 288.500, 3.6, plain('gold')).disc(624, 288.500, 1.5, shade('ink')).disc(616, 306, 1.5, plain('skin'));
+  // O vigia, na frente, à luz da lanterna dele, com a chave no ombro.
+  land.oval(613, 316, 9, 1.8, shade('ink'), 0.35);
   if (kit.torches) {
-    kit.flame(580, 292, 0.5);
-    kit.glow(618, 302, 22);
+    kit.glow(616, 304, 30);
+  }
+  land.group('class="by-candle"', () => {
+    at(kit, 613, 316, 1.35, () => person(kit, 0, 0, 'blue', 'steel'));
+    land
+      .line('M618 309L627 291', plain('gold'), 2.8)
+      .line('M620.500 304l4.400 2M622.400 300.200l4 1.800', plain('gold'), 2.4)
+      .disc(628.4, 288, 4.8, plain('gold'))
+      .disc(628.4, 288, 2, shade('ink'))
+      .disc(618, 309, 2, plain('skin'));
+  });
+  if (kit.torches) {
+    kit.flame(583, 280, 0.45);
   }
 } // prettier-ignore
 
