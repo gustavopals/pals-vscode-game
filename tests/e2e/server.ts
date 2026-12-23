@@ -1,4 +1,6 @@
 import {
+  academyEchoes,
+  academyRules,
   balance,
   bellSheets,
   type BellTruth,
@@ -372,6 +374,69 @@ control.post('/__test/neighbors', async (request) => {
         ),
         optionId,
       });
+    }
+    migrateState(state, { timeScale: state.settings.timeScale });
+    await pool.query('update games set state = $2::jsonb where id = $1', [
+      id,
+      JSON.stringify(state),
+    ]);
+  }
+  return { ok: true };
+});
+
+/**
+ * As lições como o feudo poderia tê-las pedido: `learned` é `[lição, ano em que virou costume, ano em que
+ * saiu]` (`null` no que vale agora), `active`, a lição em curso com os dias já dados, e `farewell`, a
+ * despedida que espera resposta no Conselho. O relógio não anda; custo, prazo, tradição e textos são os do motor.
+ */
+control.post('/__test/academy', async (request) => {
+  const {
+    learned = [],
+    active = null,
+    farewell = null,
+  } = request.body as {
+    learned?: [string, number, number | null][];
+    active?: { id: string; days: number } | null;
+    farewell?: string | null;
+  };
+  const games = await pool.query<{ id: string; state: GameState }>('select id, state from games');
+  for (const { id, state } of games.rows) {
+    const { dayMs } = balance.calendar;
+    const now = state.lastProcessedAt;
+    const inYear = (year: number, day: number) => Math.min(now, ((year - 1) * 84 + day) * dayMs);
+    const startedAtMs = active === null ? now : now - active.days * dayMs;
+    state.academy = {
+      learned: learned
+        .map(([lesson, since, until], i) => ({
+          id: lesson,
+          year: since,
+          sinceMs: inYear(since, 20 + i),
+          untilMs: until === null ? null : inYear(until, 50 + i),
+        }))
+        .sort((a, b) => a.sinceMs - b.sinceMs),
+      active:
+        active === null
+          ? null
+          : {
+              id: active.id,
+              year: state.clock.year,
+              startedAtMs,
+              endsAtMs: startedAtMs + academyRules.lessonDays * dayMs,
+              paid: academyRules.gold[0],
+            },
+      evenings: null,
+    };
+    state.council.stories.open = academyEchoes
+      .filter((story) => story.id === farewell)
+      .map((story) => ({
+        instanceId: `story-${(state.ids.story = (state.ids.story ?? 0) + 1)}`,
+        storyId: story.id,
+        markId: story.readings[0]!.mark,
+        markYear: state.clock.year - 1,
+        arrivedAtMs: now,
+      }));
+    for (const { storyId } of state.council.stories.open) {
+      if (!state.council.stories.told.includes(storyId)) state.council.stories.told.push(storyId);
     }
     migrateState(state, { timeScale: state.settings.timeScale });
     await pool.query('update games set state = $2::jsonb where id = $1', [

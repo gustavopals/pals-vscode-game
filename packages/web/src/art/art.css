@@ -787,3 +787,10 @@
     right: 8px;
   }
 }
+
+/* A frase de um Feito longo, no selo já ganho (V7D-T3). */
+.feat-phrase {
+  display: block;
+  margin-top: 4px;
+  font-style: italic;
+}

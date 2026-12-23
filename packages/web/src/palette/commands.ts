@@ -147,6 +147,7 @@ import {
   OBJECTIVES_ANCHOR,
   OBJECTIVES_SECTION,
 } from '../ui/objectives';
+import { ACADEMY_ICON } from '../ui/academy';
 import { BELL_ANCHOR, BELL_ICON, BELL_SECTION, openBellSheet } from '../ui/bell';
 import { YEAR_SECTION } from '../ui/years';
 import {
@@ -4271,6 +4272,103 @@ export function createCommands(
     }
   };
 
+  // --- A Academia --------------------------------------------------------------
+
+  const hasAcademy = () => hasGame() && controller.view?.academy !== undefined;
+  const canLearn = () =>
+    hasAcademy() && controller.view?.academy?.built === true && !isLearningLesson();
+  const isLearningLesson = () => hasGame() && (controller.view?.academy?.active ?? null) !== null;
+  const seeAcademy = { label: 'Ir à Academia', run: () => controller.navigate('academy') };
+  const academyNotice = (text: string) =>
+    controller.toast({ kind: 'info', text, actions: hasAcademy() ? [seeAcademy] : [] });
+
+  /** Pede uma lição: sempre confirmada, com o que muda, o preço e o que sai da janela. */
+  const startLesson = oneAtATime(async (arg) => {
+    const academy = requireView()?.academy;
+    if (controller.view === null) return;
+    if (academy === undefined || !academy.built || academy.active !== null) {
+      academyNotice(academy?.text ?? 'Ainda não há Academia neste feudo.');
+      return;
+    }
+    const { gameId } = controller.session;
+    const chosen =
+      academy.options.find((option) => option.id === arg)?.id ??
+      (await dialogs.pick({
+        title: 'Aprender uma lição',
+        placeholder: 'O que o feudo vai aprender?',
+        detail: [academy.text],
+        items: academy.options.map((option) => ({
+          icon: ACADEMY_ICON,
+          label: option.label,
+          description: `${option.teacher.name} · ${formatCost(option.cost)}`,
+          detail: option.blockedReason ?? `${option.effect} ${option.price}`,
+          disabled: option.blockedReason !== null,
+          value: option.id,
+        })),
+      }));
+    const lesson = academy.options.find((option) => option.id === chosen);
+    if (lesson === undefined) return;
+    if (lesson.blockedReason !== null) {
+      academyNotice(lesson.blockedReason);
+      return;
+    }
+    const confirmed = await dialogs.confirm({
+      title: `Aprender ${lesson.label} com ${lesson.teacher.name}?`,
+      detail: [
+        ...(lesson.replaces === null ? [] : [lesson.replaces]),
+        `O que muda: ${lesson.effect}`,
+        `O preço: ${lesson.price}`,
+        ...(lesson.notice === null ? [] : [lesson.notice]),
+        `Custa ${formatCost(lesson.cost)} e leva ${formatDuration(lesson.durationSeconds)}.`,
+      ],
+      confirmLabel: 'Aprender',
+      cancelLabel: 'Agora não',
+    });
+    if (!confirmed) return;
+    if (!sameGame(gameId)) {
+      sessionEnded('a lição');
+      return;
+    }
+    const now = controller.view?.academy?.options.find((option) => option.id === lesson.id);
+    if (now === undefined || now.blockedReason !== null || now.replaces !== lesson.replaces) {
+      academyNotice(
+        now?.blockedReason ?? 'A Academia mudou com a pergunta aberta: nada foi enviado.',
+      );
+      return;
+    }
+    await controller.startLesson(lesson.id);
+  });
+
+  /** Interrompe a lição em curso, dizendo antes o que volta. */
+  const cancelLesson = oneAtATime(async () => {
+    const active = requireView()?.academy?.active ?? null;
+    if (controller.view === null) return;
+    if (active === null) {
+      academyNotice('Nenhuma lição está em curso.');
+      return;
+    }
+    const { gameId } = controller.session;
+    const confirmed = await dialogs.confirm({
+      title: `Interromper ${active.label}?`,
+      detail: [
+        `${active.teacher.name} vai embora antes de terminar, e nada muda na janela.`,
+        `Voltam ${formatNumber(active.refundGold)} de ouro, e a lição deste ano volta a estar à mão.`,
+      ],
+      confirmLabel: 'Interromper a lição',
+      cancelLabel: 'Deixar ensinar',
+    });
+    if (!confirmed) return;
+    if (!sameGame(gameId)) {
+      sessionEnded('a lição');
+      return;
+    }
+    if (controller.view?.academy?.active?.id !== active.id) {
+      academyNotice('Essa lição já não está em curso. Nada foi enviado.');
+      return;
+    }
+    await controller.cancelLesson(active.id);
+  });
+
   const claimOutpost = oneAtATime(
     async (arg) => {
       const view = requireView();
@@ -5619,6 +5717,27 @@ export function createCommands(
       run: go('map'),
     },
     {
+      id: 'lords.openAcademy',
+      title: 'Ir para a Academia',
+      palette: true,
+      when: hasAcademy,
+      run: go('academy'),
+    },
+    {
+      id: 'lords.startLesson',
+      title: 'Aprender uma lição na Academia…',
+      palette: true,
+      when: canLearn,
+      run: startLesson,
+    },
+    {
+      id: 'lords.cancelLesson',
+      title: 'Interromper a lição da Academia…',
+      palette: true,
+      when: isLearningLesson,
+      run: cancelLesson,
+    },
+    {
       id: 'lords.makeOffering',
       title: 'Fazer oferenda no Santuário…',
       palette: true,
@@ -6033,6 +6152,7 @@ export function createCommands(
           arg === 'market' ||
           arg === 'army' ||
           arg === 'map' ||
+          arg === 'academy' ||
           arg === 'chronicle'
           ? arg
           : controller.defaultRoute(),

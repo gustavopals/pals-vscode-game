@@ -4,6 +4,8 @@ export type FeatInfo = NonNullable<ViewState['feats']>['catalog'][number];
 /** O que um selo mostra; `note` é o progresso ou o alcance, já em palavras. */
 export type SealFeat = Pick<FeatInfo, 'id' | 'label' | 'description' | 'earned'> & {
   note?: string | undefined;
+  /** A frase de um Feito longo já ganho. */
+  phrase?: string | undefined;
 };
 
 const yearOf = (event: GameEvent) => Number(event.data.year ?? 1);
@@ -57,10 +59,12 @@ export function collectionFeats(
     title: text(earned[0]?.data.section),
     feats: earned.map((event) => {
       const id = text(event.data.id);
+      const known = feats?.catalog.find((feat) => feat.id === id);
       return {
         id,
         label: text(event.data.label),
-        description: feats?.catalog.find((feat) => feat.id === id)?.description ?? '',
+        description: known?.description ?? '',
+        phrase: known?.phrase,
         earned: true,
       };
     }),
@@ -69,14 +73,17 @@ export function collectionFeats(
 
 /** O catálogo do Reino: os ganhos primeiro, com o alcance e o progresso de cada um. */
 export function kingdomFeats(feats: NonNullable<ViewState['feats']>): SealFeat[] {
-  const seals = feats.catalog.map(({ id, label, description, earned, scope, progress }) => ({
-    id,
-    label,
-    description,
-    earned,
-    note:
-      (scope === 'year' ? 'Do ano' : 'Da casa') +
-      (progress === undefined ? '' : ` · ${progress.current} de ${progress.total}`),
-  }));
+  const seals = feats.catalog.map(
+    ({ id, label, description, earned, scope, progress, phrase }) => ({
+      id,
+      label,
+      description,
+      earned,
+      phrase: earned ? phrase : undefined,
+      note:
+        (scope === 'year' ? 'Do ano' : 'Da casa') +
+        (progress === undefined ? '' : ` · ${progress.current} de ${progress.total}`),
+    }),
+  );
   return [...seals.filter((feat) => feat.earned), ...seals.filter((feat) => !feat.earned)];
 }

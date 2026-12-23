@@ -1,6 +1,7 @@
 import type { GameEvent, ReturnReport, ReturnReportItem, ViewState } from '@lotg/protocol';
 import type { ComponentChildren } from 'preact';
 
+import { ACADEMY_ICON } from '../ui/academy';
 import { BELL_ICON, BELL_SECTION } from '../ui/bell';
 import { WorkSeal } from '../art/WorkSeal';
 import { GameIcon } from '../art/GameIcon';
@@ -21,7 +22,7 @@ import {
   storyLine,
   todayRequests,
 } from '../ui/memory';
-import { coveredByObjectives, isLearning } from '../ui/objectives';
+import { CONSTRUCTIONS_SECTION, coveredByObjectives, isLearning } from '../ui/objectives';
 import { moraleBurdened, moraleIcon, moraleSince } from '../ui/morale';
 import { waveDeadline } from '../ui/siege';
 import { hasVowOffer, isYearTurnVows } from '../ui/vows';
@@ -695,6 +696,23 @@ export function Today(props: {
             'Ouvir a história',
             BOND_SECTION,
           )}
+      {asks.academy && props.view.academy?.reminder
+        ? props.view.academy.built
+          ? storyRow(
+              'academy-line',
+              props.view.academy.reminder,
+              'Ir à Academia',
+              'academy',
+              ACADEMY_ICON,
+            )
+          : storyRow(
+              'academy-line',
+              props.view.academy.reminder,
+              'Ver as obras',
+              CONSTRUCTIONS_SECTION,
+              ACADEMY_ICON,
+            )
+        : null}
       {asks.bell && props.view.bell?.reminder
         ? storyRow(
             'bell-line',

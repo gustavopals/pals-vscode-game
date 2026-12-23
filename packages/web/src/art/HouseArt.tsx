@@ -73,10 +73,11 @@ export const houseCard = (scene: string, season: PanoramaSeason): SceneSource<Sc
   },
 });
 
-const loaded = new Map<string, unknown>();
+/** Tudo o que os rostos já baixaram, das casas e da Academia. */
+export const loaded = new Map<string, unknown>();
 
 /** Guarda o que baixou: ao voltar à aba, o desenho está no primeiro quadro. */
-async function keep<T>(key: string, load: () => Promise<T>): Promise<void> {
+export async function keep<T>(key: string, load: () => Promise<T>): Promise<void> {
   if (!loaded.has(key)) {
     loaded.set(key, await load());
   }
@@ -123,8 +124,11 @@ export function useHouseSigns(ids: readonly string[]): readonly YearSign[] | und
 type Bust = FunctionComponent<{ face: HouseFace; crop: boolean }>;
 const BUST = 'bust';
 
+/** Um rosto baixado sob demanda; os que têm a mesma chave vêm no mesmo arquivo. */
+export type FaceSource = { key: string; load(): Promise<unknown>; face(): HouseFace | undefined };
+
 /** "ford", "ford-aged" ou "ford-heir": a casa e a idade de quem fala por ela. */
-function faceOf(id: string): { key: string; load(): Promise<void>; face(): HouseFace | undefined } | null {
+function faceOf(id: string): FaceSource | null {
   const [house = '', age = 'elder', ...rest] = id.split('-');
   if (!known(house) || rest.length > 0 || !['elder', 'aged', 'heir'].includes(age)) {
     return null;
@@ -142,9 +146,10 @@ function faceOf(id: string): { key: string; load(): Promise<void>; face(): House
     load: () => loadHouse(house),
     face: () => (loaded.get(signKey(house)) as HouseArt | undefined)?.[age as 'elder' | 'aged'],
   };
-} // prettier-ignore
+}
 
-const loadBust = () => keep(BUST, async () => (await import('./houses/HouseFace')).HouseBust);
+export const loadBust = () =>
+  keep(BUST, async () => (await import('./houses/HouseFace')).HouseBust);
 
 /** Para os testes, que desenham sem esperar. */
 export async function prepareFace(id: string): Promise<void> {
@@ -163,11 +168,7 @@ export function NeighborFace(props: { face: string | undefined; crop?: boolean }
   ) : null;
 }
 
-function FaceBox(props: {
-  source: NonNullable<ReturnType<typeof faceOf>>;
-  id: string;
-  crop: boolean;
-}) {
+export function FaceBox(props: { source: FaceSource; id: string; crop: boolean }) {
   const { source, crop } = props;
   useLoaded(
     source.key,

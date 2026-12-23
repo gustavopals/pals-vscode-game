@@ -207,6 +207,11 @@ describe('visibleTabs', () => {
     ]);
   });
 
+  it('a Academia só aparece com a visão dela, antes das abas abertas (V7D-T3)', () => {
+    expect(visibleTabs(true, ['about'], true).slice(-3)).toEqual(['map', 'academy', 'about']);
+    expect(visibleTabs(false, [], true)).toEqual(['welcome']);
+  });
+
   it('as abas abertas vêm depois das fixas, em ordem estável', () => {
     expect(visibleTabs(true, ['about', 'chronicle', 'settings'])).toEqual([
       'today',
@@ -256,6 +261,7 @@ describe('visibleTabs', () => {
       'settings',
     ]);
     expect([...GAME_ROUTES].sort()).toEqual([
+      'academy',
       'army',
       'chronicle',
       'council',

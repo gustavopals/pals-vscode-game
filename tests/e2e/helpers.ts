@@ -71,7 +71,8 @@ export type World = {
       | 'market'
       | 'smithy'
       | 'barracks'
-      | 'chapel',
+      | 'chapel'
+      | 'academy',
     level: number,
   ): Promise<void>;
   /**

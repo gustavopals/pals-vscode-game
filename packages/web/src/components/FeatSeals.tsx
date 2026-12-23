@@ -29,6 +29,7 @@ export function FeatSeals(props: { name: string; title: string; feats: readonly 
               <span class="feat-state">{feat.earned ? 'Conquistado' : 'Por conquistar'}</span>
               {feat.note === undefined ? null : <span class="muted">{feat.note}</span>}
               <span class="muted">{feat.description}</span>
+              {feat.phrase === undefined ? null : <q class="feat-phrase">{feat.phrase}</q>}
             </div>
           </li>
         ))}

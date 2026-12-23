@@ -11,6 +11,7 @@ import { Welcome } from '../components/Welcome';
 import { difficultyDescription } from '../game/newGame';
 import type { ThemeId } from '../services/preferences';
 import { AboutTab } from '../tabs/About';
+import { AcademyTab } from '../tabs/Academy';
 import { ArmyTab } from '../tabs/Army';
 import { siegeSummary } from '../ui/siege';
 import { ChronicleTab } from '../tabs/Chronicle';
@@ -195,6 +196,7 @@ function TabContent(props: {
     case 'market':
     case 'army':
     case 'map':
+    case 'academy':
       if (view === null) {
         return (
           <main class="loading">
@@ -215,6 +217,19 @@ function TabContent(props: {
             online={online}
             retryInSeconds={retryInSeconds}
             busy={controller.guildOrders}
+            actions={actions}
+          />
+        );
+      }
+      if (route === 'academy') {
+        return (
+          <AcademyTab
+            view={view}
+            elapsed={elapsed}
+            online={online}
+            retryInSeconds={retryInSeconds}
+            busy={controller.guildOrders}
+            motion={panorama.motion}
             actions={actions}
           />
         );

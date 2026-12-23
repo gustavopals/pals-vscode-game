@@ -648,6 +648,8 @@ export class GameSession {
       ...siegeDeadlines(view),
       view.vows.closesInSeconds > 0 ? view.vows.closesInSeconds : null,
       view.council.nextAudienceInSeconds,
+      // O fim da lição: a janela da Academia se acende.
+      view.academy?.active?.endsInSeconds,
       // A chegada da incursão que os vigias avistaram (é quando a Crônica conta o desfecho), o
       // fim do reparo da muralha e o instante em que o próximo ferido sara e volta ao ofício.
       view.threat.incoming?.inSeconds,

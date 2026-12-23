@@ -27,6 +27,9 @@ const FORGE_ORDERS: ReadonlySet<CommandType> = new Set([
  */
 const TRAINING_ORDERS: ReadonlySet<CommandType> = new Set(['trainSoldiers', 'cancelTraining']);
 
+/** A Academia só tem um banco: pedir uma lição e interromper a que está em curso o disputam. */
+const LESSON_ORDERS: ReadonlySet<CommandType> = new Set(['startLesson', 'cancelLesson']);
+
 /**
  * A intenção de uma ordem: o que o jogador quis mexer, sem o valor que escolheu. Duas ordens com
  * a mesma intenção disputam a mesma coisa (os trabalhadores de um edifício, a obra de um
@@ -48,6 +51,9 @@ export function intentOf(type: CommandType, payload: Command['payload']): string
   }
   if (TRAINING_ORDERS.has(type)) {
     return 'training';
+  }
+  if (LESSON_ORDERS.has(type)) {
+    return 'lesson';
   }
   if (type === 'saveFormation' || type === 'deleteFormation') {
     return `formation:${String(fields.id)}`;

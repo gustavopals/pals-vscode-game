@@ -645,7 +645,9 @@ export class Controller {
   }
 
   get tabs(): Route[] {
-    return visibleTabs(this.hasGame, this.opened);
+    // Com a visão ainda a caminho, a aba do endereço (`#/academia`) já tem o seu lugar.
+    const academy = this.view === null ? this.route === 'academy' : this.view.academy !== undefined;
+    return visibleTabs(this.hasGame, this.opened, academy);
   }
 
   /** A edição do servidor, sem usar a versão compilada do app como substituta. */
@@ -713,9 +715,16 @@ export class Controller {
     }
   }
 
+  /** A Academia só existe a partir do ano dela: antes disso, o endereço leva à aba padrão. */
+  private existing(route: Route): Route {
+    return route === 'academy' && this.view !== null && this.view.academy === undefined
+      ? this.defaultRoute()
+      : route;
+  }
+
   /** Vai para uma aba. Ir ao feudo ou a Hoje conta como ter visto as novidades em badge. */
   navigate(requested: Route): void {
-    const route = resolveRoute(requested, this.hasGame, this.defaultRoute());
+    const route = this.existing(resolveRoute(requested, this.hasGame, this.defaultRoute()));
     this.openIfClosable(route);
     if (this.route === 'guild' && route !== 'guild') {
       // Saiu da aba Guilda: o relatório pedido para ver já foi visto.
@@ -1023,6 +1032,7 @@ export class Controller {
     this.viewReceivedAt = this.now();
     const view = this.view;
     if (view !== null) {
+      this.route = this.existing(this.route);
       const vows = vowsOf(view);
       for (const entry of [...vows.offer, ...vows.taken]) {
         this.vowLabels.set(entry.id, entry.label);
@@ -2330,6 +2340,18 @@ export class Controller {
     choice: Extract<Command, { type: 'orderBell' }>['payload']['choice'],
   ): Promise<boolean> {
     return this.guildOrder('orderBell', 'orderBell', { choice }, 'ao Salão');
+  }
+
+  /** Pede uma lição a quem bateu à porta da Academia (`startLesson`, V7D-T1). */
+  startLesson(lessonId: string): Promise<boolean> {
+    const id = lessonId as Extract<Command, { type: 'startLesson' }>['payload']['lessonId'];
+    return this.guildOrder('lesson', 'startLesson', { lessonId: id }, 'à Academia');
+  }
+
+  /** Interrompe a lição em curso (`cancelLesson`, V7D-T1). */
+  cancelLesson(lessonId: string): Promise<boolean> {
+    const id = lessonId as Extract<Command, { type: 'cancelLesson' }>['payload']['lessonId'];
+    return this.guildOrder('lesson', 'cancelLesson', { lessonId: id }, 'à Academia');
   }
 
   private get bellWaitKey(): string | null {

@@ -695,6 +695,24 @@ capturas da landing não foram executados nesta revisão; o playtest continua co
   sinais nunca usam `kit.random` e entram em `panoramaKey`; a cena espera os arquivos deles.
 - **Provas:** `neighbors.test.tsx`, `bundle.test.ts` e `35-vizinhos.spec.ts`, que usa `/__test/neighbors`.
 
+## A Academia (v0.7, V7D-T3)
+
+- **A visão manda** `academy`, ausente antes do ano dela: sem o campo não há aba, nó na árvore nem
+  comando, e `#/academia` leva à aba padrão. Um recibo antigo abre assim.
+- **A aba** é `tabs/Academy.tsx` com `components/AcademyPanel.tsx`; `ui/academy.ts` só traduz a visão. Sem
+  a casa, a frase e o caminho das obras. Com ela: a sala, quatro legendas na ordem das janelas, a lição em
+  curso ou quem quer ensinar, e a galeria por ano. A frase da janela sem lição vem do servidor.
+- **As ordens** passam por `lords.startLesson` e `lords.cancelLesson` (`palette/commands.ts`), sempre
+  confirmadas; se o que sai da janela mudou com a pergunta aberta, nada é enviado. As duas disputam a
+  mesma intenção (`lesson`), porque o banco é um só. O fim da lição antecipa a leitura.
+- **Hoje** mostra `academy.reminder` antes do caderno do sino, no limite de dois pedidos.
+- **A arte** (`art/academy/`, baixada por `art/AcademyArt.tsx`): `room.ts` e `glass.ts` desenham a sala e as
+  janelas; cada lição tem `<id>.ts` (emblema, rosto e corpo) e `<id>Card.ts` (a despedida, escolhida por
+  `scene`). O vidro novo sobe em 12 degraus: a sala não é refeita a cada segundo. Lição desconhecida
+  ganha a rosácea e o rosto de capa (`blank.ts`). A lição que a visão não traz não é baixada.
+- **Feitos longos:** o selo ganho mostra `phrase`; o que falta, `progress`.
+- **Provas:** `academy.test.tsx`, `bundle.test.ts` e `36-academia.spec.ts`, que usa `/__test/academy`.
+
 ## Ícones, enfeites e acenos (v0.7)
 
 - **Ícones do jogo:** `art/GameIcon.tsx`, pelo identificador da visão; os desenhos ficam em

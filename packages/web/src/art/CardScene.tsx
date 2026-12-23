@@ -1,5 +1,6 @@
 import './cards.css';
 
+import { hasLessonCard, lessonCard } from './AcademyArt';
 import { hasHouseCard, houseCard } from './HouseArt';
 import { type SceneSource, useScene, useSceneBody } from './lazyScene';
 import { ArtMode } from './mode';
@@ -34,15 +35,23 @@ export const cardScene = (theme: string, season: PanoramaSeason): SceneSource<Sc
   },
 });
 
-/** A pintura própria: a de uma carta do ano ou a de uma carta de vizinho. */
+/** A pintura própria: a de uma carta do ano, a de uma carta de vizinho ou a da volta de quem ensinou. */
 const hasOwnCard = (scene: string | undefined): scene is string =>
-  hasYearCard(scene) || hasHouseCard(scene);
+  hasYearCard(scene) || hasHouseCard(scene) || hasLessonCard(scene);
+
+function sourceOf(theme: string, season: PanoramaSeason): SceneSource<Scene> {
+  if (hasYearCard(theme)) {
+    return yearCard(theme, season);
+  }
+  if (hasHouseCard(theme)) {
+    return houseCard(theme, season);
+  }
+  return (hasLessonCard(theme) ? lessonCard : cardScene)(theme, season);
+}
 
 function SceneBox(props: { theme: string; season: PanoramaSeason; small: boolean }) {
   const { theme, season } = props;
-  const scene = useScene(
-    (hasYearCard(theme) ? yearCard : hasHouseCard(theme) ? houseCard : cardScene)(theme, season),
-  );
+  const scene = useScene(sourceOf(theme, season));
   const body = useSceneBody(scene);
   return (
     <div
@@ -73,7 +82,7 @@ function SceneBox(props: { theme: string; season: PanoramaSeason; small: boolean
 export function CardScene(props: {
   theme: string | undefined;
   season: PanoramaSeason | undefined;
-  /** A pintura própria de uma carta do ano ou de vizinho; sem ela, ou desconhecida aqui, vale a do tema. */
+  /** A pintura própria de uma carta do ano, de vizinho ou de quem ensinou; sem ela, ou desconhecida aqui, vale a do tema. */
   scene?: string | undefined;
   small?: boolean;
 }) {

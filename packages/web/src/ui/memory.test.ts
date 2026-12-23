@@ -80,7 +80,14 @@ describe('a história entre dois heróis', () => {
 
 describe('os pedidos da aba Hoje', () => {
   it('são no máximo dois: o que expira, a história e só depois o resto', () => {
-    const none = { story: false, bond: false, promise: false, offering: false, bell: false };
+    const none = {
+      story: false,
+      bond: false,
+      promise: false,
+      offering: false,
+      bell: false,
+      academy: false,
+    };
     expect(todayRequests(asking(0), 0)).toEqual({ ...none, story: true, promise: true });
     // A promessa fecha com a primavera: com um lugar só, ela vem antes da história sem prazo.
     expect(todayRequests(asking(1), 0)).toEqual({ ...none, promise: true });

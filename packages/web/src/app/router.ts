@@ -18,6 +18,7 @@ export const ROUTES = [
   'market',
   'army',
   'map',
+  'academy',
   'chronicle',
   'kingdom',
   'settings',
@@ -35,6 +36,7 @@ export const GAME_ROUTES: readonly Route[] = [
   'market',
   'army',
   'map',
+  'academy',
   'chronicle',
 ];
 /** Abas que o jogador abre e fecha; as outras estão sempre lá. */
@@ -56,6 +58,7 @@ const PATHS: Record<Route, string> = {
   market: 'mercado',
   army: 'exercito',
   map: 'mapa',
+  academy: 'academia',
   chronicle: 'cronica',
   kingdom: 'reino',
   settings: 'preferencias',
@@ -72,6 +75,7 @@ export const ROUTE_LABELS: Record<Route, string> = {
   market: 'Mercado',
   army: 'Exército',
   map: 'Mapa',
+  academy: 'Academia',
   chronicle: 'Crônica',
   kingdom: 'Reino',
   settings: 'Preferências',
@@ -88,6 +92,7 @@ export const ROUTE_ICONS: Record<Route, string> = {
   market: 'tag',
   army: 'organization',
   map: 'map',
+  academy: 'mortar-board',
   chronicle: 'book',
   kingdom: 'graph',
   settings: 'gear',
@@ -251,11 +256,25 @@ export function resolveRoute(requested: Route, hasGame: boolean, fallback: Route
 /**
  * As abas à vista, na ordem: as fixas e depois as que o jogador abriu. O Conselho é fixo como o
  * feudo: é onde as cartas esperam, e o jogador não precisa lembrar de abri-lo. A Guilda também:
- * é onde a equipe e o soldo dela estão à vista. O Mercado também: sem ele, a aba diz como erguê-lo. O Exército também, pelo mesmo motivo (o Quartel).
+ * é onde a equipe e o soldo dela estão à vista. O Mercado também: sem ele, a aba diz como erguê-lo.
+ * O Exército também, pelo mesmo motivo (o Quartel). A Academia só aparece no ano em que ela abre.
  */
-export function visibleTabs(hasGame: boolean, opened: readonly Route[]): Route[] {
+export function visibleTabs(
+  hasGame: boolean,
+  opened: readonly Route[],
+  hasAcademy = false,
+): Route[] {
   const fixed: Route[] = hasGame
-    ? ['today', 'fief', 'council', 'guild', 'market', 'army', 'map']
+    ? [
+        'today',
+        'fief',
+        'council',
+        'guild',
+        'market',
+        'army',
+        'map',
+        ...(hasAcademy ? (['academy'] as const) : []),
+      ]
     : ['welcome'];
   const extra = CLOSABLE_ROUTES.filter(
     (route) => opened.includes(route) && (hasGame || !GAME_ROUTES.includes(route)),

@@ -2868,6 +2868,8 @@ describe('cores', () => {
   it('nenhuma cor fixa fora de theme/themes.css: só variáveis --vscode-*', () => {
     expect(names).toContain(THEMES_FILE);
     expect(component.sort()).toEqual([
+      '../art/academy.css',
+      '../art/academy/academyArt.css',
       '../art/art.css',
       '../art/bell.css',
       '../art/bell/bellArt.css',
@@ -2893,9 +2895,9 @@ describe('cores', () => {
       expect(styles.length, name).toBeGreaterThan(1000);
       expect(styles, name).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
       expect(styles, name).not.toMatch(/\b(rgb|rgba|hsl|hsla|oklch)\(/);
-      // O panorama, a carta do mapa, o lago do sino e os vizinhos misturam variáveis dos temas (pigmento, luz da hora, bruma): com as variáveis
+      // O panorama, a carta do mapa, o lago do sino, os vizinhos e a Academia misturam variáveis dos temas (pigmento, luz da hora, bruma): com as variáveis
       // e as misturas trocadas por um sinal, nenhuma cor sobra. As outras folhas nem misturam.
-      const mixing = /\/(panorama|map|bellArt|houses|neighbors)\.css$/.test(name);
+      const mixing = /\/(panorama|map|bellArt|houses|neighbors|academyArt)\.css$/.test(name);
       let mixed = styles.replace(/var\(--[\w-]+(, 0%)?\)/g, '@');
       const mix = /color-mix\(\s*in srgb,\s*@(?: @| \d+%)?,\s*@(?: @| \d+%)?\s*\)/g;
       for (let depth = 0; mixing && depth < 3; depth += 1) {

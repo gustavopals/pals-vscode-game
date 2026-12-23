@@ -561,6 +561,34 @@ describe('o pacote do app', () => {
     }
   });
 
+  it('não leva lição, quem ensina, serão nem despedida da Academia: só a visão os conta (V7D-T3)', () => {
+    const { academyEchoes, academyTexts, eveningTales, lessons, longFeats } = content;
+    const secret = [
+      ...phrases(academyEchoes),
+      ...phrases(lessons),
+      ...phrases(academyTexts),
+      ...phrases(longFeats),
+      ...eveningTales,
+      ...lessons.flatMap(({ label, teacher }) => [label, teacher.name]),
+      ...academyEchoes.map(({ title }) => title),
+    ];
+    expect(secret.length).toBeGreaterThan(100);
+    expect(secret.filter((phrase) => code.includes(phrase))).toEqual([]);
+  });
+
+  it('cada lição da Academia desenha em arquivo próprio, leve, que nada puxa antes da hora (V7D-T3)', () => {
+    const own = content.LESSON_IDS.flatMap((id) => [id, `${id}Card`]);
+    expect(own).toHaveLength(10);
+    expect(own.filter((name) => !chunks.has(name))).toEqual([]);
+    for (const [name, { imports }] of chunks) {
+      const pulls = own.filter((file) => imports.some((path) => path.includes(`/${file}-`)));
+      expect(pulls, name).toEqual([]);
+    }
+    for (const name of own) {
+      expect(chunks.get(name)!.bytes, name).toBeLessThan(name.endsWith('Card') ? 16_000 : 9_000);
+    }
+  });
+
   it('não leva pesos, custos ou textos de cenários de mapa nem do Santuário (V5E-T4)', () => {
     const markers = [
       'terrainWeights:{',

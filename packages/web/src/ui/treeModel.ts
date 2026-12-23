@@ -1,3 +1,4 @@
+import { ACADEMY_ICON, academyTreeLine, windowLine } from './academy';
 import type { GameEvent, ViewState } from '@lotg/protocol';
 
 import type { AccountState } from '../account/accountService';
@@ -899,6 +900,23 @@ function mapNode(view: ViewState, elapsedSeconds = 0): TreeNode {
   };
 }
 
+/** A Academia (v0.7, Fase D), só a partir do ano em que ela abre: a lição em curso ou os costumes. */
+function academyNode({ academy }: ViewState, elapsedSeconds = 0): TreeNode[] {
+  return academy === undefined
+    ? []
+    : [
+        {
+          id: 'academy',
+          label: 'Academia',
+          description: academyTreeLine(academy, elapsedSeconds),
+          tooltip: [academy.text, ...academy.windows.map(windowLine)].join('\n'),
+          icon: ACADEMY_ICON,
+          art: 'academy',
+          command: { id: 'lords.openPanel', args: ['academy'] },
+        },
+      ];
+}
+
 /**
  * Os Mestres (GDD §5.4): quem trabalha onde e com que bônus (na frase do servidor), quem ainda se
  * adapta e quem espera uma vaga nas casas. O botão "Mover" de cada linha abre a lista dos
@@ -1205,6 +1223,7 @@ export function buildTree(input: TreeInput): TreeNode[] {
         smithyNode(view, input.elapsedSeconds),
         armyNode(view, input.elapsedSeconds),
         mapNode(view, input.elapsedSeconds),
+        ...academyNode(view, input.elapsedSeconds),
         ...mastersNode(view),
         moraleNode(view, input.elapsedSeconds),
         threatNode(view, input.elapsedSeconds),
