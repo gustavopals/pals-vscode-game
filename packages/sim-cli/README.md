@@ -289,7 +289,8 @@ Na raiz do repositório, com Node 22, use os comandos abaixo.
 nice -n 19 pnpm balance:sample
 nice -n 19 pnpm balance:measure --jobs 3
 nice -n 19 pnpm balance:measure --apply
-nice -n 19 pnpm novelty -- --days 20 --time-scale 3 --seeds 5
+nice -n 19 pnpm novelty
+nice -n 19 pnpm novelty --days 30 --seeds 12
 ```
 
 A amostra inclui 001–003 e os extremos 009 (fome), 036 (perdas) e 046 (soldo).
@@ -304,12 +305,33 @@ Uma mudança só de versão ou de texto do conteúdo aparece em stderr como iden
 diferença. Os selos (`seals`) resumem as faixas de cada dificuldade: um número de Camponês ou de Rei de
 Ferro trocado à mão falha em `measurements.test.ts`, mesmo sem rejogar as 50 sementes.
 
-O relógio de novidade repete a conta do roadmap da v0.6, §7, em faixas de dez dias reais (1 a 30 dias, 5
-sementes por padrão, até 26, `nov-a` em diante, as daquela medida): econômico, explorador e ousado, com 4
-sessões por dia (`--sessions` muda).
-Inédita é a carta cujo `cardId` nunca apareceu na partida; histórias e laços contam sempre. A porcentagem é
-a soma dessas chegadas sobre todas as cartas, histórias e laços. A tabela traz também, em média por partida,
-as cartas distintas na faixa e as decisões tomadas (respostas a carta, história ou laço).
+#### O relógio de novidade
+
+`pnpm novelty` joga com três robôs (econômico, explorador e ousado) e diz quanto do que chega é novo. Sem opções, são 20 dias no
+ritmo 3, duas sementes por robô: **6 partidas, de um a dois minutos** conforme a máquina.
+
+| Opção | Padrão | Significado |
+|---|---|---|
+| `--days` | `20` | Dias reais, de 1 a 30 |
+| `--seeds` | `2` | Sementes por robô, de 1 a 26 (`nov-a` em diante). Para decidir, use 12 |
+| `--time-scale` | `3` | Ritmo |
+| `--sessions` | `4` | Visitas por dia |
+| `--jobs` | `2` | Processos, de 1 a 4 |
+| `--reference` | — | Robôs como nas medidas até a v0.7: sem o Sino e sem a Academia |
+
+Saem quatro tabelas, separadas por tabulação:
+
+- **Conta antiga.** A do roadmap da v0.6, §7, em faixas de dez dias. Inédita é a carta cujo `cardId` nunca apareceu na partida;
+  histórias e laços contam sempre. Para comparar com medida já escrita, use `--reference` e as mesmas sementes.
+- **Régua nova.** Soma as opções do ano em carta velha (cada par de ano e carta, uma vez), as folhas do Sino e as lições da
+  Academia aprendidas pela primeira vez. Traz também os dias reais sem nada novo, pelas duas contas.
+- **Primeira hora.** Outra partida, com uma visita a cada cinco minutos. É a maior espera entre dois acontecimentos, das que começam
+  na primeira hora. Virada de dia, aviso de depósito e ordem do próprio robô não são acontecimento.
+- **Segunda partida.** Os dez primeiros dias de quem já jogou 3, 10 ou 20 dias de outra, em todos os pares de sementes do mesmo robô.
+  "Cartas e histórias" é a conta do planejamento da v0.8; "Com tudo" usa a régua nova.
+
+O Sino abre com um envelope fixo de teste, que não é o de partida nenhuma. O robô anota cada folha e nunca dá a ordem final, então o
+final e as cenas de depois não entram na conta. Também ficam fora o nome do ano, os Feitos, os heróis e as relíquias.
 
 ### Faixas
 
