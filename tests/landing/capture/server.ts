@@ -281,6 +281,58 @@ control.post('/__test/crossroads', () =>
 );
 
 /**
+ * Abre o caderno do sino na primeira folha, ainda por anotar: é tudo o que a página mostra dele. O
+ * envelope é um qualquer, e nada na tela depende da verdade que ele guarda.
+ */
+control.post('/__test/bell', () =>
+  edit((state) => {
+    state.bell = {
+      envelope: '0'.repeat(48),
+      sheets: [{ number: 1, year: state.clock.year, note: null, bearer: null }],
+      order: null,
+      endedYear: null,
+      scenes: 0,
+    };
+  }),
+);
+
+/**
+ * Dá nome aos anos que passaram, até o de agora, e escolhe o que o sinal do outono anuncia. O texto e
+ * o emblema são os do jogo.
+ */
+control.post('/__test/years', async (request) => {
+  const { lived, next } = request.body as { lived: string[]; next: string };
+  return edit((state) => {
+    const first = state.clock.year - lived.length + 1;
+    state.years = {
+      lived: lived.map((id, index) => ({ id, year: first + index })),
+      next,
+    } as GameState['years'];
+  });
+});
+
+/**
+ * As cartas que os vizinhos já mandaram neste ano, `[carta, resposta]`, em ordem; só a última pode
+ * esperar resposta (`null`).
+ */
+control.post('/__test/neighbors', async (request) => {
+  const { letters } = request.body as { letters: [string, string | null][] };
+  return edit((state) => {
+    state.neighbors = { letters: [], regard: {} };
+    letters.forEach(([id, optionId], index) => {
+      const number = (state.ids.story ?? 0) + 1;
+      state.ids.story = number;
+      state.neighbors.letters.push({
+        id,
+        instanceId: `story-${number}`,
+        atMs: state.lastProcessedAt - (letters.length - index) * 1000,
+        optionId,
+      });
+    });
+  });
+});
+
+/**
  * Põe o feudo às vésperas do Cerco do Inverno: as três ondas marcadas para daqui a pouco, no ano
  * corrente. O painel, o Plano, as batalhas e o
  * que a tela diz são os do jogo. Com `chief: false` quem conduz a Horda fica no acampamento, e a

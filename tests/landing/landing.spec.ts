@@ -80,7 +80,8 @@ test.describe('primeira visita', () => {
       // As cenas guardadas (as outras estações, os outros momentos do Cerco) só vêm quando alguém as
       // pede; os testes de "o que se mexe" provam que chegam.
       [...document.images]
-        .filter((image) => image.closest('[hidden]') === null && image.naturalWidth === 0)
+        // A cena da briga dos vizinhos não entra em tela estreita, e por isso nem é buscada.
+        .filter((image) => image.getClientRects().length > 0 && image.naturalWidth === 0)
         .map((image) => image.src),
     );
     expect(broken).toEqual([]);
@@ -255,7 +256,7 @@ test.describe('o ano em quatro estações', () => {
       if (cropped) continue;
       // Tela com letra: metade do arquivo, que sai em 2×. As cenas de borda a borda são só desenho
       // e aguentam até uma vez e meia menos que isso.
-      const scene = /panorama|cerco|noite|estandarte/.test(source);
+      const scene = /panorama|cerco|noite|estandarte|sino|ano-/.test(source);
       expect(drawn, source).toBeLessThanOrEqual(natural / (scene ? 1.3 : 2) + 1);
     }
     await expect(page.locator('.sheet, .face')).toHaveCount(4);
@@ -281,8 +282,14 @@ test.describe('o ano em quatro estações', () => {
     );
     // As quatro estações, as duas respostas da carta e os sete momentos do Cerco, em sequência.
     await expect(page.locator('.view:visible')).toHaveCount(4);
-    await expect(page.locator('.reply:visible')).toHaveCount(2);
+    await expect(page.locator('.card .reply:visible')).toHaveCount(2);
     await expect(page.locator('.moment:visible')).toHaveCount(7);
+    // Depois do inverno: as duas notas da folha, os quatro anos já virados e as três sentenças.
+    await expect(page.locator('.margin-note:visible')).toHaveCount(2);
+    await expect(page.locator('.named-year:visible .year-told:visible')).toHaveCount(4);
+    await expect(page.locator('.coin-front:visible')).toHaveCount(4);
+    await expect(page.locator('.court .reply:visible')).toHaveCount(3);
+    await expect(page.getByText('Ano de quê?').first()).toBeHidden();
     await expect(page.locator('button:visible')).toHaveCount(0);
     await expect(page.getByText('Aviso do vigia')).toBeHidden();
     expect(await lowContrast(page)).toEqual([]);
@@ -315,7 +322,7 @@ test.describe('o que se mexe', () => {
 
   test('a carta responde o que foi escolhido, e deixa mudar de ideia', async ({ page }) => {
     await page.goto('/');
-    const replies = page.locator('.reply:visible');
+    const replies = page.locator('.card .reply:visible');
     await expect(replies).toHaveCount(0);
     await page.getByRole('button', { name: /^Acolher a estrangeira/ }).click();
     await expect(replies).toHaveCount(1);
@@ -362,6 +369,74 @@ test.describe('o que se mexe', () => {
     }
     await page.getByRole('button', { name: 'Recomeçar o Cerco' }).click();
     await expect(moment).toHaveAttribute('data-moment', 'before');
+  });
+
+  test('a folha do sino guarda a nota escolhida na margem', async ({ page }) => {
+    await page.goto('/');
+    const notes = page.locator('.margin-note:visible');
+    await expect(notes).toHaveCount(0);
+    await page.getByRole('button', { name: 'Dizer que foi um sapo' }).click();
+    await expect(notes).toHaveText(/Sapo grande\.\s*$/);
+    await page.getByRole('button', { name: 'Abrir um caderno' }).click();
+    await expect(notes).toHaveText(/Botas do vigia: pagar\.\s*$/);
+  });
+
+  test('o ano só diz o nome depois de virado, pelo teclado, e a página não sai do lugar', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const year = page.locator('.named-year:visible');
+    const turn = page.locator('.turn');
+    const height = () => page.evaluate(() => document.documentElement.scrollHeight);
+    const before = await height();
+    await turn.focus();
+    for (const name of [
+      'Ano do Lobo',
+      'Ano dos Casamentos',
+      'Ano do Rio Alto',
+      'Ano do Cometa',
+      'Ano do Lobo',
+    ]) {
+      await expect(year).toHaveCount(1);
+      await expect(year.getByText('Ano de quê?')).toBeVisible();
+      await expect(year.getByText(name, { exact: true })).toBeHidden();
+      // Quem ouve a página também não sabe antes da hora.
+      await expect(year.getByRole('img')).toHaveCount(0);
+      await expect(turn).toHaveText('Virar o ano');
+      await page.keyboard.press('Enter');
+      await expect(year.getByText(name, { exact: true })).toBeVisible();
+      await expect(year.getByRole('img', { name: new RegExp(name) })).toBeVisible();
+      await expect
+        .poll(() => year.locator('img').evaluate((image: HTMLImageElement) => image.naturalWidth))
+        .toBeGreaterThan(0);
+      expect(await lowContrast(page), name).toEqual([]);
+      expect(await height(), name).toBe(before);
+      await expect(turn).toBeFocused();
+      await page.keyboard.press('Enter');
+    }
+  });
+
+  test('a briga dos vizinhos aceita três sentenças, e cada um reage à sua', async ({ page }) => {
+    await page.goto('/');
+    const court = page.locator('.court');
+    const reply = court.locator('.reply:visible');
+    await expect(reply).toHaveCount(0);
+    await expect(court.getByText('Falta a sentença.')).toBeVisible();
+    for (const [verdict, vau, degraus, line] of [
+      [/^Dar razão a Dona Perpétua/, 'agrada', 'ofende', 'para pagar a sentença.'],
+      [/^Servir sopa/, 'agrada', 'agrada', 'Na quarta, deviam os dois a nós.'],
+      [/^Dar razão ao Barão/, 'ofende', 'agrada', 'o papel era emprestado.'],
+    ] as const) {
+      const button = court.getByRole('button', { name: verdict });
+      await button.click();
+      await expect(button).toHaveAttribute('aria-pressed', 'true');
+      await expect(reply).toHaveCount(1);
+      await expect(reply).toContainText(`A Casa do Vau se ${vau}.`);
+      await expect(reply).toContainText(`A Casa dos Cem Degraus se ${degraus}.`);
+      await expect(reply).toContainText(line);
+      expect(await lowContrast(page)).toEqual([]);
+    }
+    await expect(court.getByText('Falta a sentença.')).toBeHidden();
   });
 
   test('os três escondidos contam os que faltam, em qualquer ordem', async ({ page }) => {
@@ -428,7 +503,7 @@ test.describe('em qualquer tela', () => {
   }) => {
     await page.goto('/');
     const stops: string[] = [];
-    for (let index = 0; index < 30; index += 1) {
+    for (let index = 0; index < 45; index += 1) {
       await page.keyboard.press('Tab');
       // A rolagem até o elemento com foco termina antes da medida.
       await page.waitForTimeout(50);
@@ -478,6 +553,12 @@ test.describe('em qualquer tela', () => {
       'Olhar de perto a ponte',
       'Esperar a noite',
       'Olhar de perto a aldeia na neve',
+      'Abrir um caderno',
+      'Dizer que foi um sapo',
+      'Virar o ano',
+      'Dar razão a Dona Perpétua Ela já traz a conta feita, com a nossa parte.',
+      'Servir sopa até esquecerem Ninguém briga por ouro com a colher na boca.',
+      'Dar razão ao Barão Ninguém nunca lhe deu razão. Vale só para ver a cara.',
       'Jogar agora',
       'licenças',
     ]);
@@ -498,9 +579,11 @@ test.describe('em qualquer tela', () => {
 test.describe('com menos movimento', () => {
   test.use({ reducedMotion: 'reduce' });
 
-  test('nem o botão nem a faixa do alto têm transição', async ({ page }) => {
+  test('nem o botão, nem a faixa do alto, nem o emblema, nem os vizinhos têm transição', async ({
+    page,
+  }) => {
     await page.goto('/');
-    for (const selector of ['.cta', '.topbar']) {
+    for (const selector of ['.cta', '.topbar', '.coin', '.party picture']) {
       const duration = await page
         .locator(selector)
         .first()

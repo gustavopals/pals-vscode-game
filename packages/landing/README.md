@@ -4,7 +4,7 @@ A página de apresentação do jogo: uma página estática, em domínio próprio
 
 É HTML e CSS escritos à mão, com scripts pequenos, um por brincadeira. Não usa Preact, não importa nenhum pacote do jogo (o lint barra) e não fala com servidor nenhum. O único vínculo com o jogo é um teste que confere as frases citadas contra `@lotg/content`.
 
-O **almanaque** de quatro estações é de 2026-11-17. Em 2026-12-22, a pedido do autor, a página foi redesenhada sobre ele para dar vontade de jogar: abertura nova, quatro coisas que se mexem e as novidades até a 0.6.2. As pinturas conceituais saíram; hoje toda imagem é captura ou desenho do jogo.
+O **almanaque** de quatro estações é de 2026-11-17. Em 2026-12-22, a pedido do autor, a página foi redesenhada sobre ele para dar vontade de jogar: abertura nova, quatro coisas que se mexem e as novidades até a 0.6.2. No mesmo dia ganhou o trecho “depois do primeiro inverno”, com o Sino Submerso, os anos com nome e os vizinhos (0.7.0 a 0.7.2). As pinturas conceituais saíram; hoje toda imagem é captura ou desenho do jogo.
 
 ## Rodar
 
@@ -31,20 +31,20 @@ pnpm test:e2e:landing               # Chromium, a página compilada, em tela de 
 scripts/landing-smoke.sh <endereço> # a página servida pelo Caddy: cabeçalhos, cache e o 404
 ```
 
-Os testes de unidade leem as páginas e as folhas de estilo como texto: política de conteúdo, destino do botão, texto alternativo das imagens, cor só em `tokens.css`, contraste de cada par de texto e fundo, e as conferências da seção "O que a página pode dizer". Os testes em navegador (`tests/landing/landing.spec.ts`) não precisam da API nem do banco: provam a política de conteúdo valendo, as letras carregadas, a faixa do alto que veste a estação sob ela (e o contraste dela em cada uma), as quatro brincadeiras, as capturas no tamanho certo, o teclado, o contraste do que foi desenhado, nenhuma rolagem lateral de 320 a 1920 px e a página sem JavaScript.
+Os testes de unidade leem as páginas e as folhas de estilo como texto: política de conteúdo, destino do botão, texto alternativo das imagens, cor só em `tokens.css`, contraste de cada par de texto e fundo, e as conferências da seção "O que a página pode dizer". Os testes em navegador (`tests/landing/landing.spec.ts`) não precisam da API nem do banco: provam a política de conteúdo valendo, as letras carregadas, a faixa do alto que veste a estação sob ela (e o contraste dela em cada uma), as brincadeiras, as capturas no tamanho certo, o teclado, o contraste do que foi desenhado, nenhuma rolagem lateral de 320 a 1920 px e a página sem JavaScript.
 
 ## Estrutura
 
 | Arquivo | O que tem |
 |---|---|
-| `index.html` | A página inteira, na ordem em que se lê: a faixa do alto, a abertura com o panorama, o modo de usar, as quatro estações (Primavera, Verão, Outono, Inverno), o fecho com as perguntas e o cólofon |
+| `index.html` | A página inteira, na ordem em que se lê: a faixa do alto, a abertura com o panorama, o modo de usar, as quatro estações (Primavera, Verão, Outono, Inverno), o que vem depois do primeiro inverno, o fecho com as perguntas e o cólofon |
 | `404.html` | A página de caminho errado, servida pelo Caddy com o código 404 |
 | `src/styles/tokens.css` | Cores e letras. É o **único** arquivo com valores de cor |
 | `src/styles/page.css` | Uma seção por bloco de comentário, na ordem da página |
 | `src/main.ts` | Liga os scripts abaixo; cada um só acrescenta o que se pode mexer |
-| `src/bar.ts`, `src/season.ts` | A faixa do alto veste a cor da estação que está sob ela |
-| `src/year.ts`, `src/card.ts`, `src/siege.ts`, `src/hunt.ts` | As quatro brincadeiras, na seção seguinte |
-| `src/dom.ts` | O que as quatro dividem: achar por `data-*`, trocar um item por botão, buscar imagem antes da hora |
+| `src/bar.ts`, `src/season.ts` | A faixa do alto veste a cor da estação, ou do trecho de depois do inverno, que está sob ela |
+| `src/year.ts`, `src/card.ts`, `src/siege.ts`, `src/hunt.ts`, `src/names.ts` | As brincadeiras, na seção seguinte |
+| `src/dom.ts` | O que elas dividem: achar por `data-*`, trocar um item por botão, buscar imagem antes da hora |
 | `src/site.ts` | Os endereços do jogo e da página, com os padrões de produção |
 | `src/fonts/` | Fraunces (em pé e em itálico) e Instrument Sans (subconjunto latino), com o texto da licença de cada uma |
 | `src/assets/` | As capturas do jogo, listadas em "Capturas do jogo" (AVIF e WebP; a barra discreta, só em WebP) |
@@ -52,13 +52,14 @@ Os testes de unidade leem as páginas e as folhas de estilo como texto: polític
 
 ## O almanaque
 
-A página conta o ano do jogo em quatro estações, e o chão escurece com ele: papel na abertura, verde pálido na Primavera, trigo no Verão, vinho no Outono e noite no Inverno; depois o papel volta. A abertura diz "O inverno vem aí. E traz catapulta.", com o botão e o "sem cadastro" ao lado, e o panorama do feudo de borda a borda.
+A página conta o ano do jogo em quatro estações, e o chão escurece com ele: papel na abertura, verde pálido na Primavera, trigo no Verão, vinho no Outono e noite no Inverno; depois clareia em três passos (o lago, a antemanhã, a aurora) até o papel voltar. A abertura diz "O inverno vem aí. E traz catapulta.", com o botão e o "sem cadastro" ao lado, e o panorama do feudo de borda a borda.
 
 - **Modo de usar**, "Governe num café. Suma sem culpa.": mande, suma, volte; a aba Feudo e os ícones do jogo.
 - **Primavera**: a carta que se responde, o Conselho e as lembranças, a Promessa do Ano.
 - **Verão**: os quatro rostos, os laços e as rixas, a encruzilhada, o Mercado, o mapa.
 - **Outono**: o rival e as falas dele, os presságios, as tropas.
 - **Inverno**: o Cerco em sete momentos, os três fins, os quatro quadros, o Renome e os Feitos.
+- **Depois do primeiro inverno** (`#depois`, fora do índice da faixa), "Você sobreviveu. Agora fica estranho.": o lago do sino e a primeira folha do caderno; os anos com nome; os vizinhos e uma briga para julgar.
 - **Fecho**: cinco perguntas (cadastro, celular, derrota, Temporada, modo discreto) e o botão.
 
 ### O que se mexe
@@ -67,6 +68,9 @@ A página conta o ano do jogo em quatro estações, e o chão escurece com ele: 
 |---|---|---|
 | Panorama (`year.ts`) | A tira de quatro cores troca a estação do mesmo feudo | As quatro cenas em sequência (`@media (scripting: none)`) |
 | Carta (`card.ts`) | "Estrangeira ferida": escolhe-se uma resposta e lê-se o que a Crônica escreve, na hora e tempos depois | As duas respostas à vista |
+| Folha do sino (`card.ts`) | Escolhe-se o que anotar, e a nota aparece na margem | As duas notas à vista |
+| Anos (`names.ts`) | Lê-se o sinal do outono, vira-se o emblema e o ano ganha nome; são quatro, em roda | Os quatro já virados, um embaixo do outro |
+| Briga (`card.ts`) | Dá-se razão a um vizinho, ao outro, ou serve-se sopa: os retratos reagem e a Crônica escreve | As três sentenças à vista |
 | Cerco (`siege.ts`) | Um momento por vez, com a legenda do jogo e três fins à escolha; o foco segue para o botão da cena nova | Os sete momentos em sequência |
 | Escondidos (`hunt.ts`) | Um gato (carta da lareira), uma raposa (noite de outono) e um guarda de neve (quadro do inverno) | O aviso do vigia some |
 
@@ -88,6 +92,7 @@ A página só diz do jogo o que o jogo diz de si. `src/page.test.ts` pega as for
 - a carta do Conselho mostrada não for a "Estrangeira ferida" palavra por palavra (título, texto, rótulo e pista de cada opção), ou o número de cartas dito não for o de `councilCards`;
 - as fichas dos heróis não disserem a classe, o traço e a frase do traço de `namedHeroes` e `heroTraits`; os desfechos não forem os de `expeditionOutcomes`; as Promessas e os títulos não forem os de `promises`; o número de ícones não for o de `GAME_ICONS`;
 - as tropas não forem as cinco de `units`, com a frase de quem vence quem; a legenda de um dos sete momentos do Cerco não for a que `siegeCaption` escreve no app; um presságio não for um dos vagos de `omenTexts`; as ondas, os três fins do Cerco e os Feitos não forem os de `siegeTexts`, `yearChronicleTexts` e `feats`;
+- a folha do sino não for a primeira de `bellSheets`, com as notas dela, ou o trecho citar outra folha, contar quantas são ou falar de quem explica o sino; o nome, o sinal e a frase de cada ano não forem os de `namedYears`; os vizinhos e a briga não forem os de `houses` e `meetings`, com o que cada casa acha de cada resposta; a Academia, que ainda não existe, aparecer;
 - a lembrança mostrada não for a de quem acolheu a estrangeira, alguma história do Conselho deixar de ter uma resposta sem custo, a história dos dois heróis, o nome do rival ou as falas dele não forem os de `stories`, `bondMoments` e `warlords`;
 - um edifício citado não existir no conteúdo com o mesmo nome;
 - o texto disser "cada semana é um ano" ou der horas para um dia, estação ou ano de jogo (o ritmo é do servidor, [ADR 0011](../../docs/decisions/0011-ritmo-3x-no-mvp.md)), falar em "grátis", em multijogador, em ranking ou no GitHub;
@@ -102,6 +107,9 @@ O que os testes não alcançam e quem edita precisa manter:
 - **Som e movimento.** O jogo não tem som. O panorama se mexe de leve: não escreva que o jogo "não tem animação". No modo discreto os desenhos somem.
 - **As cenas das cartas são por tema**, e não uma por carta: não prometa uma cena para cada uma.
 - **As lembranças não vêm de toda escolha.** O Conselho guarda algumas, e o jogo avisa quais. Não prometa que tudo volta, nem conte outras histórias além de “O homem da cicatriz”, a da captura, e da chegada de Edda com as mulas, que a carta cita: elas são surpresa. O prazo também varia: umas voltam no ano seguinte, outras anos depois.
+- **O sino é um mistério.** A página mostra só a primeira folha. Não conte o final, as explicações que se dão no Salão, as pistas, nem quantas folhas há.
+- **Os anos mostrados são quatro, e há outros.** O número do ano em cada frase é só um exemplo: a ordem muda de uma partida para outra.
+- **Os vizinhos são só história.** Não atacam, não cobram e não são outros jogadores: nada na página pode sugerir que sejam.
 - **O rival é só história.** Ele não muda a força da Horda, e a página não pode sugerir que mude.
 - **Uma pintura conceitual que volte** precisa da legenda "Arte conceitual, gerada por IA." e da menção no cólofon. As capturas mostram os ícones do app (Codicons, CC BY 4.0): o crédito fica no cólofon e em `public/licencas.txt`.
 - **O que ainda não existe** só pode aparecer num parágrafo "No horizonte", sem data. Hoje ele está vazio e foi retirado: a guerra e o Cerco saíram com a v0.4; relíquias, Legado, o mapa desenhado, os postos avançados e as Temporadas, com a v0.5. O que a v0.6 entregou entrou direto nas estações. Para prometer algo novo, volte com "No horizonte, sem data: …" e ajuste `page.test.ts`.
@@ -136,11 +144,15 @@ Todas saem em 2×; o `width` e o `height` em `index.html` são os do arquivo, e 
 | `jogo-noite` | Um pedaço do panorama em noite de paz, com a raposa | 1360 × 658 |
 | `jogo-cerco-<momento>`, `-estreito` | Os sete momentos do Cerco | 2000 × 783 e 864 × 936 |
 | `jogo-quadros`, `jogo-quadros-estreito` | O ano em quatro quadros, na Crônica do Ano | 1428 × 724 e 812 × 1460 |
+| `jogo-sino`, `jogo-sino-estreito` | O lago do sino na noite da primeira folha | 2400 × 1000 e 800 × 934 |
+| `jogo-ano-wolf`, `-weddings`, `-river`, `-comet` | Os emblemas dos anos, com fundo transparente | 640 × 640 |
+| `jogo-vizinho-perpetua`, `-fradique`, `-escolastica`, `-hermogenes` | Os retratos dos vizinhos | 560 × 700 |
+| `jogo-briga` | A cena da carta “A dívida que anda em círculo”; só em telas largas | 720 × 900 |
 | `jogo-discreto-barra` | A barra de status no modo discreto | 2560 × 50 |
 
 **Para sair sempre igual**, o roteiro fixa três coisas. A semente da partida é `pedra-alta`. O relógio do servidor fica parado em `FOUNDED_AT` (`tests/landing/capture/server.ts`) e só anda quando o roteiro manda: o brasão e os rostos saem do instante da fundação, e mudar essa data troca os dois. A hora do navegador é fixada em cada captura, porque é ela que dá a luz do panorama: 6 h, 10 h, 18 h e noite.
 
-**O feudo das capturas é montado de fora.** As rotas `/__test/*` do servidor das capturas passam o tempo no motor de verdade (dois anos, com os Cercos deles) e então ajustam o estado: `estate` dá os edifícios, a gente, o estoque e as tropas; `hero`, a equipe; `card`, a carta na mesa; `remember`, uma resposta antiga, que o motor traz de volta sozinho; `bond`, a história entre dois heróis; `map`, a névoa e os postos; `crossroads`, a encruzilhada; `siege`, as ondas marcadas, sem os presságios de outra Horda; `quiet` cala o Conselho e as incursões. Todo estado ajustado passa pela validação do motor. A tela é a do jogo; a partida é que foi arrumada para a foto. Os quatro quadros vêm de um segundo feudo, que cresce uma estação de cada vez; ali `jobs` grava os eventos, que as outras rotas descartam.
+**O feudo das capturas é montado de fora.** As rotas `/__test/*` do servidor das capturas passam o tempo no motor de verdade (dois anos, com os Cercos deles) e então ajustam o estado: `estate` dá os edifícios, a gente, o estoque e as tropas; `hero`, a equipe; `card`, a carta na mesa; `remember`, uma resposta antiga, que o motor traz de volta sozinho; `bond`, a história entre dois heróis; `map`, a névoa e os postos; `crossroads`, a encruzilhada; `bell`, a primeira folha do sino; `years`, os nomes dos anos que passaram; `neighbors`, as cartas dos vizinhos; `siege`, as ondas marcadas, sem os presságios de outra Horda; `quiet` cala o Conselho e as incursões. Todo estado ajustado passa pela validação do motor. A tela é a do jogo; a partida é que foi arrumada para a foto. Os quatro quadros vêm de um segundo feudo, que cresce uma estação de cada vez; ali `jobs` grava os eventos, que as outras rotas descartam.
 
 O roteiro confere se o que o texto alternativo e a legenda da abertura descrevem (panorama, nome do feudo, tabela, trabalhadores, obra e barra) está à vista. Se a tela mudar de disposição, ele falha, e os textos precisam ser relidos. Os sete momentos do Cerco esperam o nome do momento na própria cena e imprimem a legenda dela. As outras capturas são conferidas no olho.
 
@@ -154,10 +166,10 @@ As imagens abaixo da abertura têm `loading="lazy"`, e as cenas guardadas (outra
 
 | | Ao abrir | Rolando tudo |
 |---|---|---|
-| Computador, 1280 × 720 | 638 KB (antes 672) | 1321 KB (antes 1395) |
-| Celular, 412 × 839 | 515 KB (antes 629) | 1201 KB (antes 1389) |
+| Computador, 1280 × 720 | 584 KB (antes 579) | 1412 KB (antes 1266) |
+| Celular, 412 × 839 | 461 KB (antes 455) | 1255 KB (antes 1146) |
 
-"Antes" é a página da 0.6.2 com as capturas antigas. Quem mexe em tudo busca as outras cenas além disso.
+"Antes" é a mesma página sem o trecho “depois do primeiro inverno”, medida no mesmo dia e do mesmo jeito (o servidor do Vite, com gzip). Quem mexe em tudo busca as outras cenas além disso.
 
 ## Limites conhecidos
 

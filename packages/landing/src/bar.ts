@@ -2,12 +2,13 @@ import { seasonAt } from './season';
 
 /**
  * A faixa do alto acompanha a leitura: veste a cor da estação que está sob ela e marca o nome dessa
- * estação no índice. Sem script, fica sempre em papel.
+ * estação no índice. Depois do inverno veste os três trechos seguintes, que não estão no índice. Sem
+ * script, fica sempre em papel.
  */
 export function followSeason(): void {
   const root = document.documentElement;
   const bar = document.querySelector<HTMLElement>('.topbar');
-  const sections = [...document.querySelectorAll<HTMLElement>('section[data-season]')];
+  const sections = [...document.querySelectorAll<HTMLElement>('main [data-season]')];
   const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-season-link]')];
   let queued = false;
 
