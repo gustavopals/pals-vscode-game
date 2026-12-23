@@ -66,6 +66,13 @@ export type SimulationOptions = {
    * (`pendingDecisions`), como o bot lê tudo. Sem isto, só as sessões do dia.
    */
   crossroadsVisit?: boolean;
+  /** O envelope do mistério do Sino, que na partida de verdade só o servidor dá. Sem ele, não abre. */
+  bellEnvelope?: string;
+  /**
+   * Só os eventos: `rows` volta vazia, porque o retrato de cada hora leva quase metade do tempo. A
+   * partida é a mesma. Não combina com `crossroadsVisit`, que olha a visão a cada hora.
+   */
+  eventsOnly?: boolean;
 };
 
 /**
@@ -680,6 +687,9 @@ export async function simulate(options: SimulationOptions): Promise<SimulationRe
   }
   /** Instante de jogo de um instante real, os dois em ms desde a criação da partida. */
   const gameMs = (realMs: number) => Math.round(realMs * timeScale);
+  if (options.eventsOnly === true && options.crossroadsVisit === true) {
+    throw new Error('`eventsOnly` não olha a visão a cada hora, e `crossroadsVisit` precisa dela.');
+  }
   const bot: Bot = options.bot ?? botFor(options.strategy, sessionsPerDay);
   let state = createInitialState(seed, {
     settlementName: 'Pedra Alta',
@@ -687,6 +697,7 @@ export async function simulate(options: SimulationOptions): Promise<SimulationRe
     vigilHourLocal: options.vigilHourLocal ?? 20,
     difficulty: options.difficulty ?? 'lord',
     timeScale,
+    ...(options.bellEnvelope === undefined ? {} : { bellEnvelope: options.bellEnvelope }),
   });
   const { difficultyLabel, paceLabel } = deriveViewState(state, 0, { timeScale }).settlement;
   const events: GameEvent[] = [];
@@ -741,6 +752,26 @@ export async function simulate(options: SimulationOptions): Promise<SimulationRe
   const sessionEveryMs = Math.round((HOURS_PER_REAL_DAY * HOUR_MS) / sessionsPerDay);
   const endMs = realHours * HOUR_MS;
   let nextSessionMs = 0;
+
+  if (options.eventsOnly === true) {
+    for (; nextSessionMs < endMs; nextSessionMs += sessionEveryMs) {
+      const advanced = advanceTo(state, gameMs(nextSessionMs));
+      state = advanced.state;
+      events.push(...advanced.events);
+      await bot(deriveViewState(state, state.lastProcessedAt, { timeScale }), act);
+    }
+    const last = advanceTo(state, gameMs(endMs));
+    state = last.state;
+    events.push(...last.events);
+    return {
+      options,
+      rows,
+      events,
+      finalState: state,
+      commands,
+      game: { difficultyLabel, paceLabel },
+    };
+  }
 
   for (let hour = 1; hour <= realHours; hour += 1) {
     const hourEndMs = hour * HOUR_MS;

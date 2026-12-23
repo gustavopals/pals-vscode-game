@@ -327,6 +327,8 @@ psql -U lotg lotg
 
 As consultas de [`analytics/ops.sql`](analytics/ops.sql) dão contas por dia, jogadores ativos, partidas por situação, atraso do job de avanço, comandos por hora (aceitos e recusados) e tamanho do banco. O fim do arquivo traz as métricas do playtest (roadmap da v0.2, V2A-T1): sessões por dia, comandos por sessão, tempo até o primeiro comando e retorno no dia 2. Como as leituras não ficam gravadas, uma sessão ali é uma sequência de comandos da mesma partida sem intervalo maior que 30 minutos, e quem voltou só para olhar não aparece. As contas de bot ficam de fora; a janela de criação das contas e a conta do autor se escolhem em três linhas `\set` no bloco "Filtro do playtest", que precisam ser coladas no `psql` antes das consultas (como estão, não filtram nada). A consulta "Filtro em vigor" mostra o que o banco entendeu. Todas são agregadas. As consultas foram ensaiadas no banco de desenvolvimento em 2026-10-01; em produção, ainda não rodaram.
 
+Para saber quantas pessoas voltam, fundam o segundo feudo e passam do Ano 1, use [`scripts/retorno.sql`](../scripts/retorno.sql). O que cada número quer dizer está em [docs/retorno-de-jogadores.md](../docs/retorno-de-jogadores.md).
+
 **Segredos.** Ficam só no Coolify. Trocar `JWT_SECRET` derruba as sessões abertas e nada mais. Trocar `PUBLIC_URL` também: ela é o emissor dos tokens. `RECOVERY_CODE_SECRET` não se troca.
 
 **Teste de alerta.** Parar `lotg-api` por alguns minutos deve fazer o workflow de saúde falhar e o GitHub enviar o e-mail; ao iniciar de novo, a execução seguinte volta a passar.
