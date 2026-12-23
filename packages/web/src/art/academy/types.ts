@@ -1,6 +1,7 @@
 import type { HouseFace } from '../houses/types';
 import type { PanoramaSeason } from '../panorama/types';
 import type { SceneKit } from '../scenes/kit';
+import type { YearSign } from '../years/types';
 
 /**
  * O que a Academia desenha (v0.7, Fase D). Cada lição é um arquivo, baixado só quando a visão a traz:
@@ -16,6 +17,8 @@ export type LessonArt = {
   readonly teacher: HouseFace;
   /** De corpo inteiro, com o pé em (x, y), como a gente das cartas. */
   figure(kit: SceneKit, x: number, y: number, s: number): void;
+  /** O que o costume deixa à vista no panorama, na estação em que ele age. */
+  readonly sign?: YearSign;
 };
 
 /** Uma das quatro janelas. O vidro novo sobe por cima do que já está lá. */

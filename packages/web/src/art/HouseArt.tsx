@@ -84,7 +84,7 @@ export async function keep<T>(key: string, load: () => Promise<T>): Promise<void
 }
 
 /** Baixa e redesenha quem pediu quando tudo chega. `true` quando não há mais o que esperar. */
-function useLoaded(key: string, load: () => Promise<unknown>, ready: boolean): boolean {
+export function useLoaded(key: string, load: () => Promise<unknown>, ready: boolean): boolean {
   const [settled, setSettled] = useState<string | null>(null);
   useEffect(() => {
     if (ready) {

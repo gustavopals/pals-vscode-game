@@ -577,9 +577,8 @@ describe('o pacote do app', () => {
   });
 
   it('cada lição da Academia desenha em arquivo próprio, leve, que nada puxa antes da hora (V7D-T3)', () => {
-    // As da primavera e do verão (V7E) ficam com a reserva até a arte delas entrar.
-    const own = content.LESSON_IDS.slice(0, 5).flatMap((id) => [id, `${id}Card`]);
-    expect(own).toHaveLength(10);
+    const own = content.LESSON_IDS.flatMap((id) => [id, `${id}Card`]);
+    expect(own).toHaveLength(22);
     expect(own.filter((name) => !chunks.has(name))).toEqual([]);
     for (const [name, { imports }] of chunks) {
       const pulls = own.filter((file) => imports.some((path) => path.includes(`/${file}-`)));

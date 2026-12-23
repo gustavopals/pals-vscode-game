@@ -1,6 +1,7 @@
 import '../art/academy.css';
 
 import type { ViewState } from '@lotg/protocol';
+import { useState } from 'preact/hooks';
 
 import { AcademyRoom, LessonGlass, TeacherFace } from '../art/AcademyArt';
 import { GameIcon } from '../art/GameIcon';
@@ -11,6 +12,7 @@ import {
   type ActiveLesson,
   galleryByYear,
   type LessonOption,
+  lessonsByWindow,
   lessonShare,
   lessonsLeftLine,
   litPane,
@@ -30,6 +32,8 @@ import { useSceneSize } from './useSceneSize';
 
 export const ACADEMY_ANCHOR = 'academy-title';
 
+type Season = ViewState['calendar']['season'];
+
 type Shared = {
   academy: AcademyView;
   elapsed: number;
@@ -39,7 +43,7 @@ type Shared = {
 };
 
 /** A sala, com o vitral. A caixa nasce no tamanho final: nada pula quando o desenho chega. */
-function Room(props: Shared & { season: ViewState['calendar']['season']; motion: boolean }) {
+function Room(props: Shared & { season: Season; motion: boolean }) {
   const [frame, size] = useSceneSize(true);
   const room = roomOf(props.academy, props.season, new Date().getHours(), size, props.elapsed);
   return (
@@ -165,7 +169,6 @@ function Underway(props: Shared & { active: ActiveLesson }) {
 function LessonCard(props: Shared & { option: LessonOption; shared: boolean }) {
   const { option } = props;
   const reasonId = `lesson-reason-${option.id}`;
-  const window = props.academy.windows.find(({ season }) => season === option.season);
   const reason = props.shared ? null : option.blockedReason;
   return (
     <li class="lesson" data-lesson={option.id}>
@@ -174,10 +177,7 @@ function LessonCard(props: Shared & { option: LessonOption; shared: boolean }) {
         <LessonGlass pane={litPane(option)} />
       </div>
       <div class="lesson-words">
-        <p class="lesson-eyebrow">
-          {window?.label}
-          {option.known ? ' · já foi costume aqui' : ''}
-        </p>
+        {option.known ? <p class="lesson-eyebrow">Já foi costume aqui</p> : null}
         <h3>{option.label}</h3>
         <Teacher teacher={option.teacher} />
         <q class="lesson-saying">{option.saying}</q>
@@ -214,20 +214,49 @@ function LessonCard(props: Shared & { option: LessonOption; shared: boolean }) {
   );
 }
 
-function Lessons(props: Shared) {
+/**
+ * As lições, juntas pela janela em que ficariam. No painel largo todas se abrem; no estreito, doze
+ * cartões seriam uma rolagem sem fim: abre-se a janela da estação, e as outras dizem o que guardam.
+ */
+function LessonsByWindow(props: Shared & { season: Season; shared: boolean }) {
+  const [frame, size] = useSceneSize(true);
+  // A estação de quando a lista abriu: a virada não fecha o que se está lendo.
+  const [today] = useState(props.season);
+  const groups = lessonsByWindow(props.academy);
+  const first = (groups.find(({ season }) => season === today) ?? groups[0])?.season;
+  return (
+    <div ref={frame} class="lesson-windows">
+      {groups.map(({ season, label, options }) => (
+        <details
+          key={season}
+          class="lesson-window"
+          data-season={season}
+          open={size === 'wide' || season === first}
+        >
+          <summary>
+            <GameIcon id={season} />
+            <span class="lesson-window-name">{label}</span>{' '}
+            <span class="lesson-window-list">{options.map((one) => one.label).join(' · ')}</span>
+          </summary>
+          <ul class="lessons">
+            {options.map((option) => (
+              <LessonCard key={option.id} {...props} option={option} />
+            ))}
+          </ul>
+        </details>
+      ))}
+    </div>
+  );
+}
+
+function Lessons(props: Shared & { season: Season }) {
   const { academy } = props;
   const { options } = academy;
   const block = sharedBlock(options);
   if (options.length === 0) {
     return null;
   }
-  const list = (
-    <ul class="lessons">
-      {options.map((option) => (
-        <LessonCard key={option.id} {...props} option={option} shared={block !== null} />
-      ))}
-    </ul>
-  );
+  const list = <LessonsByWindow {...props} shared={block !== null} />;
   return academy.active === null ? (
     <section aria-labelledby="academy-lessons">
       <h2 id="academy-lessons">Quem quer ensinar</h2>
@@ -279,7 +308,7 @@ function Gallery({ academy }: { academy: AcademyView }) {
  */
 export function AcademyPanel(props: {
   academy: AcademyView;
-  season: ViewState['calendar']['season'];
+  season: Season;
   elapsed: number;
   disabled: boolean;
   busy: ReadonlySet<string>;
@@ -322,7 +351,7 @@ export function AcademyPanel(props: {
             ))}
           </ul>
           {academy.active === null ? null : <Underway {...shared} active={academy.active} />}
-          <Lessons {...shared} />
+          <Lessons {...shared} season={props.season} />
         </>
       ) : (
         <>

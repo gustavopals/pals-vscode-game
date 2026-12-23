@@ -26,6 +26,10 @@ export type PanoramaProps = {
   year?: YearSign;
   /** As casas vizinhas que já escreveram, miúdas nas colinas do fundo. */
   neighbors?: readonly YearSign[];
+  /** Os costumes que valem e têm sinal; cada um só o mostra na estação em que age. */
+  customs?: readonly YearSign[];
+  /** A Companhia está contratada: as barracas dela, fora da muralha. O desenho vem com o sinal `company`. */
+  company?: boolean;
   /** O nível de cada edifício, pelo id dele. Um id ausente ou em zero não aparece. */
   levels: Readonly<Record<string, number>>;
   /** Os edifícios com andaime à vista: em obra ou, na muralha, em reparo. */
