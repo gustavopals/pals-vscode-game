@@ -2,14 +2,6 @@
 
 Todas as mudanças relevantes de Lords of the Guild ficam registradas aqui. O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e a numeração, o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
-## [Não lançado]
-
-Confortos. Estado 53, protocolo 4 por adição, sem migração.
-
-- **Sair dos outros aparelhos:** em Conta, encerra as outras sessões e mantém esta. A confirmação avisa quem não tem senha nem Código do Reino.
-- **Lembrete no celular:** "Proteja seu reino" ocupa lugar no alto da aba e rola com ela, em vez de cobrir botões. No computador continua no canto.
-- **Promessa do Ano no ritmo Rápido:** Hoje passa a lembrar dela a partir do meio da primavera. Antes, o lembrete esperava a janela dos Votos fechar, e nesse ritmo ela dura mais que a estação.
-
 ## [0.7.3] — 2026-12-23
 
 A Academia. Estado 53, protocolo 4 por adição. Partida em andamento recebe a Academia e os Feitos longos no ano seguinte, nunca antes do Ano 2.
@@ -17,6 +9,10 @@ A Academia. Estado 53, protocolo 4 por adição. Partida em andamento recebe a A
 - **Academia:** cinco lições, três do outono e duas do inverno, que viram costume e ficam até serem trocadas (ADR 0029). A casa tem aba própria, com um vitral por estação, o retrato de quem ensina, a lição em curso e a galeria dos anos.
 - **Oito Feitos longos:** contam anos, valem para o que a partida já fez e não dão ponto.
 - **A Torre não repete presságio:** os vigias já não contam duas vezes a mesma coisa, nem seguem avisando depois do Cerco do ano.
+Confortos. Estado 53, protocolo 4 por adição, sem migração.
+- **Sair dos outros aparelhos:** em Conta, encerra as outras sessões e mantém esta. A confirmação avisa quem não tem senha nem Código do Reino.
+- **Lembrete no celular:** "Proteja seu reino" ocupa lugar no alto da aba e rola com ela, em vez de cobrir botões. No computador continua no canto.
+- **Promessa do Ano no ritmo Rápido:** Hoje passa a lembrar dela a partir do meio da primavera. Antes, o lembrete esperava a janela dos Votos fechar, e nesse ritmo ela dura mais que a estação.
 
 ## [0.7.2] — 2026-12-23
 

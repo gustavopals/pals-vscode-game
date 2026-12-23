@@ -24,6 +24,7 @@ export const NEWS_ENTRIES: readonly NewsEntry[] = [
       'Leia o que muda antes de pagar. Quem não quiser lição nenhuma não perde nada.',
       'Procure os Feitos longos na coleção: eles contam anos e valem também para o que o feudo já viveu.',
       'Ouça a Torre com mais gosto: os vigias não repetem o mesmo presságio nem avisam de um Cerco que já passou.',
+      'Perdeu ou emprestou um aparelho? Em Conta, saia dos outros e continue neste.',
       'Em um feudo já em andamento, a Academia e os Feitos longos começam com o ano novo.',
     ],
   },
