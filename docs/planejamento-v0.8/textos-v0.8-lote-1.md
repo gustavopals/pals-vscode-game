@@ -1,7 +1,7 @@
 # Os textos da v0.8, lote 1
 
-É tudo o que a primeira noite e as duas primeiras Grandes Obras dizem ao jogador, na ordem em que aparece. **Aguarda a
-leitura do autor.**
+É tudo o que a primeira noite e as duas primeiras Grandes Obras dizem ao jogador, na ordem em que aparece. **O autor leu e
+aprovou tudo em 2026-12-23.** As outras duas obras e os portões fechados estão no [lote 2](textos-v0.8-lote-2.md).
 
 **Como ler.** Nos exemplos, o feudo é Pedra Alta, e o dia escrito serve só para ler a frase inteira. Depois de cada opção vêm o preço e
 o efeito, que a tela mostra. "O Conselho vai lembrar" é o aviso que já existe nas escolhas que voltam anos depois.

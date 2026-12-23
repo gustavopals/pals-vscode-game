@@ -1,10 +1,13 @@
 # Planejamento da v0.8
 
-> Medido em 2026-12-23 sobre a 0.7.3 (estado 53, protocolo 4). É proposta: nada aqui está aprovado.
+> Medido em 2026-12-23 sobre a 0.7.3 (estado 53, protocolo 4). É proposta, salvo o que está decidido abaixo.
 > **FATO** foi medido ou lido no código. **INFERÊNCIA** é leitura minha. **PROPOSTA** é sugestão.
 > Sem finais nem pistas do Sino: o repositório é público.
 > Desenho das fases B e C: [a primeira noite](planejamento-v0.8/1-primeira-noite.md), [Grandes Obras](planejamento-v0.8/2-grandes-obras.md) e
-> [os textos](planejamento-v0.8/textos-v0.8-lote-1.md). Os números deles valem mais do que as previsões das seções 2.1 e 2.2.
+> os textos ([lote 1](planejamento-v0.8/textos-v0.8-lote-1.md) e [lote 2](planejamento-v0.8/textos-v0.8-lote-2.md)). Os números deles valem mais do que as previsões
+> das seções 2.1 e 2.2.
+> **Decidido pelo autor em 2026-12-23:** textos do lote 1 aprovados; portões fechados para quem some no Ano 1; as quatro obras nesta versão; a carta da Casa do
+> Vau pode passar na frente; o escrivão se chama Salustiano.
 
 ## Em resumo
 
@@ -242,13 +245,13 @@ vezes por ano a frase é outra: uma loba parou do lado de dentro da cerca. Aí, 
 | **0. Régua** | `pnpm novelty` mostra opções do ano, dias vazios e segunda partida; o simulador abre o Sino | Não | 0 | Sem ela não dá para dizer se funcionou |
 | **A. Silêncio e teto** | Lobos em uma linha (só a Crônica) e teto da Horda em Senhor | Não¹ | 1 | Barato, e conserta um defeito que piora com o tempo |
 | **B. A primeira noite** | 2.1 | Sim | 4 | Todo jogador passa por ela |
-| **C. Grandes Obras** | 2.2, duas obras e depois mais duas | Sim | 20 | É o coração da versão |
+| **C. Grandes Obras** | 2.2, as quatro obras | Sim | 20 | É o coração da versão |
 | **D. Terra herdada** | 2.4 | Sim | 8 | Só presta quando há o que reencontrar |
 | **E. Peregrinos** | 2.5, como experiência, se o autor quiser | Não² | 10 | Depende de haver gente bastante |
 
 ¹ Partida em andamento precisa de um ano de regra. Se `rules.siege` não servir, sobe o estado. ² Só migração do banco.
 
-- **Primeiro corte:** a fase E. **Segundo:** as duas últimas obras.
+- **Primeiro corte:** a fase E. As duas últimas obras deixaram de ser corte: o autor quer as quatro.
 - **Texto:** 43 leituras com tudo; 33 sem os peregrinos. A v0.7 planejou 66 só para anos, vizinhos e histórias tardias.
 
 **O que NÃO fazer na v0.8**

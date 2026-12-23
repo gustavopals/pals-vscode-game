@@ -1,7 +1,8 @@
 # A primeira noite
 
 > Fase B da [v0.8](../planejamento-v0.8.md). Textos prontos em [textos-v0.8-lote-1.md](textos-v0.8-lote-1.md).
-> **FATO** foi medido ou lido no código em 2026-12-23. O resto é desenho, à espera do autor.
+> **FATO** foi medido ou lido no código em 2026-12-23. O resto é desenho.
+> **Decidido pelo autor em 2026-12-23:** os textos do lote 1 estão aprovados, e quem some no Ano 1 fica de portões fechados (seção 6).
 
 ## Em resumo
 
@@ -104,9 +105,10 @@ seguinte, em número agregado, se o autor autorizar a contagem (N-5).
 
 **Limite.** Na segunda partida a noite é a mesma. Quem já a viveu pode responder de outro jeito ou dispensá-la com um clique.
 
-## 6. PERGUNTA AO AUTOR: quem some no Ano 1
+## 6. Quem some no Ano 1: portões fechados
 
-> **Não decidido.** A construção da primeira noite não depende disto.
+> **Decidido pelo autor em 2026-12-23: opção A, "Portões fechados".** A opção B, "Queda mansa" (a Queda do Ano 1 cobraria menos), foi recusada: ele ainda
+> voltaria para uma Queda e uma lista de ataques. Frases no [lote 2](textos-v0.8-lote-2.md), parte 2.
 
 **FATO.** Robô Explorador, Senhor, ritmo Rápido, 8 sementes. Jogou um pouco e sumiu por 72 horas:
 
@@ -119,7 +121,7 @@ seguinte, em número agregado, se o autor autorizar a contagem (N-5).
 A Queda é certa mesmo para quem jogou um dia inteiro e repeliu todos os ataques. O GDD §2 promete que "quem volta encontra um relatório, não um
 castigo". No Normal, as mesmas 72 horas trazem três ataques e nenhum Cerco, porque o ano dura sete dias.
 
-**Opção A, "Portões fechados" (recomendo).** No Ano 1 de uma partida pessoal, depois de **24 horas reais sem nenhuma ordem** (o
+**A regra.** No Ano 1 de uma partida pessoal, depois de **24 horas reais sem nenhuma ordem** (o
 mesmo prazo das cartas), o feudo fecha os portões. Ataque que chega dá meia-volta, sem perda, e não conta como repelido. Se a primeira
 onda do Cerco viria com os portões fechados, não há Cerco naquele ano: sem Queda, sem Vitória e sem os pontos dela. Produção, fome e frio não
 mudam. Qualquer ordem reabre tudo na hora.
@@ -128,10 +130,5 @@ mudam. Qualquer ordem reabre tudo na hora.
   delas; pede um campo com o instante da última.
 - _Abuso:_ quem parar de jogar 24 horas para fugir da Queda também perde os 100 pontos da Vitória.
 
-**Opção B, "Queda mansa".** Os ataques continuam. Só a Queda do Ano 1, depois das mesmas 24 horas, cobra 10% dos estoques, nenhum aldeão
-e um nível por edifício: a conta dos Porões da Academia, que já existe.
-
-- _Preço:_ baixo. _Defeito:_ ele ainda volta para a Queda e para uma lista de ataques. Dói menos, mas a primeira frase que ele lê é a mesma.
-
-**Nas duas:** nunca na Temporada, que é a mesma prova para todos, e nunca do Ano 2 em diante. **Medida da A:** repetir a tabela; ataques depois
+**Limites:** nunca na Temporada, que é a mesma prova para todos, e nunca do Ano 2 em diante. **Medida:** repetir a tabela; ataques depois
 de 24 h e Quedas iguais a zero, e nenhuma mudança em quem dá ao menos uma ordem por dia.
