@@ -203,8 +203,10 @@ describe('cobertura do Conselho em 50 sementes, um ano de jogo', () => {
     // Segunda junção (docs/balance-v0.4.md, seção 19): 33 segundas cartas e 27 desfechos.
     // Terceira junção (docs/balance-v0.4.md, seção 22): 17 segundas cartas e 17 desfechos concluídos no ano.
     // V5H-T1 (2026-11-30): com a Capela Nv1, 26 segundas cartas e 26 desfechos concluídos (classe a).
-    expect(runsOf(normal, 'commonGranaryShare')).toBe(26);
-    expect(runsOf(normal, 'commonGranaryOutcome')).toBe(26);
+    // V7D (2026-12-23): sem presságio repetido o robô forma a tropa com mais avisos distintos, e uma
+    // partida a mais paga a segunda carta (docs/balance-v0.7.md).
+    expect(runsOf(normal, 'commonGranaryShare')).toBe(27);
+    expect(runsOf(normal, 'commonGranaryOutcome')).toBe(27);
     expect(normal.perRun.continuations.max).toBeGreaterThanOrEqual(4);
     // No ritmo Rápido a ponte sai cedo, com o feudo ainda sem folga: poucas partidas a pagam.
     // Desde os objetivos da v0.2 (V2E-T4) a folga do começo vai para a Torre de Vigia e para o

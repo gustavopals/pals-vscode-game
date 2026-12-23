@@ -46,6 +46,19 @@ variações são pequenas e nos dois sentidos: a pior fome do Regular em Senhor 
 Camponês, de 60 h a 56 h. Novidade em 6 partidas de 30 dias a 3×: de 7% para 41% nos dias 11 a 20, e de 3% para 16% nos
 dias 21 a 30.
 
+## Presságios sem repetição (0.7.3)
+
+Medido de novo em 2026-12-23, com o estado 53, na CI: 30 diferenças, nenhuma com sentido único. Elas aparecem também no
+Ano 1 e não vêm da Academia: sem a correção dos presságios, o Ano 1 sai idêntico ao da 0.7.2 (conferido em 200 partidas).
+A Torre deixou de repetir o mesmo aviso, o painel guarda mais avisos distintos e o robô, que os lê, forma a tropa de outro
+jeito.
+
+- **Melhora:** a pior fome do Explorador em Camponês, no ritmo Rápido, cai de 56 h para 8 h; a do Dedicado em Senhor, de 3 h
+  para zero.
+- **Piora:** no Regular em Senhor, no ritmo Rápido, uma partida em 50 passa 48 h de jogo seguidas com o celeiro cheio, e não
+  33 h. A meta de desperdício já não era cumprida nesse ritmo.
+- **Temporada:** a pontuação mudou em 2 de 200 partidas, para mais.
+
 ## As lições da Academia
 
 Medido em 2026-12-22, estado 53, ritmo Rápido, com `pnpm lessons`: 40 sementes por célula (`pedra-alta-001` a `-040`). Cada

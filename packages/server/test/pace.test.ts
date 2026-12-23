@@ -642,8 +642,15 @@ function expectSameWorld(fastView: ViewState, normalView: ViewState): void {
   } else {
     expect(fastView.vows.offer).toEqual([]);
   }
+  // G-8 da v0.7: no ritmo Rápido cabe uma lição da Academia por ano; no Normal, duas. Nenhuma foi
+  // pedida nestes mundos.
+  if (normalView.academy !== undefined) {
+    expect(normalView.academy.lessonsLeft).toBe(2);
+    expect(fastView.academy?.lessonsLeft).toBe(1);
+  }
   const withoutPaceRules = (view: ViewState): ViewState => ({
     ...view,
+    ...(view.academy === undefined ? {} : { academy: { ...view.academy, lessonsLeft: 0 } }),
     vows: { offer: [], taken: view.vows.taken, closesInSeconds: 0 },
     army: { ...view.army, offer: view.army.offer.map((offer) => ({ ...offer, batchMax: 0 })) },
     constructions: {
