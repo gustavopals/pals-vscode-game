@@ -262,7 +262,8 @@ export function applyCommand(
   recordYearPopulation(draft);
   const events: GameEvent[] = [];
   const wasFull = fullStores(draft);
-  countOrder(draft, nowMs, events);
+  // Responder à primeira noite não tem preço: não abre os portões nem traz o Cerco de volta.
+  if (command.type !== 'answerFirstNight') countOrder(draft, nowMs, events);
   const rejection = dispatch(draft, command, nowMs, events, context);
   if (rejection !== null) {
     return { ok: false, ...rejection };

@@ -204,6 +204,35 @@ describe('o Cerco', () => {
     );
   });
 
+  it('responder à primeira noite não abre os portões nem traz o Cerco; outra ordem traz, e a visão avisa', () => {
+    const before = eve(true);
+    before.firstNight = createInitialState('noite', { ...settings, firstNight: true }).firstNight;
+    expect(see(before)!.siegeWarning).toBe(gateTexts.siegeWarning);
+    const { state, events } = accept(
+      before,
+      command('answerFirstNight', { scene: 'stake', optionId: 'well' }),
+    );
+    expect(typed(events, 'gatesOpened')).toEqual([]);
+    expect(state.gates).toEqual(before.gates);
+    const kept = advanceTo(state, before.siege!.atMs);
+    expect(typed(kept.events, 'siegeTurnedAway')).toHaveLength(1);
+    expect(see(kept.state)!.siegeWarning).toBeNull();
+    const open = rename(before).state;
+    expect(typed(advanceTo(open, before.siege!.atMs).events, 'siegeTurnedAway')).toEqual([]);
+  });
+
+  it('fechados outra vez no mesmo inverno, a visão ainda diz que não houve Cerco', () => {
+    const before = eve(true);
+    const { state } = advanceTo(before, before.siege!.atMs);
+    state.gates!.closure = {
+      closedAtMs: state.lastProcessedAt,
+      openedAtMs: null,
+      turnedAway: 0,
+      siege: false,
+    };
+    expect(see(state)).toMatchObject({ closed: true, noSiegeText: gateTexts.report.noSiege });
+  });
+
   it('já começado, vai até o fim, e os portões esperam por ele', () => {
     const before = eve(false);
     const first = advanceTo(before, before.siege!.atMs).state;
@@ -272,6 +301,7 @@ describe('a visão', () => {
       text: gateTexts.closed,
       returnText: gateTexts.onReturn,
       explanation: gateTexts.explanation,
+      siegeWarning: null,
       noSiegeText: null,
       report: ['Os portões se fecharam no 13º dia do Verão. Ninguém veio atacar.'],
     });

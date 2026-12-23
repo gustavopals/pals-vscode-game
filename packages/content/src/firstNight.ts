@@ -286,7 +286,7 @@ export const firstNightEchoes: readonly Story[] = [
         mark: 'brigidaSignal',
         text: 'Esta noite a luz do mato não se acendeu. Pelo combinado, vela apagada quer dizer: venham ver. Metade do feudo já está no portão, de lanterna na mão. O vigia vai na frente, e ninguém lhe pediu.',
         arrival:
-          'No {dia}º dia {daEstacao}, faltou no mato a luz de Brígida, e {feudo} inteira reparou ao mesmo tempo.',
+          'No {dia}º dia {daEstacao}, faltou no mato a luz de Brígida, e o feudo inteiro reparou ao mesmo tempo.',
         options: [
           {
             id: 'go',
@@ -331,7 +331,7 @@ export const firstNightEchoes: readonly Story[] = [
             effects: [{ type: 'revealDestination' }, { type: 'resources', amounts: { gold: 100 } }],
             hint: 'Abelha sabe voltar para casa. É só correr.',
             chronicle:
-              'No {dia}º dia {daEstacao}, meia {feudo} correu atrás de um enxame. Acharam Brígida no alto de uma árvore, procurando o mesmo enxame, e um caminho que não estava no mapa.',
+              'No {dia}º dia {daEstacao}, metade do feudo correu atrás de um enxame. Acharam Brígida no alto de uma árvore, procurando o mesmo enxame, e um caminho que não estava no mapa.',
           },
         ],
       },

@@ -137,7 +137,7 @@ A Crônica anuncia: No 9º dia da Primavera, a primeira estaca de Pedra Alta apa
 Esta noite a luz do mato não se acendeu. Pelo combinado, vela apagada quer dizer: venham ver. Metade do feudo já está no portão, de
 lanterna na mão. O vigia vai na frente, e ninguém lhe pediu.
 
-A Crônica anuncia: No 9º dia do Verão, faltou no mato a luz de Brígida, e Pedra Alta inteira reparou ao mesmo tempo.
+A Crônica anuncia: No 9º dia do Verão, faltou no mato a luz de Brígida, e o feudo inteiro reparou ao mesmo tempo.
 
 - **Ir com eles.** +20 de moral por 4 dias de jogo.
   - A opção diz: Se não for nada, terá sido um belo passeio.
@@ -158,7 +158,7 @@ A Crônica anuncia: No 9º dia do Verão, um enxame ocupou a cadeira de Brígida
   - A Crônica conta: No 9º dia do Verão, Pedra Alta jantou com um enxame à mesa. Brígida chegou à sobremesa, com um cesto, à procura dele. Nunca tinha visto a gente comer tão calada.
 - **Abrir a janela e segui-lo.** Custa 40 de comida; mostra um destino novo à Guilda, se ainda houver; +100 de ouro.
   - A opção diz: Abelha sabe voltar para casa. É só correr.
-  - A Crônica conta: No 9º dia do Verão, meia Pedra Alta correu atrás de um enxame. Acharam Brígida no alto de uma árvore, procurando o mesmo enxame, e um caminho que não estava no mapa.
+  - A Crônica conta: No 9º dia do Verão, metade do feudo correu atrás de um enxame. Acharam Brígida no alto de uma árvore, procurando o mesmo enxame, e um caminho que não estava no mapa.
 
 ## 7. As frases curtas da primeira noite
 

@@ -1856,6 +1856,8 @@ export const ViewStateSchema = z.strictObject({
       text: z.string().nullable(),
       returnText: z.string().nullable(),
       explanation: z.string().nullable(),
+      /** Com o Cerco já marcado, o que a primeira ordem traz; `null` sem Cerco à vista. */
+      siegeWarning: z.string().nullable(),
       noSiegeText: z.string().nullable(),
       report: z.array(z.string()),
     })
