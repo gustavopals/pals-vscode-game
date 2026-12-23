@@ -14,6 +14,7 @@ import {
   THEMES,
   toasts,
   tree,
+  VERSION,
 } from './helpers';
 
 // GDD §13.5: avisar o essencial, nunca incomodar. Avisos no canto, contador no título da aba,
@@ -481,8 +482,8 @@ test.describe('preferências, sobre e privacidade', () => {
     await palette(page, 'sobre');
     const about = page.getByRole('tabpanel', { name: 'Sobre' });
     await expect(about.getByRole('heading', { name: 'Lords of the Guild' })).toBeVisible();
-    await expect(about).toContainText(/App\s*0\.7\.3/);
-    await expect(about).toContainText(/Servidor\s*0\.7\.3/);
+    await expect(about).toContainText(`App${VERSION} `);
+    await expect(about).toContainText(`Servidor${VERSION} `);
     await expect(about).toContainText(/Conteúdo\s*[0-9a-f]{16}/);
     await expect(about).toContainText('Vínculo GitHub');
     await expect(page).toHaveURL(/#\/sobre$/);

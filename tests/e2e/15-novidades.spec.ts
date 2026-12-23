@@ -7,6 +7,7 @@ import {
   playNow,
   test,
   THEMES,
+  VERSION,
 } from './helpers';
 
 test('Novidades pela paleta e pelo teclado: leitura por conta, selo e três temas em 720 px', async ({
@@ -89,6 +90,6 @@ test('Novidades pela paleta e pelo teclado: leitura por conta, selo e três tema
       .filter((key) => key.startsWith('lords.newsSeen:'))
       .map((key) => JSON.parse(localStorage.getItem(key) ?? 'null') as unknown),
   );
-  expect(marks).toEqual(['0.7.4']);
+  expect(marks).toEqual([VERSION]);
   expect(world.problems).toEqual([]);
 });
