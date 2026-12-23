@@ -151,6 +151,19 @@ const scenarios: Record<string, () => GameState> = {
     };
     return advanceTo(siege, siege.siege!.atMs + MINUTE).state;
   },
+  // A primeira noite no meio: a mula à espera, a luz respondida e Brígida ainda por chegar.
+  'first-night': () => {
+    const born = createInitialState('fixture-first-night', { ...settings, firstNight: true });
+    const say = (state: GameState, scene: string, optionId: string) =>
+      accept(state, command('answerFirstNight', { scene, optionId })).state;
+    const lit = advanceTo(say(born, 'stake', 'road'), 20 * MINUTE).state;
+    return advanceTo(say(lit, 'light', 'send'), HOUR).state;
+  },
+  // Quem sumiu no Rápido: portões fechados, ataques que deram meia-volta e o inverno sem Cerco.
+  gates: () => {
+    const born = createInitialState('fixture-gates', { ...settings, timeScale: 3, gates: true });
+    return advanceTo(born, 80 * DAY).state;
+  },
   outposts: () => {
     const started = accept(outpostYard(), command('claimOutpost', { hex: '-3,0' })).state;
     const producing = advanceTo(started, 45 * MINUTE + 1234).state;

@@ -5,6 +5,8 @@ import { answerBond, settleBonds } from './bonds';
 import { makeOffering } from './offeringOrders';
 import { makePromise, settlePromise } from './promises';
 import { answerStory } from './stories';
+import { answerFirstNight } from './firstNight';
+import { countOrder } from './gates';
 import { claimOutpost, nameOutpost, repairOutpost } from './outpostOrders';
 import { takeVows } from './vowOrders';
 import { placeRelic, removeRelic } from './relicOrders';
@@ -82,6 +84,8 @@ function dispatch(
       return makeOffering(draft, payload.year, payload.blessingId, nowMs, events);
     case 'answerStory':
       return answerStory(draft, payload.instanceId, payload.optionId, nowMs, events);
+    case 'answerFirstNight':
+      return answerFirstNight(draft, payload.scene, payload.optionId, nowMs, events);
     case 'makePromise':
       return makePromise(draft, payload.year, payload.promiseId, nowMs, events);
     case 'answerBond':
@@ -258,6 +262,7 @@ export function applyCommand(
   recordYearPopulation(draft);
   const events: GameEvent[] = [];
   const wasFull = fullStores(draft);
+  countOrder(draft, nowMs, events);
   const rejection = dispatch(draft, command, nowMs, events, context);
   if (rejection !== null) {
     return { ok: false, ...rejection };

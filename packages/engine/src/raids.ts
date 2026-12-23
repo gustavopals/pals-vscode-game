@@ -25,6 +25,7 @@ import { fightBattle } from './battleTurn';
 import { emit } from './chronicle';
 import { DAY_MS, seasonAt } from './clock';
 import { nominationReason } from './formations';
+import { gatesClosed, turnRaidAway } from './gates';
 import { observeFormation } from './hordePlan';
 import { baseRaidComposition, buildDefender, scaledLoss, toHordePosts } from './raidArmy';
 import { applyWallDamage, wallForBattle } from './wallRepair';
@@ -676,7 +677,8 @@ export function settleRaids(draft: GameState, atMs: number, events: GameEvent[])
     scheduledRaids.shift();
     if (warRaids.scripted.some((def) => def.rehearsal && def.id === raid.id))
       draft.stats.vigilRehearsalMarked = 1;
-    resolveRaid(draft, raid, atMs, events);
+    if (gatesClosed(draft)) turnRaidAway(draft, raid, atMs, events);
+    else resolveRaid(draft, raid, atMs, events);
     if (draft.council.bonuses.revealedRaidId === raid.id)
       draft.council.bonuses.revealedRaidId = null;
   }

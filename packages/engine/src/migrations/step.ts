@@ -14,6 +14,8 @@ export type MigrationContext = {
   timezoneResolved?: boolean;
   /** O segredo do mistério do sino, só da partida pessoal; sem ele o mistério não abre. */
   bellEnvelope?: string;
+  /** A partida é pessoal, e não de Temporada; ausente nas chamadas offline. */
+  personal?: boolean;
 };
 
 /** O que cada passo recebe: o contexto de quem chamou e a fronteira que é só dele. */

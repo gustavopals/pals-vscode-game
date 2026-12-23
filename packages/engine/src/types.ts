@@ -2,6 +2,8 @@ import type { BattleFactorId, BattleReport } from './battleReport';
 import type {
   BellTruth,
   ArtThemeId,
+  FirstNightPlace,
+  FirstNightSceneId,
   VowId,
   TerrainId,
   MapSiteId,
@@ -97,6 +99,10 @@ export type VigilSettings = {
 export type GameCreationSettings = GameSettings & {
   /** O segredo do mistério do sino; ausente, o mistério não abre. */
   bellEnvelope?: string;
+  /** Abre a primeira noite: as partidas pessoais e as Temporadas que nasceram com ela. */
+  firstNight?: boolean;
+  /** Fecha os portões de quem some no Ano 1: só a partida pessoal. */
+  gates?: boolean;
   /** Chamadas offline sem contexto usam a época UTC, de forma reproduzível. */
   realOriginMs?: number;
   vigil?: VigilSettings;
@@ -624,7 +630,7 @@ export type OpenStory = {
  * estados gravados em produção, e eles só chegam aqui por `migrateState`.
  */
 export type GameState = {
-  schemaVersion: 54;
+  schemaVersion: 55;
   /** O primeiro ano em que cada regra nova vale: 1 na partida nova, o ano seguinte na migrada. */
   rules: {
     renown: number;
@@ -683,6 +689,33 @@ export type GameState = {
     /** Quantas das três cenas de depois já aconteceram. */
     scenes: number;
   };
+  /**
+   * A primeira noite (`firstNight.ts`): as cenas que já chegaram, na ordem, com a resposta. `null` é a
+   * partida que nasceu sem ela. O instante da próxima cena é calculado, nunca guardado.
+   */
+  firstNight: {
+    scenes: Array<{
+      id: FirstNightSceneId;
+      arrivedAtMs: number;
+      optionId: string | null;
+      answeredAtMs: number | null;
+    }>;
+  } | null;
+  /**
+   * Os portões do Ano 1 (`gates.ts`): a última ordem aceita, se a Horda já desistiu do Cerco deste ano
+   * e o fechamento em curso, ou o último que a virada do ano abriu e nenhuma ordem viu. `null` é a
+   * partida em que a regra não vale.
+   */
+  gates: {
+    lastOrderAtMs: number;
+    noSiege: boolean;
+    closure: {
+      closedAtMs: number;
+      openedAtMs: number | null;
+      turnedAway: number;
+      siege: boolean;
+    } | null;
+  } | null;
   /** A Promessa do Ano: intenção do senhor, sem ponto nem castigo. */
   promise: { year: number; promiseId: string; fulfilledAtMs: number | null } | null;
   offering: {
@@ -1263,6 +1296,11 @@ export type Command =
   | { commandId: string; type: 'nameOutpost'; payload: { outpostId: string; name: string | null } }
   | { commandId: string; type: 'makeOffering'; payload: { year: number; blessingId: BlessingId } }
   | { commandId: string; type: 'answerStory'; payload: { instanceId: string; optionId: string } }
+  | {
+      commandId: string;
+      type: 'answerFirstNight';
+      payload: { scene: string; optionId: string };
+    }
   | { commandId: string; type: 'makePromise'; payload: { year: number; promiseId: string } }
   | { commandId: string; type: 'answerBond'; payload: { bondId: string; optionId: string } }
   | { commandId: string; type: 'noteBellSheet'; payload: { sheet: number; noteId: string } }
@@ -1453,6 +1491,8 @@ export const REJECTION_CODES = [
   'VIGIL_ENDED',
   'INVALID_BLESSING',
   'STORY_NOT_OPEN',
+  'FIRST_NIGHT_NOT_OPEN',
+  'FIRST_NIGHT_ANSWERED',
   'PROMISE_YEAR',
   'PROMISE_CLOSED',
   'ALREADY_PROMISED',
@@ -1918,6 +1958,67 @@ export type StoryView = {
   scene?: string | undefined;
   text: string;
   options: CouncilOptionView[];
+};
+
+/**
+ * A primeira noite: as cenas que já chegaram, em ordem, sem prazo e fora das decisões pendentes. A
+ * tela mostra a primeira sem resposta; nada aqui diz que outra virá.
+ */
+export type FirstNightView = {
+  scenes: Array<{
+    /** O que `answerFirstNight` recebe em `scene`. */
+    id: FirstNightSceneId;
+    title: string;
+    theme: ArtThemeId;
+    text: string;
+    /** A linha de Hoje, com a cena reduzida. */
+    reducedText: string;
+    chosen: { id: string; label: string } | null;
+    /** Vazia na cena respondida. */
+    options: Array<{
+      id: string;
+      label: string;
+      hint: string;
+      effectText?: string | undefined;
+      remembered?: string | undefined;
+    }>;
+  }>;
+  /** Entre a resposta à luz e a chegada de quem a acende. */
+  waiting: string | null;
+  panorama: {
+    stake: FirstNightPlace | null;
+    /** A resposta da segunda cena: `bench`, `queue`, `pennant` ou `mule`. */
+    visitor: string | null;
+    light: 'unknown' | 'brigida' | null;
+    /** A cena da luz está aberta: é noite no panorama, a qualquer hora. */
+    night: boolean;
+    /** As frases do panorama, para quem o ouve. */
+    texts: string[];
+  };
+};
+
+/** Os portões do Ano 1: fechados agora, ou o que a tela conta do fechamento que acabou de abrir. */
+export type GatesView = {
+  closed: boolean;
+  closedSince: {
+    year: number;
+    season: SeasonId;
+    dayOfSeason: number;
+    text: string;
+    /** Segundos reais desde o fechamento. */
+    secondsAgo: number;
+  } | null;
+  /** Os ataques que deram meia-volta neste fechamento; o Cerco não entra na conta. */
+  turnedAway: number;
+  /** Em Hoje, para quem estava com a aba aberta; `null` com os portões abertos. */
+  text: string | null;
+  /** Em Hoje, para quem volta e os acha fechados. */
+  returnText: string | null;
+  explanation: string | null;
+  /** O inverno sem Cerco; `null` se a Horda não desistiu dele. */
+  noSiegeText: string | null;
+  /** As linhas do Relatório de Retorno, prontas e em ordem. */
+  report: string[];
 };
 
 /** Quem conduz a Horda, pela história dos dois; nunca diz o que vem nas ondas. */
@@ -3432,6 +3533,10 @@ export type ViewState = {
   neighbors?: NeighborsView | undefined;
   /** Ausente antes do ano em que a Academia abre. */
   academy?: AcademyView | undefined;
+  /** Ausente na partida que nasceu sem a primeira noite. */
+  firstNight?: FirstNightView | undefined;
+  /** Ausente enquanto os portões do Ano 1 não têm nada a dizer. */
+  gates?: GatesView | undefined;
   yearProgress?: YearProgress | undefined;
   map: {
     radius: number;

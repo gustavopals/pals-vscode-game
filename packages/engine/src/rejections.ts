@@ -1,4 +1,5 @@
 import {
+  firstNightTexts,
   academyTexts,
   bellTexts,
   bondTexts,
@@ -83,6 +84,8 @@ const messages: Record<RejectionCode, (params: RejectionParams) => string> = {
   VIGIL_ENDED: () => offerings.errors.VIGIL_ENDED,
   INVALID_BLESSING: () => offerings.errors.INVALID_BLESSING,
   STORY_NOT_OPEN: () => storyTexts.errors.STORY_NOT_OPEN,
+  FIRST_NIGHT_NOT_OPEN: () => firstNightTexts.errors.FIRST_NIGHT_NOT_OPEN,
+  FIRST_NIGHT_ANSWERED: () => firstNightTexts.errors.FIRST_NIGHT_ANSWERED,
   PROMISE_YEAR: () => promiseTexts.errors.PROMISE_YEAR,
   PROMISE_CLOSED: () => promiseTexts.errors.PROMISE_CLOSED,
   ALREADY_PROMISED: () => promiseTexts.errors.ALREADY_PROMISED,

@@ -59,7 +59,8 @@ function drawRaid(draft: GameState, atMs: number): void {
     return;
   }
   // Uma incursão por vez: a ordem dela na partida é o que já foi resolvido, mais um.
-  const order = (stats.raids_suffered ?? 0) + (stats.raids_repelled ?? 0) + 1;
+  const order =
+    (stats.raids_suffered ?? 0) + (stats.raids_repelled ?? 0) + (stats.raids_turned ?? 0) + 1;
   // O tamanho, com o forte (V4E-T2.4; D-11): os limiares da estação em que ela chega.
   const size = raidSizeFor(draft.map.threat, seasonAt(arrivesAtMs).id);
   // A composição sai do mesmo fluxo, logo depois do sorteio da incursão (V4E-T2.2): um sorteio

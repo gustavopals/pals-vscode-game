@@ -44,6 +44,8 @@ import { hasStartablePlan, settlePlanned } from './planned';
 import { closeBellYear, turnBell } from './bell';
 import { nameYear, turnYearSign } from './years';
 import { settleBonds } from './bonds';
+import { openFirstNight, settleFirstNight } from './firstNight';
+import { settleGates, turnGatesYear } from './gates';
 import { recordSeasonPortrait } from './portrait';
 import { settlePromise } from './promises';
 import { turnStories } from './stories';
@@ -103,6 +105,8 @@ function processCalendar(
     draft.clock.year = yearOf(atMs);
     draft.clock.yearStartMs = atMs;
     emit(events, draft, atMs, 'yearStarted', { year: date.year });
+    // Os portões do Ano 1 se abrem com o Ano 2, antes de qualquer ataque dele.
+    turnGatesYear(draft, atMs, events);
     // O nome que o sinal do outono anunciou (`years.ts`): já vale para a carta desta virada.
     nameYear(draft, atMs, events);
     turnLongFeats(draft, atMs, events);
@@ -181,6 +185,7 @@ export type EventProcessor = (draft: GameState, atMs: number, events: GameEvent[
  * que chegam (os recrutas e os feridos que saram), os Mestres que esperavam à porta e agora têm
  * vaga (`settleMasterArrivals`, que roda de novo logo depois da virada do dia e da campanha, para a vaga que
  * um aldeão deixou ao partir nela), heróis feridos que saram (`recoverHeroes`),
+ * os portões do Ano 1 (`settleGates`, que roda de novo depois do Cerco),
  * virada do dia (o desperdício do dia que
  * acabou, o ano, a estação, o dia, a experiência do ofício, a moral: recálculo, sorteios e
  * deserção, a cobrança do soldo em atraso, o preço e o volume do Mercado, o sorteio do Conselho, a subida da Ameaça, os uivos
@@ -190,7 +195,7 @@ export type EventProcessor = (draft: GameState, atMs: number, events: GameEvent[
  * (`settleTavern`: o festival que acabou e a troca dos candidatos), as expedições
  * (`settleExpeditions`: os nós que terminam, os prazos de encruzilhada e as equipes que voltam,
  * na ordem do identificador), as caravanas que chegam (`settleCaravans`, também na ordem do
- * identificador), início automático
+ * identificador), as cenas da primeira noite (`settleFirstNight`), início automático
  * das planejadas, objetivos (`settlePlanned`, que repete os dois enquanto um der motivo ao
  * outro) e, por fim, fome, frio e soldo em atraso (`settleScarcity`). Os estoques que encheram são registrados depois de tudo, por
  * `advanceWith` e por `applyCommand` (`announceFilled`).
@@ -235,6 +240,8 @@ export function processEventsAt(
   draft.market.effects = draft.market.effects.filter((effect) => effect.untilMs > atMs);
   // A janela acaba antes do Conselho; equipes já enviadas mantêm o percurso.
   expireExpeditionUnlocks(draft, atMs);
+  // Os portões do Ano 1: fecham antes de tudo o que pode trazer um ataque neste instante.
+  settleGates(draft, atMs, events);
   processCalendar(draft, atMs, events, catalog);
   if (isYearBoundary(atMs)) finishLesson(draft, atMs, events);
   // De novo depois da virada do dia: o aldeão que partiu ou desertou nela abriu uma vaga, e o
@@ -252,6 +259,8 @@ export function processEventsAt(
   settleRaids(draft, atMs, events);
   // O Cerco encontra as obras prontas e as incursões resolvidas, antes da volta das equipes.
   settleSiege(draft, atMs, events);
+  // O prazo que venceu durante o Cerco esperou o fim dele.
+  settleGates(draft, atMs, events);
   if (draft.settlement.militia !== null && atMs >= draft.settlement.militia.untilMs) {
     draft.settlement.militia = null;
     releaseExcessWorkers(draft);
@@ -292,6 +301,8 @@ export function processEventsAt(
   // por vez. Antes das planejadas, dos objetivos e da conta do ouro: o ouro da venda já paga a
   // obra que esperava recurso e o soldo, e o atraso que abriria neste instante nem abre.
   settleCaravans(draft, atMs, events);
+  // A primeira noite só mexe no próprio campo: nada do que vem depois muda por causa dela.
+  settleFirstNight(draft, atMs, events);
   settlePlanned(draft, atMs, events);
   // A Promessa do Ano só lê as contas do ano: depois de tudo o que elas somam neste instante.
   settlePromise(draft, atMs, events);
@@ -415,6 +426,9 @@ export function advanceWith(
   // E para as expedições: a equipe cujo destino, trecho ou encruzilhada o conteúdo deixou de
   // ter (o catálogo mudou entre duas publicações) volta para casa aqui, com o que juntou, antes
   // das planejadas e da conta do ouro, que já contam com o saque (`recallStranded`).
+  // E para a primeira noite, cuja linha a criação não emite, e os portões com o prazo já vencido.
+  openFirstNight(draft, events);
+  settleGates(draft, draft.lastProcessedAt, events);
   settleCartographer(draft, draft.lastProcessedAt, events);
   announceRaids(draft, draft.lastProcessedAt, events);
   // E para o Mestre à porta com a vaga já aberta, que uma versão anterior deixava esperar (M-1).

@@ -1,6 +1,8 @@
 import { academyView } from './academy';
 import { customAt } from './customs';
 import { offeringView } from './offeringOrders';
+import { firstNightView } from './firstNight';
+import { gatesView } from './gates';
 import { blessed } from './offerings';
 import { bellView } from './bellView';
 import { yearsView } from './years';
@@ -438,6 +440,8 @@ export function deriveViewState(
   const years = yearsView(state);
   const neighbors = neighborsView(state);
   const academy = academyView(state);
+  const firstNight = firstNightView(state);
+  const gates = gatesView(state);
   // Antes do ano da Academia, a casa dela não aparece em lista nenhuma.
   const buildingIds = BUILDING_IDS.filter((id) => id !== 'academy' || academy !== undefined);
 
@@ -450,6 +454,8 @@ export function deriveViewState(
     ...(years === undefined ? {} : { years }),
     ...(neighbors === undefined ? {} : { neighbors }),
     ...(academy === undefined ? {} : { academy }),
+    ...(firstNight === undefined ? {} : { firstNight }),
+    ...(gates === undefined ? {} : { gates }),
     map: mapView(state, guild.guild, army, timeScale),
     settlement: {
       name: settlement.name,
