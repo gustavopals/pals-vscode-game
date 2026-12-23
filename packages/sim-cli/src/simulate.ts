@@ -68,6 +68,8 @@ export type SimulationOptions = {
   crossroadsVisit?: boolean;
   /** O envelope do mistério do Sino, que na partida de verdade só o servidor dá. Sem ele, não abre. */
   bellEnvelope?: string;
+  /** Os portões do Ano 1, que na partida de verdade só a pessoal tem. Sem isto, nunca fecham. */
+  gates?: boolean;
   /**
    * Só os eventos: `rows` volta vazia, porque o retrato de cada hora leva quase metade do tempo. A
    * partida é a mesma. Não combina com `crossroadsVisit`, que olha a visão a cada hora.
@@ -698,6 +700,7 @@ export async function simulate(options: SimulationOptions): Promise<SimulationRe
     difficulty: options.difficulty ?? 'lord',
     timeScale,
     ...(options.bellEnvelope === undefined ? {} : { bellEnvelope: options.bellEnvelope }),
+    ...(options.gates === undefined ? {} : { gates: options.gates }),
   });
   const { difficultyLabel, paceLabel } = deriveViewState(state, 0, { timeScale }).settlement;
   const events: GameEvent[] = [];

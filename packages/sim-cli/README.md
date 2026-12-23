@@ -305,6 +305,12 @@ Uma mudança só de versão ou de texto do conteúdo aparece em stderr como iden
 diferença. Os selos (`seals`) resumem as faixas de cada dificuldade: um número de Camponês ou de Rei de
 Ferro trocado à mão falha em `measurements.test.ts`, mesmo sem rejogar as 50 sementes.
 
+#### Quem some no Ano 1
+
+`pnpm absence` joga 1, 8 e 24 horas com o Explorador (Senhor, ritmo 3), some por 72 horas reais e conta ataques e Quedas, com e sem os
+portões fechados. Depois compara, evento por evento, a partida de quem dá ordens todo dia. Leva um a dois minutos. Opções: `--seeds` (8),
+`--away` (72) e `--time-scale` (3).
+
 #### O relógio de novidade
 
 `pnpm novelty` joga com três robôs (econômico, explorador e ousado) e diz quanto do que chega é novo. Sem opções, são 20 dias no

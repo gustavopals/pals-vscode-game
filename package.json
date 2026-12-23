@@ -43,6 +43,7 @@
     "lessons": "pnpm --silent --filter @lotg/sim-cli exec node --import tsx src/lessons.ts",
     "balance:measure": "pnpm --silent --filter @lotg/sim-cli exec node --import tsx src/measure.ts measure",
     "balance:sample": "pnpm --silent --filter @lotg/sim-cli exec node --import tsx src/measure.ts sample",
+    "absence": "pnpm --silent --filter @lotg/sim-cli exec node --import tsx src/absence.ts",
     "novelty": "pnpm --silent --filter @lotg/sim-cli exec node --import tsx src/novelty.ts"
   },
   "devDependencies": {
