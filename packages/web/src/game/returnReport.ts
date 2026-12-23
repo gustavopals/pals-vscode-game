@@ -317,6 +317,10 @@ function placeOf(event: GameEvent): { block: 'prospered' | 'cost'; topic: string
       return { block: 'prospered', topic: 'chronicle' };
     case 'promiseKept':
       return { block: 'prospered', topic: 'promise' };
+    case 'lessonLearned':
+      return { block: 'prospered', topic: 'academy' };
+    case 'featsRemembered':
+      return { block: 'prospered', topic: 'chronicle' };
     case 'vowsTaken':
       return { block: 'prospered', topic: 'vows' };
     case 'siegeGlorious':

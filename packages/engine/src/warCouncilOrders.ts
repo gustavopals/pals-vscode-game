@@ -21,6 +21,7 @@ import { availableUnits } from './campaign';
 import { barracksLevel, barracksRequiresText } from './army';
 import type { BattleCommanderInput, BattlePosts } from './battle';
 import { emit } from './chronicle';
+import { ditchesAt } from './customs';
 import { seasonAt } from './clock';
 import { findFormation, nominationReason, postEntries } from './formations';
 import { hashText } from './hash';
@@ -108,6 +109,7 @@ export function formationSignature(
       ...(Object.keys(battleRelicModifiers(state, siegeWave !== undefined)).length === 0
         ? []
         : [battleRelicModifiers(state, siegeWave !== undefined)]),
+      ...(ditchesAt(state, siegeWave) ? ['valas'] : []),
       watchtowerLevel(state),
       WING_IDS.map((wing) => state.settlement.wall.hp[wing]),
       siegeWave === undefined
@@ -258,6 +260,7 @@ export function previewInputFor(
   }
   return {
     ...battleRelicModifiers(state, siegeWave !== undefined),
+    ...(ditchesAt(state, siegeWave) ? { ditches: true as const } : {}),
     seed: state.seed,
     formationId: formation.id,
     season: seasonAt(state.lastProcessedAt).id,

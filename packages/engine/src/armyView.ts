@@ -1,5 +1,7 @@
-import { offerings } from '@lotg/content';
+import { academyTexts, offerings } from '@lotg/content';
 import { blessed } from './offerings';
+import { customAt } from './customs';
+import { vowIsActive } from './vows';
 import { relicIsActive } from './relics';
 import { relics } from '@lotg/content';
 import {
@@ -144,6 +146,15 @@ function maxAmount(state: GameState, unit: keyof typeof units): number {
   return best;
 }
 
+/** O costume do outono é o da guerra: os três que cabem ali falam do Cerco. */
+function warCustom(state: GameState): string[] {
+  const custom = customAt(state, 'autumn')?.lesson;
+  if (custom === undefined) return [];
+  return custom.id === 'decoyFires' && vowIsActive(state, 'cunningHorde')
+    ? [`${custom.label}: ${academyTexts.suspended}`]
+    : [`${custom.label}: ${custom.effect} ${custom.price}`];
+}
+
 export function armyView(state: GameState, timeScale: number): ArmyView {
   const level = barracksLevel(state);
   const { training } = state.army;
@@ -213,6 +224,7 @@ export function armyView(state: GameState, timeScale: number): ArmyView {
       !(state.siege?.year === state.clock.year && state.siege.result !== null)
         ? [`${offerings.vigil.label}: ${offerings.vigil.effect}`]
         : []),
+      ...warCustom(state),
     ].join(' '),
     total,
     cap: armyCap(state),

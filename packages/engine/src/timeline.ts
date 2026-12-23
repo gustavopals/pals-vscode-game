@@ -1,5 +1,6 @@
 import { nextOutpostReadyAt } from './outposts';
 import { nextVowCloseAt } from './vows';
+import { nextLessonEndAt } from './academy';
 import { nextExpeditionUnlockAt } from './expeditionUnlocks';
 import { nextSiegeEventAt } from './siege';
 import { nextCampaignEventAt } from './campaign';
@@ -33,7 +34,7 @@ export function nextAutoStartAt(state: GameState, rates = netRates(state)): numb
 
 /**
  * Instante, em ms de jogo, do próximo evento discreto: fim de obra, fim de um lote da forja, chegada de aldeão,
- * virada de dia (que cobre estação, ano, a contagem da experiência do ofício, o sorteio do
+ * o fim de uma lição da Academia, virada de dia (que cobre estação, ano, a contagem da experiência do ofício, o sorteio do
  * Conselho, a subida da Ameaça e o sorteio da incursão), uma carta que expira, um efeito
  * escondido de carta, uma continuação que chega, um herói prometido que chega, o fim da adaptação de quem trocou de ofício (uma leva de aldeões ou um Mestre),
  * uma incursão que chega, o aviso da Torre de Vigia, a troca dos candidatos da Taverna, o fim de um nó de expedição, o
@@ -49,6 +50,9 @@ export function nextEventAt(state: GameState): number | null {
   const candidates = [nextDayBoundary(now)];
   const outpostReady = nextOutpostReadyAt(state);
   if (outpostReady !== null) candidates.push(outpostReady);
+  // A lição da Academia termina em instante próprio, depois dos postos e antes da forja.
+  const lessonEnds = nextLessonEndAt(state);
+  if (lessonEnds !== null) candidates.push(lessonEnds);
   const vowCloses = nextVowCloseAt(state);
   if (vowCloses !== null) candidates.push(vowCloses);
   const unlockEnds = nextExpeditionUnlockAt(state);

@@ -190,6 +190,7 @@ it('a guarda atual aceita o lote ampliado sem afrouxar as guardas históricas ou
   const previousSettlement = JSON.parse(JSON.stringify(result.state.settlement));
   delete previousSettlement.relics;
   delete previousSettlement.buildings.chapel;
+  delete previousSettlement.buildings.academy;
   expect(expeditionUnlocks).toEqual({});
   expect(
     stateV41(

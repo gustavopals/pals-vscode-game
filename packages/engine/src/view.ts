@@ -1,3 +1,5 @@
+import { academyView } from './academy';
+import { customAt } from './customs';
 import { offeringView } from './offeringOrders';
 import { blessed } from './offerings';
 import { bellView } from './bellView';
@@ -6,7 +8,7 @@ import { neighborsView } from './neighbors';
 import { promiseView } from './promises';
 import { storiesView } from './storiesView';
 import { warlordView } from './warlord';
-import { offerings } from '@lotg/content';
+import { academyRules, offerings, type Ratio } from '@lotg/content';
 import { yearProgress } from './yearScore';
 import { vowsView } from './vowsView';
 import { relics } from '@lotg/content';
@@ -176,7 +178,7 @@ function resourceBreakdown(state: GameState, resource: ResourceId, timeScale: nu
   if (resource === 'wood' && firewood > 0) {
     const burned = decimal((firewood * timeScale) / MILLI);
     parts.push(
-      `−${burned}/h (lenha de ${plural(villagers, 'habitante', 'habitantes')}${relicIsActive(state, 'wintersCloak') ? ` × ${decimal(relics.wintersCloak.firewood.num / relics.wintersCloak.firewood.den)} (${relics.wintersCloak.label})` : ''})`,
+      `−${burned}/h (lenha de ${plural(villagers, 'habitante', 'habitantes')}${firewoodNote(state)})`,
     );
   }
   const wages = wageRate(state);
@@ -189,6 +191,20 @@ function resourceBreakdown(state: GameState, resource: ResourceId, timeScale: nu
     parts.push(`−${paid}/h (soldo de ${plural(paidHeroes(state), 'herói', 'heróis')}${reduction})`);
   }
   return parts.join('; ');
+}
+
+/** " × 0,6 (Panela comum)": o que poupa lenha. */
+function firewoodNote(state: GameState): string {
+  const cloaked = relicIsActive(state, 'wintersCloak');
+  const times = (factor: Ratio, label: string) =>
+    ` × ${decimal(factor.num / factor.den)} (${label})`;
+  const { num, den } = relics.wintersCloak.firewood;
+  const pot = academyRules.commonPot.firewood;
+  const custom = customAt(state, 'winter')?.lesson;
+  if (custom?.id === 'commonPot' && !(cloaked && num * pot.den <= pot.num * den)) {
+    return times(pot, custom.label);
+  }
+  return cloaked ? times(relics.wintersCloak.firewood, relics.wintersCloak.label) : '';
 }
 
 /**
@@ -422,6 +438,9 @@ export function deriveViewState(
   const bell = bellView(state);
   const years = yearsView(state);
   const neighbors = neighborsView(state);
+  const academy = academyView(state);
+  // Antes do ano da Academia, a casa dela não aparece em lista nenhuma.
+  const buildingIds = BUILDING_IDS.filter((id) => id !== 'academy' || academy !== undefined);
 
   return {
     seed: state.seed,
@@ -431,6 +450,7 @@ export function deriveViewState(
     ...(bell === undefined ? {} : { bell }),
     ...(years === undefined ? {} : { years }),
     ...(neighbors === undefined ? {} : { neighbors }),
+    ...(academy === undefined ? {} : { academy }),
     map: mapView(state, guild.guild, army, timeScale),
     settlement: {
       name: settlement.name,
@@ -529,11 +549,13 @@ export function deriveViewState(
       planned: settlement.planned.map((plan) =>
         plannedView(state, plan, rates, timeScale, forecast),
       ),
-      available: BUILDING_IDS.filter(
-        (id) =>
-          constructionOf(state, id) === null && settlement.buildings[id] < buildings[id].maxLevel,
-      ).map((id) => upgradeView(state, id, timeScale)),
-      buildings: BUILDING_IDS.map((id) => {
+      available: buildingIds
+        .filter(
+          (id) =>
+            constructionOf(state, id) === null && settlement.buildings[id] < buildings[id].maxLevel,
+        )
+        .map((id) => upgradeView(state, id, timeScale)),
+      buildings: buildingIds.map((id) => {
         const works = constructionOf(state, id);
         return {
           id,

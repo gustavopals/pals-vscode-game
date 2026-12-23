@@ -1,0 +1,100 @@
+import { expect, it } from 'vitest';
+
+import original from './__fixtures__/state-v52-council.json';
+import { currentShape, migrateState } from './migrations';
+import { DAY, gameAt, YEAR } from './test-helpers';
+import type { GameState } from './types';
+
+it.each([
+  [1, 2],
+  [2, 3],
+  [6, 7],
+])('v53 no Ano %i só acrescenta campos, e a Academia abre no Ano %i', (year, opens) => {
+  const before = {
+    ...original,
+    clock: { ...original.clock, year },
+    vows: { ...original.vows, year },
+  };
+  const snapshot = JSON.parse(JSON.stringify(before));
+  const state = migrateState(before, { timeScale: 1 });
+  expect(before).toEqual(snapshot);
+  expect(state).toEqual({
+    ...before,
+    schemaVersion: 53,
+    migratedAtMs: before.lastProcessedAt,
+    rules: { ...before.rules, academy: opens },
+    academy: { active: null, learned: [], evenings: null },
+    settlement: {
+      ...before.settlement,
+      buildings: { ...before.settlement.buildings, academy: 0 },
+    },
+  });
+  expect(state.rng).toEqual(before.rng);
+  expect(JSON.parse(JSON.stringify(state))).toEqual(state);
+  expect(migrateState(state, { timeScale: 1 })).toBe(state);
+});
+
+it('v53 conta a Promessa do ano já cumprida, e não a que ainda está aberta', () => {
+  const kept = (fulfilledAtMs: number | null) =>
+    migrateState(
+      { ...original, promise: { year: 1, promiseId: 'warmHearths', fulfilledAtMs } },
+      { timeScale: 1 },
+    ).stats.promisesKept;
+  expect(kept(null)).toBeUndefined();
+  expect(kept(original.lastProcessedAt)).toBe(1);
+});
+
+it('v53 confere a forma exata da Academia', () => {
+  const base = gameAt(2 * YEAR, (state) => {
+    state.settlement.buildings.academy = 1;
+  });
+  const at = base.lastProcessedAt;
+  const pot = { id: 'commonPot', year: 2, sinceMs: YEAR + 40 * DAY, untilMs: null };
+  const old = { ...pot, id: 'evenings', sinceMs: YEAR, untilMs: YEAR + 40 * DAY };
+  const active = { id: 'cellars', year: 3, startedAtMs: at, endsAtMs: at + 12 * DAY, paid: 1000 };
+  const shape = (academy: unknown, edit: (state: GameState) => void = () => {}) => {
+    const state = JSON.parse(JSON.stringify(base)) as GameState;
+    state.academy = academy as GameState['academy'];
+    edit(state);
+    return currentShape(state, '');
+  };
+  for (const good of [
+    { active: null, learned: [], evenings: null },
+    { active, learned: [old, pot], evenings: [] },
+  ]) {
+    expect(shape(good)).toBeNull();
+  }
+  for (const bad of [
+    undefined,
+    null,
+    { active: null, learned: [] },
+    { active: null, learned: [], evenings: null, extra: 1 },
+    { active: { ...active, paid: -1 }, learned: [], evenings: null },
+    { active: { ...active, endsAtMs: at }, learned: [], evenings: null },
+    { active: { ...active, startedAtMs: at + 1 }, learned: [], evenings: null },
+    { active: null, learned: [pot, { ...pot, sinceMs: pot.sinceMs + 1 }], evenings: null },
+    { active: null, learned: [pot, old], evenings: null },
+    { active: null, learned: [{ ...pot, untilMs: pot.sinceMs }], evenings: null },
+    { active: null, learned: [{ ...pot, sinceMs: at + 1 }], evenings: null },
+    { active: null, learned: [], evenings: ['hero-1', 'hero-1'] },
+  ]) {
+    expect(shape(bad), JSON.stringify(bad)).toContain('academy');
+  }
+  const taught = { active: null, learned: [pot], evenings: null };
+  expect(shape(taught, (state) => (state.settlement.buildings.academy = 0))).toContain('academy');
+  expect(shape(taught, (state) => (state.settlement.buildings.academy = 2))).toContain('academy');
+  expect(shape(taught, (state) => (state.rules.academy = 0))).toContain('rules.academy');
+});
+
+it('v53 aceita a obra e a planejada da Academia ao lado das da Taverna', () => {
+  const work = (building: string) => ({
+    building,
+    targetLevel: 1,
+    startedAtMs: 0,
+    finishesAtMs: 3 * YEAR,
+  });
+  const state = gameAt(YEAR, (draft) => {
+    draft.settlement.constructionQueues[0] = work('academy') as never;
+  });
+  expect(currentShape(state, '')).toBeNull();
+});

@@ -1,3 +1,4 @@
+import { academyEchoes } from './academyEchoes';
 import type { CouncilEffect } from './council';
 import type { ArtThemeId } from './art';
 import type { ResourceAmounts } from './ids';
@@ -56,12 +57,18 @@ export type Story = {
  * - `siege`, com `fall`, `victory`, `glorious` ou `slain`: o desfecho do Cerco. Pode citar `{rival}`.
  * - `outpost`, com `claimed`: o primeiro posto avançado de pé. O texto pode citar `{posto}`; a
  *   chegada e a Crônica não, porque a de terceiros não mostra o nome que o dono deu (E-11).
+ * - `lesson:<id>`, com `left`: quem ensinou uma lição da Academia foi embora. Não cita nome.
  */
 export const MARK_SOURCES = {
   'bond:warm': ['heroi', 'heroi2'],
   'bond:sour': ['heroi', 'heroi2'],
   siege: ['rival'],
   outpost: ['posto'],
+  'lesson:ditches': [],
+  'lesson:decoyFires': [],
+  'lesson:cellars': [],
+  'lesson:commonPot': [],
+  'lesson:evenings': [],
 } as const;
 
 /**
@@ -151,6 +158,12 @@ export const choiceMarks: readonly ChoiceMark[] = [
   { id: 'horseShod', cardId: 'kingsHorse', optionId: 'donkeys' },
   { id: 'cradlePlanks', cardId: 'nineCradles', optionId: 'planks' },
   { id: 'cradleManger', cardId: 'nineCradles', optionId: 'manger' },
+  // Da Academia (v0.7, Fase D): a despedida de quem ensinou.
+  { id: 'ditchesLeft', cardId: 'lesson:ditches', optionId: 'left' },
+  { id: 'decoyFiresLeft', cardId: 'lesson:decoyFires', optionId: 'left' },
+  { id: 'cellarsLeft', cardId: 'lesson:cellars', optionId: 'left' },
+  { id: 'commonPotLeft', cardId: 'lesson:commonPot', optionId: 'left' },
+  { id: 'eveningsLeft', cardId: 'lesson:evenings', optionId: 'left' },
 ];
 
 /**
@@ -2503,6 +2516,7 @@ export const stories: readonly Story[] = [
       },
     ],
   },
+  ...academyEchoes,
 ];
 
 export const storyRules = {

@@ -6,6 +6,8 @@ import { applyBattleOutcome } from './battleOutcome';
 import { buildBattleReport } from './battleReport';
 import { fightBattle } from './battleTurn';
 import { emit } from './chronicle';
+import { showCustom } from './customNews';
+import { ditchesAt } from './customs';
 import { warlordSpeaks } from './warlord';
 import { seasonAt, yearOf, YEAR_MS } from './clock';
 import { nominationReason } from './formations';
@@ -112,6 +114,7 @@ export function settleSiege(draft: GameState, atMs: number, events: GameEvent[])
       wall: wallForBattle(draft),
       watchtowerLevel: watchtowerLevel(draft),
       heroCapture: heroCaptureRule(draft),
+      ...(ditchesAt(draft, number) ? { ditches: true as const } : {}),
     },
     true,
   );
@@ -190,6 +193,7 @@ export function settleSiege(draft: GameState, atMs: number, events: GameEvent[])
       desfecho: report.outcome === 'defeat' ? siegeTexts.result.fall : siegeTexts.result.victory,
     },
   );
+  if (report.ditches === true) showCustom(draft, 'ditches', atMs, events);
   if (report.outcome !== 'defeat') draft.stats.siegeWavesWon = (draft.stats.siegeWavesWon ?? 0) + 1;
   if (report.outcome === 'defeat' || number === 3) {
     siege.result = report.outcome === 'defeat' ? 'fall' : siege.breached ? 'victory' : 'glorious';

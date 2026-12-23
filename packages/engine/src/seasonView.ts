@@ -22,6 +22,7 @@ import { planCost } from './planned';
 import { planStartsIn } from './plannedView';
 import { settleScarcity } from './scarcity';
 import { endsInSeconds, reliefSentence } from './scarcityView';
+import { finishLesson } from './academy';
 import { cloneState } from './state';
 import type {
   BuildingId,
@@ -373,6 +374,15 @@ function stateAtSeasonStart(atNextSeason: GameState | null, startsMs: number): G
   return null;
 }
 
+/** O feudo com a lição em curso já aprendida, se ela acaba até `atMs`: só para a conta da lenha. */
+function taughtBy(state: GameState, atMs: number): GameState {
+  const { active } = state.academy;
+  if (active === null || active.endsAtMs > atMs) return state;
+  const copy = cloneState(state);
+  finishLesson(copy, active.endsAtMs, []);
+  return copy;
+}
+
 /**
  * A conta da lenha de `season` entre `fromMs` e `toMs` de jogo, com os habitantes e os
  * trabalhadores de agora: o que a lareira queima, o que a Serraria entrega, o que as obras
@@ -395,17 +405,27 @@ function countFirewood(
   const producer = producerOf('wood');
   const atStartTime =
     fromMs > state.lastProcessedAt ? { ...state, lastProcessedAt: fromMs } : state;
-  const burned = firewoodRate(atStartTime, season);
+  const burned = firewoodRate(taughtBy(atStartTime, atStartTime.lastProcessedAt), season);
   const cloakAt =
     state.settlement.relics.find((item) => item.defId === 'wintersCloak' && item.placed)
       ?.effectiveFromMs ?? Infinity;
-  const cut = Math.max(fromMs, Math.min(toMs, cloakAt));
-  const laterBurned =
-    cloakAt > state.lastProcessedAt && cloakAt < toMs
-      ? firewoodRate({ ...state, lastProcessedAt: cloakAt }, season)
-      : burned;
+  // O Manto que passa a valer e a lição que termina mudam a lareira no meio da estação.
+  const cuts = [cloakAt, state.academy.active?.endsAtMs ?? Infinity]
+    .filter((atMs) => atMs > atStartTime.lastProcessedAt && atMs > fromMs && atMs < toMs)
+    .sort((a, b) => a - b);
+  const pieces = [fromMs, ...cuts].map((startsMs, index) => ({
+    startsMs,
+    endsMs: cuts[index] ?? toMs,
+    rate:
+      index === 0
+        ? burned
+        : firewoodRate(taughtBy({ ...state, lastProcessedAt: startsMs }, startsMs), season),
+  }));
   const burnedUntil = (atMs: number) =>
-    burned * (Math.min(atMs, cut) - fromMs) + laterBurned * Math.max(0, atMs - cut);
+    pieces.reduce(
+      (sum, piece) => sum + piece.rate * Math.max(0, Math.min(atMs, piece.endsMs) - piece.startsMs),
+      0,
+    );
   const winterTotal = Math.ceil(burnedUntil(toMs) / HOUR_MS / MILLI);
   const stretches = producedBetween(state, producer, season, fromMs, toMs, nextMorale);
   const winterProduction = Math.floor(producedUntil(stretches, toMs) / HOUR_MS / MILLI);

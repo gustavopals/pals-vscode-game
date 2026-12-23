@@ -22,6 +22,7 @@ export const BUILDING_IDS = [
   'smithy',
   'barracks',
   'chapel',
+  'academy',
 ] as const;
 /** Relíquias únicas do Apêndice D; os ids ficam no estado. */
 export const RELIC_IDS = [

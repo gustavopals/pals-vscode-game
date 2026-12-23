@@ -40,6 +40,7 @@
     "docker:build:landing": "docker build -f deploy/Dockerfile --target landing -t lotg-landing:latest .",
     "test:matrix:sim": "vitest run --project unit --maxWorkers=2 packages/sim-cli/src/balance.test.ts packages/sim-cli/src/matrix.test.ts packages/sim-cli/src/coverage.test.ts",
     "test:matrix:replays": "vitest run --project unit --maxWorkers=2 packages/engine/src/migration-replays.test.ts",
+    "lessons": "pnpm --silent --filter @lotg/sim-cli exec node --import tsx src/lessons.ts",
     "balance:measure": "pnpm --silent --filter @lotg/sim-cli exec node --import tsx src/measure.ts measure",
     "balance:sample": "pnpm --silent --filter @lotg/sim-cli exec node --import tsx src/measure.ts sample",
     "novelty": "pnpm --silent --filter @lotg/sim-cli exec node --import tsx src/novelty.ts"

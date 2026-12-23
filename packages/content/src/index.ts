@@ -192,12 +192,14 @@ export {
   feats,
   scoringFeats,
   collectionFeats,
+  longFeats,
+  longFeatTexts,
   featRules,
   yearChronicleTexts,
   YearEndedDataSchema,
   type YearEndedData,
 } from './feats';
-export type { FeatId, CollectionFeatId } from './feats';
+export type { FeatId, CollectionFeatId, LongFeatId } from './feats';
 export {
   mapRules,
   terrains,
@@ -209,6 +211,15 @@ export {
   type MapSiteId,
 } from './map';
 export { BLESSING_IDS, offerings, postNames } from './offerings';
+export {
+  academyRules,
+  academyTexts,
+  eveningTales,
+  LESSON_IDS,
+  lessons,
+  type Lesson,
+  type LessonId,
+} from './academy';
 export {
   choiceMarks,
   MARK_SOURCES,

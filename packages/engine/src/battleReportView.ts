@@ -1,4 +1,6 @@
 import {
+  academyRules,
+  academyTexts,
   battleOutcomeLabels,
   battleReportTexts,
   heroClasses,
@@ -69,16 +71,21 @@ function reportView(state: GameState, report: BattleReport): ArmyReportView {
     noFactorText: texts.noFactor,
     rounds: report.log.map((round) => ({
       round: round.round,
-      attacks: round.attacks.map((attack) =>
-        fillText(texts.attack, {
-          ator: postText(attack.actor),
-          quantos: attack.count,
-          unidade: unitLabel(attack.unit, attack.count),
-          alvo: postText(attack.target),
-          dano: attack.damage,
-          baixas: attack.casualties,
-        }),
-      ),
+      attacks: [
+        ...(report.ditches === true && round.round === academyRules.ditches.round
+          ? [academyTexts.ditchesReport]
+          : []),
+        ...round.attacks.map((attack) =>
+          fillText(texts.attack, {
+            ator: postText(attack.actor),
+            quantos: attack.count,
+            unidade: unitLabel(attack.unit, attack.count),
+            alvo: postText(attack.target),
+            dano: attack.damage,
+            baixas: attack.casualties,
+          }),
+        ),
+      ],
       casualtiesPlayer: round.casualties.player,
       casualtiesHorde: round.casualties.horde,
       moraleText: fillText(texts.roundMorale, {

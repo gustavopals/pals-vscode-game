@@ -44,7 +44,10 @@ describe('contrato da arte: edifícios', () => {
       };
     });
     const { constructions } = view(state);
-    expect(constructions.buildings?.map((entry) => entry.id)).toEqual([...BUILDING_IDS]);
+    // A Academia só aparece no ano em que abre (ADR 0029).
+    expect(constructions.buildings?.map((entry) => entry.id)).toEqual(
+      BUILDING_IDS.filter((id) => id !== 'academy'),
+    );
     const byId = Object.fromEntries(
       (constructions.buildings ?? []).map((entry) => [entry.id, entry]),
     );

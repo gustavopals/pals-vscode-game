@@ -3,6 +3,7 @@ import { balance, BUILDING_IDS, PRODUCTION_BUILDING_IDS, type SeasonDef } from '
 import { emit } from './chronicle';
 import { seasonAt } from './clock';
 import { missingResources, payResources } from './construction';
+import { customHeld } from './customs';
 import { beginAdaptation, leaveAdaptation } from './craft';
 import { inhabitants } from './masters';
 import { reject } from './rejections';
@@ -136,6 +137,9 @@ export function recruitmentBlock(state: GameState, quantity: unknown): Rejection
   const wanted = quantity as number;
   if (state.settlement.famine) {
     return reject('FAMINE');
+  }
+  if (seasonAt(state.lastProcessedAt).id === 'winter' && customHeld(state, 'commonPot')) {
+    return reject('WINTER_POT');
   }
   const queueRoom = maxQueue - state.settlement.recruitmentQueue.length;
   if (wanted > queueRoom) {

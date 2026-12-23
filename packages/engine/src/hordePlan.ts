@@ -1,6 +1,7 @@
-import { hordeCunning } from './vows';
+import { showCustom } from './customNews';
+import { fakeFires, hordeCunning } from './vows';
 import { relicIsActive } from './relics';
-import { relics } from '@lotg/content';
+import { academyRules, relics } from '@lotg/content';
 import {
   balance,
   hordeTiles,
@@ -391,8 +392,10 @@ function describeOmen(draft: GameState, wave: Wave, atMs: number) {
   const clarity = omenClarity(
     Math.max(
       1,
-      watchtowerLevel(draft),
-      relicIsActive(draft, 'watchersEye', atMs) ? relics.watchersEye.clarityLevel : 0,
+      Math.max(
+        watchtowerLevel(draft),
+        relicIsActive(draft, 'watchersEye', atMs) ? relics.watchersEye.clarityLevel : 0,
+      ) - (fakeFires(draft, atMs) ? academyRules.decoyFires.clarityLevels : 0),
     ),
   );
   const composition: Partial<Record<HordeUnitId, number>> = {};
@@ -463,4 +466,5 @@ export function revealOmen(draft: GameState, wave: Wave, atMs: number, events: G
     clarity === 'vague' ? { clarity } : { wave: wave.number, clarity },
     { pressagio: text },
   );
+  if (fakeFires(draft, atMs)) showCustom(draft, 'decoyFires', atMs, events);
 }

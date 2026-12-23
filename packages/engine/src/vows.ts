@@ -1,4 +1,5 @@
 import {
+  academyRules,
   balance,
   VOW_IDS,
   vows,
@@ -7,7 +8,8 @@ import {
   type Ratio,
   type VowId,
 } from '@lotg/content';
-import { YEAR_MS, yearOf } from './clock';
+import { seasonAt, YEAR_MS, yearOf } from './clock';
+import { customHeld } from './customs';
 import type { GameState } from './types';
 import { realToGameMs } from './units';
 
@@ -76,7 +78,21 @@ export function heroCaptureRule(state: GameState): HeroCaptureRuleId {
     : balance.difficulties[state.settings.difficulty].heroCapture;
 }
 
+/**
+ * As fogueiras falsas (`academy.ts`): no outono e no inverno, quando a Horda se prepara. Sob o Voto
+ * Horda astuta o costume fica suspenso.
+ */
+export function fakeFires(state: GameState, atMs = state.lastProcessedAt): boolean {
+  const season = seasonAt(atMs).id;
+  return (
+    (season === 'autumn' || season === 'winter') &&
+    customHeld(state, 'decoyFires') &&
+    !vowIsActive(state, 'cunningHorde', atMs)
+  );
+}
+
 export function hordeCunning(state: GameState): Ratio {
+  if (fakeFires(state)) return academyRules.decoyFires.cunning;
   return vowIsActive(state, 'cunningHorde')
     ? vows.cunningHorde.cunning
     : balance.difficulties[state.settings.difficulty].cunning;

@@ -94,9 +94,11 @@ describe('V4G-T5.1 · limites do Cerco', () => {
     delete historical.bell;
     delete historical.years;
     delete historical.neighbors;
+    delete historical.academy;
     delete historical.council.seenLastYear;
     delete historical.guild.bonds;
     delete historical.settlement.buildings.chapel;
+    delete historical.settlement.buildings.academy;
     delete historical.siege;
     delete historical.settlement.militia;
     delete historical.settlement.reconstructionUntilMs;

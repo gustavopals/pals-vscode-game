@@ -146,7 +146,8 @@ function blockingDepots(view: ViewState): BuildingId[] {
   for (const upgrade of view.constructions.available) {
     if (
       upgrade.blockedCode !== 'EXCEEDS_STORAGE' ||
-      (upgrade.building === 'chapel' && !upgrade.planned && !wantsChapel(view))
+      (upgrade.building === 'chapel' && !upgrade.planned && !wantsChapel(view)) ||
+      upgrade.building === 'academy'
     ) {
       continue;
     }
@@ -185,6 +186,8 @@ function wantsChapel(view: ViewState): boolean {
 function sideBuildings(view: ViewState): Set<BuildingId | null> {
   return new Set([
     wantsChapel(view) ? null : 'chapel',
+    // A Academia só entra no ensaio das lições (`lessons.ts`): os bots de referência não a erguem.
+    'academy',
     ...depotsOf(view),
     view.threat.watchtower.building,
     view.threat.defense.building,
@@ -208,6 +211,7 @@ function inTheRace(view: ViewState): Upgrade[] {
   return view.constructions.available.filter(
     (upgrade) =>
       ((upgrade.building !== 'chapel' || wantsChapel(view)) &&
+        upgrade.building !== 'academy' &&
         upgrade.building !== view.guild.building &&
         upgrade.building !== view.market.building &&
         upgrade.building !== view.smithy.building &&

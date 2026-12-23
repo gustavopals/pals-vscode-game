@@ -1163,6 +1163,7 @@ describe('a visão do armazenamento', () => {
           smithy: 6,
           barracks: 8,
           chapel: 3,
+          academy: 0,
         };
         edit(draft);
         draft.settlement.resources.wood = storageCapacity(draft, 'wood') ?? 0;
@@ -1964,6 +1965,8 @@ describe('alcançabilidade: o custo de cada obra cabe em algum depósito? (roadm
   function unreachable(difficulty: DifficultyId): string[] {
     const reached = ceilings(difficulty);
     return builders.flatMap((building) => {
+      // A Academia não tem outro nível e só abre no Ano 2 (ADR 0029).
+      if (building === 'academy') return [];
       const { maxLevel } = buildings[building];
       const from = reached[building] + 1;
       if (from > maxLevel) {
@@ -2013,6 +2016,7 @@ describe('alcançabilidade: o custo de cada obra cabe em algum depósito? (roadm
       // o nível 8 cabe no Armazém no nível 8.
       barracks: 8,
       chapel: 3,
+      academy: 0,
     };
     const beyondEight = ['farm 10', 'lumberMill 10', 'quarry 10', 'goldMine 10', 'housing 10'];
     expect(ceilings('peasant')).toEqual(hallAtEight);
@@ -2040,6 +2044,7 @@ describe('alcançabilidade: o custo de cada obra cabe em algum depósito? (roadm
       // O Quartel 8 pede o Salão no nível 7 e o Armazém no 8, que Rei de Ferro não ergue.
       barracks: 7,
       chapel: 3,
+      academy: 0,
     });
     expect(unreachable('ironKing')).toEqual([
       'townHall 8',

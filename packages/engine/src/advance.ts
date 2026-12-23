@@ -1,3 +1,6 @@
+import { closeEvenings, finishLesson, openEvenings, settleEvenings } from './academy';
+import { showCustom } from './customNews';
+import { customHeld } from './customs';
 import { settleCartographer } from './feats';
 import { offerings } from '@lotg/content';
 import { turnVowsYear } from './vows';
@@ -89,6 +92,7 @@ function processCalendar(
       draft.offering = null;
     }
     // Antes do fecho: a Crônica do ano termina no evento dele, e o inverno tem de caber nela.
+    closeEvenings(draft, atMs, events);
     recordSeasonPortrait(draft, atMs, events);
     closeBellYear(draft, draft.clock.year, atMs, events);
     endYear(draft, atMs, events);
@@ -130,6 +134,10 @@ function processCalendar(
     );
   }
   emit(events, draft, atMs, 'dayStarted', { dayOfYear: date.dayOfYear });
+  if (date.season.id === 'winter') {
+    if (isSeasonBoundary(atMs)) openEvenings(draft, atMs, events);
+    if (customHeld(draft, 'commonPot')) showCustom(draft, 'commonPot', atMs, events);
+  }
   // No fim do outono, o sinal do ano que vem. Não sorteia e não mexe em nada que conte.
   turnYearSign(draft, atMs, events);
   activateRelics(draft, atMs);
@@ -161,7 +169,7 @@ function processCalendar(
 export type EventProcessor = (draft: GameState, atMs: number, events: GameEvent[]) => void;
 
 /**
- * Eventos discretos cujo instante é exatamente `atMs`, em ordem fixa: reparo da muralha, obras do feudo, postos avançados, forja, aldeões
+ * Eventos discretos cujo instante é exatamente `atMs`, em ordem fixa: reparo da muralha, obras do feudo, postos avançados, a lição da Academia (na virada do ano, só depois do fecho), forja, aldeões
  * que chegam (os recrutas e os feridos que saram), os Mestres que esperavam à porta e agora têm
  * vaga (`settleMasterArrivals`, que roda de novo logo depois da virada do dia e da campanha, para a vaga que
  * um aldeão deixou ao partir nela), heróis feridos que saram (`recoverHeroes`),
@@ -200,6 +208,9 @@ export function processEventsAt(
   finishConstructions(draft, atMs, events);
   // O posto passa a produzir no trecho seguinte e já existe para a incursão deste instante.
   finishOutposts(draft, atMs, events);
+  // A lição da Academia: o costume novo já vale para o que vem depois neste instante. Na virada do
+  // ano espera o fecho, que ainda é do costume antigo.
+  if (!isYearBoundary(atMs)) finishLesson(draft, atMs, events);
   // O lote da forja termina junto das obras: as armas já existem para tudo o que vem depois.
   finishForge(draft, atMs, events);
   finishRecruitments(draft, atMs, events);
@@ -217,6 +228,7 @@ export function processEventsAt(
   // A janela acaba antes do Conselho; equipes já enviadas mantêm o percurso.
   expireExpeditionUnlocks(draft, atMs);
   processCalendar(draft, atMs, events, catalog);
+  if (isYearBoundary(atMs)) finishLesson(draft, atMs, events);
   // De novo depois da virada do dia: o aldeão que partiu ou desertou nela abriu uma vaga, e o
   // Mestre à espera entra neste mesmo instante, e não no próximo que alguém processar. A vaga
   // que o colono da moral alta poderia tomar não está em disputa: com Mestre à porta não havia
@@ -277,6 +289,7 @@ export function processEventsAt(
   settlePromise(draft, atMs, events);
   // Os laços, depois de tudo o que pode levar um herói do feudo ou trazer uma equipe de volta.
   settleBonds(draft, atMs, events);
+  settleEvenings(draft);
   settleScarcity(draft, atMs, events);
 }
 
@@ -350,6 +363,7 @@ export function stateAtNextMoraleTurn(state: GameState): GameState {
   finishWallRepair(draft, turn, unused);
   finishConstructions(draft, turn, unused);
   finishOutposts(draft, turn, unused);
+  if (!isYearBoundary(turn)) finishLesson(draft, turn, unused);
   finishForge(draft, turn, unused);
   finishRecruitments(draft, turn, unused);
   finishTraining(draft, turn, unused);

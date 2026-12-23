@@ -83,7 +83,7 @@ describe('O mistério do sino no servidor (V7A-T1)', () => {
   /** Volta a linha à forma da versão 49, como a imagem anterior a deixaria. */
   const downgrade = (gameId: string) =>
     server.pool.query(
-      "update games set schema_version = 49, state = jsonb_set(state - 'bell' - 'years' - 'neighbors' #- '{rules,bell}' #- '{rules,siege}' #- '{rules,years}' #- '{rules,neighbors}' #- '{council,seenLastYear}', '{schemaVersion}', '49') where id = $1",
+      "update games set schema_version = 49, state = jsonb_set(state - 'bell' - 'years' - 'neighbors' - 'academy' #- '{rules,bell}' #- '{rules,siege}' #- '{rules,years}' #- '{rules,neighbors}' #- '{rules,academy}' #- '{council,seenLastYear}' #- '{settlement,buildings,academy}', '{schemaVersion}', '49') where id = $1",
       [gameId],
     );
   const notes = (count: number) =>

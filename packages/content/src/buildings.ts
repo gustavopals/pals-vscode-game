@@ -258,4 +258,15 @@ export const buildings: Record<BuildingId, BuildingDef> = {
     produces: null,
     requires: { townHall: 5 },
   },
+  // A Academia (v0.7, Fase D): um nível só, e só a partir de `rules.academy` (`academy.ts`).
+  academy: {
+    label: 'Academia',
+    article: 'a',
+    baseCost: { wood: 120, stone: 80, gold: 60 },
+    baseDurationMs: 15 * MINUTE_MS,
+    initialLevel: 0,
+    maxLevel: 1,
+    produces: null,
+    requires: { townHall: 3 },
+  },
 };

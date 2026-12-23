@@ -17,6 +17,7 @@ import type {
   HeroTraitId,
   HordeUnitId,
   HouseId,
+  LessonId,
   InjurySeverityId,
   ItemSlotId,
   LineId,
@@ -623,7 +624,7 @@ export type OpenStory = {
  * estados gravados em produção, e eles só chegam aqui por `migrateState`.
  */
 export type GameState = {
-  schemaVersion: 52;
+  schemaVersion: 53;
   /** O primeiro ano em que cada regra nova vale: 1 na partida nova, o ano seguinte na migrada. */
   rules: {
     renown: number;
@@ -633,6 +634,24 @@ export type GameState = {
     siege: number;
     years: number;
     neighbors: number;
+    academy: number;
+  };
+  /**
+   * A Academia (`academy.ts`): a lição em curso, as aprendidas em ordem e os serões deste inverno.
+   * `year` é o ano em que a lição foi pedida, para a conta do ano; o costume vale de `sinceMs` até
+   * `untilMs`, e `null` é o que está em vigor. `evenings` são os heróis que não saíram desde o começo
+   * do inverno; `null` fora dele ou sem o costume.
+   */
+  academy: {
+    active: {
+      id: string;
+      year: number;
+      startedAtMs: number;
+      endsAtMs: number;
+      paid: number;
+    } | null;
+    learned: Array<{ id: string; year: number; sinceMs: number; untilMs: number | null }>;
+    evenings: string[] | null;
   };
   /**
    * As casas vizinhas (`neighbors.ts`): toda carta que já chegou, em ordem, com a resposta (`null`
@@ -1242,6 +1261,8 @@ export type Command =
   | { commandId: string; type: 'answerBond'; payload: { bondId: string; optionId: string } }
   | { commandId: string; type: 'noteBellSheet'; payload: { sheet: number; noteId: string } }
   | { commandId: string; type: 'orderBell'; payload: { choice: BellTruth } }
+  | { commandId: string; type: 'startLesson'; payload: { lessonId: string } }
+  | { commandId: string; type: 'cancelLesson'; payload: { lessonId: string } }
   | { commandId: string; type: 'claimOutpost'; payload: { hex: string } }
   | { commandId: string; type: 'repairOutpost'; payload: { outpostId: string } }
   | { commandId: string; type: 'takeVows'; payload: { vows: string[] } }
@@ -1432,6 +1453,15 @@ export const REJECTION_CODES = [
   'BOND_NOT_OPEN',
   'BELL_NOT_OPEN',
   'BELL_NOT_READY',
+  'ACADEMY_YEAR',
+  'ACADEMY_REQUIRED',
+  'INVALID_LESSON',
+  'LESSON_UNDERWAY',
+  'LESSON_NOT_UNDERWAY',
+  'LESSONS_SPENT',
+  'LESSON_IN_USE',
+  'LESSON_VOW',
+  'WINTER_POT',
   'OUTPOST_LIMIT',
   'OUTPOST_NOT_DAMAGED',
   'VOWS_CLOSED',
@@ -3275,7 +3305,73 @@ export type FeatView = {
   scoring: boolean;
   scope: 'year' | 'house';
   earned: boolean;
+  /** A frase da coleção de um Feito longo já conquistado. */
+  phrase?: string | undefined;
   progress?: { current: number; total: number } | undefined;
+};
+
+/** Uma lição como a tela a apresenta, com quem ensina, o que muda e o que se perde. */
+export type LessonFaceView = {
+  id: LessonId;
+  season: SeasonId;
+  label: string;
+  teacher: { name: string; about: string };
+  effect: string;
+  price: string;
+  saying: string;
+};
+
+/** O rosto da lição com os campos de cada lugar, em um objeto só (o contrato compara a forma). */
+type LessonFace<T> = { [K in keyof (LessonFaceView & T)]: (LessonFaceView & T)[K] };
+
+/** A Academia (`academy.ts`): as quatro janelas, a lição em curso, as opções e a galeria. */
+export type AcademyView = {
+  built: boolean;
+  text: string;
+  /** Quantas lições ainda cabem neste ano. */
+  lessonsLeft: number;
+  windows: Array<{
+    season: SeasonId;
+    label: string;
+    text: string;
+    custom: LessonFace<{
+      sinceYear: number;
+      /** Viradas de ano atravessadas; na quarta vira tradição. */
+      years: number;
+      tradition: boolean;
+      notice: string | null;
+    }> | null;
+  }>;
+  active: LessonFace<{
+    endsInSeconds: number;
+    totalSeconds: number;
+    /** O ouro que o cancelamento devolve agora. */
+    refundGold: number;
+    replaces: string | null;
+  }> | null;
+  /** Vazia sem a casa. */
+  options: Array<
+    LessonFace<{
+      cost: ResourceCostView[];
+      durationSeconds: number;
+      /** Já ensinada nesta partida: custa metade. */
+      known: boolean;
+      replaces: string | null;
+      notice: string | null;
+      blockedCode: RejectionCode | null;
+      blockedReason: string | null;
+    }>
+  >;
+  /** Os costumes que já foram trocados, do mais antigo ao mais novo. */
+  gallery: Array<{
+    id: LessonId;
+    season: SeasonId;
+    label: string;
+    teacher: string;
+    fromYear: number;
+    toYear: number;
+  }>;
+  reminder: string | null;
 };
 
 /** O altar do Santuário: custo, bênçãos e por que alguma está fechada (`offeringOrders.ts`). */
@@ -3304,6 +3400,8 @@ export type ViewState = {
   years?: YearsView | undefined;
   /** Ausente antes da primeira carta. */
   neighbors?: NeighborsView | undefined;
+  /** Ausente antes do ano em que a Academia abre. */
+  academy?: AcademyView | undefined;
   yearProgress?: YearProgress | undefined;
   map: {
     radius: number;

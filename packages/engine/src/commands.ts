@@ -1,3 +1,4 @@
+import { cancelLesson, settleEvenings, startLesson } from './academy';
 import { noteBellSheet, orderBell } from './bell';
 import { answerBond, settleBonds } from './bonds';
 import { makeOffering } from './offeringOrders';
@@ -88,6 +89,10 @@ function dispatch(
       return noteBellSheet(draft, payload.sheet, payload.noteId, nowMs, events);
     case 'orderBell':
       return orderBell(draft, payload.choice, nowMs, events);
+    case 'startLesson':
+      return startLesson(draft, payload.lessonId, nowMs, events);
+    case 'cancelLesson':
+      return cancelLesson(draft, payload.lessonId, nowMs, events);
     case 'claimOutpost':
       return claimOutpost(draft, payload.hex, nowMs, events);
     case 'repairOutpost':
@@ -265,6 +270,7 @@ export function applyCommand(
   settlePlanned(draft, nowMs, events);
   settlePromise(draft, nowMs, events);
   settleBonds(draft, nowMs, events);
+  settleEvenings(draft);
   settleScarcity(draft, nowMs, events);
   // Uma recompensa ou uma devolução pode encher um depósito: a linha sai uma vez por episódio.
   announceFilled(draft, nowMs, events, wasFull);

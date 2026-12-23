@@ -45,6 +45,7 @@ describe('V4G-T5.1 · milícia e persistência da Queda com três aldeões', () 
       delete old.bell;
       delete old.years;
       delete old.neighbors;
+      delete old.academy;
       delete (old.council as Record<string, unknown>).seenLastYear;
       delete (old.guild as Record<string, unknown>).bonds;
       delete (old.council as Record<string, unknown>).marks;
@@ -54,6 +55,7 @@ describe('V4G-T5.1 · milícia e persistência da Queda com três aldeões', () 
       const settlement = old.settlement as Record<string, unknown>;
       delete settlement.relics;
       delete (settlement.buildings as Record<string, unknown>).chapel;
+      delete (settlement.buildings as Record<string, unknown>).academy;
       delete settlement.militia;
       delete settlement.reconstructionUntilMs;
       delete (old.council as Record<string, unknown>).bonuses;

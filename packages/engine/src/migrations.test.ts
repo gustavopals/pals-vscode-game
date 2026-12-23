@@ -216,6 +216,7 @@ function tavernBeforeExtraOffer(state: GameState): Record<string, unknown> {
 function stripComposition(copy: Draft): void {
   // Fase B: a projeção histórica também retira a Capela.
   delete copy.settlement?.buildings?.chapel;
+  delete copy.settlement?.buildings?.academy;
   delete copy.settlement?.relics;
   delete copy.horde?.previousYearFormation;
   delete copy.vows;
@@ -228,6 +229,7 @@ function stripComposition(copy: Draft): void {
   delete copy.bell;
   delete copy.years;
   delete copy.neighbors;
+  delete copy.academy;
   delete copy.council?.seenLastYear;
   delete copy.guild?.bonds;
   delete copy.stats?.renownRecord;
@@ -2912,6 +2914,78 @@ const FROZEN: Record<string, string> = {
   'state-v51-warehouse-full.json': '25386689',
   'state-v51-week-scripted.json': '8679dee2',
   'state-v51-white-wolf-window.json': 'dbc5ab44',
+  'state-v52-campaign-defeated.json': '75897ec4',
+  'state-v52-campaign-marching.json': '57ad1681',
+  'state-v52-campaign-returning.json': '9a512138',
+  'state-v52-caravan-escort.json': '9050f094',
+  'state-v52-caravan.json': '011d21ef',
+  'state-v52-chapel.json': 'd9f37dae',
+  'state-v52-cold.json': '10648fca',
+  'state-v52-construction.json': '4b7ec4a1',
+  'state-v52-council-encounters.json': '763505e7',
+  'state-v52-council-hidden.json': '6f3670a9',
+  'state-v52-council-risk.json': '7ab0a246',
+  'state-v52-council.json': '394e2bd4',
+  'state-v52-crafts.json': '3b415fcc',
+  'state-v52-den-cleared.json': 'caa2ae32',
+  'state-v52-expedition-crossroads.json': 'f12b7214',
+  'state-v52-expedition-returning.json': '422150be',
+  'state-v52-expedition.json': '0268a661',
+  'state-v52-famine-3x.json': '4d5a0c98',
+  'state-v52-famine-ended.json': 'a603c54b',
+  'state-v52-famine-half.json': '1d25313d',
+  'state-v52-famine-resumed.json': '3ff69b3c',
+  'state-v52-famine-smithy.json': '247143ef',
+  'state-v52-famine.json': 'a2655291',
+  'state-v52-fresh.json': '3367197d',
+  'state-v52-guild.json': 'fbc7a8a6',
+  'state-v52-hero-captured.json': '417c428a',
+  'state-v52-hero-injured.json': '579cb019',
+  'state-v52-hero-promised.json': 'b980beaf',
+  'state-v52-horde-omens-exact.json': '1eedae55',
+  'state-v52-horde-omens-partial.json': 'e0e7b391',
+  'state-v52-horde-omens-vague.json': 'f0501e67',
+  'state-v52-horde-previous-year.json': '24068b56',
+  'state-v52-housing-full.json': '5250924e',
+  'state-v52-iron-king-half.json': '18d500b3',
+  'state-v52-iron-ridge.json': '07b851cf',
+  'state-v52-market-council-effects.json': '01974be3',
+  'state-v52-market-opening.json': '3927e849',
+  'state-v52-market.json': '7b226000',
+  'state-v52-master-waiting.json': 'e27460dd',
+  'state-v52-masters.json': 'a0e4bd0f',
+  'state-v52-migrated-3x.json': '14b0ee9d',
+  'state-v52-migrated-iron-king-caravan.json': '43e8ba59',
+  'state-v52-migrated-iron-king-half.json': 'f669b208',
+  'state-v52-migrated-peasant-3x.json': '6d0184d9',
+  'state-v52-morale.json': '811a4737',
+  'state-v52-neighbors.json': 'e46c11a2',
+  'state-v52-objectives.json': '77d81d97',
+  'state-v52-outposts.json': '33fac31c',
+  'state-v52-palisade.json': 'a082f83a',
+  'state-v52-peasant-3x.json': 'd4e26d9c',
+  'state-v52-queues.json': 'f59564cf',
+  'state-v52-raid-announced.json': '1cbf86a0',
+  'state-v52-raid.json': '8408ef63',
+  'state-v52-relics.json': '12e12904',
+  'state-v52-siege-between-waves.json': '05a0c530',
+  'state-v52-siege-ended.json': 'b9d69f0d',
+  'state-v52-siege-scheduled.json': '0bb19174',
+  'state-v52-smithy-forging.json': '5451faa9',
+  'state-v52-storage.json': '6f600037',
+  'state-v52-tavern-busy.json': 'f283ad1f',
+  'state-v52-tavern.json': '9c5125a0',
+  'state-v52-threat.json': '1062bb70',
+  'state-v52-trolls.json': '13b77279',
+  'state-v52-vigil-fixed-offset.json': 'be08ff6c',
+  'state-v52-vows-active.json': '60e46bf3',
+  'state-v52-vows-next-year.json': '03ebb721',
+  'state-v52-wage-arrears-ended.json': '51ef2e93',
+  'state-v52-wage-arrears-resumed.json': 'f85afcd5',
+  'state-v52-wage-arrears.json': 'cfe25ac8',
+  'state-v52-warehouse-full.json': '6daf3aa1',
+  'state-v52-week-scripted.json': '90052a9a',
+  'state-v52-white-wolf-window.json': '04fdd37c',
 };
 
 /** Um herói como o motor o grava: o ponto de partida dos estados estragados de propósito. */
@@ -5524,6 +5598,7 @@ const asMigrated = (state: GameState): GameState => ({
     siege: state.clock.year + 1,
     years: state.clock.year + 1,
     neighbors: state.clock.year + 1,
+    academy: state.clock.year + 1,
   },
   horde: {
     ...state.horde,
@@ -5822,9 +5897,15 @@ describe('versão 15 → 16', () => {
   const NO_TAVERN = { nextRotationAtMs: null, festival: null, lastFestivalAtMs: null };
 
   it('os identificadores e os tetos escritos na forma são os do conteúdo de hoje', () => {
-    expect([...BUILDING_IDS_V16, 'guild', 'market', 'smithy', 'barracks', 'chapel']).toEqual([
-      ...BUILDING_IDS,
-    ]);
+    expect([
+      ...BUILDING_IDS_V16,
+      'guild',
+      'market',
+      'smithy',
+      'barracks',
+      'chapel',
+      'academy',
+    ]).toEqual([...BUILDING_IDS]);
     expect(TAVERN_OFFERS_CAP_V16).toBe(Math.max(...balance.tavern.offersByLevel));
     expect(RNG_FIXED_STREAMS_V16).toEqual([...RNG_FIXED_STREAMS_V13, 'tavern']);
   });
@@ -5957,7 +6038,7 @@ describe('versão 16 → 17', () => {
 
   it('os identificadores e os tetos escritos na forma são os do conteúdo de hoje', () => {
     const { expeditions } = balance;
-    expect([...BUILDING_IDS_V17, 'market', 'smithy', 'barracks', 'chapel']).toEqual([
+    expect([...BUILDING_IDS_V17, 'market', 'smithy', 'barracks', 'chapel', 'academy']).toEqual([
       ...BUILDING_IDS,
     ]);
     expect(HERO_STATUS_IDS_V17).toEqual(['idle', 'expedition']);
@@ -6866,7 +6947,9 @@ describe('versão 20 → 21', () => {
   };
 
   it('os identificadores e os preços escritos na forma e no passo são os do conteúdo de hoje', () => {
-    expect([...BUILDING_IDS_V21, 'smithy', 'barracks', 'chapel']).toEqual([...BUILDING_IDS]);
+    expect([...BUILDING_IDS_V21, 'smithy', 'barracks', 'chapel', 'academy']).toEqual([
+      ...BUILDING_IDS,
+    ]);
     // O ferro entrou na versão 25: o conteúdo de hoje é o da 21 com ele no fim.
     expect([...MARKET_RESOURCE_IDS_V21, 'iron']).toEqual([...MARKET_RESOURCE_IDS]);
     expect([...MARKET_RESOURCE_IDS_V21, 'iron']).toEqual([...balance.market.resources]);
@@ -7847,7 +7930,7 @@ describe('versão 25 → 26 (V4B-T2: o Ferreiro e as armas)', () => {
   const version25 = fixtures.filter((fixture) => fixture.version === 25);
 
   it('os identificadores e os números escritos na forma são os do conteúdo de hoje', () => {
-    expect([...BUILDING_IDS_V26, 'barracks', 'chapel']).toEqual([...BUILDING_IDS]);
+    expect([...BUILDING_IDS_V26, 'barracks', 'chapel', 'academy']).toEqual([...BUILDING_IDS]);
     expect(FORGE_BATCH_MAX_V26).toBe(balance.smithy.batchMax);
   });
 
@@ -8149,7 +8232,7 @@ describe('versão 27 → 28 (V4C-T1: o Quartel e os soldados)', () => {
   const version27 = fixtures.filter((fixture) => fixture.version === 27);
 
   it('os identificadores e os números escritos na forma são os do conteúdo de hoje', () => {
-    expect([...BUILDING_IDS_V28, 'chapel']).toEqual([...BUILDING_IDS]);
+    expect([...BUILDING_IDS_V28, 'chapel', 'academy']).toEqual([...BUILDING_IDS]);
     expect(UNIT_IDS_V28).toEqual([...UNIT_IDS]);
     expect(ARMY_CAP_PER_LEVEL_V28).toBe(balance.army.capPerLevel);
     expect(TRAINING_BATCH_MAX_V28).toBe(balance.army.batchMax);

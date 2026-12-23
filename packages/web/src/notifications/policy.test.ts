@@ -360,6 +360,12 @@ describe('política de notificações', () => {
         'bellYear',
         'yearNamed',
         'yearSign',
+        // Da Academia só avisa a lição que terminou.
+        'lessonStarted',
+        'lessonCancelled',
+        'teacherLeft',
+        'customShown',
+        'eveningTale',
       ] as const;
       const events = [event('storyArrived', 1), ...quiet.map((type, i) => event(type, i + 2))];
       expect(

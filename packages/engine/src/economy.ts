@@ -2,6 +2,7 @@ import { blessed } from './offerings';
 import { offerings } from '@lotg/content';
 import { vowIsActive } from './vows';
 import { vows } from '@lotg/content';
+import { firewoodFactor } from './customs';
 import { relicIsActive } from './relics';
 import { relics } from '@lotg/content';
 import {
@@ -238,9 +239,7 @@ export function firewoodRate(
   season: SeasonDef = seasonAt(state.lastProcessedAt),
 ): number {
   const { num, den } = season.effects.firewoodPerVillagerPerHour;
-  const factor = relicIsActive(state, 'wintersCloak')
-    ? relics.wintersCloak.firewood
-    : { num: 1, den: 1 };
+  const factor = firewoodFactor(state, relicIsActive(state, 'wintersCloak'));
   return Math.floor((inhabitants(state) * MILLI * num * factor.num) / (den * factor.den));
 }
 

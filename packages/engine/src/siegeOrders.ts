@@ -1,7 +1,8 @@
-import { balance, siegeTexts } from '@lotg/content';
+import { academyRules, academyTexts, balance, siegeTexts } from '@lotg/content';
 
 import { emit } from './chronicle';
 import { availableUnits } from './campaign';
+import { customHeld } from './customs';
 import { missingResources, payResources } from './construction';
 import { ableVillagers, releaseExcessWorkers } from './population';
 import { buildDefender, MILITIA_POST_PRIORITY } from './raidArmy';
@@ -136,7 +137,8 @@ export function checkMilitiaCall(
   fromCouncil = false,
 ): MilitiaCallCheck {
   const totalVillagers = state.settlement.population.villagers;
-  const maxShare = balance.army.militia.maxShare;
+  const guarded = customHeld(state, 'cellars');
+  const maxShare = guarded ? academyRules.cellars.militiaShare : balance.army.militia.maxShare;
   const maxByVillagers = Math.floor((totalVillagers * maxShare.num) / maxShare.den);
   const maxAble = ableVillagers(state);
   const maxCount = Math.min(maxByVillagers, maxAble);
@@ -210,7 +212,12 @@ export function checkMilitiaCall(
       untilMs,
       rejection: {
         code: 'INVALID_MILITIA_AMOUNT',
-        message: maxCount === 0 ? siegeTexts.militiaUnavailable : siegeTexts.militiaAmount,
+        message:
+          maxCount === 0
+            ? siegeTexts.militiaUnavailable
+            : guarded
+              ? academyTexts.militia
+              : siegeTexts.militiaAmount,
       },
     };
   }

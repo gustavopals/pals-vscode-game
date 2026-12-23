@@ -114,6 +114,8 @@ export type BattleReport = {
     readonly xp: number;
   }>;
   readonly log: readonly BattleReportRound[];
+  /** As valas seguraram a primeira rodada. */
+  readonly ditches?: true;
   /** Posto avançado danificado quando esta batalha rompeu a defesa (V5F-T2; D-24). */
   readonly damagedOutpost?: { readonly id: string; readonly hex: `${number},${number}` };
 };
@@ -318,5 +320,6 @@ export function buildBattleReport(
           : floorOf({ num: rules.commanderXp * share.num, den: share.den }),
     })),
     log,
+    ...(resolution.input.ditches === true ? { ditches: true as const } : {}),
   };
 }

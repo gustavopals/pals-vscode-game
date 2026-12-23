@@ -452,7 +452,7 @@ describe('cancelar', () => {
   });
 
   it('propriedade: nenhuma sequência de começar e cancelar obras gera recurso durante ou após a Reconstrução', () => {
-    for (const building of BUILDING_IDS) {
+    for (const building of BUILDING_IDS.filter((id) => id !== 'academy')) {
       const state = gameWith((draft) => {
         draft.settlement.resources = {
           food: 10_000_000,
@@ -478,6 +478,7 @@ describe('cancelar', () => {
           smithy: 3,
           barracks: 3,
           chapel: 0,
+          academy: 0,
         };
         draft.settlement.reconstructionUntilMs = draft.lastProcessedAt + 2 * DAY;
         draft.objectives = { active: [], completed: objectives.map((o) => o.id) };

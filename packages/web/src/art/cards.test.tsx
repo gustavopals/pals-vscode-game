@@ -49,6 +49,9 @@ beforeAll(async () => {
   }
 });
 
+// O desenho da Academia vem com a tela dela (V7D-T3): até lá, o app a mostra sem figura.
+const DRAWN = content.BUILDING_IDS.filter((id) => id !== 'academy');
+
 describe('as cenas das cartas', () => {
   it('há uma cena, diferente das outras, para cada tema do conteúdo', () => {
     expect(THEMES.filter((theme) => !hasScene(theme))).toEqual([]);
@@ -58,7 +61,7 @@ describe('as cenas das cartas', () => {
   it('o SVG não tem número inválido, cor, estilo, script nem texto, e é enfeite', () => {
     const drawings = [
       ...THEMES.flatMap((theme) => SEASONS.map((season) => scene(theme, season))),
-      ...content.BUILDING_IDS.map((id) => renderToString(<BuildingMiniature building={id} />)),
+      ...DRAWN.map((id) => renderToString(<BuildingMiniature building={id} />)),
     ];
     for (const html of drawings) {
       expect(html).toContain('<path');
@@ -110,7 +113,7 @@ describe('as cenas das cartas', () => {
   });
 
   it('todo edifício do conteúdo tem miniatura; um que o app não conhece fica sem desenho', async () => {
-    expect(Object.keys(CROPS).sort()).toEqual([...content.BUILDING_IDS].sort());
+    expect(Object.keys(CROPS).sort()).toEqual([...DRAWN].sort());
     await prepareScene(miniature('zepelim'));
     expect(renderToString(<BuildingMiniature building="zepelim" />)).not.toContain('<svg');
   });

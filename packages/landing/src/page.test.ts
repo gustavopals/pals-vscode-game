@@ -6,6 +6,7 @@ import {
   expeditionModels,
   expeditionOutcomes,
   feats,
+  longFeats,
   heroClasses,
   heroTraits,
   namedHeroes,
@@ -410,7 +411,11 @@ describe('index.html', () => {
         yearChronicleTexts.siegeResults.fall,
       ]);
       // Os rumores são surpresa: a página não os conta.
-      const known = feats.filter((feat) => !('visibility' in feat && feat.visibility === 'rumor'));
+      // Os Feitos longos só aparecem no Ano 2: entram na página quando a versão deles sair.
+      const long = new Set<string>(longFeats.map((feat) => feat.id));
+      const known = feats.filter(
+        (feat) => !long.has(feat.id) && !('visibility' in feat && feat.visibility === 'rumor'),
+      );
       expect(itemsOf(html, 'feats')).toEqual(known.map((feat) => feat.label));
     });
 

@@ -94,7 +94,9 @@ describe('Capela — V5B-T1', () => {
   it('42 → 43 só acrescenta a Capela por construir; confere versão atual e forma exata', () => {
     const fresh = yard();
     const buildings = Object.fromEntries(
-      Object.entries(fresh.settlement.buildings).filter(([id]) => id !== 'chapel'),
+      Object.entries(fresh.settlement.buildings).filter(
+        ([id]) => id !== 'chapel' && id !== 'academy',
+      ),
     );
     const memoryless = beforeMemory(fresh);
     const old = {
@@ -114,7 +116,16 @@ describe('Capela — V5B-T1', () => {
     const migrated = migrateState(old, { timeScale: 1 });
     expect(migrated).toEqual({
       ...fresh,
-      rules: { renown: 2, memory: 2, bonds: 2, bell: 2, siege: 2, years: 2, neighbors: 2 },
+      rules: {
+        renown: 2,
+        memory: 2,
+        bonds: 2,
+        bell: 2,
+        siege: 2,
+        years: 2,
+        neighbors: 2,
+        academy: 2,
+      },
       horde: { ...fresh.horde, warlord: { ...fresh.horde.warlord, sinceYear: 2 } },
       migratedAtMs: fresh.lastProcessedAt,
     });

@@ -120,6 +120,7 @@ function build(plan: Feud): GameState {
       smithy: 0,
       barracks: 0,
       chapel: 0,
+      academy: 0,
     };
     settlement.resources = {
       food: plan.food,

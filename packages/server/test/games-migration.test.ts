@@ -347,6 +347,7 @@ function beforeSecondJoin<T>(state: T): T {
     bell?: unknown;
     years?: unknown;
     neighbors?: unknown;
+    academy?: unknown;
     offering?: unknown;
     promise?: unknown;
     stats?: Record<string, unknown>;
@@ -383,6 +384,7 @@ function beforeSecondJoin<T>(state: T): T {
   delete copy.bell;
   delete copy.years;
   delete copy.neighbors;
+  delete copy.academy;
   delete copy.council?.seenLastYear;
   delete copy.guild?.bonds;
   delete copy.stats?.renownRecord;
@@ -521,7 +523,11 @@ function beforeOutcomes<T>(input: T): T {
 
 /** A Fase B (estado 43) acrescenta a Capela por construir e nenhuma relíquia. */
 function withChapel<T extends { buildings: Record<string, number> }>(settlement: T): T {
-  return { ...settlement, buildings: { ...settlement.buildings, chapel: 0 }, relics: [] };
+  return {
+    ...settlement,
+    buildings: { ...settlement.buildings, chapel: 0, academy: 0 },
+    relics: [],
+  };
 }
 
 /**
@@ -605,6 +611,7 @@ function migratedSettlement(before: StoredState): Record<string, unknown> {
       // O Quartel (V4C-T1, versão 28): por construir.
       barracks: 0,
       chapel: 0,
+      academy: 0,
     },
     relics: [],
     weapons: 0,

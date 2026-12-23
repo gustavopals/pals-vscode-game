@@ -49,10 +49,12 @@ describe('versão 41 → 42: prazos das expedições liberadas por carta', () =>
           siege: before.clock.year + 1,
           years: before.clock.year + 1,
           neighbors: before.clock.year + 1,
+          academy: before.clock.year + 1,
         },
         bell: NO_BELL,
         years: { lived: [], next: null },
         neighbors: { letters: [], regard: {} },
+        academy: { active: null, learned: [], evenings: null },
         guild: { ...before.guild, bonds: [] },
         offering: null,
         promise: null,
@@ -80,7 +82,7 @@ describe('versão 41 → 42: prazos das expedições liberadas por carta', () =>
         vows: expect.objectContaining({ year: before.clock.year, taken: [], nextTaken: null }),
         settlement: {
           ...before.settlement,
-          buildings: { ...before.settlement.buildings, chapel: 0 },
+          buildings: { ...before.settlement.buildings, chapel: 0, academy: 0 },
           relics: [],
         },
         migratedAtMs: before.lastProcessedAt,
@@ -135,9 +137,11 @@ describe('versão 41 → 42: prazos das expedições liberadas por carta', () =>
     delete old.bell;
     delete old.years;
     delete old.neighbors;
+    delete old.academy;
     delete old.council.seenLastYear;
     delete old.guild.bonds;
     delete old.settlement.buildings.chapel;
+    delete old.settlement.buildings.academy;
     expect(stateV41(old, '')).toBeNull();
     expect(stateV41({ ...state, schemaVersion: 41 }, '')).not.toBeNull();
     for (const invalid of [

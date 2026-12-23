@@ -1,5 +1,6 @@
 import { BLESSING_IDS, offerings } from '@lotg/content';
 
+import { academyReminder } from './academy';
 import { emit } from './chronicle';
 import { nextDayBoundary, YEAR_MS, yearOf } from './clock';
 import { amountsData, missingResources, payResources } from './construction';
@@ -99,7 +100,10 @@ export function offeringView(state: GameState): OfferingView | undefined {
     cost: costView(state, cost(state)),
     options,
     reminder:
-      state.vows.closesAtMs <= state.lastProcessedAt && options.some((o) => !o.blockedReason)
+      // Um pedido por vez: no meio do ano é a vez da Academia.
+      academyReminder(state) === null &&
+      state.vows.closesAtMs <= state.lastProcessedAt &&
+      options.some((o) => !o.blockedReason)
         ? offerings.reminder
         : null,
   };

@@ -292,7 +292,10 @@ const INFORMATIVE: ReadonlyArray<GameEvent['type']> = [
   'bondEnded',
   // O fechamento anual é registro, sem decisão imediata: informa só em Todas.
   'featEarned',
+  'featsRemembered',
   'yearEnded',
+  // A lição da Academia que terminou: o costume novo já vale. O resto dela é registro da Crônica.
+  'lessonLearned',
 ];
 /** O ícone dos dois avisos de estação: o de uma hora antes e o da virada. */
 export const SEASON_ICON = 'calendar';
@@ -306,6 +309,8 @@ export const isWorkFinished = (event: GameEvent): boolean =>
 /** O ícone próprio de um aviso; sem entrada aqui, vale o do tom (aviso ou informação). */
 const ICONS: Partial<Record<GameEvent['type'], string>> = {
   featEarned: 'star-full',
+  featsRemembered: 'star-full',
+  lessonLearned: 'book',
   yearEnded: 'book',
   outpostClaimed: 'flag',
   outpostDamaged: 'warning',

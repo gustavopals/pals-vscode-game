@@ -465,6 +465,8 @@ describe('Oferenda no Santuário (V6A-T5)', () => {
     delete (v46 as Record<string, unknown>).bell;
     delete v46.years;
     delete v46.neighbors;
+    delete v46.academy;
+    delete (v46.settlement as { buildings: Record<string, unknown> }).buildings.academy;
     delete (v46.council as Record<string, unknown>).seenLastYear;
     delete (v46.guild as Record<string, unknown>).bonds;
     const migrated = migrateState(v46, { timeScale: 1 });

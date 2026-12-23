@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { LESSON_IDS } from './academy';
 import { ART_THEME_IDS } from './art';
 import { bondMoments } from './bonds';
 import { caravanTexts } from './caravans';
@@ -1021,45 +1022,49 @@ export const BalanceSchema = balanceFields
     'limite de contratação acima do teto da lista de heróis',
   );
 
-export const BuildingSchema = z
-  .strictObject({
-    label,
-    article: z.enum(['o', 'a', 'os', 'as']),
-    baseCost: resourceAmounts,
-    baseDurationMs: positiveInt,
-    initialLevel: z.number().int().nonnegative(),
-    maxLevel: z.number().int().min(2),
-    produces: resourceId.nullable(),
-    requires: z.partialRecord(buildingId, positiveInt),
-    // Entra depois de "já está no nível máximo.": uma frase inteira.
-    maxLevelNote: label.regex(/^\p{Lu}.*\.$/u).optional(),
-    levelTable: z
-      .array(
-        z.strictObject({
-          level: positiveInt,
-          label,
-          cost: resourceAmounts,
-          durationMs: positiveInt,
-        }),
-      )
-      .min(1)
-      .refine(
-        (levels) =>
-          levels.every(
-            (entry, index) => index === 0 || entry.level === (levels[index - 1]?.level ?? 0) + 1,
-          ),
-        'níveis da tabela fora de sequência',
-      )
-      .optional(),
-  })
-  .refine((def) => def.maxLevel > def.initialLevel, 'nível máximo abaixo do inicial')
-  .refine(
-    (def) =>
-      (def.levelTable ?? []).every(
-        (entry) => entry.level > def.initialLevel + 1 && entry.level <= def.maxLevel,
-      ),
-    'nível de tabela fora do intervalo do edifício',
-  );
+const buildingSchema = (levels: number) =>
+  z
+    .strictObject({
+      label,
+      article: z.enum(['o', 'a', 'os', 'as']),
+      baseCost: resourceAmounts,
+      baseDurationMs: positiveInt,
+      initialLevel: z.number().int().nonnegative(),
+      maxLevel: z.number().int().min(levels),
+      produces: resourceId.nullable(),
+      requires: z.partialRecord(buildingId, positiveInt),
+      // Entra depois de "já está no nível máximo.": uma frase inteira.
+      maxLevelNote: label.regex(/^\p{Lu}.*\.$/u).optional(),
+      levelTable: z
+        .array(
+          z.strictObject({
+            level: positiveInt,
+            label,
+            cost: resourceAmounts,
+            durationMs: positiveInt,
+          }),
+        )
+        .min(1)
+        .refine(
+          (levels) =>
+            levels.every(
+              (entry, index) => index === 0 || entry.level === (levels[index - 1]?.level ?? 0) + 1,
+            ),
+          'níveis da tabela fora de sequência',
+        )
+        .optional(),
+    })
+    .refine((def) => def.maxLevel > def.initialLevel, 'nível máximo abaixo do inicial')
+    .refine(
+      (def) =>
+        (def.levelTable ?? []).every(
+          (entry) => entry.level > def.initialLevel + 1 && entry.level <= def.maxLevel,
+        ),
+      'nível de tabela fora do intervalo do edifício',
+    );
+export const BuildingSchema = buildingSchema(2);
+/** A Academia é um banco e uma lareira: um nível só, e cresce com as lições. */
+const SingleLevelBuildingSchema = buildingSchema(1);
 
 export const BuildingsSchema = z.strictObject({
   townHall: BuildingSchema,
@@ -1078,6 +1083,7 @@ export const BuildingsSchema = z.strictObject({
   smithy: BuildingSchema,
   barracks: BuildingSchema,
   chapel: BuildingSchema,
+  academy: SingleLevelBuildingSchema,
 });
 
 export const ObjectiveConditionSchema = z.discriminatedUnion('type', [
@@ -2614,6 +2620,11 @@ const MARK_SOURCE_OPTIONS: Record<keyof typeof MARK_SOURCES, readonly string[]> 
   'bond:sour': bondMoments.sour.options.map((option) => option.id),
   siege: ['fall', 'victory', 'glorious', 'slain'],
   outpost: ['claimed'],
+  'lesson:ditches': ['left'],
+  'lesson:decoyFires': ['left'],
+  'lesson:cellars': ['left'],
+  'lesson:commonPot': ['left'],
+  'lesson:evenings': ['left'],
 };
 const markSource = (cardId: string | undefined) =>
   cardId !== undefined && Object.hasOwn(MARK_SOURCES, cardId)
@@ -2948,3 +2959,27 @@ export const MeetingSchema = z
       }),
     'toda resposta de um encontro diz o que as duas casas acharam, e só elas',
   );
+
+const lessonChronicle = chronicleTemplate.refine(
+  (phrase) =>
+    phrase.startsWith('No {dia}º dia {daEstacao}, ') &&
+    phrase.includes('{feudo}') &&
+    phrase.endsWith('.'),
+  'frase da Academia fora do padrão',
+);
+const wholeSentence = sentence.regex(/^[^{}]*$/, 'texto com lacuna');
+
+/** Uma lição da Academia; a primeira vez pode calar o nome de quem ensinou. */
+export const LessonSchema = z.strictObject({
+  id: z.enum(LESSON_IDS),
+  season: z.enum(SEASON_IDS),
+  label: label.regex(/^\p{Lu}[^{}\d.]*$/u),
+  teacher: z.strictObject({ name: label, about: plainSentence }),
+  effect: wholeSentence,
+  price: wholeSentence,
+  saying: plainSentence,
+  arrival: lessonChronicle,
+  learned: lessonChronicle,
+  first: lessonChronicle,
+  farewell: lessonChronicle,
+});

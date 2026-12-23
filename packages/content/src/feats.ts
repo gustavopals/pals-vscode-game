@@ -78,8 +78,79 @@ export const collectionFeats = [
   },
 ] as const;
 
+/**
+ * Os oito Feitos longos (v0.7, Fase D; ADR 0029): contam anos, e não cliques, e não dão ponto.
+ * `phrase` é a da coleção; `chronicle`, a da Crônica quando ela cita alguém pelo nome. `counts`
+ * marca os que só contam do estado 53 em diante: a tela diz desde que ano.
+ */
+export const longFeats = [
+  {
+    id: 'threeWinters',
+    label: 'Três Invernos',
+    description: 'Vença o Cerco em três anos seguidos.',
+    phrase: 'Três vezes a neve chegou vermelha ao portão. Três vezes o portão estava lá.',
+    visibility: 'visible',
+  },
+  {
+    id: 'standingAgain',
+    label: 'Três Vezes de Pé',
+    description: 'Vença um Cerco depois de três Quedas.',
+    phrase: 'Caiu três vezes. Na quarta, a Horda é que precisou de escada.',
+    visibility: 'rumor',
+  },
+  {
+    id: 'settledAccounts',
+    label: 'Contas Acertadas',
+    description: 'Derrube o Senhor da Guerra que fez o feudo cair no ano anterior.',
+    phrase: 'Voltou para terminar o serviço. Terminaram o dele.',
+    chronicle: '{rival} voltou para terminar o serviço. Terminaram o dele.',
+    visibility: 'visible',
+  },
+  {
+    id: 'reservedSeat',
+    label: 'Cadeira Cativa',
+    description: 'Chegue à virada do ano com um herói que serve ao feudo há cinco anos.',
+    phrase: 'Já não pergunta onde é o seu lugar. Pergunta quem se sentou nele.',
+    chronicle: '{heroi} já não pergunta onde é o seu lugar. Pergunta quem se sentou nele.',
+    visibility: 'visible',
+  },
+  {
+    id: 'whoListens',
+    label: 'Quem Ouve Lembra',
+    description: 'Responda a doze histórias, dos Ecos ou dos vizinhos.',
+    phrase: 'Doze vezes o passado bateu à porta. Doze vezes alguém pôs mais um prato.',
+    visibility: 'visible',
+  },
+  {
+    id: 'lordsWord',
+    label: 'Palavra de Senhor',
+    description: 'Cumpra cinco Promessas do Ano.',
+    phrase: 'Prometeu cinco vezes e cumpriu cinco. Já desconfiam que seja costume.',
+    counts: true,
+    visibility: 'visible',
+  },
+  {
+    id: 'fourWindows',
+    label: 'As Quatro Janelas',
+    description: 'Passe um ano inteiro com um costume em cada janela da Academia.',
+    phrase:
+      'Verde, dourado, vermelho e azul. Às quatro da tarde, o chão da Academia parece uma feira.',
+    visibility: 'visible',
+  },
+  {
+    id: 'houseCustom',
+    label: 'Costume da Casa',
+    description: 'Atravesse quatro viradas do ano sem trocar um costume da Academia.',
+    phrase: 'Ninguém lembra quem ensinou. Todos juram que foi a própria avó.',
+    visibility: 'visible',
+  },
+] as const;
+
+export type LongFeatId = (typeof longFeats)[number]['id'];
+export const longFeatTexts = { since: '{descricao} Contando desde o Ano {ano}.' } as const;
+
 export type CollectionFeatId = (typeof collectionFeats)[number]['id'];
-export const feats = [...scoringFeats, ...collectionFeats] as const;
+export const feats = [...scoringFeats, ...collectionFeats, ...longFeats] as const;
 export type FeatId = (typeof feats)[number]['id'];
 
 export const featRules = {
@@ -91,6 +162,13 @@ export const featRules = {
   answeredCards: 3,
   repelledRaids: 3,
   highlights: 3,
+  wonInARow: 3,
+  fallsBefore: 3,
+  heroYears: 5,
+  storiesAnswered: 12,
+  promisesKept: 5,
+  windows: 4,
+  customYears: 4,
 } as const;
 
 export const YearEndedDataSchema = z.strictObject({

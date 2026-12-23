@@ -1,9 +1,11 @@
 import { openVowsAfterSiege } from './vows';
 import { settleRelicSlots } from './relicOrders';
-import { balance, BUILDING_IDS, RESOURCE_IDS, siegeTexts } from '@lotg/content';
+import { academyRules, balance, BUILDING_IDS, RESOURCE_IDS, siegeTexts } from '@lotg/content';
 
 import { emit } from './chronicle';
 import { DAY_MS } from './clock';
+import { showCustom } from './customNews';
+import { customHeld } from './customs';
 import { addMoraleEffect } from './morale';
 import { releaseExcessWorkers } from './population';
 import { recordWarlordSiege } from './warlord';
@@ -13,21 +15,26 @@ import { MILLI } from './units';
 /** Consequências da Queda, sem sorteio e sem atingir Mestres ou heróis. */
 export function applySiegeFall(draft: GameState, atMs: number): Record<string, number | string> {
   const { settlement } = draft;
-  const { fall } = balance.siege;
+  const { fall: open } = balance.siege;
+  // Com os porões, o povo e boa parte do que há esperam debaixo do chão.
+  const hidden = customHeld(draft, 'cellars');
+  const { resourcesLost, levelsLost } = hidden ? academyRules.cellars : open;
   const data: Record<string, number | string> = {};
   for (const resource of RESOURCE_IDS) {
     const lost = Math.floor(
-      (settlement.resources[resource] * fall.resourcesLost.num) / fall.resourcesLost.den,
+      (settlement.resources[resource] * resourcesLost.num) / resourcesLost.den,
     );
     settlement.resources[resource] -= lost;
     data[`lost_${resource}`] = lost / MILLI;
   }
-  const populationLost = Math.min(
-    Math.floor(
-      (settlement.population.villagers * fall.populationLost.num) / fall.populationLost.den,
-    ),
-    Math.max(0, settlement.population.villagers - balance.morale.populationFloor),
-  );
+  const populationLost = hidden
+    ? 0
+    : Math.min(
+        Math.floor(
+          (settlement.population.villagers * open.populationLost.num) / open.populationLost.den,
+        ),
+        Math.max(0, settlement.population.villagers - balance.morale.populationFloor),
+      );
   settlement.population.villagers -= populationLost;
   draft.siege!.deaths += populationLost;
   data.villagersLost = populationLost;
@@ -37,10 +44,10 @@ export function applySiegeFall(draft: GameState, atMs: number): Record<string, n
         settlement.buildings[b] - settlement.buildings[a] ||
         BUILDING_IDS.indexOf(a) - BUILDING_IDS.indexOf(b),
     )
-    .slice(0, fall.buildingsDamaged);
+    .slice(0, open.buildingsDamaged);
   for (const [index, building] of damaged.entries()) {
     const before = settlement.buildings[building];
-    settlement.buildings[building] = Math.max(1, before - fall.levelsLost);
+    settlement.buildings[building] = Math.max(1, before - levelsLost);
     data[`building${index + 1}`] = building;
     data[`levelsLost${index + 1}`] = before - settlement.buildings[building];
   }
@@ -102,4 +109,5 @@ export function finishSiege(draft: GameState, atMs: number, events: GameEvent[])
     result === 'fall' ? 'siegeFell' : result === 'glorious' ? 'siegeGlorious' : 'siegeWon',
     data,
   );
+  if (result === 'fall' && customHeld(draft, 'cellars')) showCustom(draft, 'cellars', atMs, events);
 }

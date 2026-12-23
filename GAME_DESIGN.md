@@ -390,7 +390,7 @@ A cada leitura ou comando novo de uma partida, o **servidor** avança o estado d
 | Ferreiro | Salão 4 | 6 | Forja de armas (2 ferro + 1 madeira cada, 6 min de jogo) e reparo de equipamentos (§9.1), **na mesma fila**: um lote por vez, de até 10; a produção é +10% por nível, lida como o tempo × 10/(10 + nível − 1); o custo é cobrado ao começar, e cancelar devolve 80% ([ADR 0019](docs/decisions/0019-ferro-exercito-formacoes-e-combate-na-v0.4.md), decisões 4 e 5) | v0.4 |
 | Capela | Salão 5 | 3 | 1 slot de relíquia por nível; +5 moral; heróis têm prazo de cura 25% menor (×3/4 ao marcar o ferimento; prazos em curso não mudam) | v0.5 |
 | Posto Avançado (no mapa) | Salão 5 | 3 postos, incluindo os em obra | Reivindica um hexágono explorado ao terminar a obra (§8.1) | v0.5 |
-| Academia | Salão 6 | 5 | Pesquisas (árvore curta, §17.3) | v0.6 |
+| Academia | Salão 3 e Ano 2 | 1 | Lições que viram costume, uma por estação (§7.1) | v0.7 |
 
 Regra de gate: um edifício nunca pode ultrapassar `nível do Salão + 1`. O pré-requisito da tabela ("Salão 2") vale além dessa regra: um edifício que nasce no nível 0 só pode ser erguido quando o Salão chega ao nível pedido.
 
@@ -426,6 +426,7 @@ Os seis edifícios da v0.1 nascem no nível 1: para eles o expoente é `nível �
 | Quartel | 150 madeira, 150 pedra, 100 ouro | 20 min |
 | Ferreiro | 200 madeira, 200 pedra, 150 ouro | 20 min |
 | Capela | 200 madeira, 300 pedra, 200 ouro | 30 min |
+| Academia | 120 madeira, 80 pedra, 60 ouro `[v0.7]` | 15 min |
 | Posto Avançado | 250 madeira, 150 pedra, 100 ouro | 45 min de jogo, fora da fila do feudo |
 
 `[v0.4]` **O ouro da Muralha** ([ADR 0020](docs/decisions/0020-horda-cerco-e-cronica-do-ano.md), "Números da Fase E"): os níveis 3 a 6 da Paliçada pedem ouro além da madeira e da pedra, ×3 por nível: Muralha de Pedra Nv3 2.000 e Nv4 6.000; Baluarte Nv5 18.000 e Nv6 54.000. O reparo da muralha custa ouro igual à pedra (50% da pedra do nível), também o de emergência entre as ondas. É o destino do ouro de fim de jogo do ritmo Rápido.
@@ -505,6 +506,15 @@ Prazos, ordem e conteúdo da v0.2 estão fechados no [ADR 0014](docs/decisions/0
 - Cada casa se apresenta, passa por um aperto pelo menos um ano depois e, três anos depois do aperto, muda de dono: quem escrevia morre, e o herdeiro assume. No meio, duas casas podem pedir que o senhor julgue uma briga, até quatro vezes por partida.
 - A opção diz se a casa **se agrada** ou **se ofende**. A estima só escolhe a versão da carta seguinte: nunca mexe em recurso, moral, guerra nem ponto. Nenhuma casa ataca ou rouba.
 - **Ninguém perde por ficar fora:** só o calendário envelhece as pessoas, a estima só muda por resposta, e sempre há uma opção sem custo.
+
+**Academia** `[v0.7]` ([ADR 0029](docs/decisions/0029-academia-e-feitos-longos.md)). Do **Ano 2** em diante, com o Salão no nível 3, o feudo ergue a Academia, de um nível só. Uma pessoa chega, dá uma **lição** de 12 dias, e a lição vira **costume**: uma regra que muda e fica até ser trocada.
+
+- São **quatro lugares, um por estação**. Por ora há três lições de outono e duas de inverno. Trocar manda embora quem ensinou, e no ano seguinte chega um Eco sobre o que essa pessoa deixou.
+- **Outono:** *Valas e estrepes* (na primeira rodada da primeira onda, nem a Frente inimiga do Centro nem os nossos Cavaleiros atacam); *Fogueiras falsas* (astúcia da Horda em 1/10, presságios dois níveis mais vagos; suspensa sob o Voto Horda astuta); *Porões e passagens* (na Queda, 10% dos estoques, nenhum aldeão e um nível por edifício; milícia de até 25%).
+- **Inverno:** *Panela comum* (−40% de lenha, sem recrutar no inverno; com o Manto do Inverno, vale o melhor dos dois); *Serões* (60 de experiência a quem passou o inverno em casa e uma jornada de convivência para uma dupla).
+- **Preço:** 500, 1.000, 1.500, 2.000 e 2.500 de ouro daí em diante. Reaprender custa metade; cancelar devolve 80% e a vez. Uma lição por ano no Rápido, duas nos outros ritmos.
+- **Não escolher não custa nada.** Hoje só lembra da Academia do dia 25 ao 38 do ano. Na quarta virada seguida, o costume passa a se chamar tradição, sem efeito novo.
+- No Ano 1 a Academia não existe: a Temporada não muda.
 
 ### 7.2 Estrutura de dados (conceitual)
 
@@ -832,7 +842,7 @@ não lidas pelo autor, com números em `balance.army.campaign`.
 
 ### 11.1 Presságios `[v0.4]`
 
-Em cada virada de outono e de inverno há `35% + 10% × (Torre − 1)` de chance de um **Presságio**, sorteado no fluxo `horde` (§14.3): uma frase de crônica que revela algo das ondas do cerco. Os presságios leem da versão **atual** das ondas e por isso nunca mentem sobre ela, mesmo quando a Horda regera as ondas ao ver uma formação nova (§10.6). Clareza por nível da Torre: Nv1 "muitas feras"; Nv3 "cerca de 30 lobos na ala esquerda da segunda onda"; Nv5 composição exata de uma onda. Sabotagens e desertores (carta) também revelam. Presságios ficam listados no painel do Exército ao lado do editor de formação ([ADR 0020](docs/decisions/0020-horda-cerco-e-cronica-do-ano.md)), decisão 18).
+Em cada virada de outono e de inverno há `35% + 10% × (Torre − 1)` de chance de um **Presságio**, sorteado no fluxo `horde` (§14.3): uma frase de crônica que revela algo das ondas do cerco. Os presságios leem da versão **atual** das ondas e por isso nunca mentem sobre ela, mesmo quando a Horda regera as ondas ao ver uma formação nova (§10.6). Clareza por nível da Torre: Nv1 "muitas feras"; Nv3 "cerca de 30 lobos na ala esquerda da segunda onda"; Nv5 composição exata de uma onda. Sabotagens e desertores (carta) também revelam. Presságios ficam listados no painel do Exército ao lado do editor de formação ([ADR 0020](docs/decisions/0020-horda-cerco-e-cronica-do-ano.md)), decisão 18). Um presságio que a Torre já contou sobre a mesma revisão não se repete, e depois do Cerco do ano ela não traz mais nenhum; os sorteios acontecem do mesmo jeito `[v0.7]`.
 
 **O rival tem nome** `[v0.6]`. O Senhor da Guerra tem nome, brasão e fala, próprios de cada feudo e calculados da fundação, sem sorteio e sem a semente. Quando o Cerco é marcado, ele manda um recado; se vence ou escapa, volta citando o último encontro; se cai, um sucessor toma o estandarte na virada do ano. É **só história**: os números do Cerco são os mesmos, e o nome aparece esteja ou não o Senhor da Guerra nas ondas, porque não é presságio.
 
@@ -1307,10 +1317,12 @@ type UnitType = 'spearman' | 'swordsman' | 'archer' | 'knight' | 'shieldbearer' 
 type Wing = 'left' | 'center' | 'right'; type Row = 'front' | 'back';
 
 type GameState = {
-  schemaVersion: number;                                     // 52 na Fase C da v0.7
-  rules: { renown: number; memory: number; bonds: number; bell: number; siege: number; years: number; neighbors: number };  // primeiro ano de cada regra
+  schemaVersion: number;                                     // 53 na Fase D da v0.7
+  rules: { renown: number; memory: number; bonds: number; bell: number; siege: number; years: number; neighbors: number; academy: number };  // primeiro ano de cada regra
   years: { lived: { id: string; year: number }[]; next: string | null };  // anos com nome (§7.1); `next` é segredo até a virada `[v0.7]`
   neighbors: { letters: { id: string; instanceId: string; atMs: number; optionId: string | null }[]; regard: Record<string, number> };  // casas vizinhas (§7.1) `[v0.7]`
+  academy: { active: { id: string; year: number; startedAtMs: number; endsAtMs: number; paid: number } | null;  // Academia (§7.1) `[v0.7]`
+             learned: { id: string; year: number; sinceMs: number; untilMs: number | null }[]; evenings: string[] | null };
   bell: { envelope: string | null;                           // segredo do servidor, nunca sai na API (§7.1); null na Temporada `[v0.7]`
           sheets: { number: number; year: number; note: string | null; bearer: string | null }[];
           order: { choice: 'works' | 'promise' | 'theft'; endsAtMs: number } | null;
@@ -1456,6 +1468,7 @@ Bots com estratégias (`econômico`, `militar`, `explorador`, `preguiçoso`) jog
 - **Estado 50** (Fase A da v0.7, [ADR 0025](docs/decisions/0025-envelope-do-sino.md)). `bell` guarda o caderno do sino e o envelope, que o servidor dá na criação ou nesta migração e nunca troca. A Temporada fica com `envelope: null`. O mistério vale a partir de `rules.bell`, e as regras de guerra do [ADR 0026](docs/decisions/0026-peso-das-feras-e-crescimento-por-vitoria.md), a partir de `rules.siege`.
 - **Estado 51** (Fase B da v0.7, [ADR 0027](docs/decisions/0027-anos-com-nome.md)). `years` guarda os anos com nome já vividos e o escolhido pelo sinal; `council.seenLastYear`, as cartas em descanso; e a carta na mesa pode trazer `year`, o ano cuja opção veio nela. O passo só acrescenta campos, e a regra vale a partir de `rules.years`.
 - **Estado 52** (Fase C da v0.7, [ADR 0028](docs/decisions/0028-casas-vizinhas.md)). `neighbors` guarda as cartas que já chegaram, com a resposta, e a estima de cada casa. O passo só acrescenta campos, e a regra vale a partir de `rules.neighbors`.
+- **Estado 53** (Fase D da v0.7, [ADR 0029](docs/decisions/0029-academia-e-feitos-longos.md)). `academy` guarda a lição em curso, as aprendidas com as datas e quem está nos serões; `buildings.academy`, 0 ou 1; `stats.promisesKept`, as Promessas cumpridas. O passo só acrescenta campos, e a regra vale a partir de `rules.academy`, nunca antes do Ano 2.
 
 - **Unitários:** produção, consumo, custos, gates, filas, escassez, moral, cartas, expedições, batalha (tabelas de contra-ataque, muralha, flanco, moral).
 - **Propriedade (fast-check):** invariante de `advanceTo` por segmentos; recursos nunca negativos nem acima do cap; nenhum comando duplica recursos.
@@ -1585,7 +1598,7 @@ O servidor já guarda comandos e eventos. Métricas de balanceamento (sessões p
 
 ### 17.3 Ideias registradas, não priorizadas
 
-- **Academia (v0.6):** árvore curta de 12 pesquisas, 3 por estação, com escolhas excludentes por fila (ex.: "Arados de ferro" ou "Celeiros profundos").
+- **Academia:** saiu na v0.7 com outro desenho, cinco lições que viram costume (§7.1). Primavera e verão ficam para depois.
 - **Modo Foco (experimental, desligado por padrão):** sessões de foco de 25 min no editor dão +10% de produção pelo mesmo período. Risco: contradiz o pilar "não é sobre o trabalho"; só com opt-in explícito.
 - **Desafio da semana:** semente publicada semanalmente no README; ranking por honra, sem servidor.
 - **Facções da Horda** com temperamentos (Feras, Mortos, Mercenários) escolhidas por semente, alterando pesos base.
@@ -1733,6 +1746,7 @@ Postura Cautelosa escolhe N3c; Equilibrada N3b; Ousada N3a. O relatório cita qu
 **Feitos (`[v0.4]` seis que pontuam; `[v0.6]` oito de coleção, zero ponto — [ADR 0023](docs/decisions/0023-regras-da-v0.6.md)):**
 - *Que pontuam (25 pontos cada, anuais):* Primeiro Inverno (sobreviver ao cerco) · Muralha Intacta (Vitória Gloriosa) · Regicida da Horda (derrotar o Senhor da Guerra) · A Finta (vencer o cerco após mudar mais de 60% da formação em relação ao dia 6) · Sabotador (3 sabotagens em um ano) · Resgate (recuperar um herói capturado).
 - *Coleção (sem pontos nem Legado):* Cartógrafo (todos os 37 hexágonos até o raio 3 explorados ou reivindicados, uma vez por partida) · Celeiro Cheio (fechar um ano inteiro sem fome nem frio) · Senhor Amado (moral ≥ 80 por 12 dias de jogo seguidos, da casa) · Rei de Ferro (vencer o cerco em Rei de Ferro) · Palavra Dada (3 cartas seguidas respondidas sem expirar, da casa) · Nenhum Passo Atrás (3 incursões repelidas seguidas, da casa) · Por Um Fio (rumor: vencer o cerco após perder uma ala) · Das Cinzas (rumor: vencer o cerco no ano seguinte a uma Queda). Outros quatro Feitos de longo prazo ficam para a v0.7.
+- *Longos (`[v0.7]`, sem pontos nem Legado, um por partida, do Ano 2 em diante — [ADR 0029](docs/decisions/0029-academia-e-feitos-longos.md)):* Três Invernos (vencer três Cercos em anos seguidos) · Três Vezes de Pé (vencer depois de três Quedas; rumor até a segunda) · Contas Acertadas (derrubar o Senhor da Guerra que fez o feudo cair no ano anterior) · Cadeira Cativa (herói com cinco anos completos de casa) · Quem Ouve Lembra (doze histórias respondidas, Ecos ou vizinhos) · Palavra de Senhor (cinco Promessas cumpridas) · As Quatro Janelas (um ano inteiro com os quatro lugares da Academia ocupados; oculto enquanto faltarem lições) · Costume da Casa (um costume por quatro viradas).
 
 **Crônica — modelos de frase (gerados por evento, com variações):** "No {dia}º dia da {estação}, {evento}." · Conclusão de obra: "Os pedreiros ergueram {edifício} ao {nível}º nível." · Incursão repelida: "{inimigos} vieram pelo {ala}; a {muralha/paliçada} resistiu e {comandante} liderou a resposta." · Encruzilhada: "{herói} escolheu {opção}; {consequência}." · Cerco: "A terceira onda rompeu o {ala}, mas {unidade} de {comandante} derrubou o Senhor da Guerra."
 

@@ -32,6 +32,7 @@ O GDD define o contrato vigente; o roadmap divide sua implementação em tarefas
 | [0026](0026-peso-das-feras-e-crescimento-por-vitoria.md) | Do Ano 2 em diante, Ogro ocupa 2 lugares na onda e Troll, 3; em Rei de Ferro a Horda cresce por Cerco vencido | Aprovado pelo autor em 2026-12-22; implementado na V7A-T5 |
 | [0027](0027-anos-com-nome.md) | Do Ano 3 em diante, cada ano tem nome, cartas próprias, e a carta velha descansa um ano | Desenho aceito em 2026-12-22; implementado na V7B-T1 e V7B-T2; textos à espera do autor |
 | [0028](0028-casas-vizinhas.md) | Do Ano 4 em diante, quatro casas vizinhas escrevem pela fila dos Ecos | Desenho aceito em 2026-12-22; implementado na V7C-T1 e V7C-T2; textos à espera do autor |
+| [0029](0029-academia-e-feitos-longos.md) | A Academia ensina lições que viram costume, oito Feitos contam anos e a Torre não repete presságio | Desenho aceito em 2026-12-22; implementado na V7D-T1 e V7D-T2; textos à espera do autor |
 
 Os ADRs 0003–0005 atendem aos pontos 1, 2 e 3 da revisão documental solicitados pelo usuário. Estão refletidos no GDD desde a versão 0.4 e no roadmap desde a 1.1 ([GAME_DESIGN.md](../../GAME_DESIGN.md), [MVP-ROADMAP.md](../../MVP-ROADMAP.md)). Não renumerar decisões existentes ao preencher os números reservados.
 

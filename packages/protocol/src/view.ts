@@ -22,7 +22,7 @@ import {
   UNIT_IDS,
   WING_IDS,
 } from '@lotg/content';
-import type { HeroClassId, HeroTraitId } from '@lotg/content';
+import type { HeroClassId, HeroTraitId, LessonId } from '@lotg/content';
 import { z } from 'zod';
 
 const resourceId = z.enum(RESOURCE_IDS);
@@ -64,6 +64,15 @@ export const REJECTION_CODES = [
   'BOND_NOT_OPEN',
   'BELL_NOT_OPEN',
   'BELL_NOT_READY',
+  'ACADEMY_YEAR',
+  'ACADEMY_REQUIRED',
+  'INVALID_LESSON',
+  'LESSON_UNDERWAY',
+  'LESSON_NOT_UNDERWAY',
+  'LESSONS_SPENT',
+  'LESSON_IN_USE',
+  'LESSON_VOW',
+  'WINTER_POT',
   'OUTPOST_LIMIT',
   'OUTPOST_NOT_DAMAGED',
   'VOWS_CLOSED',
@@ -1627,6 +1636,20 @@ const mapHexSchema = z.union([
   }),
 ]);
 
+/**
+ * Uma lição como a tela a apresenta. O identificador é texto livre na leitura, como o das classes:
+ * a lista das lições não vai ao navegador.
+ */
+const LessonFace = {
+  id: z.string().min(1).pipe(z.custom<LessonId>()),
+  season: z.enum(SEASON_IDS),
+  label: z.string(),
+  teacher: z.strictObject({ name: z.string(), about: z.string() }),
+  effect: z.string(),
+  price: z.string(),
+  saying: z.string(),
+};
+
 export const ViewStateSchema = z.strictObject({
   feats: z
     .strictObject({
@@ -1638,6 +1661,8 @@ export const ViewStateSchema = z.strictObject({
           scoring: z.boolean(),
           scope: z.enum(['year', 'house']),
           earned: z.boolean(),
+          /** A frase de um Feito longo já conquistado. */
+          phrase: z.string().optional(),
           progress: z
             .strictObject({ current: z.int().nonnegative(), total: z.int().positive() })
             .optional(),
@@ -1703,6 +1728,62 @@ export const ViewStateSchema = z.strictObject({
           last: z.strictObject({ title: z.string(), year: z.int().positive() }),
         }),
       ),
+    })
+    .optional(),
+  /** A Academia; ausente antes do ano em que ela abre. */
+  academy: z
+    .strictObject({
+      built: z.boolean(),
+      text: z.string(),
+      lessonsLeft: z.int().nonnegative(),
+      windows: z.array(
+        z.strictObject({
+          season: z.enum(SEASON_IDS),
+          label: z.string(),
+          text: z.string(),
+          custom: z
+            .strictObject({
+              ...LessonFace,
+              sinceYear: z.int().positive(),
+              years: z.int().nonnegative(),
+              tradition: z.boolean(),
+              notice: z.string().nullable(),
+            })
+            .nullable(),
+        }),
+      ),
+      active: z
+        .strictObject({
+          ...LessonFace,
+          endsInSeconds: z.int().nonnegative(),
+          totalSeconds: z.int().nonnegative(),
+          refundGold: z.number().nonnegative(),
+          replaces: z.string().nullable(),
+        })
+        .nullable(),
+      options: z.array(
+        z.strictObject({
+          ...LessonFace,
+          cost: z.array(ResourceCostSchema),
+          durationSeconds: z.int().nonnegative(),
+          known: z.boolean(),
+          replaces: z.string().nullable(),
+          notice: z.string().nullable(),
+          blockedCode: RejectionCodeSchema.nullable(),
+          blockedReason: z.string().nullable(),
+        }),
+      ),
+      gallery: z.array(
+        z.strictObject({
+          id: LessonFace.id,
+          season: z.enum(SEASON_IDS),
+          label: z.string(),
+          teacher: z.string(),
+          fromYear: z.int().positive(),
+          toYear: z.int().positive(),
+        }),
+      ),
+      reminder: z.string().nullable(),
     })
     .optional(),
   /** O caderno do sino; ausente enquanto o mistério não abre. */

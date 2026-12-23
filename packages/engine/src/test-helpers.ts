@@ -101,9 +101,18 @@ export function beforeRenown<T extends { rules: object; offering: unknown }>(sta
   return rest;
 }
 
-/** Retira os campos da v52 (as casas vizinhas) ao montar uma entrada histórica. */
+/** Retira os campos da v53 (a Academia) ao montar uma entrada histórica. */
+export function beforeAcademy(state: GameState) {
+  const { rules, academy, settlement, ...rest } = state;
+  const { academy: rule, ...oldRules } = rules;
+  const { academy: level, ...buildings } = settlement.buildings;
+  void [academy, rule, level];
+  return { ...rest, rules: oldRules, settlement: { ...settlement, buildings } };
+}
+
+/** Retira também os da v52: as casas vizinhas. */
 export function beforeNeighbors(state: GameState) {
-  const { rules, neighbors, ...rest } = state;
+  const { rules, neighbors, ...rest } = beforeAcademy(state);
   const { neighbors: rule, ...oldRules } = rules;
   void [neighbors, rule];
   return { ...rest, rules: oldRules };

@@ -12,9 +12,11 @@ import {
   accept,
   apply,
   AUTUMN,
+  WINTER,
   YEAR,
   command,
   dealt,
+  gameAt,
   gameWith,
   giveItem,
   HOUR,
@@ -273,6 +275,19 @@ describe('catálogo de recusas', () => {
   const ended = readySiege();
   ended.map.hexes['0,4']!.fog = 'explored';
   ended.siege!.result = 'fall';
+  const taught = gameAt(YEAR, (state) => {
+    state.settlement.buildings.academy = 1;
+    state.settlement.buildings.townHall = 5;
+    state.settlement.buildings.warehouse = 8;
+    state.settlement.buildings.granary = 8;
+    Object.assign(state.settlement.resources, {
+      gold: 9_000_000,
+      food: 9_000_000,
+      wood: 9_000_000,
+    });
+    state.academy.learned = [{ id: 'commonPot', year: 2, sinceMs: YEAR, untilMs: null }];
+  });
+  const learning = accept(taught, command('startLesson', { lessonId: 'cellars' })).state;
   const scenarios: Record<(typeof REJECTION_CODES)[number], [typeof rich, Command]> = {
     INVALID_OUTPOST_NAME: [
       accept(outpostYard(), command('claimOutpost', { hex: '1,0' })).state,
@@ -283,7 +298,16 @@ describe('catálogo de recusas', () => {
     ALTAR_CLOSED: [
       {
         ...altar,
-        rules: { renown: 2, memory: 1, bonds: 1, bell: 1, siege: 1, years: 1, neighbors: 1 },
+        rules: {
+          renown: 2,
+          memory: 1,
+          bonds: 1,
+          bell: 1,
+          siege: 1,
+          years: 1,
+          neighbors: 1,
+          academy: 2,
+        },
       },
       gift,
     ],
@@ -309,6 +333,27 @@ describe('catálogo de recusas', () => {
     ],
     BELL_NOT_OPEN: [newGame(), command('noteBellSheet', { sheet: 1, noteId: 'a' })],
     BELL_NOT_READY: [newGame(), command('orderBell', { choice: 'works' })],
+    ACADEMY_YEAR: [newGame(), command('startLesson', { lessonId: 'cellars' })],
+    ACADEMY_REQUIRED: [
+      { ...taught, settlement: newGame().settlement },
+      command('startLesson', { lessonId: 'cellars' }),
+    ],
+    INVALID_LESSON: [taught, command('startLesson', { lessonId: 'nada' })],
+    LESSON_UNDERWAY: [learning, command('startLesson', { lessonId: 'commonPot' })],
+    LESSON_NOT_UNDERWAY: [learning, command('cancelLesson', { lessonId: 'commonPot' })],
+    LESSONS_SPENT: [
+      { ...taught, settings: { ...taught.settings, timeScale: 3 } },
+      command('startLesson', { lessonId: 'evenings' }),
+    ],
+    LESSON_IN_USE: [taught, command('startLesson', { lessonId: 'commonPot' })],
+    LESSON_VOW: [
+      { ...taught, vows: { ...taught.vows, taken: ['cunningHorde'] } },
+      command('startLesson', { lessonId: 'decoyFires' }),
+    ],
+    WINTER_POT: [
+      advanceTo(taught, YEAR + WINTER).state,
+      command('recruitVillagers', { quantity: 1 }),
+    ],
     INVALID_PROMISE: [newGame(), command('makePromise', { year: 1, promiseId: 'nada' })],
     HEX_NOT_EXPLORED: [newGame(), command('claimOutpost', { hex: '0,1' })],
     NOT_CLAIMABLE: [outpostYard(), command('claimOutpost', { hex: '3,-2' })],

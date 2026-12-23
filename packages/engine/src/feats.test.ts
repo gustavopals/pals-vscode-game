@@ -1,4 +1,4 @@
-import { scoringFeats } from '@lotg/content';
+import { longFeats, scoringFeats } from '@lotg/content';
 import { describe, expect, it } from 'vitest';
 
 import v46 from './__fixtures__/state-v46-fresh.json';
@@ -252,7 +252,9 @@ describe('Feitos à vista (V6A-T3)', () => {
     year2.stats['siegeResult:1'] = 0;
     year2.stats['chronicle:wingLost'] = 1;
     const year2View = view(year2);
-    expect(year2View.feats!.catalog).toHaveLength(14);
+    // Os Feitos longos entram na coleção no Ano 2 (ADR 0029): estão em `longFeats.test.ts`.
+    const long = new Set<string>(longFeats.map((feat) => feat.id));
+    expect(year2View.feats!.catalog.filter((feat) => !long.has(feat.id))).toHaveLength(14);
     expect(
       year2View.feats!.catalog.find((feat) => feat.id === 'byAThread')?.progress,
     ).toBeUndefined();

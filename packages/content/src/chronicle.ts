@@ -103,6 +103,13 @@ export const EVENT_TYPES = [
   'bellScene',
   'bellYear',
   'blessingEnded',
+  'lessonStarted',
+  'lessonCancelled',
+  'lessonLearned',
+  'teacherLeft',
+  'customShown',
+  'eveningTale',
+  'featsRemembered',
   'outpostStarted',
   'outpostClaimed',
   'outpostDamaged',
@@ -179,7 +186,7 @@ export type GameEventType = (typeof EVENT_TYPES)[number];
  * {item} o nome de um item: "Lança de caça"
  * {destino} o nome de um destino revelado: "Ruínas de Vel'Thar"
  * {lugar} um tile do mapa, com artigo: "o Covil de Lobos"
- * {mestre} um Mestre, com o tratamento: "Mestre Odo", "Mestra Berta"
+ * {mestre} um Mestre, com o tratamento ("Mestre Odo"), ou quem ensina na Academia ("Leocádia")
  *
  * Nas frases de uma incursão, {perda} é tudo o que ela custou, feridos inclusive ("18 de comida,
  * 12 de madeira e um aldeão ferido"), {nivel} é o nível da Paliçada que a teria detido e
@@ -235,6 +242,8 @@ export const CHRONICLE_PLACEHOLDERS = [
   'destino',
   'lugar',
   'mestre',
+  // Uma lição da Academia, pelo nome.
+  'licao',
   // A quantidade de um lote da forja e os pontos de um reparo, já no plural certo ("1 arma").
   'armas',
   // O lote de uma ordem do Quartel, já no plural certo ("3 lanceiros").
@@ -279,6 +288,15 @@ export const chronicleTemplates: Record<GameEventType, string> = {
   seasonPortrait: 'O feudo de {feudo} ao fim da estação.',
   bondEnded: 'No {dia}º dia {daEstacao}, {heroi} já não tinha {heroi2} em {feudo}.',
   blessingEnded: 'Ao fim do ano, cessou a {recompensa}.',
+  // A Academia: cada lição tem as suas frases (`academy.ts`); estas são a reserva.
+  lessonStarted: 'No {dia}º dia {daEstacao}, {mestre} começou a ensinar em {feudo}: {licao}.',
+  lessonCancelled: 'No {dia}º dia {daEstacao}, a lição de {mestre} parou no meio em {feudo}.',
+  lessonLearned: 'No {dia}º dia {daEstacao}, {feudo} aprendeu com {mestre}: {licao}.',
+  teacherLeft: 'No {dia}º dia {daEstacao}, {mestre} despediu-se de {feudo}.',
+  customShown: 'No {dia}º dia {daEstacao}, viu-se em {feudo} o que {mestre} ensinou.',
+  eveningTale: 'Naquele inverno, {feudo} passou as noites ouvindo histórias.',
+  featsRemembered:
+    'Na virada para o Ano {ano}, os escribas de {feudo} releram as Crônicas antigas e registraram o que já estava feito: {feito}.',
   outpostStarted: 'No {dia}º dia {daEstacao}, os pedreiros começaram um posto avançado em {lugar}.',
   outpostClaimed:
     'No {dia}º dia {daEstacao}, a bandeira de {feudo} foi hasteada no posto avançado de {lugar}.',

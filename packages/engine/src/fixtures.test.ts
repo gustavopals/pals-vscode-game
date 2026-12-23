@@ -16,6 +16,7 @@ import {
   campaignYard,
   accept,
   addHero,
+  roomy,
   quietCouncil,
   quietHorde,
   gameAt,
@@ -107,6 +108,29 @@ const scenarios: Record<string, () => GameState> = {
       command('answerStory', { instanceId: letter!.instanceId, optionId: option.id }),
     ).state;
     return advanceTo(answered, 3 * YEAR + 43 * DAY).state;
+  },
+  // A Academia no Ano 2: um costume em vigor, um já trocado, outra lição em curso e os serões abertos.
+  academy: () => {
+    const lesson = (state: GameState, lessonId: string) => {
+      const asked = accept(state, command('startLesson', { lessonId })).state;
+      return advanceTo(asked, asked.academy.active!.endsAtMs).state;
+    };
+    const start = gameAt(
+      2 * YEAR + 20 * DAY,
+      (draft) => {
+        roomy(draft);
+        draft.settlement.buildings.academy = 1;
+        draft.settlement.buildings.townHall = 5;
+        draft.settlement.resources.gold = 20_000_000;
+        for (let i = 0; i < 2; i += 1) addHero(draft, {});
+        draft.academy.learned = [{ id: 'evenings', year: 2, sinceMs: 2 * YEAR, untilMs: null }];
+      },
+      'fixture-academy',
+    );
+    const swapped = lesson(lesson(start, 'ditches'), 'cellars');
+    const winter = advanceTo(swapped, 2 * YEAR + 80 * DAY).state;
+    winter.academy.learned[1]!.year = 2;
+    return accept(winter, command('startLesson', { lessonId: 'commonPot' })).state;
   },
   outposts: () => {
     const started = accept(outpostYard(), command('claimOutpost', { hex: '-3,0' })).state;

@@ -417,6 +417,17 @@ export const OrderBellCommandSchema = command(
   z.strictObject({ choice: z.enum(BELL_TRUTHS) }),
 );
 
+/** A lição vai como texto: quem diz se ela existe é o motor (`INVALID_LESSON`). */
+export const StartLessonCommandSchema = command(
+  'startLesson',
+  z.strictObject({ lessonId: shortText }),
+);
+
+export const CancelLessonCommandSchema = command(
+  'cancelLesson',
+  z.strictObject({ lessonId: shortText }),
+);
+
 export const MakePromiseCommandSchema = command(
   'makePromise',
   z.strictObject({ year: z.number().int(), promiseId: shortText }),
@@ -428,6 +439,8 @@ export const CommandSchema = z.discriminatedUnion('type', [
   NoteBellSheetCommandSchema,
   OrderBellCommandSchema,
   MakePromiseCommandSchema,
+  StartLessonCommandSchema,
+  CancelLessonCommandSchema,
   NameOutpostCommandSchema,
   MakeOfferingCommandSchema,
   ClaimOutpostCommandSchema,

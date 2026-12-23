@@ -1,4 +1,5 @@
 import {
+  academyRules,
   balance,
   vowRules,
   BUILDING_IDS,
@@ -38,8 +39,18 @@ export function createInitialState(seed: string, settings: GameCreationSettings)
   ) as Record<BuildingId, number>;
 
   return {
-    schemaVersion: 52,
-    rules: { renown: 1, memory: 1, bonds: 1, bell: 1, siege: 1, years: 1, neighbors: 1 },
+    schemaVersion: 53,
+    rules: {
+      renown: 1,
+      memory: 1,
+      bonds: 1,
+      bell: 1,
+      siege: 1,
+      years: 1,
+      neighbors: 1,
+      academy: academyRules.firstYear,
+    },
+    academy: { active: null, learned: [], evenings: null },
     years: { lived: [], next: null },
     neighbors: { letters: [], regard: {} },
     bell: {

@@ -38,6 +38,15 @@ export const storyOf = (memory: Memory, storyId: string): Story | null =>
 export const readingOf = (story: Story, markId: string): StoryReading | null =>
   story.readings.find((reading) => reading.mark === markId) ?? null;
 
+/** A despedida de quem ensinou não chega com a pessoa outra vez no feudo. */
+function teacherBack(state: GameState, markId: string, memory: Memory): boolean {
+  const source = memory.marks.find((mark) => mark.id === markId)?.cardId ?? '';
+  const { active, learned } = state.academy;
+  return [active, ...learned.filter((entry) => entry.untilMs === null)].some(
+    (entry) => entry !== null && source === `lesson:${entry.id}`,
+  );
+}
+
 /** A próxima história que a memória pede em `year`: a escolha mais antiga primeiro. */
 function nextStory(
   state: GameState,
@@ -51,6 +60,7 @@ function nextStory(
       if (
         reading !== null &&
         !shelf.told.includes(story.id) &&
+        !teacherBack(state, mark.id, memory) &&
         year - mark.year >= story.afterYears
       ) {
         return { story, reading, mark };

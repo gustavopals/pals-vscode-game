@@ -1,4 +1,5 @@
 import {
+  academyRules,
   ARCHETYPE_COUNTERS,
   balance,
   heroClasses,
@@ -47,6 +48,11 @@ export type BattleInput = {
   readonly wolfAttackFactor?: Ratio;
   /** O ataque de toda a tropa do jogador, máquinas à parte (Bênção da Vigília). */
   readonly armyAttackFactor?: Ratio;
+  /**
+   * As valas do feudo (`academyRules.ditches`): na primeira rodada, a Frente da Horda no Centro e os
+   * Cavaleiros do jogador não atacam. A sorte de quem ficou parado é gasta do mesmo jeito.
+   */
+  readonly ditches?: true;
   readonly mode: 'defense' | 'attack';
   readonly player: {
     readonly posts: BattlePosts<UnitId | 'militia'>;
@@ -538,6 +544,14 @@ export function resolveBattle(input: BattleInput, luck: LuckSource): BattleResol
     const roll = luck();
     if (!Number.isSafeInteger(roll) || roll < rules.luck.min || roll > rules.luck.max) {
       throw new Error(`Sorte fora do intervalo na batalha: ${String(roll)}.`);
+    }
+    const { ditches } = academyRules;
+    const held =
+      squad.owner === 'horde'
+        ? squad.line === 'front' && squad.wing === ditches.wing
+        : squad.unit === 'knight';
+    if (input.ditches === true && round === ditches.round && held) {
+      return null;
     }
     const foe = other(squad.side);
     const front = at(foe, aim.wing, 'front');

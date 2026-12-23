@@ -401,17 +401,20 @@ describe('estações (GDD §4.1)', () => {
 });
 
 describe('edifícios', () => {
-  it.each(BUILDING_IDS)('%s tem rótulo, custo e tempo positivos e ao menos 2 níveis', (id) => {
-    const def = buildings[id];
-    expect(def.label.trim()).not.toBe('');
-    expect(def.baseDurationMs).toBeGreaterThan(0);
-    expect(def.maxLevel).toBeGreaterThanOrEqual(2);
-    const costs = Object.values(def.baseCost);
-    expect(costs.length).toBeGreaterThan(0);
-    for (const cost of costs) {
-      expect(cost).toBeGreaterThan(0);
-    }
-  });
+  it.each(BUILDING_IDS)(
+    '%s tem rótulo, custo e tempo positivos e ao menos 2 níveis (a Academia, um só)',
+    (id) => {
+      const def = buildings[id];
+      expect(def.label.trim()).not.toBe('');
+      expect(def.baseDurationMs).toBeGreaterThan(0);
+      expect(def.maxLevel).toBeGreaterThanOrEqual(id === 'academy' ? 1 : 2);
+      const costs = Object.values(def.baseCost);
+      expect(costs.length).toBeGreaterThan(0);
+      for (const cost of costs) {
+        expect(cost).toBeGreaterThan(0);
+      }
+    },
+  );
 
   it('todo edifício produtivo declara o recurso e tem taxa base', () => {
     for (const id of PRODUCTION_BUILDING_IDS) {
@@ -445,6 +448,7 @@ describe('edifícios', () => {
       // 8 no GDD, sem teto de versão (V4C-T1).
       ['barracks', 8],
       ['chapel', 3],
+      ['academy', 1],
     ]);
   });
 
@@ -548,6 +552,7 @@ describe('edifícios', () => {
       'smithy',
       'barracks',
       'chapel',
+      'academy',
     ]);
   });
 });

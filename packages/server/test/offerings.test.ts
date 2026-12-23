@@ -373,7 +373,7 @@ describe('Postos com nome e Oferenda no Santuário na API (V6A-T4 e V6A-T5)', ()
       state.map.hexes['0,4']!.fog = 'sighted';
     });
     await server.pool.query(
-      "update games set schema_version = 46, state = jsonb_set(state - 'rules' - 'bell' - 'years' - 'neighbors' - 'offering' - 'promise' #- '{council,marks}' #- '{council,stories}' #- '{council,seenLastYear}' #- '{horde,warlord}' #- '{guild,bonds}', '{schemaVersion}', '46') where id = $1",
+      "update games set schema_version = 46, state = jsonb_set(state - 'rules' - 'bell' - 'years' - 'neighbors' - 'academy' - 'offering' - 'promise' #- '{council,marks}' #- '{council,stories}' #- '{council,seenLastYear}' #- '{settlement,buildings,academy}' #- '{horde,warlord}' #- '{guild,bonds}', '{schemaVersion}', '46') where id = $1",
       [gameId],
     );
 

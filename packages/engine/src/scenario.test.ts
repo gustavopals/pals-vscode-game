@@ -162,9 +162,23 @@ describe('cenário golden de 7 dias', () => {
         'streak:wordGiven': 3,
       },
     };
+    // V7D: a Torre já não repete o presságio que contou, nem os dá depois do Cerco (ADR 0029). Os
+    // sorteios são os de antes: o fluxo `horde` de cada dia continua o do golden.
+    const silent = [114, 118, 122, 128, 132, 134, 136, 146, 148, 152, 162, 164, 166].map(
+      (hour) => hour * HOUR,
+    );
+    const quiet = (event: { type: string; atMs: number }) =>
+      event.type === 'omenSeen' && silent.includes(event.atMs);
+    // O golden só guarda os últimos seis; sem repetição, os três do outono cabem.
+    const autumnOmens = weekV44.days[4]!.state.horde.omens.filter(
+      ({ atMs }) => !silent.includes(atMs),
+    );
+    const omensBy = ({ day, state }: (typeof weekV44.days)[number]) =>
+      day === 6 ? autumnOmens : state.horde.omens.filter(({ atMs }) => !silent.includes(atMs));
+    const silentBy = (atMs: number) => silent.filter((one) => one <= atMs).length;
     expect({ orders, days, events }).toEqual({
       ...weekV44,
-      events: eventsWithPortraits,
+      events: eventsWithPortraits.filter((event) => !quiet(event)),
       days: weekV44.days.map((day) => {
         const seen = revelations.filter(({ atMs }) => atMs <= day.state.lastProcessedAt);
         const featsSoFar = earnedFeats.filter(({ atMs }) => atMs < day.state.lastProcessedAt);
@@ -182,17 +196,32 @@ describe('cenário golden de 7 dias', () => {
             portraitsBy(day.state.lastProcessedAt) +
             seen.length +
             featsSoFar.length +
-            (warlordSpoke.atMs <= day.state.lastProcessedAt ? 1 : 0),
+            (warlordSpoke.atMs <= day.state.lastProcessedAt ? 1 : 0) -
+            silentBy(day.state.lastProcessedAt),
           state: {
             ...day.state,
-            schemaVersion: 52,
-            rules: { renown: 1, memory: 1, bonds: 1, bell: 1, siege: 1, years: 1, neighbors: 1 },
+            schemaVersion: 53,
+            rules: {
+              renown: 1,
+              memory: 1,
+              bonds: 1,
+              bell: 1,
+              siege: 1,
+              years: 1,
+              neighbors: 1,
+              academy: 2,
+            },
             bell: NO_BELL,
             years: { lived: [], next: null },
             neighbors: { letters: [], regard: {} },
+            academy: { active: null, learned: [], evenings: null },
             guild: { ...day.state.guild, bonds: [] },
             offering: null,
             promise: null,
+            settlement: {
+              ...day.state.settlement,
+              buildings: { ...day.state.settlement.buildings, academy: 0 },
+            },
             council: {
               ...day.state.council,
               // V6C-T2: as cartas já resolvidas até ali, pela tabela do conteúdo.
@@ -224,6 +253,7 @@ describe('cenário golden de 7 dias', () => {
             },
             horde: {
               ...day.state.horde,
+              omens: omensBy(day),
               // O Cerco do roteiro cai no sétimo dia: é o primeiro encontro com o rival.
               warlord: {
                 generation: 1,
@@ -239,6 +269,9 @@ describe('cenário golden de 7 dias', () => {
                 ? {}
                 : { renownRecord: day.state.stats.yearScore }),
               ...featStatsByDay[day.day],
+              ...(day.state.stats.omens === undefined
+                ? {}
+                : { omens: day.state.stats.omens - silentBy(day.state.lastProcessedAt) }),
             },
             ids: { ...day.state.ids, outpost: 0 },
             map: { ...day.state.map, outposts: [], radius, scenario, hexes: dayHexes },

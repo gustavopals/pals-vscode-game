@@ -2,6 +2,14 @@
 
 Todas as mudanças relevantes de Lords of the Guild ficam registradas aqui. O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e a numeração, o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [Não lançado]
+
+Estado 53, protocolo 4 por adição. Partida em andamento recebe a Academia e os Feitos longos no ano seguinte, nunca antes do Ano 2.
+
+- **Academia:** cinco lições, três do outono e duas do inverno, que viram costume e ficam até serem trocadas (ADR 0029). Falta a tela.
+- **Oito Feitos longos:** contam anos, valem para o que a partida já fez e não dão ponto.
+- **A Torre não repete presságio:** os vigias já não contam duas vezes a mesma coisa, nem seguem avisando depois do Cerco do ano.
+
 ## [0.7.2] — 2026-12-23
 
 Os vizinhos. Estado 52, protocolo 4 por adição. Partida em andamento recebe os vizinhos no ano seguinte, nunca antes do Ano 4.

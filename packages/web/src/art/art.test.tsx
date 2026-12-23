@@ -64,7 +64,9 @@ describe('brasão no app', () => {
 
 describe('selos dos Feitos', () => {
   it('todo Feito do conteúdo tem selo próprio, e um desconhecido usa o de reserva', () => {
-    for (const { id } of content.feats) {
+    // Os selos dos Feitos longos vêm com a tela da Academia (V7D-T3): até lá, usam o de reserva.
+    const long = new Set<string>(content.longFeats.map((feat) => feat.id));
+    for (const { id } of content.feats.filter((feat) => !long.has(feat.id))) {
       expect(Object.keys(FEAT_ART), id).toContain(id);
     }
     expect(Object.keys(FEAT_ART)).toHaveLength(14);

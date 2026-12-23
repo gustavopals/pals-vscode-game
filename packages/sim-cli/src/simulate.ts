@@ -226,7 +226,10 @@ export type RaidCounts = {
  * simulador: o jogo tinha o que fazer e esperou a próxima visita.
  */
 export function idleQueue(view: ViewState): { queueIdle: boolean; plannedIdle: boolean } {
-  const startable = view.constructions.available.filter((upgrade) => upgrade.blockedCode === null);
+  // A Academia é escolha, não fila esquecida: os bots de referência não a erguem.
+  const startable = view.constructions.available.filter(
+    (upgrade) => upgrade.blockedCode === null && upgrade.building !== 'academy',
+  );
   return {
     queueIdle: startable.length > 0,
     plannedIdle: startable.some((upgrade) => upgrade.planned),

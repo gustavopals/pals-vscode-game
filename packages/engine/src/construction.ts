@@ -160,6 +160,12 @@ export function upgradeDurationAt(building: BuildingId, fromLevel: number, atMs:
   return upgradeDurationMs(building, fromLevel, seasonAt(atMs).effects.constructionDuration);
 }
 
+/** A Academia ainda não existe neste ano. */
+const tooEarly = (state: GameState, building: BuildingId): boolean =>
+  building === 'academy' && state.clock.year < state.rules.academy;
+const academyYear = (state: GameState): Rejection =>
+  reject('ACADEMY_YEAR', { count: state.rules.academy });
+
 /** O que falta, em unidades, para pagar `quantity` vezes `cost`; `null` quando há o bastante. */
 export function missingResources(
   state: GameState,
@@ -306,7 +312,7 @@ export function upgradeStillPossible(
     return true;
   }
   const fromLevel = state.settlement.buildings[building];
-  if (fromLevel >= buildings[building].maxLevel) {
+  if (fromLevel >= buildings[building].maxLevel || tooEarly(state, building)) {
     return false;
   }
   const chain = [...waitingOn, building];
@@ -351,7 +357,9 @@ export function upgradeQuote(
   const missing = missingResources(state, cost) ?? {};
 
   let blocked: Rejection | null;
-  if (constructionOf(state, building) !== null) {
+  if (tooEarly(state, building)) {
+    blocked = academyYear(state);
+  } else if (constructionOf(state, building) !== null) {
     blocked = reject('ALREADY_UPGRADING', subjectOf(building));
   } else if (freeQueue(state) === -1) {
     blocked = queueRejection(state);
@@ -592,6 +600,9 @@ export function planConstruction(
 ): Rejection | null {
   if (!isBuildingId(building)) {
     return reject('INVALID_BUILDING');
+  }
+  if (tooEarly(draft, building)) {
+    return academyYear(draft);
   }
   const subject = subjectOf(building);
   if (draft.settlement.planned.some((plan) => plan.building === building)) {
