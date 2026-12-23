@@ -1,7 +1,7 @@
 import { promiseRules, promises, promiseTexts, type YearPromise } from '@lotg/content';
 
 import { emit } from './chronicle';
-import { seasonAt, yearOf } from './clock';
+import { nextSeasonBoundary, seasonAt, seasonStartAt, yearOf } from './clock';
 import { countPromise } from './longFeats';
 import { reject } from './rejections';
 import type { GameEvent, GameState, PromiseView, Rejection } from './types';
@@ -111,6 +111,16 @@ export function closePromiseYear(
   }
 }
 
+/**
+ * A virada do ano já pede os Votos, e o lembrete espera a janela deles fechar. Ela dura 24 h reais:
+ * no ritmo Rápido, mais do que a primavera inteira. Por isso a espera nunca passa do meio da
+ * estação, que é quando a janela fecha no ritmo Normal.
+ */
+function reminderDue(state: GameState, now: number): boolean {
+  const halfway = (seasonStartAt(now) + nextSeasonBoundary(now)) / 2;
+  return now >= Math.min(state.vows.closesAtMs, halfway);
+}
+
 /** Ausente antes da regra e quando não há nada a prometer nem a acompanhar. */
 export function promiseView(state: GameState): PromiseView | undefined {
   const now = state.lastProcessedAt;
@@ -143,7 +153,6 @@ export function promiseView(state: GameState): PromiseView | undefined {
     text: promiseTexts.description,
     options: promisesOf(year).map(({ id, label, goal, title }) => ({ id, label, goal, title })),
     made: null,
-    // A virada do ano já pede os Votos: um pedido de cada vez.
-    reminder: state.vows.closesAtMs <= now ? promiseTexts.reminder : null,
+    reminder: reminderDue(state, now) ? promiseTexts.reminder : null,
   };
 }

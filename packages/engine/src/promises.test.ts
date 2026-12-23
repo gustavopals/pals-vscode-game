@@ -1,4 +1,4 @@
-import { promises } from '@lotg/content';
+import { promises, promiseTexts } from '@lotg/content';
 import { describe, expect, it } from 'vitest';
 
 import { advanceTo } from './advance';
@@ -54,6 +54,51 @@ describe('a escolha', () => {
       made: { progress: { current: 0, total: 8 }, fulfilled: false },
     });
     expect(promiseView(gameAt(SUMMER + DAY))).toBeUndefined();
+  });
+});
+
+describe('o lembrete', () => {
+  const HOUR = DAY / 2;
+  /** Ano 2, com a janela dos Votos que o ritmo dá: 24 h reais. */
+  const reminderAt = (
+    hour: number,
+    timeScale: number,
+    edit: (draft: GameState) => void = () => {},
+  ) =>
+    promiseView(
+      gameAt(YEAR + hour * HOUR, (draft) => {
+        roomy(draft);
+        draft.settings.timeScale = timeScale;
+        draft.vows.closesAtMs = YEAR + 24 * timeScale * HOUR;
+        edit(draft);
+      }),
+    )?.reminder;
+
+  // A primavera tem 48 h de jogo. No 3× a janela dos Votos passaria dela (72 h).
+  it.each([
+    [0.5, 12],
+    [1, 24],
+    [3, 24],
+  ])('no ritmo %s, chega na hora %s da primavera e fica até o fim dela', (timeScale, due) => {
+    expect(reminderAt(0, timeScale)).toBeNull();
+    expect(reminderAt(due - 0.001, timeScale)).toBeNull();
+    expect(reminderAt(due, timeScale)).toBe(promiseTexts.reminder);
+    expect(reminderAt(47.9, timeScale)).toBe(promiseTexts.reminder);
+    expect(reminderAt(48, timeScale)).toBeUndefined();
+  });
+
+  it.each([0.5, 1, 3])('no ritmo %s, quem já escolheu os Votos é lembrado na hora', (timeScale) => {
+    const chosen = (draft: GameState) => (draft.vows.closesAtMs = YEAR + HOUR);
+    expect(reminderAt(0.9, timeScale, chosen)).toBeNull();
+    expect(reminderAt(1, timeScale, chosen)).toBe(promiseTexts.reminder);
+  });
+
+  it('some com a promessa feita', () => {
+    const state = accepted(
+      spring((draft) => (draft.vows.closesAtMs = 0)),
+      'openDoors',
+    ).state;
+    expect(promiseView(state)?.reminder).toBeNull();
   });
 });
 

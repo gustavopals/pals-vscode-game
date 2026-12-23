@@ -2,6 +2,12 @@
 
 Todas as mudanças relevantes de Lords of the Guild ficam registradas aqui. O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e a numeração, o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [Não lançado]
+
+Confortos. Estado 53, protocolo 4 por adição, sem migração.
+
+- **Promessa do Ano no ritmo Rápido:** Hoje passa a lembrar dela a partir do meio da primavera. Antes, o lembrete esperava a janela dos Votos fechar, e nesse ritmo ela dura mais que a estação.
+
 ## [0.7.3] — 2026-12-23
 
 A Academia. Estado 53, protocolo 4 por adição. Partida em andamento recebe a Academia e os Feitos longos no ano seguinte, nunca antes do Ano 2.

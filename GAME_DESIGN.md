@@ -891,7 +891,7 @@ Cada um dos seis Feitos anuais vale 25 pontos uma vez no ano. São Primeiro Inve
 
 **Exemplo de pontuação.** Com 18 habitantes no auge, duas batalhas vencidas, 13 expedições, seis cartas resolvidas, Vitória comum e apenas Primeiro Inverno, a casa soma **229** de Renome (18 + 20 + 60 + 6 + 100 + 25). Na regra anterior, as 13 expedições valiam 65 e o total era 234.
 
-**Promessa do Ano** `[v0.6]`. Na primavera o senhor diz ao povo como o ano será lembrado, entre três ambições que se revezam: passar o ano sem fome nem frio, responder a 8 cartas ou treinar 20 soldados nos anos ímpares; enviar 8 expedições, ter 50 habitantes ou vencer 3 batalhas nos pares. O Reino mostra o progresso. Cumprida, dá um título e uma linha na Crônica; não cumprir não custa nada nem é citado. Não dá ponto nem Legado: **Voto** é dificuldade, **Feito** é registro, **Promessa** é intenção.
+**Promessa do Ano** `[v0.6]`. Na primavera o senhor diz ao povo como o ano será lembrado, entre três ambições que se revezam: passar o ano sem fome nem frio, responder a 8 cartas ou treinar 20 soldados nos anos ímpares; enviar 8 expedições, ter 50 habitantes ou vencer 3 batalhas nos pares. Hoje lembra quem ainda não prometeu quando a janela dos Votos fecha, ou no meio da primavera se ela durar mais do que isso (no ritmo Rápido, 24 h reais passam da estação inteira). O Reino mostra o progresso. Cumprida, dá um título e uma linha na Crônica; não cumprir não custa nada nem é citado. Não dá ponto nem Legado: **Voto** é dificuldade, **Feito** é registro, **Promessa** é intenção.
 
 **O ano em quatro quadros** `[v0.6]`. A Crônica do Ano mostra o feudo no fim de cada estação, com o porte que ele tinha. Só traz o que já se via na tela, e nunca o nome de um posto.
 

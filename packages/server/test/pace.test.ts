@@ -628,10 +628,13 @@ function expectSameWorld(fastView: ViewState, normalView: ViewState): void {
       : normalView.vows.closesInSeconds > 0
         ? vowWindow - Math.floor((vowWindow - normalView.vows.closesInSeconds) / PACE)
         : Math.max(0, vowWindow - Math.floor(elapsedInYearSeconds / PACE));
-  // O lembrete da Promessa espera a janela dos Votos fechar: segue o mesmo relógio real.
+  // O lembrete da Promessa espera a janela dos Votos fechar, que segue o relógio real, mas nunca
+  // além do meio da primavera: é quando ela fecha no ritmo Normal.
   if (expected.promise !== undefined && expected.promise.made === null) {
     const shown = expected.promise.reminder;
-    expected.promise.reminder = expectedVowsCloses > 0 ? null : shown;
+    const halfway = (balance.calendar.seasons[0]!.days * daySeconds) / 2;
+    expected.promise.reminder =
+      expectedVowsCloses > 0 && elapsedInYearSeconds < halfway ? null : shown;
   }
   expect(fastView.vows.taken).toEqual(normalView.vows.taken);
   expect(fastView.vows.closesInSeconds).toBe(expectedVowsCloses);
