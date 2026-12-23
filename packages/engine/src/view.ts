@@ -480,7 +480,7 @@ export function deriveViewState(
         id: nextSeason.id,
         label: nextSeason.label,
         secondsUntil: until(nextSeasonBoundary(now)),
-        changes: seasonChanges(date.season, nextSeason, timeScale),
+        changes: seasonChanges(state, date.season, nextSeason, timeScale),
         firewood: firewoodAhead?.season.id === nextSeason.id ? firewoodAhead.firewood : null,
         food: foodForecast(state, timeScale, atNextSeason),
       },

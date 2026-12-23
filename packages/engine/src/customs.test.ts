@@ -668,3 +668,27 @@ describe('a lição em curso nas previsões', () => {
     expect(ahead(learning(winter, 'winterRye')).perHour).toBeLessThan(ahead(winter).perHour);
   });
 });
+
+describe('o que a virada da estação muda, com os costumes', () => {
+  const turn = (atMs: number, id?: LessonId) =>
+    see(id === undefined ? school(atMs) : held(school(atMs), id, YEAR)).calendar.nextSeason.changes;
+
+  it('Famílias: no verão o recruta demora mais, e a tela não diz que volta ao normal', () => {
+    const at = YEAR + SUMMER - DAY_MS;
+    expect(turn(at)).toContain('O recrutamento volta ao prazo de sempre.');
+    expect(turn(at, 'families')).toContain('O prazo de um recrutamento ordenado no Verão é × 1,5.');
+    expect(turn(at, 'families')).not.toContain('O recrutamento volta ao prazo de sempre.');
+  });
+
+  it('Centeio, Salga e Taipa: o fator é o que a Fazenda, a Mina e a obra vão ter', () => {
+    const food = (lines: string[]) => lines.find((line) => /produção de comida/.test(line));
+    const winter = YEAR + WINTER - DAY_MS;
+    expect(food(turn(winter))).toMatch(/para × 0,4\./);
+    expect(food(turn(winter, 'winterRye'))).toMatch(/para × 1\./);
+    const summer = turn(YEAR + SUMMER - DAY_MS, 'salting').join(' ');
+    expect(summer).toMatch(/ouro.*para × 0,75\./);
+    expect(turn(2 * YEAR - DAY_MS, 'rammedEarth')).toContain(
+      'O prazo de uma obra iniciada na Primavera é × 1,25.',
+    );
+  });
+});
