@@ -1,4 +1,4 @@
-import { storyTexts } from '@lotg/content';
+import { academyEchoes, storyTexts } from '@lotg/content';
 
 import { markWords, MEMORY, type Memory } from './choiceMarks';
 import { optionView } from './councilView';
@@ -6,6 +6,9 @@ import { fillText } from './format';
 import { letterOf, letterOrigin, openLetters, regardView } from './neighbors';
 import { asCouncilOption, readingOf, storyOf } from './stories';
 import type { GameState, StoryView } from './types';
+
+/** As voltas de quem ensinou na Academia têm pintura própria. */
+const PAINTED: ReadonlySet<string> = new Set(academyEchoes.map(({ id }) => id));
 
 /**
  * As histórias à espera de resposta. Fora de `pendingDecisions` de propósito: não têm prazo e não
@@ -28,6 +31,7 @@ export function storiesView(
               instanceId: entry.instanceId,
               title: story.title,
               theme: story.theme,
+              ...(PAINTED.has(story.id) ? { scene: story.id } : {}),
               origin: storyTexts.origin.replace('{ano}', String(entry.markYear)),
               text: fillText(reading.text, markWords(state, entry.markId, true, memory)),
               options: reading.options.map((option) =>

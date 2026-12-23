@@ -211,6 +211,7 @@ export {
   type MapSiteId,
 } from './map';
 export { BLESSING_IDS, offerings, postNames } from './offerings';
+export { academyEchoes } from './academyEchoes';
 export {
   academyRules,
   academyTexts,

@@ -1903,7 +1903,7 @@ export type StoryView = {
   origin: string;
   /** Só na carta de vizinho: as casas que a mandaram. */
   houses?: string[] | undefined;
-  /** Só na carta de vizinho: qual pintura é a dela; a tela que não a tem usa o tema. */
+  /** Na carta de vizinho e na volta de quem ensinou: qual pintura é a dela; a tela que não a tem usa o tema. */
   scene?: string | undefined;
   text: string;
   options: CouncilOptionView[];
