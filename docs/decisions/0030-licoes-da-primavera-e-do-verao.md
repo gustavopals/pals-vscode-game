@@ -1,9 +1,8 @@
 # ADR 0030 — As lições da primavera e do verão, e a Companhia que se paga
 
 - **Data:** 2026-12-23
-- **Estado:** textos e nomes aprovados pelo autor em 2026-12-23, salvo três frases da Companhia, mudadas depois do ensaio
-  e à espera da leitura dele; motor na V7E-T1 e V7E-T5, ensaio na V7E-T2. A tela e as
-  pinturas ficam pendentes.
+- **Estado:** textos e nomes aprovados pelo autor em 2026-12-23, com as três frases da Companhia mudadas depois do
+  ensaio; motor na V7E-T1 e V7E-T5, ensaio na V7E-T2. Tela e pinturas prontas na V7E-T6.
 - **Escopo:** GDD §7.1, §14.11 e Apêndice E; estado 54. Continua a [ADR 0029](0029-academia-e-feitos-longos.md).
 
 ## Contexto
@@ -29,10 +28,14 @@ ficava escondido, e o ouro do fim de jogo seguia parado.
    - só completam posto da Frente que já tem Espadachins do feudo, até o limite dele. Nunca abrem posto vazio: no ensaio,
      tapar os buracos das ondas 2 e 3 subia a Vitória em Rei de Ferro 16 pontos, e nem 5 soldados cabiam no corte;
    - são os primeiros a cair no posto deles e não se recuperam depois da onda;
-   - saem na virada do ano, com Queda ou sem ela, antes do fechamento.
+   - saem na virada do ano, com Queda ou sem ela, antes do fechamento;
+   - a Horda se lembra dela: quem luta na Frente entra na formação vista (`observeFormation`), contratado ou não. É
+     intencional, faz parte do preço e já estava no que o ensaio mediu.
 
    Assim não há como transformar ouro em tropa que fica, nem tropa em ouro.
-7. **O aviso diz a verdade antes de cobrar.** A visão conta quantos da Companhia têm lugar na formação de agora.
+7. **O aviso diz a verdade antes de cobrar.** A visão conta quantos da Companhia têm lugar na formação de agora, pelo plano do
+   Cerco deste ano ou, antes de ele ser marcado, pela Defesa ativa. As previsões de comida, lenha e depósito e a frase da
+   virada da estação contam com a lição em curso que termina no caminho.
 8. **Estado 54.** `academy.families` conta os recrutados da primavera até a próxima família de graça, e
    `academy.company` guarda o contrato. Só contadores: nada que o jogador não veja.
 

@@ -215,6 +215,7 @@ export { academyEchoes } from './academyEchoes';
 export {
   academyRules,
   academyTexts,
+  namingTeacher,
   eveningTales,
   LESSON_IDS,
   lessons,

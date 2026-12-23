@@ -440,6 +440,36 @@ describe('Companhia de passagem', () => {
     expect(state.academy.company!.left).toBe(soldiers);
   });
 
+  it('o aviso de lugar não olha o Cerco do ano passado, para mais nem para menos', () => {
+    // A Queda na primeira onda deixa o Cerco velho em `siege`, com o plano da segunda.
+    const nextYear = (planned: 'open' | 'full') => {
+      const state = held(school(2 * YEAR + SUMMER), 'company', YEAR);
+      const ready = readySiege('lord', 1, 2);
+      state.army = cloneState(ready).army;
+      const [open] = state.army.formations;
+      state.army.units.archer -= 5;
+      state.army.units.swordsman += 5;
+      const full = cloneState(state).army.formations[0]!;
+      open!.posts.center.front = { unit: 'swordsman', count: 5 };
+      full.id = 'formation-full';
+      state.army.formations.push(full);
+      state.army.activeFormationId = planned === 'open' ? full.id : open!.id;
+      state.siege = {
+        ...ready.siege!,
+        current: 1,
+        nextWaveAtMs: null,
+        plan: { ...ready.siege!.plan, 2: planned === 'open' ? open!.id : full.id },
+        result: { outcome: 'fall' } as unknown as NonNullable<GameState['siege']>['result'],
+      };
+      return see(state).academy!.company!.notice;
+    };
+    // O plano velho tem 15 lugares, e a Defesa ativa, nenhum; depois, o contrário.
+    expect(nextYear('open')).toBe(academyTexts.company.noRoom);
+    expect(nextYear('full')).toBe(
+      'Com a formação de agora, só cabem 15 de 20 na Frente. Os outros ficam olhando.',
+    );
+  });
+
   it('a prévia do Cerco conta com ela, a de incursão não, e a antiga envelhece', () => {
     const state = hired((draft) => {
       draft.army.units.swordsman = 5;
@@ -560,5 +590,126 @@ describe('as quatro janelas juntas', () => {
       expect(refuse(gameAt(SUMMER), order).code).toBe('ACADEMY_YEAR');
     }
     expect(refuse(gameAt(SUMMER), command('hireCompany', {})).code).toBe('COMPANY_CUSTOM');
+  });
+});
+
+describe('a lição em curso nas previsões', () => {
+  /** Uma lição que termina daqui a uma hora, sem dever nada ao calendário. */
+  const learning = (state: GameState, id: LessonId, inHours = 1) => {
+    const copy = cloneState(state);
+    const { lastProcessedAt: now } = copy;
+    copy.academy.active = {
+      id,
+      year: copy.clock.year,
+      startedAtMs: now + inHours * HOUR - 12 * DAY_MS,
+      endsAtMs: now + inHours * HOUR,
+      paid: 500,
+    };
+    return copy;
+  };
+  const crowd = (atMs: number, food: number) =>
+    school(atMs, (state) => {
+      Object.assign(state.settlement.buildings, { housing: 20, farm: 10 });
+      state.settlement.population.villagers = 170;
+      state.settlement.workers.farm = 12;
+      state.settlement.resources.food = food;
+      state.settlement.resources.wood = 40_000_000;
+    });
+  /** O que a tela promete e o que o motor cumpre: a fome abre no mesmo segundo, ou não abre. */
+  const agrees = (state: GameState, horizonMs: number) => {
+    const before = JSON.stringify(state);
+    const { depletesInSeconds } = see(state).resources.find(({ id }) => id === 'food')!;
+    expect(JSON.stringify(state)).toBe(before);
+    const famine = typed(
+      advanceTo(state, state.lastProcessedAt + horizonMs).events,
+      'famineStarted',
+    )[0];
+    const real = famine === undefined ? null : (famine.atMs - state.lastProcessedAt) / 1_000;
+    if (real === null) expect(depletesInSeconds).toBeNull();
+    else expect(Math.abs((depletesInSeconds ?? Infinity) - real)).toBeLessThanOrEqual(1);
+    return real;
+  };
+
+  it('sair do Centeio no inverno: a fome que vem está na tela', () => {
+    const rye = held(crowd(YEAR + WINTER + HOUR, 100_000), 'winterRye', YEAR);
+    expect(agrees(rye, 5 * HOUR)).toBeNull();
+    expect(agrees(learning(rye, 'families'), 12 * HOUR)).toBeGreaterThan(3_600);
+  });
+
+  it('a Salga que termina abre espaço, e a que sai o fecha', () => {
+    const full = (state: GameState) => {
+      const row = see(state).resources.find(({ id }) => id === 'food')!;
+      return row.fullInSeconds;
+    };
+    const plain = school(YEAR + SUMMER, (state) => {
+      state.settlement.workers.farm = 20;
+      state.settlement.resources.food = storageCapacity(state, 'food')! - 100_000;
+    });
+    const soon = full(plain)!;
+    // Sem a lição o depósito enche antes de uma hora ou depois; com ela a caminho, demora mais.
+    const later = learning(plain, 'salting', soon / 3_600 / 2);
+    expect(full(later) ?? Infinity).toBeGreaterThan(soon);
+    const salted = held(plain, 'salting', YEAR);
+    const leaving = learning(salted, 'scouts', 0.01);
+    expect(full(leaving)!).toBeLessThan(full(salted)!);
+  });
+
+  it('a previsão da próxima estação conta com a lição que termina antes ou depois da virada', () => {
+    const autumn = crowd(YEAR + WINTER - 2 * HOUR, 4_000_000);
+    const rye = held(autumn, 'winterRye', YEAR);
+    const ahead = (state: GameState) => see(state).calendar.nextSeason.food!;
+    expect(ahead(learning(rye, 'families')).perHour).toBe(ahead(autumn).perHour);
+    expect(ahead(rye).perHour).toBeGreaterThan(ahead(autumn).perHour);
+    // Depois da virada, o saldo do primeiro instante ainda é o do Centeio, e a comida acaba antes.
+    const after = ahead(learning(rye, 'families', 4));
+    expect(after.perHour).toBe(ahead(rye).perHour);
+    // Entrar no Centeio na virada do ano já vale para a primavera que começa.
+    const winter = crowd(2 * YEAR - HOUR, 4_000_000);
+    expect(ahead(learning(winter, 'winterRye')).perHour).toBeLessThan(ahead(winter).perHour);
+  });
+});
+
+describe('o que a virada da estação muda, com os costumes', () => {
+  const turn = (atMs: number, id?: LessonId) =>
+    see(id === undefined ? school(atMs) : held(school(atMs), id, YEAR)).calendar.nextSeason.changes;
+
+  it('Famílias: no verão o recruta demora mais, e a tela não diz que volta ao normal', () => {
+    const at = YEAR + SUMMER - DAY_MS;
+    expect(turn(at)).toContain('O recrutamento volta ao prazo de sempre.');
+    expect(turn(at, 'families')).toContain('O prazo de um recrutamento ordenado no Verão é × 1,5.');
+    expect(turn(at, 'families')).not.toContain('O recrutamento volta ao prazo de sempre.');
+  });
+
+  it('Centeio, Salga e Taipa: o fator é o que a Fazenda, a Mina e a obra vão ter', () => {
+    const food = (lines: string[]) => lines.find((line) => /produção de comida/.test(line));
+    const winter = YEAR + WINTER - DAY_MS;
+    expect(food(turn(winter))).toMatch(/para × 0,4\./);
+    expect(food(turn(winter, 'winterRye'))).toMatch(/para × 1\./);
+    const summer = turn(YEAR + SUMMER - DAY_MS, 'salting').join(' ');
+    expect(summer).toMatch(/ouro.*para × 0,75\./);
+    expect(turn(2 * YEAR - DAY_MS, 'rammedEarth')).toContain(
+      'O prazo de uma obra iniciada na Primavera é × 1,25.',
+    );
+  });
+});
+
+describe('quem ensina, dito com artigo', () => {
+  it('o Capitão chega, volta, interrompe e vai embora sempre com o artigo', () => {
+    const start = command('startLesson', { lessonId: 'company' });
+    const begun = accept(school(), start).state;
+    expect(see(begun).academy!.text).toBe(
+      'O Capitão Ildefonso está ensinando: Companhia de passagem.',
+    );
+    const cancelled = accept(begun, command('cancelLesson', { lessonId: 'company' }));
+    expect(cancelled.events.at(-1)!.text).toContain('a lição. O Capitão Ildefonso devolveu');
+    const kept = held(school(), 'company', YEAR);
+    const scouts = see(kept).academy!.options.find(({ id }) => id === 'scouts')!;
+    expect(scouts.replaces).toContain('e o Capitão Ildefonso vai embora');
+    kept.academy.learned.at(-1)!.untilMs = YEAR;
+    const back = accept(kept, start);
+    expect(back.events.at(-1)!.text).toContain(', o Capitão Ildefonso voltou a');
+    // O artigo é só da frase: a ficha da lição continua com o nome puro.
+    expect(see(begun).academy!.windows.length).toBe(4);
+    expect(JSON.stringify(see(begun))).not.toContain('"called"');
   });
 });

@@ -80,7 +80,9 @@ export function dismissCompany(draft: GameState, atMs: number, events: GameEvent
 
 /** Quantos da Companhia teriam lugar na próxima onda, com o plano e a tropa de agora. */
 function roomFor(state: GameState, count: number): number {
-  const { siege, army } = state;
+  const { army } = state;
+  // O Cerco do ano passado continua no estado até o próximo ser marcado; o plano dele não vale mais.
+  const siege = state.siege?.year === state.clock.year ? state.siege : null;
   const wave = ((siege?.current ?? 0) + 1) as SiegeWaveNumber;
   const id = siege?.plan[wave] ?? army.activeFormationId;
   const formation = army.formations.find((entry) => entry.id === id) ?? null;

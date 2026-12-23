@@ -17,6 +17,7 @@ import {
   longFeats,
   longFeatTexts,
   namedYears,
+  namingTeacher,
   SEASON_IDS,
   stories,
   type SeasonId,
@@ -31,6 +32,21 @@ const linesOf = ({ arrival, learned, first, farewell }: Lesson) => [
   first,
   farewell,
 ];
+
+it('as frases com quem ensina levam o artigo de cada um, nas onze lições', () => {
+  const { underway, replaces, back, relearned, cancelled } = academyTexts;
+  for (const { teacher } of lessons) {
+    const { name, called } = teacher;
+    const [start, middle] = called === undefined ? [name, name] : [called, `o ${name}`];
+    expect(namingTeacher(underway, teacher)).toBe(`${start} está ensinando: {licao}.`);
+    expect(namingTeacher(replaces, teacher)).toContain(`, e ${middle} vai embora`);
+    expect(namingTeacher(back, teacher)).toContain(`, ${middle} voltou a {feudo}`);
+    expect(namingTeacher(relearned, teacher)).toContain(`. ${start} disse que`);
+    expect(namingTeacher(cancelled, teacher)).toContain(`. ${start} devolveu`);
+    // Título pede artigo; nome puro não leva.
+    expect(called, name).toBe(name.includes(' ') ? `O ${name}` : undefined);
+  }
+});
 
 describe('a Academia (v0.7, Fase D)', () => {
   it('onze lições passam no schema: três por estação, e duas no inverno', () => {
@@ -262,9 +278,8 @@ const counted = (text: string) =>
 
 const springAndSummer = () => `# Os textos da Academia: primavera e verão
 
-As seis lições que faltavam, no mesmo formato de [textos-academia.md](textos-academia.md). **Aprovado pelo autor em 2026-12-23**, menos três frases
-da Companhia de passagem, mudadas depois do ensaio e à espera da leitura dele: o que muda, antes de contratar e quando não
-tem lugar para ninguém.
+As seis lições que faltavam, no mesmo formato de [textos-academia.md](textos-academia.md). **Aprovado pelo autor em 2026-12-23**, com as três
+frases da Companhia de passagem que mudaram depois do ensaio.
 
 **O que não muda.** Uma lição dura ${academyRules.lessonDays} dias de jogo e vira costume. Cabe um costume por estação, e com estas seis os quatro
 lugares passam a ter quem os ocupe. Os preços em ouro, a troca, a despedida e a história do ano seguinte são os de antes.

@@ -16,8 +16,15 @@ import { buildingWithArticle, ofBuilding } from './construction';
 import { handsAt } from './craft';
 import { inhabitants, masterOf } from './masters';
 import { type CraftForecast, craftForecast, type CraftOutlook, inMs } from './craftProjection';
-import { firewoodRate, foodRunsOutIn, netRates, producerOf, productionRate } from './economy';
-import { lessonOf, rammedEarthNow, recruitmentFactor } from './customs';
+import {
+  firewoodRate,
+  foodRunsOutIn,
+  netRates,
+  producerOf,
+  producerOrNull,
+  productionRate,
+} from './economy';
+import { customProduction, lessonOf, rammedEarthNow, recruitmentFactor } from './customs';
 import { decimal, durationText, joinList, plural, sentenceCase, thousands } from './format';
 import { planCost } from './planned';
 import { planStartsIn } from './plannedView';
@@ -90,12 +97,41 @@ export function seasonEffectsText(season: SeasonDef, timeScale: number): string 
     : `${season.label}: ${parts.join('; ')}.`;
 }
 
-/** Uma frase para cada coisa que muda na virada de `from` para `to`. */
-export function seasonChanges(from: SeasonDef, to: SeasonDef, timeScale: number): string[] {
+const product = (a: Ratio, b: Ratio): Ratio => ({ num: a.num * b.num, den: a.den * b.den });
+
+/** Os fatores de uma estação com os costumes deste feudo por cima. */
+function seasonFactors(state: GameState, season: SeasonDef) {
+  const { production, recruitmentDuration, constructionDuration } = season.effects;
+  return {
+    production: (id: ResourceId): Ratio => {
+      const producer = producerOrNull(id);
+      const custom = producer === null ? null : customProduction(state, producer, season);
+      return custom === null ? production[id] : product(production[id], custom.ratio);
+    },
+    recruitment: product(recruitmentDuration, recruitmentFactor(state, season)),
+    construction: rammedEarthNow(state)
+      ? product(constructionDuration, academyRules.rammedEarth.duration)
+      : constructionDuration,
+  };
+}
+
+/**
+ * Uma frase para cada coisa que muda na virada de `from` para `to`, com os costumes que valem agora
+ * e os que valerão nela: a lição em curso que termina até lá já conta.
+ */
+export function seasonChanges(
+  state: GameState,
+  from: SeasonDef,
+  to: SeasonDef,
+  timeScale: number,
+): string[] {
+  const turn = nextSeasonBoundary(state.lastProcessedAt);
+  const now = seasonFactors(state, from);
+  const then = seasonFactors({ ...taughtBy(state, turn), lastProcessedAt: turn }, to);
   const changes = groupResources<[Ratio, Ratio]>(
     (id) => {
-      const before = from.effects.production[id];
-      const after = to.effects.production[id];
+      const before = now.production(id);
+      const after = then.production(id);
       return sameRatio(before, after) ? null : [before, after];
     },
     (a, b) => sameRatio(a[0], b[0]) && sameRatio(a[1], b[1]),
@@ -104,8 +140,8 @@ export function seasonChanges(from: SeasonDef, to: SeasonDef, timeScale: number)
       `A produção de ${labels} passa de ${times(before)} para ${times(after)}.`,
   );
 
-  const recruitBefore = from.effects.recruitmentDuration;
-  const recruitAfter = to.effects.recruitmentDuration;
+  const recruitBefore = now.recruitment;
+  const recruitAfter = then.recruitment;
   if (!sameRatio(recruitBefore, recruitAfter)) {
     changes.push(
       isNeutral(recruitAfter)
@@ -113,8 +149,8 @@ export function seasonChanges(from: SeasonDef, to: SeasonDef, timeScale: number)
         : `O prazo de um recrutamento ordenado ${inSeason(to)} é ${times(recruitAfter)}.`,
     );
   }
-  const buildBefore = from.effects.constructionDuration;
-  const buildAfter = to.effects.constructionDuration;
+  const buildBefore = now.construction;
+  const buildAfter = then.construction;
   if (!sameRatio(buildBefore, buildAfter)) {
     changes.push(
       isNeutral(buildAfter)
@@ -382,7 +418,7 @@ function stateAtSeasonStart(atNextSeason: GameState | null, startsMs: number): G
   return null;
 }
 
-/** O feudo com a lição em curso já aprendida, se ela acaba até `atMs`: só para a conta da lenha. */
+/** O feudo com a lição em curso já aprendida, se ela acaba até `atMs`. */
 function taughtBy(state: GameState, atMs: number): GameState {
   const { active } = state.academy;
   if (active === null || active.endsAtMs > atMs) return state;

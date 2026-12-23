@@ -61,7 +61,8 @@ export type Lesson = {
   /** O lugar que ela ocupa: um por estação. */
   readonly season: SeasonId;
   readonly label: string;
-  readonly teacher: { readonly name: string; readonly about: string };
+  /** `called` é o nome com o artigo, no começo da frase, para quem não se chama só pelo nome. */
+  readonly teacher: { readonly name: string; readonly called?: string; readonly about: string };
   /** O que muda no feudo, com o que se ganha e o que se perde. */
   readonly effect: string;
   readonly price: string;
@@ -73,6 +74,15 @@ export type Lesson = {
   readonly first: string;
   readonly farewell: string;
 };
+
+/** Põe quem ensina em `{mestre}`: o artigo fica maiúsculo só no começo da frase. */
+export function namingTeacher(text: string, { name, called = name }: Lesson['teacher']): string {
+  return text.replaceAll('{mestre}', (_, at: number) =>
+    at === 0 || text.slice(0, at).endsWith('. ')
+      ? called
+      : `${called.slice(0, -name.length).toLowerCase()}${name}`,
+  );
+}
 
 const percent = ({ num, den }: { num: number; den: number }) => `${(100 * num) / den}%`;
 /** Quanto a mais, ou a menos, uma fração dá sobre o inteiro. */
@@ -270,6 +280,7 @@ export const lessons: readonly Lesson[] = [
     label: 'Companhia de passagem',
     teacher: {
       name: 'Capitão Ildefonso',
+      called: 'O Capitão Ildefonso',
       about: 'Comanda vinte homens e uma cadeira de dobrar.',
     },
     effect: `Uma vez por ano, do verão até o Cerco, você pode contratar ${company.soldiers} Espadachins por ${thousands(company.cost.gold)} de ouro e ${company.cost.food} de comida. Eles completam os seus Espadachins na Frente, e não ocupam o Quartel nem recebem soldo.`,
