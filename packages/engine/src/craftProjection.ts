@@ -14,6 +14,7 @@ import {
   nextAdaptationEndAt,
   tallyCraftExperience,
 } from './craft';
+import { finishLesson } from './academy';
 import { coldRelief } from './cold';
 import {
   applyContinuous,
@@ -29,6 +30,7 @@ import { moraleAt } from './morale';
 import { nextAutoStart, planCost } from './planned';
 import { recoverInjured } from './raids';
 import { settleIndicators } from './scarcity';
+import { cloneState } from './state';
 import type { GameState, PlannedConstruction, ResourceId } from './types';
 import { MILLI, positiveEntries } from './units';
 import { stepWageArrears } from './wages';
@@ -178,6 +180,8 @@ function stretchesOf(state: GameState, throughScarcity = false): Stretch[] {
             ? giftEnd
             : Infinity
         : Infinity;
+    // A lição em curso termina com data marcada, e o costume que entra ou sai pode mexer na comida.
+    const lessonEnd = current.academy.active?.endsAtMs ?? Infinity;
     const settled = craftSettled(current) && moraleSettled(current, at) && relicTurn === Infinity;
     const scarce =
       at +
@@ -191,6 +195,7 @@ function stretchesOf(state: GameState, throughScarcity = false): Stretch[] {
     // O ouro que acaba com soldo a pagar: o atraso abre ali, e o ouro deixa de cair.
     const goldOut = at + (goldRunsOutIn(current, rates) ?? Infinity);
     const done =
+      lessonEnd === Infinity &&
       giftTurn === Infinity &&
       settled &&
       goldOut === Infinity &&
@@ -202,6 +207,7 @@ function stretchesOf(state: GameState, throughScarcity = false): Stretch[] {
     const step = Math.min(
       relicTurn,
       giftTurn,
+      lessonEnd,
       goldOut,
       settled
         ? // Nenhuma virada muda nada até lá: o trecho vai direto ao instante em que algo acaba.
@@ -219,8 +225,10 @@ function stretchesOf(state: GameState, throughScarcity = false): Stretch[] {
     }
     const until = Math.min(scarce, step);
     stretches.push({ atMs: at, state: current, rates, untilMs: until });
-    const next = fork(current);
+    // O fim da lição mexe em listas que `fork` divide com o estado: ali a cópia é inteira.
+    const next = until === lessonEnd ? cloneState(current) : fork(current);
     applyContinuous(next, until - at);
+    if (until === lessonEnd) finishLesson(next, until, []);
     // A projeção congela o relógio, mas atravessa o amanhecer e (para o soldo) o fim da bênção.
     if (gift && until === giftTurn) {
       next.offering = until === giftEnd ? null : { ...gift, activeFromMs: current.lastProcessedAt };
