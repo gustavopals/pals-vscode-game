@@ -132,7 +132,7 @@ export const lessons: readonly Lesson[] = [
     arrival:
       'No {dia}º dia {daEstacao}, Eufrásia, cozinheira de estrada, chegou a {feudo} com uma panela onde cabia um bezerro. O bezerro da aldeia foi escondido.',
     learned:
-      'No {dia}º dia {daEstacao}, {feudo} inteiro jantou da mesma panela. Houve sopa para todos e colher para metade, e Eufrásia disse que assim se conversa mais.',
+      'No {dia}º dia {daEstacao}, todo o feudo de {feudo} jantou da mesma panela. Houve sopa para todos e colher para metade, e Eufrásia disse que assim se conversa mais.',
     first:
       'No {dia}º dia {daEstacao}, uma fumaça só subiu dos telhados de {feudo}. No Salão dormiam todos, e todos juravam que quem roncava era o vizinho.',
     farewell:

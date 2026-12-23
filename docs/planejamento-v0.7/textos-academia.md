@@ -115,7 +115,7 @@ A Crônica anuncia: No 9º dia do Outono, o tesoureiro de Pedra Alta achou embai
 **Na Crônica:**
 
 - A chegada: No 9º dia do Outono, Eufrásia, cozinheira de estrada, chegou a Pedra Alta com uma panela onde cabia um bezerro. O bezerro da aldeia foi escondido.
-- O fim da lição: No 9º dia do Outono, Pedra Alta inteiro jantou da mesma panela. Houve sopa para todos e colher para metade, e Eufrásia disse que assim se conversa mais.
+- O fim da lição: No 9º dia do Outono, todo o feudo de Pedra Alta jantou da mesma panela. Houve sopa para todos e colher para metade, e Eufrásia disse que assim se conversa mais.
 - A primeira vez que o costume age: No 9º dia do Outono, uma fumaça só subiu dos telhados de Pedra Alta. No Salão dormiam todos, e todos juravam que quem roncava era o vizinho.
 - A despedida, quando é trocado: No 9º dia do Outono, Eufrásia raspou a panela de Pedra Alta, pôs a tampa na cabeça por causa da chuva e pegou a estrada.
 
