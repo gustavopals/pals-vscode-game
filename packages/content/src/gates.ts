@@ -19,6 +19,9 @@ export const gateTexts = {
   /** A explicação, ao lado. */
   explanation:
     'No Ano 1, depois de um dia inteiro sem ordens, o feudo fecha os portões, e nenhum ataque entra. O trabalho continua, e a fome e o frio também.',
+  /** Em Hoje, com o Cerco já marcado: abrir os portões é aceitar a batalha. */
+  siegeWarning:
+    'A Horda já está a caminho. Quem der uma ordem agora abre os portões e enfrenta o Cerco.',
   report: {
     turned: 'Os portões se fecharam no {dia}º dia {daEstacao}. Quem veio atacar deu meia-volta.',
     quiet: 'Os portões se fecharam no {dia}º dia {daEstacao}. Ninguém veio atacar.',

@@ -266,6 +266,7 @@ esteve e não prometem que nada faltou: a fome e o frio continuam valendo.
 ## 3. Na volta do jogador
 
 - **Em Hoje:** Os portões estão fechados, e o vigia está com a chave na mão. A primeira ordem os abre.
+- **Em Hoje, com o Cerco já marcado** (acrescentada depois da revisão, aguarda a leitura do autor): A Horda já está a caminho. Quem der uma ordem agora abre os portões e enfrenta o Cerco.
 - **No Relatório:** Os portões se fecharam no 3º dia do Outono. Quem veio atacar deu meia-volta.
 - **A conta, no Relatório:** Deram meia-volta: 8 ataques. Ou: Deu meia-volta: 1 ataque.
 - **Se ninguém veio:** Os portões se fecharam no 3º dia do Outono. Ninguém veio atacar.

@@ -26,7 +26,9 @@ voltava, no Ano 1, para uma Queda certa e uma lista de ataques, contra o que o G
 ### Os portões fechados
 
 6. **Fecham no primeiro instante depois de 24 horas reais sem ordem aceita**, só no Ano 1 e só na partida pessoal. Quem dá uma ordem a
-   cada 24 horas exatas nunca os vê fechados. Fundar conta como ordem; olhar e ordem recusada não contam. Toda ordem aceita conta.
+   cada 24 horas exatas nunca os vê fechados. Fundar conta como ordem; olhar e ordem recusada não contam. Toda ordem aceita
+   conta, menos a resposta à primeira noite: ela não tem preço, e não pode trazer o Cerco para quem acabou de voltar. Com o Cerco
+   já marcado, a visão avisa o que a primeira ordem traz (`siegeWarning`).
 7. **Ataque dá meia-volta:** sem batalha, perda, ferido, relatório ou conta de repelido. A Ameaça desce como depois de qualquer ataque,
    para a ausência não acumular outro atrás dele. A Crônica conta o primeiro, e o Relatório soma os demais.
 8. **Primeira onda com portões fechados: não há Cerco no ano.** Sem Vitória, Queda nem pontos; o ano fecha como `none`, que já existia

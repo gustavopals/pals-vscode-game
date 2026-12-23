@@ -38,7 +38,7 @@ export function settleGates(draft: GameState, atMs: number, events: GameEvent[])
   emit(events, draft, atMs, 'gatesClosed');
 }
 
-/** Toda ordem conta e abre os portões antes de fazer efeito; a recusada não passa daqui. */
+/** Toda ordem do feudo conta (a resposta à primeira noite, não) e abre os portões antes de fazer efeito; a recusada não passa daqui. */
 export function countOrder(draft: GameState, nowMs: number, events: GameEvent[]): void {
   if (draft.gates === null) return;
   if (gatesClosed(draft)) emit(events, draft, nowMs, 'gatesOpened');
@@ -109,7 +109,8 @@ export function gatesView(state: GameState): GatesView | undefined {
   if (closure === null && !noSiege) return undefined;
   const { report } = gateTexts;
   const turnedAway = closure?.turnedAway ?? 0;
-  const siegeSkipped = closure?.siege ?? noSiege;
+  // Os portões podem fechar outra vez no mesmo inverno: o Cerco que foi embora continua contado.
+  const siegeSkipped = noSiege || closure?.siege === true;
   const lines: string[] = [];
   if (closure !== null) {
     const phrase = turnedAway === 0 && !closure.siege ? report.quiet : report.turned;
@@ -144,6 +145,10 @@ export function gatesView(state: GameState): GatesView | undefined {
     text: closed ? gateTexts.closed : null,
     returnText: closed ? gateTexts.onReturn : null,
     explanation: closed ? gateTexts.explanation : null,
+    siegeWarning:
+      closed && state.siege?.year === state.clock.year && state.siege.result === null
+        ? gateTexts.siegeWarning
+        : null,
     noSiegeText: siegeSkipped ? report.noSiege : null,
     report: lines,
   };

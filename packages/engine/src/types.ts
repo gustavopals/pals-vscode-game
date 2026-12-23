@@ -2015,6 +2015,8 @@ export type GatesView = {
   /** Em Hoje, para quem volta e os acha fechados. */
   returnText: string | null;
   explanation: string | null;
+  /** Com o Cerco já marcado, o que a primeira ordem traz; `null` sem Cerco à vista. */
+  siegeWarning: string | null;
   /** O inverno sem Cerco; `null` se a Horda não desistiu dele. */
   noSiegeText: string | null;
   /** As linhas do Relatório de Retorno, prontas e em ordem. */
