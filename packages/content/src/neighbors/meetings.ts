@@ -90,9 +90,9 @@ export const meetings: readonly Meeting[] = [
       id: 'meetFordHalfWall',
       title: 'A pedra e a vista',
       theme: 'works',
-      text: 'Mestre Hermógenes quer levar a muralha até o rio. Dona Perpétua não deixa, porque a muralha lhe tapa a vista, e a vista é o que ela cobra. Ele põe a primeira pedra de manhã, e ela a tira à tarde. Fazem isso há duas semanas, sempre com bom-dia e boa-tarde.',
+      text: 'O Sargento Hermógenes quer levar a muralha até o rio. Dona Perpétua não deixa, porque a muralha lhe tapa a vista, e a vista é o que ela cobra. Ele põe a primeira pedra de manhã, e ela a tira à tarde. Fazem isso há duas semanas, sempre com bom-dia e boa-tarde.',
       arrival:
-        'No {dia}º dia {daEstacao}, Mestre Hermógenes e Dona Perpétua trouxeram a {feudo} uma pedra, para ser julgada.',
+        'No {dia}º dia {daEstacao}, o Sargento Hermógenes e Dona Perpétua trouxeram a {feudo} uma pedra, para ser julgada.',
       options: [
         {
           id: 'stays',
@@ -101,7 +101,7 @@ export const meetings: readonly Meeting[] = [
           regard: { halfWall: 1, ford: -1 },
           hint: 'Ele já disse que dorme em cima dela, por garantia.',
           chronicle:
-            'No {dia}º dia {daEstacao}, o senhor de {feudo} mandou que a pedra ficasse. Mestre Hermógenes montou guarda, e Dona Perpétua passou a cobrar dele o lugar.',
+            'No {dia}º dia {daEstacao}, o senhor de {feudo} mandou que a pedra ficasse. O Sargento Hermógenes montou guarda, e Dona Perpétua passou a cobrar dele o lugar.',
         },
         {
           id: 'goes',
@@ -110,7 +110,7 @@ export const meetings: readonly Meeting[] = [
           regard: { ford: 1, halfWall: -1 },
           hint: 'Ela, e as outras que ele já tinha separado.',
           chronicle:
-            'No {dia}º dia {daEstacao}, o senhor de {feudo} mandou tirar a pedra da margem. As outras vieram atrás, e Mestre Hermógenes acompanhou-as até o portão, de chapéu na mão.',
+            'No {dia}º dia {daEstacao}, o senhor de {feudo} mandou tirar a pedra da margem. As outras vieram atrás, e o Sargento Hermógenes acompanhou-as até o portão, de chapéu na mão.',
         },
         {
           id: 'window',
@@ -172,7 +172,7 @@ export const meetings: readonly Meeting[] = [
       id: 'meetStepsHalfWall',
       title: 'A catapulta de família',
       theme: 'war',
-      text: 'O Barão Fradique vendeu a Mestre Hermógenes uma catapulta de família. É uma cadeira de balanço. Mestre Hermógenes já atirou com ela duas vezes e queixa-se de que puxa para a esquerda. O Barão não pode devolver o dinheiro, que só passou por lá.',
+      text: 'O Barão Fradique vendeu ao Sargento Hermógenes uma catapulta de família. É uma cadeira de balanço. O Sargento Hermógenes já atirou com ela duas vezes e queixa-se de que puxa para a esquerda. O Barão não pode devolver o dinheiro, que só passou por lá.',
       arrival:
         'No {dia}º dia {daEstacao}, puseram diante do senhor de {feudo} uma cadeira de balanço, para ele dizer se era catapulta.',
       options: [
@@ -183,7 +183,7 @@ export const meetings: readonly Meeting[] = [
           regard: { steps: 1, halfWall: -1 },
           hint: 'Atirou duas vezes. Há catapulta com menos provas.',
           chronicle:
-            'No {dia}º dia {daEstacao}, o senhor de {feudo} declarou que era catapulta. Mestre Hermógenes a levou de volta, e atira com ela à noite, para adormecer.',
+            'No {dia}º dia {daEstacao}, o senhor de {feudo} declarou que era catapulta. O Sargento Hermógenes a levou de volta, e atira com ela à noite, para adormecer.',
         },
         {
           id: 'chair',
@@ -192,7 +192,7 @@ export const meetings: readonly Meeting[] = [
           regard: { halfWall: 1, steps: -1 },
           hint: 'O Barão devolve em colheres, e a nossa parte sai em colheres também.',
           chronicle:
-            'No {dia}º dia {daEstacao}, o senhor de {feudo} declarou que era cadeira. O Barão devolveu o preço em colheres, e Mestre Hermógenes sentou-se nela para contá-las.',
+            'No {dia}º dia {daEstacao}, o senhor de {feudo} declarou que era cadeira. O Barão devolveu o preço em colheres, e o Sargento Hermógenes sentou-se nela para contá-las.',
         },
         {
           id: 'buy',
@@ -213,7 +213,7 @@ export const meetings: readonly Meeting[] = [
       id: 'meetSilenceHalfWall',
       title: 'A senha',
       theme: 'war',
-      text: 'Mestre Hermógenes pede a senha a quem passa pelo Meio-Muro, e as freiras de São Mudo não podem dizê-la. Já tem sete no galinheiro, muito bem tratadas. A Abadessa Escolástica mandou a senha numa lousa. Ele respondeu que senha escrita não vale, porque qualquer um lê.',
+      text: 'O Sargento Hermógenes pede a senha a quem passa pelo Meio-Muro, e as freiras de São Mudo não podem dizê-la. Já tem sete no galinheiro, muito bem tratadas. A Abadessa Escolástica mandou a senha numa lousa. Ele respondeu que senha escrita não vale, porque qualquer um lê.',
       arrival:
         'No {dia}º dia {daEstacao}, São Mudo pediu a {feudo} que fosse buscar sete freiras num galinheiro.',
       options: [

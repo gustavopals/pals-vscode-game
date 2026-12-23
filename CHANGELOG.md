@@ -12,6 +12,8 @@ A Academia. Estado 53, protocolo 4 por adição. Partida em andamento recebe a A
 - **Sair dos outros aparelhos:** em Conta, encerra as outras sessões e mantém esta. A confirmação avisa quem não tem senha nem Código do Reino.
 - **Lembrete no celular:** "Proteja seu reino" ocupa lugar no alto da aba e rola com ela, em vez de cobrir botões. No computador continua no canto.
 - **Promessa do Ano no ritmo Rápido:** Hoje passa a lembrar dela a partir do meio da primavera. Antes, o lembrete esperava a janela dos Votos fechar, e nesse ritmo ela dura mais que a estação.
+- O velho do Meio-Muro passa a se chamar Sargento Hermógenes, para não se confundir com os
+  Mestres de ofício.
 
 ## [0.7.2] — 2026-12-23
 

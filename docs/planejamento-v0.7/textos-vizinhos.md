@@ -261,31 +261,31 @@ A Crônica anuncia: No 9º dia do Outono, chegaram a Pedra Alta dezoito folhas c
 
 ## 4. Casa do Meio-Muro
 
-**Quem escreve.** Mestre Hermógenes. No Reino se lê: Soldado velho. Ergueu meia muralha, e foi a metade que dá para nós.
+**Quem escreve.** Sargento Hermógenes. No Reino se lê: Soldado velho. Ergueu meia muralha, e foi a metade que dá para nós.
 
 **Três anos depois, no Reino:** Já não sobe à muralha sem ajuda. Diz que a ajuda é a guarnição.
 
-**Quem herda.** Rosaura. No Reino se lê: Filha de Mestre Hermógenes. Herdou meia muralha e um varal inteiro.
+**Quem herda.** Rosaura. No Reino se lê: Filha do Sargento Hermógenes. Herdou meia muralha e um varal inteiro.
 
 ### A apresentação: Meia muralha
 
-Mestre Hermógenes, soldado velho, passou a vida erguendo uma muralha em volta da casa e só fez a metade que dá para nós. Do outro lado há um varal. Diz que o inimigo há de vir daqui, porque daqui já veio um cobrador. Pede que o feudo o ataque, só para ver se ela aguenta.
+O Sargento Hermógenes, soldado velho, passou a vida erguendo uma muralha em volta da casa e só fez a metade que dá para nós. Do outro lado há um varal. Diz que o inimigo há de vir daqui, porque daqui já veio um cobrador. Pede que o feudo o ataque, só para ver se ela aguenta.
 
-A Crônica anuncia: No 9º dia do Outono, Mestre Hermógenes, da Casa do Meio-Muro, pediu a Pedra Alta o favor de atacá-lo.
+A Crônica anuncia: No 9º dia do Outono, o Sargento Hermógenes, da Casa do Meio-Muro, pediu a Pedra Alta o favor de atacá-lo.
 
 - **Atacar com nabos.** Custa 40 de comida; +20 de moral por 4 dias de jogo; a Casa do Meio-Muro se agrada.
   - A opção diz: O que não derruba muralha engrossa a sopa.
-  - A Crônica conta: No 9º dia do Outono, o senhor de Pedra Alta mandou atacar o Meio-Muro com nabos. A muralha aguentou, Mestre Hermógenes chorou, e à noite houve sopa dos dois lados.
+  - A Crônica conta: No 9º dia do Outono, o senhor de Pedra Alta mandou atacar o Meio-Muro com nabos. A muralha aguentou, o Sargento Hermógenes chorou, e à noite houve sopa dos dois lados.
 - **Vender-lhe pedra para a outra metade.** Custa 40 de pedra; +110 de ouro.
   - A opção diz: Ele paga adiantado. A outra metade é que nunca se adianta.
-  - A Crônica conta: No 9º dia do Outono, o senhor de Pedra Alta vendeu a Mestre Hermógenes pedra para a outra metade da muralha. Ele agradeceu e subiu mais um palmo na nossa.
+  - A Crônica conta: No 9º dia do Outono, o senhor de Pedra Alta vendeu ao Sargento Hermógenes pedra para a outra metade da muralha. Ele agradeceu e subiu mais um palmo na nossa.
 - **Dar a volta e bater à porta.** +10 de moral por 4 dias de jogo; a Casa do Meio-Muro se ofende.
   - A opção diz: São quarenta passos, e o varal não resiste muito.
-  - A Crônica conta: No 9º dia do Outono, o senhor de Pedra Alta mandou dar a volta ao Meio-Muro e bater à porta. Mestre Hermógenes abriu, de elmo, e disse que assim não valia.
+  - A Crônica conta: No 9º dia do Outono, o senhor de Pedra Alta mandou dar a volta ao Meio-Muro e bater à porta. O Sargento Hermógenes abriu, de elmo, e disse que assim não valia.
 
 ### O aperto, se a casa não está magoada: As camisas de Rosaura
 
-Caiu um pedaço da muralha de Mestre Hermógenes, e caiu para dentro, em cima do varal. Ele diz que foi o inimigo. Rosaura, a filha, diz que foi a chuva, e que as camisas eram dela. Ele pede pedreiros com urgência; ela pede que os pedreiros venham sem pressa nenhuma.
+Caiu um pedaço da muralha do Sargento Hermógenes, e caiu para dentro, em cima do varal. Ele diz que foi o inimigo. Rosaura, a filha, diz que foi a chuva, e que as camisas eram dela. Ele pede pedreiros com urgência; ela pede que os pedreiros venham sem pressa nenhuma.
 
 A Crônica anuncia: No 9º dia do Outono, chegaram a Pedra Alta duas cartas do Meio-Muro, uma do pai e outra da filha, pedindo coisas contrárias.
 
@@ -294,36 +294,36 @@ A Crônica anuncia: No 9º dia do Outono, chegaram a Pedra Alta duas cartas do M
   - A Crônica conta: No 9º dia do Outono, o senhor de Pedra Alta mandou ao Meio-Muro os pedreiros mais vagarosos. Em nove dias assentaram quatro pedras, e as camisas secaram todas.
 - **Ficar com o entulho.** +90 de pedra.
   - A opção diz: É pedra boa, e já vem quebrada.
-  - A Crônica conta: No 9º dia do Outono, o senhor de Pedra Alta ficou com o entulho do Meio-Muro. Mestre Hermógenes contou as pedras na saída e deu a cada uma baixa com honra.
+  - A Crônica conta: No 9º dia do Outono, o senhor de Pedra Alta ficou com o entulho do Meio-Muro. O Sargento Hermógenes contou as pedras na saída e deu a cada uma baixa com honra.
 - **Dar razão à chuva.** +10 de moral por 4 dias de jogo; a Casa do Meio-Muro se ofende.
   - A opção diz: A filha vai gostar. Quem assina pela casa é o pai.
-  - A Crônica conta: No 9º dia do Outono, o senhor de Pedra Alta deu razão à chuva. Mestre Hermógenes fechou o Meio-Muro às visitas, e as visitas continuaram entrando pelo varal.
+  - A Crônica conta: No 9º dia do Outono, o senhor de Pedra Alta deu razão à chuva. O Sargento Hermógenes fechou o Meio-Muro às visitas, e as visitas continuaram entrando pelo varal.
 
 ### O aperto, se a casa está magoada: Guerra depois da sesta
 
-Mestre Hermógenes declarou guerra ao feudo. Mandou a declaração, um mapa com as nossas posições e um pedido para só começarmos depois da sesta. Na lista do exército dele há um nome só, e está escrito a carvão. A guerra vai até as seis, porque às seis ele janta.
+O Sargento Hermógenes declarou guerra ao feudo. Mandou a declaração, um mapa com as nossas posições e um pedido para só começarmos depois da sesta. Na lista do exército dele há um nome só, e está escrito a carvão. A guerra vai até as seis, porque às seis ele janta.
 
-A Crônica anuncia: No 9º dia do Outono, Mestre Hermógenes, do Meio-Muro, declarou guerra a Pedra Alta e pediu resposta com calma.
+A Crônica anuncia: No 9º dia do Outono, o Sargento Hermógenes, do Meio-Muro, declarou guerra a Pedra Alta e pediu resposta com calma.
 
 - **Assinar a rendição com pão e vinho.** Custa 50 de comida; +20 de moral por 4 dias de jogo; a Casa do Meio-Muro se agrada.
   - A opção diz: Ele nunca ganhou nenhuma, e já está na idade.
-  - A Crônica conta: No 9º dia do Outono, o senhor de Pedra Alta rendeu-se a Mestre Hermógenes, com pão e vinho. Ele ditou termos duros, adormeceu no terceiro e acordou nosso amigo.
+  - A Crônica conta: No 9º dia do Outono, o senhor de Pedra Alta rendeu-se ao Sargento Hermógenes, com pão e vinho. Ele ditou termos duros, adormeceu no terceiro e acordou nosso amigo.
 - **Adiar a guerra para o ano que vem.** +10 de moral por 4 dias de jogo.
   - A opção diz: Dá tempo a todos, e a ele de achar mais um soldado.
-  - A Crônica conta: No 9º dia do Outono, o senhor de Pedra Alta e Mestre Hermógenes adiaram a guerra para o ano seguinte. Assinaram os dois, e puseram a culpa no tempo.
+  - A Crônica conta: No 9º dia do Outono, o senhor de Pedra Alta e o Sargento Hermógenes adiaram a guerra para o ano seguinte. Assinaram os dois, e puseram a culpa no tempo.
 - **Cobrar resgate pelo mapa.** +80 de ouro; a Casa do Meio-Muro se ofende.
   - A opção diz: É o único que ele tem, e sem mapa não há guerra.
-  - A Crônica conta: No 9º dia do Outono, o senhor de Pedra Alta cobrou a Mestre Hermógenes resgate pelo mapa. Ele pagou, conferiu as nossas posições e corrigiu o lugar da cozinha.
+  - A Crônica conta: No 9º dia do Outono, o senhor de Pedra Alta cobrou ao Sargento Hermógenes resgate pelo mapa. Ele pagou, conferiu as nossas posições e corrigiu o lugar da cozinha.
 
 ### A herança, se a casa não está magoada: A pedra com o nome dele
 
-Mestre Hermógenes morreu no posto, que era uma cadeira em cima da muralha. Rosaura, a filha, quer vender as pedras, todas menos uma: a que tem o nome dele. Ele nunca disse qual era. Ela já virou duzentas.
+O Sargento Hermógenes morreu no posto, que era uma cadeira em cima da muralha. Rosaura, a filha, quer vender as pedras, todas menos uma: a que tem o nome dele. Ele nunca disse qual era. Ela já virou duzentas.
 
 A Crônica anuncia: No 9º dia do Outono, Rosaura, do Meio-Muro, trouxe a Pedra Alta a notícia do pai e uma pergunta sobre pedras.
 
 - **Mandar a aldeia procurar.** Custa 50 de comida; +20 de moral por 4 dias de jogo; a Casa do Meio-Muro se agrada.
   - A opção diz: Virar pedra dá fome, e nessa todo mundo quer ajudar.
-  - A Crônica conta: No 9º dia do Outono, o senhor de Pedra Alta mandou a aldeia procurar a pedra de Mestre Hermógenes. Estava debaixo da cadeira. Tinha o nome dele e, embaixo, o de Rosaura.
+  - A Crônica conta: No 9º dia do Outono, o senhor de Pedra Alta mandou a aldeia procurar a pedra do Sargento Hermógenes. Estava debaixo da cadeira. Tinha o nome dele e, embaixo, o de Rosaura.
 - **Comprar as pedras já viradas.** Custa 50 de ouro; +140 de pedra.
   - A opção diz: Passaram a vida viradas para cá. Já conhecem o caminho.
   - A Crônica conta: No 9º dia do Outono, o senhor de Pedra Alta comprou a Rosaura as pedras já viradas. Os pedreiros as olharam outra vez, uma por uma, por via das dúvidas.
@@ -333,13 +333,13 @@ A Crônica anuncia: No 9º dia do Outono, Rosaura, do Meio-Muro, trouxe a Pedra 
 
 ### A herança, se a casa está magoada: Falta dizer quem ganhou
 
-Mestre Hermógenes morreu em guerra com metade do vale, e Rosaura, a filha, herdou as guerras todas. Está fazendo as pazes por ordem de distância, e o feudo é o mais perto. Trouxe o tratado pronto. Só falta dizer quem ganhou.
+O Sargento Hermógenes morreu em guerra com metade do vale, e Rosaura, a filha, herdou as guerras todas. Está fazendo as pazes por ordem de distância, e o feudo é o mais perto. Trouxe o tratado pronto. Só falta dizer quem ganhou.
 
 A Crônica anuncia: No 9º dia do Outono, Rosaura, do Meio-Muro, trouxe a Pedra Alta a notícia do pai e um tratado de paz.
 
 - **Escrever que ganhou ele.** +10 de moral por 4 dias de jogo; a Casa do Meio-Muro se agrada.
   - A opção diz: Custa uma linha.
-  - A Crônica conta: No 9º dia do Outono, o senhor de Pedra Alta assinou que a guerra foi ganha por Mestre Hermógenes. Rosaura foi ler o tratado para ele, em voz alta, e demorou a voltar.
+  - A Crônica conta: No 9º dia do Outono, o senhor de Pedra Alta assinou que a guerra foi ganha pelo Sargento Hermógenes. Rosaura foi ler o tratado para ele, em voz alta, e demorou a voltar.
 - **Brindar ao empate.** Custa 50 de comida; +20 de moral por 4 dias de jogo; a Casa do Meio-Muro se agrada.
   - A opção diz: Foi uma guerra sem mortos e com muita sesta.
   - A Crônica conta: No 9º dia do Outono, o senhor de Pedra Alta e Rosaura brindaram ao empate. Contaram-se as batalhas uma por uma, e em nenhuma se achou quem tivesse aparecido.
@@ -386,16 +386,16 @@ A Crônica anuncia: No 9º dia do Outono, uma freira e Dona Perpétua entraram e
 
 ### Casa do Vau e Casa do Meio-Muro: A pedra e a vista
 
-Mestre Hermógenes quer levar a muralha até o rio. Dona Perpétua não deixa, porque a muralha lhe tapa a vista, e a vista é o que ela cobra. Ele põe a primeira pedra de manhã, e ela a tira à tarde. Fazem isso há duas semanas, sempre com bom-dia e boa-tarde.
+O Sargento Hermógenes quer levar a muralha até o rio. Dona Perpétua não deixa, porque a muralha lhe tapa a vista, e a vista é o que ela cobra. Ele põe a primeira pedra de manhã, e ela a tira à tarde. Fazem isso há duas semanas, sempre com bom-dia e boa-tarde.
 
-A Crônica anuncia: No 9º dia do Outono, Mestre Hermógenes e Dona Perpétua trouxeram a Pedra Alta uma pedra, para ser julgada.
+A Crônica anuncia: No 9º dia do Outono, o Sargento Hermógenes e Dona Perpétua trouxeram a Pedra Alta uma pedra, para ser julgada.
 
 - **Mandar que a pedra fique.** +10 de moral por 4 dias de jogo; a Casa do Meio-Muro se agrada; a Casa do Vau se ofende.
   - A opção diz: Ele já disse que dorme em cima dela, por garantia.
-  - A Crônica conta: No 9º dia do Outono, o senhor de Pedra Alta mandou que a pedra ficasse. Mestre Hermógenes montou guarda, e Dona Perpétua passou a cobrar dele o lugar.
+  - A Crônica conta: No 9º dia do Outono, o senhor de Pedra Alta mandou que a pedra ficasse. O Sargento Hermógenes montou guarda, e Dona Perpétua passou a cobrar dele o lugar.
 - **Mandar que a pedra saia.** +70 de pedra; a Casa do Vau se agrada; a Casa do Meio-Muro se ofende.
   - A opção diz: Ela, e as outras que ele já tinha separado.
-  - A Crônica conta: No 9º dia do Outono, o senhor de Pedra Alta mandou tirar a pedra da margem. As outras vieram atrás, e Mestre Hermógenes acompanhou-as até o portão, de chapéu na mão.
+  - A Crônica conta: No 9º dia do Outono, o senhor de Pedra Alta mandou tirar a pedra da margem. As outras vieram atrás, e o Sargento Hermógenes acompanhou-as até o portão, de chapéu na mão.
 - **Abrir uma janela na muralha.** Custa 50 de madeira; +20 de moral por 4 dias de jogo; a Casa do Vau se agrada; a Casa do Meio-Muro se agrada.
   - A opção diz: Ele ganha muralha, e ela ganha moldura.
   - A Crônica conta: No 9º dia do Outono, o senhor de Pedra Alta mandou abrir uma janela na muralha da margem. Dona Perpétua cobra mais pela vista emoldurada, e o melhor freguês é a sentinela.
@@ -418,23 +418,23 @@ A Crônica anuncia: No 9º dia do Outono, o Barão Fradique pediu a Pedra Alta a
 
 ### Casa dos Cem Degraus e Casa do Meio-Muro: A catapulta de família
 
-O Barão Fradique vendeu a Mestre Hermógenes uma catapulta de família. É uma cadeira de balanço. Mestre Hermógenes já atirou com ela duas vezes e queixa-se de que puxa para a esquerda. O Barão não pode devolver o dinheiro, que só passou por lá.
+O Barão Fradique vendeu ao Sargento Hermógenes uma catapulta de família. É uma cadeira de balanço. O Sargento Hermógenes já atirou com ela duas vezes e queixa-se de que puxa para a esquerda. O Barão não pode devolver o dinheiro, que só passou por lá.
 
 A Crônica anuncia: No 9º dia do Outono, puseram diante do senhor de Pedra Alta uma cadeira de balanço, para ele dizer se era catapulta.
 
 - **Declarar que é catapulta.** +10 de moral por 4 dias de jogo; a Casa dos Cem Degraus se agrada; a Casa do Meio-Muro se ofende.
   - A opção diz: Atirou duas vezes. Há catapulta com menos provas.
-  - A Crônica conta: No 9º dia do Outono, o senhor de Pedra Alta declarou que era catapulta. Mestre Hermógenes a levou de volta, e atira com ela à noite, para adormecer.
+  - A Crônica conta: No 9º dia do Outono, o senhor de Pedra Alta declarou que era catapulta. O Sargento Hermógenes a levou de volta, e atira com ela à noite, para adormecer.
 - **Declarar que é cadeira.** +80 de ouro; a Casa do Meio-Muro se agrada; a Casa dos Cem Degraus se ofende.
   - A opção diz: O Barão devolve em colheres, e a nossa parte sai em colheres também.
-  - A Crônica conta: No 9º dia do Outono, o senhor de Pedra Alta declarou que era cadeira. O Barão devolveu o preço em colheres, e Mestre Hermógenes sentou-se nela para contá-las.
+  - A Crônica conta: No 9º dia do Outono, o senhor de Pedra Alta declarou que era cadeira. O Barão devolveu o preço em colheres, e o Sargento Hermógenes sentou-se nela para contá-las.
 - **Comprar a peça para o Salão.** Custa 50 de ouro; +20 de moral por 4 dias de jogo; a Casa dos Cem Degraus se agrada; a Casa do Meio-Muro se agrada.
   - A opção diz: Fica bem perto do fogo, apontada para a parede.
   - A Crônica conta: No 9º dia do Outono, o senhor de Pedra Alta comprou a catapulta de família. Está no Salão, e só o tesoureiro tem coragem de se sentar.
 
 ### Casa de São Mudo e Casa do Meio-Muro: A senha
 
-Mestre Hermógenes pede a senha a quem passa pelo Meio-Muro, e as freiras de São Mudo não podem dizê-la. Já tem sete no galinheiro, muito bem tratadas. A Abadessa Escolástica mandou a senha numa lousa. Ele respondeu que senha escrita não vale, porque qualquer um lê.
+O Sargento Hermógenes pede a senha a quem passa pelo Meio-Muro, e as freiras de São Mudo não podem dizê-la. Já tem sete no galinheiro, muito bem tratadas. A Abadessa Escolástica mandou a senha numa lousa. Ele respondeu que senha escrita não vale, porque qualquer um lê.
 
 A Crônica anuncia: No 9º dia do Outono, São Mudo pediu a Pedra Alta que fosse buscar sete freiras num galinheiro.
 
@@ -457,5 +457,5 @@ A Crônica anuncia: No 9º dia do Outono, São Mudo pediu a Pedra Alta que fosse
 - Dona Perpétua vira o rosto quando o senhor passa.
 - O Barão Fradique cumprimenta de longe.
 - A Abadessa Escolástica cumprimenta com a cabeça.
-- Mestre Hermógenes para um pouco, mesmo com pressa.
+- O Sargento Hermógenes para um pouco, mesmo com pressa.
 - Dona Perpétua guarda uma cadeira para o senhor.

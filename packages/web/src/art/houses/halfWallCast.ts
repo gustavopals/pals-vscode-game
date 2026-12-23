@@ -3,7 +3,7 @@ import type { SceneKit } from '../scenes/kit';
 import { figure, type Look } from '../years/cast';
 import { at } from '../years/kit';
 
-/** O elmo de Mestre Hermógenes, com a mossa, e a aba em (0,0). */
+/** O elmo do Sargento Hermógenes, com a mossa, e a aba em (0,0). */
 export function helmet(kit: SceneKit, x: number, y: number, s: number, turn = 0): void {
   at(kit, x, y, s, () =>
     kit.land
@@ -12,7 +12,7 @@ export function helmet(kit: SceneKit, x: number, y: number, s: number, turn = 0)
       .area('M-22 2Q0 -8 22 2Q22 5 18 5Q0 -2 -18 5Q-22 5 -22 2Z', light('steel')).area('M4 -4Q14 -3 22 2Q22 5 18 5Q12 2 5 1Z', half('steel')), 1, turn);
 } // prettier-ignore
 
-/** Mestre Hermógenes nas pinturas: o elmo, o bigode e a túnica com meia torre. */
+/** O Sargento Hermógenes nas pinturas: o elmo, o bigode e a túnica com meia torre. */
 export function hermogenes(kit: SceneKit, x: number, y: number, s: number, look: Partial<Look> = {}): void {
   figure(kit, x, y, s, { robe: 'red', head: 'bald', hair: 'steel', beard: true, skin: 'log', ...look, mouth: undefined });
   const side = (look.look ?? 0) * 3.6;
