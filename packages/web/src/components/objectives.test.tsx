@@ -261,11 +261,11 @@ describe('os objetivos na aba Feudo', () => {
       />,
     );
 
-  it('o painel fica depois das Construções e antes da Ameaça e da Crônica, com os cumpridos recolhidos (ADR 0016, item 10)', () => {
+  it('o painel abre a coluna das Construções, antes da Ameaça e da Crônica, com os cumpridos recolhidos (ADR 0016, item 10; V7E)', () => {
     const markup = fief(unlockedView);
     const order = [
-      'constructions-title',
       'objectives-title',
+      'constructions-title',
       'threat-title',
       'chronicle-title',
     ].map((id) => markup.indexOf(`id="${id}"`));
@@ -273,6 +273,12 @@ describe('os objetivos na aba Feudo', () => {
     expect(order).toEqual([...order].sort((a, b) => a - b));
     expect(markup).toContain('<details class="objectives-done">');
     expect(markup).toContain('Construa a Torre de Vigia');
+    // Sem nada em aberto, os cumpridos cedem o lugar às obras.
+    const done = unlockedView.objectives.filter(({ status }) => status === 'completed');
+    const later = fief({ ...unlockedView, objectives: done });
+    expect(later.indexOf('id="objectives-title"')).toBeGreaterThan(
+      later.indexOf('id="constructions-title"'),
+    );
   });
 
   it('o título das Construções recebe o foco de quem chega por "Ver as obras"', () => {
