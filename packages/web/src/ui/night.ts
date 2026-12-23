@@ -17,6 +17,18 @@ export const GATES_ICON = 'key';
 export const openNightScene = ({ firstNight }: ViewState): NightScene | null =>
   firstNight?.scenes.find(({ chosen }) => chosen === null) ?? null;
 
+/** O que a última resposta dada nesta página escreveu na Crônica. */
+export type NightTold = {
+  scene: NightSceneId;
+  text: string;
+  /** A cena que já esperava quando a resposta voltou: ela dá a vez ao desfecho; a que chega depois, não. */
+  next: NightSceneId | null;
+};
+
+/** O desfecho à vista, se ainda é a vez dele. */
+export const toldNight = (view: ViewState, told: NightTold | null): NightTold | null =>
+  told !== null && (openNightScene(view)?.id ?? null) === told.next ? told : null;
+
 export const nightScene = ({ firstNight }: ViewState, id: NightSceneId): NightScene | null =>
   firstNight?.scenes.find((scene) => scene.id === id) ?? null;
 

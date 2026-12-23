@@ -69,3 +69,10 @@
 .pt-far {
   color: var(--pt-halo);
 }
+
+/* O tecido e a roupa de Brígida, no retrato. */
+.house-beeswax {
+  --pt-field: color-mix(in srgb, var(--vscode-pan-night-sky2), var(--vscode-art-shadow) 20%);
+  --pt-halo: color-mix(in srgb, var(--vscode-pan-ember), var(--vscode-pan-gold) 35%);
+  --pt-robe: var(--vscode-pan-pine);
+}

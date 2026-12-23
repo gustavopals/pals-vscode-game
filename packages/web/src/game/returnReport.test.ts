@@ -42,6 +42,8 @@ import {
   currentBlocks,
   pendingItems,
   POSTURE_MARK,
+  splitGates,
+  topEvent,
 } from './returnReport';
 
 // Roadmap da v0.2, V2D-T4: o Relatório de Retorno em três blocos. Os eventos são sintéticos: a
@@ -1547,5 +1549,38 @@ describe('o Relatório de Retorno com a Guilda e o Mercado (roadmap da v0.3, V3F
         label: 'Ver o mapa',
       });
     });
+  });
+});
+
+describe('os portões fechados (V8B-T8)', () => {
+  const gates = (report: string[]): NonNullable<ViewState['gates']> => ({
+    closed: true,
+    closedSince: null,
+    turnedAway: 2,
+    text: 'Fecharam.',
+    returnText: 'Estão fechados.',
+    explanation: 'No Ano 1.',
+    siegeWarning: null,
+    noSiegeText: null,
+    report,
+  });
+  const shut = event('gatesClosed', 'O vigia passou a tranca.');
+  const turned = event('raidTurnedAway', 'Os lobos deram meia-volta.', { raidId: 'r1' });
+  const events = [shut, turned];
+
+  it('a conta da visão ganha bloco próprio, sem repetir os eventos nem virar preço', () => {
+    const lines = ['Os portões se fecharam.', 'Deram meia-volta: 2 ataques.'];
+    const blocks = blocksOf(calm, { ...calm, gates: gates(lines) }, events);
+    expect(splitGates(blocks).gates).toEqual(lines);
+    expect(splitGates(blocks).blocks).toEqual({ prospered: [], cost: [], pending: [] });
+  });
+
+  it('a ordem que abriu os portões não apaga o relatório: valem as frases dos eventos', () => {
+    expect(splitGates(blocksOf(calm, calm, events)).gates).toEqual(texts(events));
+  });
+
+  it('o alarme do ataque que deu meia-volta é notícia velha', () => {
+    const alarm = event('raidAnnounced', 'Lobos à vista.', { raidId: 'r1' });
+    expect(topEvent([alarm, { ...turned, seq: alarm.seq + 1 }])?.text).toBe(turned.text);
   });
 });

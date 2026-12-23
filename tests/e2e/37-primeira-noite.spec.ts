@@ -74,7 +74,7 @@ async function everyLook(page: Page, name: string, ready: () => Promise<void>): 
       await ready();
       const where = `${name}-${theme}-${width}`;
       expect(await lowContrast(page), where).toEqual([]);
-      expect(await overflow(page), where).toBeLessThanOrEqual(0);
+      expect(await overflow(page), where).toEqual({ content: 0, page: 0 });
       await shot(page, where, width < 720);
     }
   }
@@ -204,6 +204,8 @@ test('em 360 px a cena é uma linha, e os objetivos não descem mais do que sem 
   await expect(night(page).getByRole('button', { name: 'Ver a cena' })).toBeVisible();
   const top = (selector: string) =>
     page.locator(selector).evaluate((element) => element.getBoundingClientRect().top);
+  // Com vinte minutos vividos, as duas medidas são do mesmo instante do feudo.
+  await world.passTime(20 * MINUTE, page);
   await expect(night(page).locator('svg')).toBeVisible();
   const withScene = await top('#objectives-title');
   await shot(page, 'fundacao-360');
@@ -275,32 +277,92 @@ test('os portões fechados: o aviso, a explicação, o Relatório e a primeira o
   test.setTimeout(240_000);
   const page = await world.open(context);
   await playNow(page);
-  await world.passTime(30 * HOUR, page);
-  await world.control('gates', { closed: true, hoursAgo: 20, turnedAway: 3, siege: true });
-  // Quem volta depois de um dia: a última visita guardada fica para trás.
-  await page.clock.fastForward?.(0).catch(() => undefined);
-  await world.passTime(5 * HOUR);
+  await world.passTime(MINUTE, page);
+  // Fora por mais de um dia, com a página fechada: quem fecha e abre os portões é o motor.
+  await page.goto('about:blank');
+  await world.jump(30 * HOUR);
+  await page.close();
+  await world.control('gates', { closed: true, hoursAgo: 6, turnedAway: 3, siege: true });
+  const back = await world.open(context);
+  await go(back);
+  const banner = back.getByTestId('gates');
+  await expect(banner).toBeVisible();
+  const { gates } = await serverView(back, request);
+  await expect(banner).toContainText(gates!.returnText!);
+  await expect(banner).toContainText(gates!.explanation!);
+  const report = back.locator('.report-gates');
+  for (const line of gates!.report) {
+    await expect(report).toContainText(line);
+  }
+  await expect(report.locator('li')).toHaveCount(gates!.report.length);
+  await shot(back, 'portoes-relatorio-1280', true);
+  await back.setViewportSize({ width: 390, height: 844 });
+  expect(await lowContrast(back)).toEqual([]);
+  expect(await overflow(back)).toEqual({ content: 0, page: 0 });
+  await shot(back, 'portoes-relatorio-390', true);
+  const look = async (name: string) => {
+    for (const [width] of WIDTHS) {
+      await back.setViewportSize({ width, height: 844 });
+      for (const theme of THEMES) {
+        await applyTheme(back, theme);
+        await go(back);
+        await expect(banner).toBeVisible();
+        expect(await lowContrast(back), `${name} ${theme} ${width}`).toEqual([]);
+        expect(await overflow(back), `${name} ${theme} ${width}`).toEqual({ content: 0, page: 0 });
+        await shot(back, `${name}-${theme}-${width}`, true);
+      }
+    }
+    await back.setViewportSize({ width: 1280, height: 900 });
+  };
+  await look('portoes');
+  await go(back, 'feudo', 'Feudo');
+  await expect(back.locator('.editor-content .panorama .pan')).toBeVisible();
+  await expect(back.getByTestId('panorama')).toContainText(gates!.text!);
+  await shot(back, 'portoes-panorama-1280');
+
+  // A primeira noite não abre os portões; outra ordem abre, e o Relatório guarda o que já contou.
+  await go(back);
+  const scene = (await serverView(back, request)).firstNight!.scenes[0]!;
+  await night(back).getByRole('button', { name: scene.options[0]!.label }).click();
+  await expect(painting(back, 'night.stake.well')).toBeVisible();
+  // A luz já esperava: o desfecho tem a vez, e ela vem a seguir.
+  await night(back).getByRole('button', { name: 'Ver a cena seguinte' }).click();
+  await expect(painting(back, 'night.light')).toBeVisible();
+  await expect(banner).toBeVisible();
+  await world.stock('food', 300);
+  await back.reload();
+  await go(back, 'feudo', 'Feudo');
+  await back
+    .getByRole('button', { name: /^Recrutar/ })
+    .first()
+    .click();
+  await expect
+    .poll(async () => (await serverView(back, request)).gates?.closed ?? false)
+    .toBe(false);
+  await go(back);
+  await expect(banner).toHaveCount(0);
+  await expect(report).toContainText(gates!.report[0]!);
+  expect(world.problems).toEqual([]);
+});
+
+test('com o Cerco já marcado, o aviso diz o que a primeira ordem traz', async ({
+  context,
+  request,
+  world,
+}) => {
+  test.setTimeout(180_000);
+  const page = await world.open(context);
+  await playNow(page);
+  await world.passTime(12 * HOUR, page);
+  await world.control('siege', { inMinutes: 300 });
+  await world.control('gates', { closed: true, hoursAgo: 2 });
   await page.reload();
   await go(page);
   const { gates } = await serverView(page, request);
+  expect(gates!.siegeWarning).not.toBeNull();
   const banner = page.getByTestId('gates');
-  await expect(banner).toContainText(gates!.returnText!);
-  await expect(banner).toContainText(gates!.explanation!);
-  for (const [width] of WIDTHS) {
-    await page.setViewportSize({ width, height: 844 });
-    for (const theme of THEMES) {
-      await applyTheme(page, theme);
-      await go(page);
-      await expect(banner).toBeVisible();
-      expect(await lowContrast(page), `${theme} ${width}`).toEqual([]);
-      expect(await overflow(page), `${theme} ${width}`).toBeLessThanOrEqual(0);
-      await shot(page, `portoes-${theme}-${width}`, true);
-    }
-  }
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await go(page, 'feudo', 'Feudo');
-  await expect(page.locator('.editor-content .panorama .pan')).toBeVisible();
-  await expect(page.getByTestId('panorama')).toContainText(gates!.text!);
-  await shot(page, 'portoes-panorama-1280');
+  await expect(banner.locator('strong').first()).toHaveText(gates!.returnText!);
+  await expect(banner.locator('.gates-siege')).toHaveText(gates!.siegeWarning!);
+  await everyLook(page, 'portoes-cerco', () => expect(banner).toBeVisible());
   expect(world.problems).toEqual([]);
 });

@@ -109,7 +109,8 @@ export function FirewoodNote(props: { view: ViewState }) {
 
 /**
  * Os portões fechados do Ano 1 (v0.8): o que aconteceu e, logo ao lado, a regra. As frases são do
- * servidor. Não é alarme: o feudo se guardou, e a primeira ordem abre a porta.
+ * servidor. Não é alarme: o feudo se guardou, e a primeira ordem abre a porta. Com o Cerco já marcado, ela
+ * também traz a batalha: aí o aviso ganha o tom de cuidado e diz isso antes da ordem.
  */
 export function GatesBanner(props: { gates: ViewState['gates']; shutHere: boolean }) {
   const { gates } = props;
@@ -118,11 +119,22 @@ export function GatesBanner(props: { gates: ViewState['gates']; shutHere: boolea
     return null;
   }
   return (
-    <div class="banner banner-gates" role="status" data-testid="gates">
+    <div
+      class={`banner banner-gates${gates.siegeWarning ? ' banner-warning' : ''}`}
+      role="status"
+      data-testid="gates"
+    >
       <Icon name={GATES_ICON} />
-      <p>
-        <strong>{text}</strong>
-      </p>
+      <div>
+        <p>
+          <strong>{text}</strong>
+        </p>
+        {gates.siegeWarning ? (
+          <p class="gates-siege">
+            <Icon name="warning" /> <strong>{gates.siegeWarning}</strong>
+          </p>
+        ) : null}
+      </div>
       {gates.explanation === null ? null : <p class="gates-why">{gates.explanation}</p>}
     </div>
   );

@@ -142,6 +142,6 @@ export function watchman(kit: SceneKit, x: number, y: number, s: number, look: P
   });
 } // prettier-ignore
 
-/** O que uma chama perto ilumina: a noite não lhe tira a cor (`night.css`). */
+/** O que uma chama perto ilumina: a noite não lhe tira a cor (`.by-candle`, em panorama.css). */
 export const byCandle = (kit: SceneKit, draw: () => void) =>
   kit.land.group('class="by-candle"', draw);

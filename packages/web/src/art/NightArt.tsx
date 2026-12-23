@@ -50,7 +50,6 @@ export const nightCard = (scene: string, season: PanoramaSeason): SceneSource<Sc
     const [{ drawCardScene }, drawing] = await Promise.all([
       import('./scenes/draw'),
       CARDS[scene]!(),
-      import('./night/night.css'),
     ]);
     return drawCardScene(scene.replaceAll('.', '-'), drawing, season);
   },
@@ -79,11 +78,7 @@ export function useNightSign(state: NightState | null): YearSign | null | undefi
 const FACE = 'night|brigida';
 const BRIGIDA = {
   key: FACE,
-  load: () =>
-    Promise.all([
-      keep(FACE, async () => (await import('./night/brigidaFace')).face),
-      import('./night/night.css'),
-    ]),
+  load: () => Promise.all([keep(FACE, async () => (await import('./night/brigidaFace')).face)]),
   face: () => loaded.get(FACE) as HouseFace | undefined,
 };
 

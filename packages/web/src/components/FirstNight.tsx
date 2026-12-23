@@ -7,10 +7,11 @@ import { BrigidaFace } from '../art/NightArt';
 import {
   NIGHT_ICON,
   type NightScene,
-  type NightSceneId,
   nightScene,
   nightSceneArt,
+  type NightTold,
   openNightScene,
+  toldNight,
 } from '../ui/night';
 import type { Actions } from './actions';
 import { Icon } from './shared';
@@ -20,7 +21,7 @@ export type NightChoice = {
   /** Aberta ou reduzida pelo jogador; `null` enquanto ele não escolheu. */
   open: boolean | null;
   /** A frase da Crônica da última resposta dada nesta página. */
-  told: { scene: NightSceneId; text: string } | null;
+  told: NightTold | null;
   answering: boolean;
 };
 
@@ -30,9 +31,10 @@ export type NightChoice = {
  */
 export function useNightOpen(view: ViewState, night: NightChoice | undefined) {
   const waiting = openNightScene(view) !== null;
+  const told = toldNight(view, night?.told ?? null) !== null;
   const [frame, size] = useSceneSize(waiting);
   const open = night?.open ?? size === 'wide';
-  return [frame, waiting ? (open ? 'open' : 'reduced') : undefined] as const;
+  return [frame, told ? 'reduced' : waiting ? (open ? 'open' : 'reduced') : undefined] as const;
 }
 
 const TITLE = 'first-night-title';
@@ -64,10 +66,11 @@ export function FirstNight(props: {
   introduced: boolean;
   actions: Actions;
 }) {
-  const { view, told, actions } = props;
+  const { view, actions } = props;
   const art = useArt();
-  const scene = openNightScene(view);
-  const answered = scene === null && told !== null ? nightScene(view, told.scene) : null;
+  const told = toldNight(view, props.told);
+  const answered = told === null ? null : nightScene(view, told.scene);
+  const scene = answered === null ? openNightScene(view) : null;
   const waiting = view.firstNight?.waiting ?? null;
   const outcome = useRef<HTMLParagraphElement>(null);
   const mine = useRef(false);
@@ -90,7 +93,7 @@ export function FirstNight(props: {
         toggle.current?.focus({ preventScroll: true });
       }
     }
-  }, [props.open]);
+  }, [props.open, told]);
   const show = (open: boolean) => {
     moved.current = true;
     actions.run('lords.showFirstNight', open);
@@ -182,9 +185,12 @@ export function FirstNight(props: {
             <button
               type="button"
               class="link"
-              onClick={() => actions.run('lords.showFirstNight', false)}
+              onClick={() => {
+                moved.current = told.next !== null;
+                actions.run('lords.showFirstNight', told.next !== null);
+              }}
             >
-              Fechar a cena
+              {told.next === null ? 'Fechar a cena' : 'Ver a cena seguinte'}
             </button>
           </p>
         </div>

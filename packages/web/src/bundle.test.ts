@@ -591,6 +591,46 @@ describe('o pacote do app', () => {
     }
   });
 
+  it('não leva cena, resposta nem Eco da primeira noite, nem as frases dos portões (V8B-T8)', () => {
+    const { firstNight, firstNightEchoes, firstNightTexts, gateTexts } = content;
+    const secret = [
+      ...phrases(firstNight),
+      ...phrases(firstNightEchoes),
+      ...phrases(firstNightTexts),
+      ...phrases(gateTexts),
+      ...firstNightEchoes.map(({ title }) => title),
+    ];
+    expect(secret.length).toBeGreaterThan(80);
+    expect(secret.filter((phrase) => code.includes(phrase))).toEqual([]);
+  });
+
+  it('a primeira noite desenha em arquivos próprios, leves, que nada puxa antes da hora (V8B-T8)', () => {
+    const paintings = [
+      'firstStake',
+      'firstLine',
+      'firstMule',
+      'lightInTheWoods',
+      'brigidaVisit',
+      'stakeLeaves',
+      'stakeNotices',
+      'lightWentOut',
+      'emptyChair',
+    ];
+    const own = [...paintings, 'signs', 'brigidaFace', 'nightCast', 'brigidaCast'];
+    expect(own.filter((name) => !chunks.has(name))).toEqual([]);
+    for (const [name, { imports }] of chunks) {
+      const pulls = own.filter((file) => imports.some((path) => path.includes(`/${file}-`)));
+      // Só as pinturas e os sinais usam a gente e as coisas em comum; ninguém puxa pintura.
+      expect(
+        pulls.filter((file) => !own.includes(name) || !file.endsWith('Cast')),
+        name,
+      ).toEqual([]);
+    }
+    for (const name of own) {
+      expect(chunks.get(name)!.bytes, name).toBeLessThan(9_000);
+    }
+  });
+
   it('não leva pesos, custos ou textos de cenários de mapa nem do Santuário (V5E-T4)', () => {
     const markers = [
       'terrainWeights:{',

@@ -759,7 +759,8 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 12px 0;
+  margin: 4px 0 0;
+  line-height: 1.4;
 }
 
 .night-line > p {
@@ -767,14 +768,14 @@
   margin: 0;
 }
 
-.night-line > .card-scene,
-.night-line > .portrait-box {
+.night.night-line > .card-scene,
+.night.night-line > .portrait-box {
   flex: none;
-  width: 44px;
-  margin: 2px;
+  width: 34px;
+  margin: 1px 2px;
 }
 
-.night-line > .card-scene {
+.night.night-line > .card-scene {
   box-shadow: 0 0 0 1px var(--vscode-card-rule);
 }
 
@@ -800,6 +801,14 @@
     grid-column: 1 / -1;
   }
 
+  .night.night-line {
+    gap: 8px;
+  }
+
+  .night-line button {
+    padding-inline: 8px;
+  }
+
   .night-options button,
   .night .night-end button,
   .night-line button {
@@ -816,6 +825,10 @@
 
 .banner-gates p {
   margin: 0;
+}
+
+.banner-gates .gates-siege {
+  margin-top: 6px;
 }
 
 @media (max-width: 720px) {

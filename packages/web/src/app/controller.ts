@@ -87,7 +87,7 @@ import {
   isCouncilEvent,
 } from '../ui/council';
 import { isFirstDay } from '../ui/memory';
-import { type NightSceneId, openNightScene } from '../ui/night';
+import { type NightSceneId, type NightTold, openNightScene } from '../ui/night';
 import { waitingExpeditions } from '../ui/expeditions';
 import { cardDecisions, documentTitle, formatAway, type StatusBarInput } from '../ui/format';
 import { isObjectiveCompleted, OBJECTIVES_SECTION, objectivesCompleted } from '../ui/objectives';
@@ -344,7 +344,9 @@ export class Controller {
   /** A partida e o ano cuja chegada está à vista nesta página. */
   private arrivedYear: { gameId: string; year: number } | null = null;
   /** O que a última resposta à primeira noite escreveu na Crônica, enquanto está à vista em Hoje. */
-  nightTold: { scene: NightSceneId; text: string } | null = null;
+  nightTold: NightTold | null = null;
+  /** A última cena que esta página respondeu. */
+  private nightAsked: NightSceneId | null = null;
   /** Novidades ainda não vistas: destaques do Relatório de Retorno e avisos que viraram badge. */
   unseen = 0;
   busy = false;
@@ -884,6 +886,7 @@ export class Controller {
     this.foundingGame = null;
     this.arrivedYear = null;
     this.nightTold = null;
+    this.nightAsked = null;
     this.unseen = 0;
     this.viewReceivedAt = 0;
     this.seasonChanges.clear();
@@ -1141,9 +1144,8 @@ export class Controller {
   async showNight(open: boolean): Promise<void> {
     const { nightKey: key, view } = this;
     const scene = view === null ? null : openNightScene(view);
-    if (scene === null) {
-      this.nightTold = null;
-    } else if (key !== null) {
+    this.nightTold = null;
+    if (scene !== null && key !== null) {
       await this.options.store.update(key, { scene: scene.id, open });
     }
     this.changes.emit();
@@ -1300,11 +1302,13 @@ export class Controller {
     }
 
     for (const event of events) {
-      if (
-        event.type === 'firstNightAnswered' &&
-        this.answering.has(nightAnswerKey(event.data.scene))
-      ) {
-        this.nightTold = { scene: event.data.scene as NightSceneId, text: event.text };
+      // Quem perguntou foi esta página. O reenvio não repete o evento: ele vem na leitura seguinte.
+      if (event.type === 'firstNightAnswered' && event.data.scene === this.nightAsked) {
+        this.nightTold = {
+          scene: event.data.scene as NightSceneId,
+          text: event.text,
+          next: this.view === null ? null : (openNightScene(this.view)?.id ?? null),
+        };
       }
     }
     this.tellOwnAnswers(events);
@@ -1364,7 +1368,7 @@ export class Controller {
       if (
         event.type === 'firstNightAnswered' &&
         this.route !== 'today' &&
-        this.answering.has(nightAnswerKey(event.data.scene))
+        event.data.scene === this.nightAsked
       ) {
         this.toast({ kind: 'info', icon: eventIcon(event), text: event.text });
       }
@@ -2223,6 +2227,7 @@ export class Controller {
 
   /** Responde a uma cena da primeira noite (v0.8): o mesmo caminho, com a cena no lugar da carta. */
   answerFirstNight(scene: NightSceneId, optionId: string): Promise<boolean> {
+    this.nightAsked = scene;
     return this.answer('answerFirstNight', nightAnswerKey(scene), { scene, optionId });
   }
 
