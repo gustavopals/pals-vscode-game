@@ -366,6 +366,9 @@ describe('política de notificações', () => {
         'teacherLeft',
         'customShown',
         'eveningTale',
+        'familyArrived',
+        'companyHired',
+        'companyLeft',
       ] as const;
       const events = [event('storyArrived', 1), ...quiet.map((type, i) => event(type, i + 2))];
       expect(
