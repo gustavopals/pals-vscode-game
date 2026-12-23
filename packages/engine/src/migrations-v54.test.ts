@@ -63,7 +63,9 @@ it('v54 confere a conta das Famílias, o contrato e o lugar de cada costume', ()
 it('v54 aceita a parte da Companhia no relatório, e só na forma exata', () => {
   const ready = readySiege('lord', 1, 2);
   ready.settlement.buildings.academy = 1;
-  ready.army.formations[0]!.posts.left.front = null;
+  ready.army.units.archer -= 5;
+  ready.army.units.swordsman += 5;
+  ready.army.formations[0]!.posts.center.front = { unit: 'swordsman', count: 5 };
   ready.academy.company = { hired: 20, left: 20 };
   const { state } = advanceTo(ready, ready.siege!.atMs);
   expect(state.army.reports.at(-1)!.company).toBeDefined();

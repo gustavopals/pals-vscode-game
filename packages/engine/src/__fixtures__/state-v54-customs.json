@@ -143,7 +143,7 @@
    "hp": {
     "left": 768,
     "center": 800,
-    "right": 773
+    "right": 756
    }
   },
   "wallRepair": null,
@@ -731,8 +731,8 @@
    "total": 80,
    "byUnit": {
     "shieldbearer": 40,
-    "archer": 20,
-    "swordsman": 20
+    "archer": 15,
+    "swordsman": 25
    }
   },
   "previousYearFormation": null,
@@ -934,10 +934,10 @@
   "campaign": null,
   "units": {
    "spearman": 0,
-   "swordsman": 0,
+   "swordsman": 5,
    "knight": 0,
    "shieldbearer": 60,
-   "archer": 20
+   "archer": 15
   },
   "training": null,
   "formations": [
@@ -956,7 +956,10 @@
       }
      },
      "center": {
-      "front": null,
+      "front": {
+       "unit": "swordsman",
+       "count": 5
+      },
       "back": {
        "unit": "archer",
        "count": 8
@@ -1000,20 +1003,20 @@
       "percent": null
      },
      {
-      "factor": "counter",
+      "factor": "wallAbsorbed",
       "owner": "player",
-      "amount": 81,
+      "amount": 76,
       "wing": null,
       "round": 1,
-      "percent": null
+      "percent": 87
      },
      {
-      "factor": "wallAbsorbed",
+      "factor": "counter",
       "owner": "player",
       "amount": 59,
       "wing": null,
       "round": 1,
-      "percent": 84
+      "percent": null
      }
     ],
     "casualties": [
@@ -1038,7 +1041,7 @@
       "wing": "center",
       "line": "front",
       "unit": "swordsman",
-      "start": 20,
+      "start": 25,
       "lost": 0
      },
      {
@@ -1062,7 +1065,7 @@
       "wing": "right",
       "line": "back",
       "unit": "archer",
-      "start": 6,
+      "start": 1,
       "lost": 0
      },
      {
@@ -1095,7 +1098,7 @@
       "line": "front",
       "unit": "raider",
       "start": 8,
-      "lost": 8
+      "lost": 4
      },
      {
       "owner": "horde",
@@ -1120,7 +1123,7 @@
      {
       "wing": "right",
       "start": 800,
-      "end": 773
+      "end": 756
      }
     ],
     "commanders": [],
@@ -1169,15 +1172,15 @@
          "line": "back"
         },
         "unit": "archer",
-        "count": 6,
+        "count": 1,
         "target": {
          "owner": "horde",
          "wing": "right",
          "line": "front"
         },
         "wall": 0,
-        "damage": 66,
-        "casualties": 3
+        "damage": 2,
+        "casualties": 0
        },
        {
         "actor": {
@@ -1193,7 +1196,7 @@
          "line": "back"
         },
         "wall": 0,
-        "damage": 0,
+        "damage": 3,
         "casualties": 0
        },
        {
@@ -1203,14 +1206,14 @@
          "line": "front"
         },
         "unit": "swordsman",
-        "count": 20,
+        "count": 25,
         "target": {
          "owner": "horde",
          "wing": "center",
          "line": "front"
         },
         "wall": 0,
-        "damage": 152,
+        "damage": 192,
         "casualties": 5
        },
        {
@@ -1254,13 +1257,13 @@
          "line": "front"
         },
         "unit": "raider",
-        "count": 5,
+        "count": 8,
         "target": {
          "owner": "player",
          "wing": "right",
          "line": "front"
         },
-        "wall": 27,
+        "wall": 44,
         "damage": 0,
         "casualties": 0
        },
@@ -1295,22 +1298,22 @@
          "line": "front"
         },
         "wall": 0,
-        "damage": 53,
-        "casualties": 3
+        "damage": 49,
+        "casualties": 2
        }
       ],
       "casualties": {
        "player": 0,
-       "horde": 26
+       "horde": 22
       },
       "morale": {
        "player": 100,
-       "horde": 20
+       "horde": 30
       },
       "wall": {
        "left": 768,
        "center": 800,
-       "right": 773
+       "right": 756
       }
      }
     ],

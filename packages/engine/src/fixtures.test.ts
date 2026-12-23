@@ -136,7 +136,9 @@ const scenarios: Record<string, () => GameState> = {
   customs: () => {
     const siege = readySiege('lord', 1, 2);
     siege.settlement.buildings.academy = 1;
-    siege.army.formations[0]!.posts.center.front = null;
+    siege.army.units.archer -= 5;
+    siege.army.units.swordsman += 5;
+    siege.army.formations[0]!.posts.center.front = { unit: 'swordsman', count: 5 };
     siege.academy = {
       active: null,
       learned: [

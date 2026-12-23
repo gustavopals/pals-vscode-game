@@ -172,8 +172,9 @@ type MutablePosts = {
 };
 
 /**
- * Põe a Companhia na Frente: primeiro em um posto vazio (centro, esquerda, direita), depois junto
- * dos Espadachins que já estão nela, até o limite do posto. Devolve quantos entraram em cada ala.
+ * Põe a Companhia junto dos Espadachins que já estão na Frente (centro, esquerda, direita), até o
+ * limite do posto. Nunca abre posto vazio: tapar os buracos das ondas 2 e 3 subia a Vitória em Rei
+ * de Ferro 16 pontos (`balance-v0.7.md`). Devolve quantos entraram em cada ala.
  */
 export function placeCompany(
   posts: MutablePosts,
@@ -182,11 +183,10 @@ export function placeCompany(
   const placed: Record<WingId, number> = { left: 0, center: 0, right: 0 };
   const { unit } = academyRules.company;
   let left = count;
-  const seats = MILITIA_POST_PRIORITY.map(({ wing }) => wing);
-  const empty = seats.filter((wing) => posts[wing].front === null);
-  const joined = seats.filter((wing) => posts[wing].front?.unit === unit);
-  for (const wing of [...empty, ...joined]) {
-    const before = posts[wing].front?.count ?? 0;
+  for (const { wing } of MILITIA_POST_PRIORITY) {
+    const post = posts[wing].front;
+    if (post?.unit !== unit) continue;
+    const before = post.count;
     const entering = Math.min(left, Math.max(0, postMax - before));
     if (entering === 0) continue;
     posts[wing].front = { unit, count: before + entering };

@@ -10,7 +10,7 @@ import { buildDefender } from './raidArmy';
 import { recruitmentDurationMs } from './population';
 import { currentShape } from './migrations';
 import { readySiege } from './siege.test-helpers';
-import { checkMilitiaCall } from './siegeOrders';
+import { postMax } from './formations';
 import { cloneState } from './state';
 import { storageCapacity } from './storage';
 import {
@@ -373,7 +373,7 @@ describe('Companhia de passagem', () => {
     }
   });
 
-  it('entra na Frente vazia, depois completa os Espadachins até o limite, e a milícia fica depois', () => {
+  it('só completa os Espadachins até o limite do posto, e o posto vazio fica para a milícia', () => {
     const state = hired();
     const formation = state.army.formations[0]!;
     formation.posts.center.front = { unit: 'swordsman', count: 14 };
@@ -381,36 +381,37 @@ describe('Companhia de passagem', () => {
     const army = { ...state.army.units, swordsman: 14 };
     const defender = (count: number, militia = 0) =>
       buildDefender(formation, army, () => null, militia, { count, postMax: 20 });
-    expect(defender(30).posts.left.front).toEqual({ unit: 'swordsman', count: 20 });
     expect(defender(30).posts.center.front).toEqual({ unit: 'swordsman', count: 20 });
-    expect(defender(30).company).toEqual({ left: 20, center: 6, right: 0 });
-    // O posto de outra tropa não recebe ninguém, e a milícia já não acha lugar.
+    expect(defender(30).company).toEqual({ left: 0, center: 6, right: 0 });
+    expect(defender(30).posts.left.front).toBeNull();
+    expect(defender(30, 9).posts.left.front).toEqual({ unit: 'militia', count: 9 });
     expect(defender(30, 9).posts.right.front).toEqual({ unit: 'shieldbearer', count: 20 });
-    expect(JSON.stringify(defender(30, 9).posts)).not.toContain('militia');
-    expect(JSON.stringify(defender(0, 9).posts)).toContain('militia');
-    formation.posts.right.front = null;
-    expect(defender(5, 9).posts.right.front).toEqual({ unit: 'militia', count: 9 });
-    expect(defender(5, 9).posts.center.front!.count).toBe(14);
+    // Sem um Espadachim seu de pé, o posto está vazio e ninguém entra.
+    const none = buildDefender(formation, { ...army, swordsman: 0 }, () => null, 0, {
+      count: 30,
+      postMax: 20,
+    });
+    expect(none.posts.center.front).toBeNull();
+    expect(none.company).toEqual({ left: 0, center: 0, right: 0 });
   });
 
-  it('luta no Cerco sem formação nenhuma, e as baixas saem do contrato e não do exército', () => {
+  it('as baixas saem do contrato e não do exército', () => {
     const alone = hired((state) => {
-      state.army.units = { spearman: 0, swordsman: 0, knight: 0, shieldbearer: 0, archer: 0 };
-      state.army.formations = [];
-      state.army.activeFormationId = null;
+      state.army.units = { spearman: 0, swordsman: 1, knight: 0, shieldbearer: 0, archer: 0 };
+      state.army.formations[0]!.posts.center.front = { unit: 'swordsman', count: 1 };
       Object.assign(state.settlement.buildings, { palisade: 0, watchtower: 0 });
       state.settlement.wall.hp = { left: 0, center: 0, right: 0 };
     });
+    const room = postMax(alone) - 1;
     const { state, events } = fight(alone);
     const { company } = report(state);
-    expect(company!.fielded).toBe(soldiers);
+    expect(company!.fielded).toBe(Math.min(soldiers, room));
     expect(company!.lost).toBeGreaterThan(0);
     expect(state.academy.company).toEqual({ hired: soldiers, left: soldiers - company!.lost });
-    expect(state.army.units).toEqual(alone.army.units);
-    expect(state.siege!.deaths).toBe(0);
+    expect(state.siege!.deaths).toBe(1 - state.army.units.swordsman);
     expect(typed(events, 'customShown')).toMatchObject([{ data: { lessonId: 'company' } }]);
     expect(see(state).army.reports!.at(-1)!.companyText).toBe(
-      `A Companhia de passagem lutou com ${soldiers} Espadachins e perdeu ${company!.lost}.`,
+      `A Companhia de passagem lutou com ${company!.fielded} Espadachins e perdeu ${company!.lost}.`,
     );
     expect(currentShape(state, '')).toBeNull();
   });
@@ -441,22 +442,22 @@ describe('Companhia de passagem', () => {
 
   it('a prévia do Cerco conta com ela, a de incursão não, e a antiga envelhece', () => {
     const state = hired((draft) => {
-      draft.army.formations[0]!.posts.center.front = null;
+      draft.army.units.swordsman = 5;
+      draft.army.formations[0]!.posts.center.front = { unit: 'swordsman', count: 5 };
     });
     const formation = state.army.formations[0]!;
     const fronts = (wave?: 1) => previewInputFor(state, formation, wave).player.posts.center.front;
-    expect(fronts(1)).toEqual({ unit: 'swordsman', count: soldiers });
-    expect(fronts()).toBeNull();
+    expect(fronts(1)).toEqual({
+      unit: 'swordsman',
+      count: Math.min(postMax(state), 5 + soldiers),
+    });
+    expect(fronts()).toEqual({ unit: 'swordsman', count: 5 });
     const without = cloneState(state);
     without.academy.company = null;
     expect(formationSignature(state, formation, 1)).not.toBe(
       formationSignature(without, formation, 1),
     );
     expect(formationSignature(state, formation)).toBe(formationSignature(without, formation));
-    // A milícia não promete um posto que a Companhia vai ocupar.
-    const asked = (one: GameState) => checkMilitiaCall(one, 1, one.lastProcessedAt, true).rejection;
-    expect(asked(without)).toBeNull();
-    expect(asked(state)).toMatchObject({ code: 'NO_MILITIA_SLOT' });
   });
 
   it('parte na virada do ano, antes do fecho, mesmo com o costume já trocado', () => {

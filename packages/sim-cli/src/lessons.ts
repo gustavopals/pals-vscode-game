@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
 import {
+  academyRules,
   type DifficultyId,
   DIFFICULTY_IDS,
   LESSON_IDS,
@@ -30,6 +31,7 @@ import { applySimCommand, type SimCommand as Command } from './engine';
  *
  *   pnpm lessons                                 40 sementes, todas as lições
  *   pnpm lessons --lessons ditches,cellars       só essas
+ *   pnpm lessons --lessons company --rules company.soldiers=8   outro número, só no ensaio
  *   pnpm lessons --together winterRye+company+cellars+commonPot   quatro costumes juntos
  *
  * O laço só deriva a visão nas visitas (o de `simulate` a deriva a cada hora). Não tem faixa e não
@@ -276,9 +278,20 @@ const { values } = parseArgs({
     pace: { type: 'string', default: '3' },
     difficulty: { type: 'string', default: 'lord' },
     jobs: { type: 'string', default: '4' },
+    // Troca números só neste ensaio: `company.soldiers=8,salting.gold.num=9`.
+    rules: { type: 'string', default: '' },
     part: { type: 'string' },
   },
 });
+for (const change of values.rules.split(',').filter((text) => text !== '')) {
+  const [path, value] = change.split('=');
+  const keys = path!.split('.');
+  const last = keys.pop()!;
+  let node = academyRules as unknown as Record<string, unknown>;
+  for (const key of keys) node = node[key] as Record<string, unknown>;
+  if (typeof node[last] !== 'number') throw new Error(`Não há número em ${path}.`);
+  node[last] = Number(value);
+}
 const jobs = Math.max(1, Math.min(4, Number(values.jobs)));
 const variants: Variant[] = [
   'none',

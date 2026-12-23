@@ -132,7 +132,7 @@ A Crônica anuncia: No 9º dia do Outono, o mapa que Jordão deixou em Pedra Alt
 
 **Quem ensina.** Capitão Ildefonso. Comanda vinte homens e uma cadeira de dobrar.
 
-**O que muda.** Uma vez por ano, do verão até o Cerco, você pode contratar 20 Espadachins por 3.000 de ouro e 400 de comida. Eles lutam na Frente, e não ocupam o Quartel nem recebem soldo.
+**O que muda.** Uma vez por ano, do verão até o Cerco, você pode contratar 20 Espadachins por 3.000 de ouro e 400 de comida. Eles completam os seus Espadachins na Frente, e não ocupam o Quartel nem recebem soldo.
 
 **O preço.** É contrato: paga-se adiantado e não há devolução. Eles só lutam no Cerco, e na virada do ano quem sobrou vai embora.
 
@@ -199,11 +199,11 @@ A Crônica anuncia: No 9º dia do Outono, quatro homens trouxeram ao senhor de P
 **A Companhia de passagem:**
 
 - **O botão:** Contratar a Companhia
-- **Antes de contratar:** São 20 Espadachins até a virada do ano. Entram primeiro na Frente vazia, depois completam os postos de Espadachins.
+- **Antes de contratar:** São 20 Espadachins até a virada do ano. No Cerco, completam os postos de Espadachins que você já tem na Frente.
 - **Contratada, na Crônica:** No 9º dia do Outono, Pedra Alta pagou adiantado à Companhia do Capitão Ildefonso. Os homens armaram as barracas, e o cozinheiro pediu um ajudante.
 - **Acampada:** A Companhia está acampada, com 20 Espadachins. Luta no Cerco e parte na virada do ano.
 - **Quando a formação não tem lugar para todos:** Com a formação de agora, só cabem 8 de 20 na Frente. Os outros ficam olhando.
-- **Quando não tem lugar para ninguém:** Com a formação de agora, não cabe ninguém da Companhia. Esvazie um posto da Frente ou deixe lugar entre os Espadachins.
+- **Quando não tem lugar para ninguém:** Com a formação de agora, não cabe ninguém da Companhia. Ela só completa posto de Espadachins na Frente, até o limite dele.
 - **No relatório da batalha:** A Companhia de passagem lutou com 20 Espadachins e perdeu 7.
 - **Depois do Cerco, sem ninguém:** A Companhia não tem mais ninguém de pé. O Capitão assina os papéis sozinho.
 - **Na virada do ano, com todos:** No 9º dia do Outono, acabou o contrato da Companhia em Pedra Alta. Partiram os 20 que vieram, e o Capitão levou a panela por engano.

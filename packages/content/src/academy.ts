@@ -272,7 +272,7 @@ export const lessons: readonly Lesson[] = [
       name: 'Capitão Ildefonso',
       about: 'Comanda vinte homens e uma cadeira de dobrar.',
     },
-    effect: `Uma vez por ano, do verão até o Cerco, você pode contratar ${company.soldiers} Espadachins por ${thousands(company.cost.gold)} de ouro e ${company.cost.food} de comida. Eles lutam na Frente, e não ocupam o Quartel nem recebem soldo.`,
+    effect: `Uma vez por ano, do verão até o Cerco, você pode contratar ${company.soldiers} Espadachins por ${thousands(company.cost.gold)} de ouro e ${company.cost.food} de comida. Eles completam os seus Espadachins na Frente, e não ocupam o Quartel nem recebem soldo.`,
     price:
       'É contrato: paga-se adiantado e não há devolução. Eles só lutam no Cerco, e na virada do ano quem sobrou vai embora.',
     saying: 'Aqui o reforço chega cedo e já pergunta do almoço.',
@@ -374,13 +374,13 @@ export const academyTexts = {
   company: {
     action: 'Contratar a Companhia',
     offer:
-      'São {total} Espadachins até a virada do ano. Entram primeiro na Frente vazia, depois completam os postos de Espadachins.',
+      'São {total} Espadachins até a virada do ano. No Cerco, completam os postos de Espadachins que você já tem na Frente.',
     camped:
       'A Companhia está acampada, com {total} Espadachins. Luta no Cerco e parte na virada do ano.',
     fallen: 'A Companhia não tem mais ninguém de pé. O Capitão assina os papéis sozinho.',
     room: 'Com a formação de agora, só cabem {cabem} de {total} na Frente. Os outros ficam olhando.',
     noRoom:
-      'Com a formação de agora, não cabe ninguém da Companhia. Esvazie um posto da Frente ou deixe lugar entre os Espadachins.',
+      'Com a formação de agora, não cabe ninguém da Companhia. Ela só completa posto de Espadachins na Frente, até o limite dele.',
     /** No relatório da batalha. */
     report: 'A Companhia de passagem lutou com {total} Espadachins e perdeu {baixas}.',
     left: {
