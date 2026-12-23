@@ -5,6 +5,7 @@ import {
   eveningTales,
   type Lesson,
   lessons,
+  namingTeacher,
   type SeasonId,
   SEASON_IDS,
 } from '@lotg/content';
@@ -102,8 +103,8 @@ export function startLesson(
     nowMs,
     'lessonStarted',
     { lessonId: lesson.id, ...amountsData('spent', { gold: paid }) },
-    { mestre: lesson.teacher.name, licao: lesson.label },
-    again ? academyTexts.back : lesson.arrival,
+    { licao: lesson.label },
+    again ? namingTeacher(academyTexts.back, lesson.teacher) : lesson.arrival,
   );
   return null;
 }
@@ -131,8 +132,8 @@ export function cancelLesson(
       ...amountsData('gained', { gold: stored / MILLI }),
       ...amountsData('lost', { gold: (refund - stored) / MILLI }),
     },
-    { mestre: lesson?.teacher.name ?? '' },
-    academyTexts.cancelled,
+    {},
+    namingTeacher(academyTexts.cancelled, lesson?.teacher ?? { name: '', about: '' }),
   );
   return null;
 }
@@ -161,8 +162,8 @@ export function finishLesson(draft: GameState, atMs: number, events: GameEvent[]
     atMs,
     'lessonLearned',
     { lessonId: lesson.id },
-    { mestre: lesson.teacher.name, licao: lesson.label },
-    again ? academyTexts.relearned : lesson.learned,
+    { licao: lesson.label },
+    again ? namingTeacher(academyTexts.relearned, lesson.teacher) : lesson.learned,
   );
   if (before === null) return;
   if (before.lesson.id === 'evenings') draft.academy.evenings = null;
@@ -174,7 +175,7 @@ export function finishLesson(draft: GameState, atMs: number, events: GameEvent[]
     atMs,
     'teacherLeft',
     { lessonId: before.lesson.id },
-    { mestre: before.lesson.teacher.name },
+    {},
     before.lesson.farewell,
   );
 }
@@ -249,16 +250,15 @@ const faceOf = ({ id, season, label, teacher, effect, price, saying }: Lesson): 
   id,
   season,
   label,
-  teacher,
+  teacher: { name: teacher.name, about: teacher.about },
   effect,
   price,
   saying,
 });
 
 const spoken = (text: string, lesson: Lesson, year?: number): string =>
-  text
+  namingTeacher(text, lesson.teacher)
     .replace('{licao}', lesson.label)
-    .replace('{mestre}', lesson.teacher.name)
     .replace('{ano}', String(year));
 
 /** Viradas de ano que o costume já atravessou: o Feito Costume da Casa conta as mesmas. */

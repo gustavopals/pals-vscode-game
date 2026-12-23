@@ -15,14 +15,6 @@ export function showCustom(
   if (draft.stats[key] !== undefined) return false;
   draft.stats[key] = 1;
   const lesson = lessonOf(id)!;
-  emit(
-    events,
-    draft,
-    atMs,
-    'customShown',
-    { lessonId: id },
-    { mestre: lesson.teacher.name },
-    lesson.first,
-  );
+  emit(events, draft, atMs, 'customShown', { lessonId: id }, {}, lesson.first);
   return true;
 }

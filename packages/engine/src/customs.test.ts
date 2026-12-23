@@ -692,3 +692,24 @@ describe('o que a virada da estação muda, com os costumes', () => {
     );
   });
 });
+
+describe('quem ensina, dito com artigo', () => {
+  it('o Capitão chega, volta, interrompe e vai embora sempre com o artigo', () => {
+    const start = command('startLesson', { lessonId: 'company' });
+    const begun = accept(school(), start).state;
+    expect(see(begun).academy!.text).toBe(
+      'O Capitão Ildefonso está ensinando: Companhia de passagem.',
+    );
+    const cancelled = accept(begun, command('cancelLesson', { lessonId: 'company' }));
+    expect(cancelled.events.at(-1)!.text).toContain('a lição. O Capitão Ildefonso devolveu');
+    const kept = held(school(), 'company', YEAR);
+    const scouts = see(kept).academy!.options.find(({ id }) => id === 'scouts')!;
+    expect(scouts.replaces).toContain('e o Capitão Ildefonso vai embora');
+    kept.academy.learned.at(-1)!.untilMs = YEAR;
+    const back = accept(kept, start);
+    expect(back.events.at(-1)!.text).toContain(', o Capitão Ildefonso voltou a');
+    // O artigo é só da frase: a ficha da lição continua com o nome puro.
+    expect(see(begun).academy!.windows.length).toBe(4);
+    expect(JSON.stringify(see(begun))).not.toContain('"called"');
+  });
+});

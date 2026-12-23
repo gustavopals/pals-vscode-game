@@ -17,6 +17,7 @@ import {
   longFeats,
   longFeatTexts,
   namedYears,
+  namingTeacher,
   SEASON_IDS,
   stories,
   type SeasonId,
@@ -31,6 +32,21 @@ const linesOf = ({ arrival, learned, first, farewell }: Lesson) => [
   first,
   farewell,
 ];
+
+it('as frases com quem ensina levam o artigo de cada um, nas onze lições', () => {
+  const { underway, replaces, back, relearned, cancelled } = academyTexts;
+  for (const { teacher } of lessons) {
+    const { name, called } = teacher;
+    const [start, middle] = called === undefined ? [name, name] : [called, `o ${name}`];
+    expect(namingTeacher(underway, teacher)).toBe(`${start} está ensinando: {licao}.`);
+    expect(namingTeacher(replaces, teacher)).toContain(`, e ${middle} vai embora`);
+    expect(namingTeacher(back, teacher)).toContain(`, ${middle} voltou a {feudo}`);
+    expect(namingTeacher(relearned, teacher)).toContain(`. ${start} disse que`);
+    expect(namingTeacher(cancelled, teacher)).toContain(`. ${start} devolveu`);
+    // Título pede artigo; nome puro não leva.
+    expect(called, name).toBe(name.includes(' ') ? `O ${name}` : undefined);
+  }
+});
 
 describe('a Academia (v0.7, Fase D)', () => {
   it('onze lições passam no schema: três por estação, e duas no inverno', () => {

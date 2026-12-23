@@ -2980,7 +2980,7 @@ export const LessonSchema = z.strictObject({
   id: z.enum(LESSON_IDS),
   season: z.enum(SEASON_IDS),
   label: label.regex(/^\p{Lu}[^{}\d.]*$/u),
-  teacher: z.strictObject({ name: label, about: plainSentence }),
+  teacher: z.strictObject({ name: label, called: label.optional(), about: plainSentence }),
   effect: wholeSentence,
   price: wholeSentence,
   saying: plainSentence,
