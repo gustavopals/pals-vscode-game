@@ -157,6 +157,12 @@ export const EVENT_TYPES = [
   'hordeAlerted',
   'objectiveCompleted',
   'settlementRenamed',
+  'firstNightArrived',
+  'firstNightAnswered',
+  'gatesClosed',
+  'gatesOpened',
+  'raidTurnedAway',
+  'siegeTurnedAway',
 ] as const;
 export type GameEventType = (typeof EVENT_TYPES)[number];
 
@@ -266,6 +272,18 @@ export type ChroniclePlaceholder = (typeof CHRONICLE_PLACEHOLDERS)[number];
 
 // GDD Apêndice E: tom de crônica medieval, frases curtas.
 export const chronicleTemplates: Record<GameEventType, string> = {
+  // A primeira noite: cada cena e cada resposta têm a sua frase (`firstNight.ts`); estas são a reserva.
+  firstNightArrived: 'Na primeira noite de {feudo}, houve quem esperasse a palavra do senhor.',
+  firstNightAnswered: 'Na primeira noite de {feudo}, o senhor deu a palavra dele.',
+  // Os portões fechados do Ano 1 (`gates.ts`).
+  gatesClosed:
+    'No {dia}º dia {daEstacao}, {feudo} fechou os portões. O vigia ficou com a chave e mostrou-a a todos, um por um.',
+  gatesOpened:
+    'No {dia}º dia {daEstacao}, abriram-se os portões de {feudo}. Do lado de fora esperavam um almocreve e um ganso, que não vinham juntos.',
+  raidTurnedAway:
+    'No {dia}º dia {daEstacao}, um bando achou fechados os portões de {feudo}. Bateu, esperou um pouco e foi embora.',
+  siegeTurnedAway:
+    'No {dia}º dia {daEstacao}, a Horda chegou a {feudo}, leu "fechado" no portão e discutiu se aquilo valia. Decidiu que valia, por este ano.',
   outpostNamed: 'No {dia}º dia {daEstacao}, mudou o nome do posto em {lugar}.',
   offeringMade: 'No {dia}º dia {daEstacao}, o altar recebeu uma oferenda pela {recompensa}.',
   storyArrived: 'No {dia}º dia {daEstacao}, uma lembrança bateu à porta de {feudo}: "{carta}".',

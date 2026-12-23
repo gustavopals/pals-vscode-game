@@ -1,7 +1,7 @@
 # Os textos da v0.8, lote 2
 
-São as duas Grandes Obras que faltavam e as frases dos portões fechados. **Aguarda a leitura do autor.** O [lote 1](textos-v0.8-lote-1.md) foi
-aprovado inteiro em 2026-12-23.
+São as duas Grandes Obras que faltavam e as frases dos portões fechados. **O autor leu e aprovou tudo em 2026-12-23**, como o
+[lote 1](textos-v0.8-lote-1.md).
 
 **Como ler.** Igual ao lote 1: o feudo é Pedra Alta, e o dia escrito serve só para ler a frase inteira. O que está entre parênteses é para o autor, e a
 tela não mostra.

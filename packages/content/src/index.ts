@@ -213,6 +213,19 @@ export {
 export { BLESSING_IDS, offerings, postNames } from './offerings';
 export { academyEchoes } from './academyEchoes';
 export {
+  FIRST_NIGHT_PLACES,
+  FIRST_NIGHT_SCENE_IDS,
+  firstNight,
+  firstNightEchoes,
+  firstNightRules,
+  firstNightTexts,
+  type FirstNightOption,
+  type FirstNightPlace,
+  type FirstNightSceneId,
+  type FirstNightTelling,
+} from './firstNight';
+export { gateRules, gateTexts } from './gates';
+export {
   academyRules,
   academyTexts,
   namingTeacher,

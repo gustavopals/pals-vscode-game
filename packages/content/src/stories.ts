@@ -1,4 +1,5 @@
 import { academyEchoes } from './academyEchoes';
+import { firstNightEchoes } from './firstNight';
 import type { CouncilEffect } from './council';
 import type { ArtThemeId } from './art';
 import type { ResourceAmounts } from './ids';
@@ -58,6 +59,7 @@ export type Story = {
  * - `outpost`, com `claimed`: o primeiro posto avançado de pé. O texto pode citar `{posto}`; a
  *   chegada e a Crônica não, porque a de terceiros não mostra o nome que o dono deu (E-11).
  * - `lesson:<id>`, com `left`: quem ensinou uma lição da Academia foi embora. Não cita nome.
+ * - `firstNight:stake` e `firstNight:answer`, com o id da opção: as respostas da primeira noite que voltam.
  */
 export const MARK_SOURCES = {
   'bond:warm': ['heroi', 'heroi2'],
@@ -75,6 +77,8 @@ export const MARK_SOURCES = {
   'lesson:scouts': [],
   'lesson:company': [],
   'lesson:salting': [],
+  'firstNight:stake': [],
+  'firstNight:answer': [],
 } as const;
 
 /**
@@ -176,6 +180,11 @@ export const choiceMarks: readonly ChoiceMark[] = [
   { id: 'scoutsLeft', cardId: 'lesson:scouts', optionId: 'left' },
   { id: 'companyLeft', cardId: 'lesson:company', optionId: 'left' },
   { id: 'saltingLeft', cardId: 'lesson:salting', optionId: 'left' },
+  // Da primeira noite (v0.8, Fase B): onde se bateu a estaca e o que se combinou com Brígida.
+  { id: 'stakeAtTheWell', cardId: 'firstNight:stake', optionId: 'well' },
+  { id: 'stakeAtTheRoad', cardId: 'firstNight:stake', optionId: 'road' },
+  { id: 'brigidaSignal', cardId: 'firstNight:answer', optionId: 'signal' },
+  { id: 'brigidaSoup', cardId: 'firstNight:answer', optionId: 'soup' },
 ];
 
 /**
@@ -2529,6 +2538,7 @@ export const stories: readonly Story[] = [
     ],
   },
   ...academyEchoes,
+  ...firstNightEchoes,
 ];
 
 export const storyRules = {

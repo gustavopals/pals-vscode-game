@@ -72,6 +72,7 @@ import {
   type CrestMetalId,
 } from './crest';
 import { HOUSE_IDS, type HouseId } from './neighbors';
+import { firstNight } from './firstNight';
 import { MARK_SOURCES } from './stories';
 import { namedYears } from './years';
 
@@ -1747,7 +1748,7 @@ const givesHero = (list: ReadonlyArray<{ type: string }>) =>
 
 /** Verbo no infinitivo, sem números: o rótulo de uma opção, em carta ou em história. */
 const INFINITIVE_LABEL =
-  /^\p{Lu}\p{Ll}*(?:(?:ar|er|ir|or|ôr)(?:-lhe)?|[áêíô]-(?:lo|la|los|las))(?:\s[^\d.]*)?$/u;
+  /^(?:Ir|\p{Lu}\p{Ll}*(?:(?:ar|er|ir|or|ôr)(?:-lhe)?|[áêíô]-(?:lo|la|los|las)))(?:\s[^\d.]*)?$/u;
 
 export const CouncilOptionSchema = z
   .strictObject({
@@ -2631,6 +2632,8 @@ const MARK_SOURCE_OPTIONS: Record<keyof typeof MARK_SOURCES, readonly string[]> 
   'lesson:scouts': ['left'],
   'lesson:company': ['left'],
   'lesson:salting': ['left'],
+  'firstNight:stake': firstNight.stake.options.map((option) => option.id),
+  'firstNight:answer': firstNight.answer.options.map((option) => option.id),
 };
 const markSource = (cardId: string | undefined) =>
   cardId !== undefined && Object.hasOwn(MARK_SOURCES, cardId)
@@ -2976,6 +2979,36 @@ const lessonChronicle = chronicleTemplate.refine(
 const wholeSentence = sentence.regex(/^[^{}]*$/, 'texto com lacuna');
 
 /** Uma lição da Academia; a primeira vez pode calar o nome de quem ensinou. */
+/** Uma cena da primeira noite: a Crônica cita o feudo, e nenhuma resposta tem preço ou número. */
+const firstNightChronicle = z
+  .string()
+  .regex(/^(?:No \{dia\}º dia \{daEstacao\}|Na primeira noite de \{feudo\}), [^\d]*\.$/u)
+  .refine((text) => text.includes('{feudo}'), 'a Crônica não cita o feudo');
+
+export const FirstNightTellingSchema = z.strictObject({
+  title: label.regex(/^\p{Lu}[^{}\d]*[^.{}\d]$/u),
+  theme: z.enum(ART_THEME_IDS),
+  text: storyText.refine((text) => {
+    const count = sentenceCount(text);
+    return count >= 2 && count <= 4;
+  }, 'a cena tem de 2 a 4 frases'),
+  arrival: firstNightChronicle,
+  options: z
+    .array(
+      z.strictObject({
+        id: identifier,
+        label: label.regex(INFINITIVE_LABEL),
+        hint: z.string().regex(/^\p{Lu}[^{}\d]*\.$/u),
+        chronicle: firstNightChronicle,
+        effect: z.string().optional(),
+      }),
+    )
+    .min(2)
+    .max(3)
+    .refine((list) => uniqueBy(list, (option) => option.id), 'respostas com o mesmo id'),
+  openings: z.record(identifier, z.string()).optional(),
+});
+
 export const LessonSchema = z.strictObject({
   id: z.enum(LESSON_IDS),
   season: z.enum(SEASON_IDS),
