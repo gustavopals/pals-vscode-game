@@ -1,9 +1,8 @@
 # ADR 0030 — As lições da primavera e do verão, e a Companhia que se paga
 
 - **Data:** 2026-12-23
-- **Estado:** textos e nomes aprovados pelo autor em 2026-12-23, salvo três frases da Companhia, mudadas depois do ensaio
-  e à espera da leitura dele; motor na V7E-T1 e V7E-T5, ensaio na V7E-T2. A tela e as
-  pinturas ficam pendentes.
+- **Estado:** textos e nomes aprovados pelo autor em 2026-12-23, com as três frases da Companhia mudadas depois do
+  ensaio; motor na V7E-T1 e V7E-T5, ensaio na V7E-T2. A tela e as pinturas ficam pendentes.
 - **Escopo:** GDD §7.1, §14.11 e Apêndice E; estado 54. Continua a [ADR 0029](0029-academia-e-feitos-longos.md).
 
 ## Contexto

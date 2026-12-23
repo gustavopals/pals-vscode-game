@@ -1,8 +1,7 @@
 # Os textos da Academia: primavera e verão
 
-As seis lições que faltavam, no mesmo formato de [textos-academia.md](textos-academia.md). **Aprovado pelo autor em 2026-12-23**, menos três frases
-da Companhia de passagem, mudadas depois do ensaio e à espera da leitura dele: o que muda, antes de contratar e quando não
-tem lugar para ninguém.
+As seis lições que faltavam, no mesmo formato de [textos-academia.md](textos-academia.md). **Aprovado pelo autor em 2026-12-23**, com as três
+frases da Companhia de passagem que mudaram depois do ensaio.
 
 **O que não muda.** Uma lição dura 12 dias de jogo e vira costume. Cabe um costume por estação, e com estas seis os quatro
 lugares passam a ter quem os ocupe. Os preços em ouro, a troca, a despedida e a história do ano seguinte são os de antes.
