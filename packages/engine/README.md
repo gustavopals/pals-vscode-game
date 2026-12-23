@@ -450,21 +450,23 @@ Regras em `neighbors.ts`, textos em `content/src/neighbors/` ([ADR 0028](../../d
 
 **Ecos tardios (V7C-T2).** As histórias de `afterYears: 5`, das cartas de outono dos anos com nome, seguem a mesma alternância com as casas; `neighbors.test.ts` percorre as 16 respostas.
 
-## A Academia (V7D-T1, estado 53)
+## A Academia (V7D-T1 e V7E-T1, estado 54)
 
-As ordens, os serões e a visão moram em `academy.ts`; o que está em vigor, em `customs.ts` (só leitura); a primeira vez de cada costume, em `customNews.ts`; os textos, em `content/src/academy.ts` ([ADR 0029](../../docs/decisions/0029-academia-e-feitos-longos.md)). Nada aqui sorteia nem cria identidade.
+As ordens, os serões e a visão moram em `academy.ts`; o que está em vigor, em `customs.ts` (só leitura); a primeira vez de cada costume, em `customNews.ts`; os textos, em `content/src/academy.ts` (ADRs [0029](../../docs/decisions/0029-academia-e-feitos-longos.md) e [0030](../../docs/decisions/0030-licoes-da-primavera-e-do-verao.md)). Nada aqui sorteia nem cria identidade.
 
 - **Quando:** a partir de `rules.academy`, nunca antes do Ano 2. Antes disso a obra é recusada (`ACADEMY_YEAR`) e não aparece na visão.
 - **O costume vigente** de uma estação é a lição de `academy.learned` com `untilMs: null`. A troca fecha a antiga, grava a marca `<lição>Left` e chama o Eco do ano seguinte, que não vem se a pessoa voltou.
 - **Onde cada um age:** Valas em `battle.ts` (o golpe para **depois** de gastar a sorte) e na prévia (`previewInputFor`); Fogueiras em `hordeCunning` e `describeOmen`, pela marca `horde.wavePlan.decoy` que o plano ganha ao nascer (trocar não a apaga, e aprender depois espera o próximo outono); Porões em `applySiegeFall` e `checkMilitiaCall`; Panela em `firewoodFactor` e `recruitmentBlock`; Serões em `openEvenings`, `settleEvenings` e `closeEvenings`.
+- **Primavera e verão:** Centeio e Salga entram na produção por `customProduction`; a Salga, no teto da comida, por `foodCapacityFactor`; Famílias em `welcomeFamily` (depois do recruta que fecha a conta) e em `recruitmentDurationMs`; Taipa em `upgradeCost` e `upgradeDurationNow` (depois do teto da obra); Batedores em `expeditionTurn.ts`, com `expeditionHexes`, na mesma ordem fixa do mapa.
+- **A Companhia** (`company.ts`) vive em `academy.company`, nunca em `army.units`. Só `siegeTurn.ts` a põe na batalha, por `buildDefender`; ela cai antes da tropa do posto e fica fora de `siege.deaths`. `dismissCompany` roda na virada, depois da última onda e antes do fechamento do ano. Tropa nova que não seja do jogador segue este caminho, para não vazar em Quartel, soldo, fome ou Renome.
 - **Ordem do instante:** o fim da lição (`finishLesson`) vem depois dos postos e antes da forja. Na virada do ano espera o `processCalendar`, porque o ano que acaba fecha com o costume antigo. Os serões fecham antes do quadro do inverno e de `endYear`.
 - **Névoa:** `academy.evenings` e o ouro pago não saem na visão.
 
-**Uma lição nova:** id em `LESSON_IDS`, a ficha em `lessons`, o Eco em `academyEchoes.ts`, a regra no lugar que ela muda e `pnpm lessons --lessons <id>` antes de entrar. `UPDATE_GOLDEN=1 pnpm --filter @lotg/content test -- academy` regrava [textos-academia.md](../../docs/planejamento-v0.7/textos-academia.md).
+**Uma lição nova:** id em `LESSON_IDS`, a ficha em `lessons`, o Eco em `academyEchoes.ts`, a regra no lugar que ela muda e `pnpm lessons --lessons <id>` antes de entrar. `UPDATE_GOLDEN=1 pnpm --filter @lotg/content test -- academy` regrava [textos-academia.md](../../docs/planejamento-v0.7/textos-academia.md) e [textos-academia-2.md](../../docs/planejamento-v0.7/textos-academia-2.md).
 
 ## Os Feitos longos (V7D-T2)
 
-`longFeats.ts`: oito Feitos sem ponto, um por partida (`stats['house:<id>']`), a partir de `rules.academy`. Leem o passado que o estado guarda; só as Promessas cumpridas (`stats.promisesKept`) contam do estado 53 em diante. No ano em que a regra abre, os já feitos saem em um `featsRemembered` só. "As Quatro Janelas" não aparece enquanto faltar lição para alguma estação.
+`longFeats.ts`: oito Feitos sem ponto, um por partida (`stats['house:<id>']`), a partir de `rules.academy`. Leem o passado que o estado guarda; só as Promessas cumpridas (`stats.promisesKept`) contam do estado 53 em diante. No ano em que a regra abre, os já feitos saem em um `featsRemembered` só. "As Quatro Janelas" aparece desde a V7E, que trouxe lição para as quatro estações.
 
 ## Ameaça, Torre de Vigia e Paliçada
 
@@ -974,6 +976,7 @@ O `GameState` tem um número de versão, `schemaVersion`, e há estados gravados
 | 51 | V7B-T1 (Fase B da v0.7) | O passo 50 → 51 grava `rules.years = clock.year + 1` (1 na criação), `years: { lived: [], next: null }` e `council.seenLastYear: []`. A carta na mesa pode ter `year`. A forma recusa anos vividos fora de sequência ou no futuro, e texto vazio. Os 71 retratos v50 ficam congelados. |
 | 52 | V7C-T1 (Fase C da v0.7) | O passo 51 → 52 grava `rules.neighbors = clock.year + 1` (1 na criação) e `neighbors: { letters: [], regard: {} }`. A forma recusa carta repetida, fora de ordem, no futuro ou com número que o contador `story` não deu ou que um Eco aberto já usa, e estima fora de −2 a 2. Os 71 retratos v51 ficam congelados. |
 | 53 | V7D-T1 (Fase D da v0.7) | O passo 52 → 53 grava `rules.academy = max(2, clock.year + 1)` (2 na criação), `academy: { active: null, learned: [], evenings: null }`, `buildings.academy: 0` e `stats.promisesKept: 1` se a Promessa corrente já foi cumprida. A forma recusa lição sem a casa, datas ao contrário, dois costumes no mesmo lugar e lições fora de ordem. `horde.wavePlan.decoy`, quando existe, é `true`. Os 72 retratos v52 ficam congelados. |
+| 54 | V7E-T1 (Fase E da v0.7) | O passo 53 → 54 grava `academy.families: 0` e `academy.company: null`. A forma recusa conta negativa, contrato vazio ou com mais gente do que a contratada, dois costumes no mesmo lugar das estações novas e parte da Companhia fora da forma no relatório de batalha. Os 73 retratos v53 ficam congelados. |
 
 **`migratedAtMs` é a fronteira da atualização mais recente** ([ADR 0013](../../docs/decisions/0013-regras-da-v0.2-tempo-ritmo-migracao-e-economia.md), decisão 4): o instante de jogo em que a última migração encontrou a partida, isto é, até onde uma versão anterior das regras a simulou. Nas partidas que nasceram na versão atual, é `null`.
 

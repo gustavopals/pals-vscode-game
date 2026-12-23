@@ -507,9 +507,12 @@ Prazos, ordem e conteúdo da v0.2 estão fechados no [ADR 0014](docs/decisions/0
 - A opção diz se a casa **se agrada** ou **se ofende**. A estima só escolhe a versão da carta seguinte: nunca mexe em recurso, moral, guerra nem ponto. Nenhuma casa ataca ou rouba.
 - **Ninguém perde por ficar fora:** só o calendário envelhece as pessoas, a estima só muda por resposta, e sempre há uma opção sem custo.
 
-**Academia** `[v0.7]` ([ADR 0029](docs/decisions/0029-academia-e-feitos-longos.md)). Do **Ano 2** em diante, com o Salão no nível 3, o feudo ergue a Academia, de um nível só. Uma pessoa chega, dá uma **lição** de 12 dias, e a lição vira **costume**: uma regra que muda e fica até ser trocada.
+**Academia** `[v0.7]` (ADRs [0029](docs/decisions/0029-academia-e-feitos-longos.md) e [0030](docs/decisions/0030-licoes-da-primavera-e-do-verao.md)). Do **Ano 2** em diante, com o Salão no nível 3, o feudo ergue a Academia, de um nível só. Uma pessoa chega, dá uma **lição** de 12 dias, e a lição vira **costume**: uma regra que muda e fica até ser trocada.
 
-- São **quatro lugares, um por estação**. Por ora há três lições de outono e duas de inverno. Trocar manda embora quem ensinou, e no ano seguinte chega um Eco sobre o que essa pessoa deixou.
+- São **quatro lugares, um por estação**. São três lições de primavera, três de verão, três de outono e duas de inverno. Trocar manda embora quem ensinou, e no ano seguinte chega um Eco sobre o que essa pessoa deixou.
+- **Primavera:** *Centeio de inverno* (Fazenda ×3/4 na primavera e ×5/2 no inverno, se já vigia na virada do ano); *Famílias inteiras* (a cada 4 recrutados na primavera, mais 1 vem de graça, assim que houver casa; fora da primavera, recrutar demora ×3/2); *Taipa* (obra começada na primavera gasta 4/5 da madeira e da pedra e demora ×5/4, também acima do teto de 8 h; na Reconstrução vale só o desconto dela).
+- **Verão:** *Batedores* (expedição de verão desenha 1 hexágono a mais e traz ×3/4 do saque; com o mapa completo, o saque é inteiro); *Companhia de passagem* (abaixo); *Salga* (o feudo guarda ×3/2 de comida, e a Mina de Ouro rende ×3/4 no verão; com a Pedra de Sal, vale a que guarda mais).
+- **Companhia de passagem:** um contrato por ano, do verão à primeira onda: 20 Espadachins por 3.000 de ouro e 400 de comida, sem devolução. Só lutam no Cerco, em posto de Frente vazio ou completando os Espadachins até o limite do posto, e são os primeiros a cair. Não ocupam Quartel nem casa, não comem, não recebem soldo, não desertam e não contam no Renome nem nas baixas. Vão embora na virada, com Queda ou sem ela.
 - **Outono:** *Valas e estrepes* (na primeira rodada da primeira onda, nem a Frente inimiga do Centro nem os nossos Cavaleiros atacam); *Fogueiras falsas* (astúcia da Horda em 1/10, presságios dois níveis mais vagos; decide-se quando a Horda se prepara, no começo do outono, e vale até a virada, mesmo trocada; suspensa sob o Voto Horda astuta); *Porões e passagens* (na Queda, 10% dos estoques, nenhum aldeão e um nível por edifício; milícia de até 25%).
 - **Inverno:** *Panela comum* (−40% de lenha, sem recrutar no inverno; com o Manto do Inverno, vale o melhor dos dois); *Serões* (60 de experiência a quem passou o inverno em casa e uma jornada de convivência para uma dupla).
 - **Preço:** 500, 1.000, 1.500, 2.000 e 2.500 de ouro daí em diante. Reaprender custa metade; cancelar devolve 80% e a vez. Uma lição por ano no Rápido, duas nos outros ritmos.
@@ -1323,7 +1326,8 @@ type GameState = {
   years: { lived: { id: string; year: number }[]; next: string | null };  // anos com nome (§7.1); `next` é segredo até a virada `[v0.7]`
   neighbors: { letters: { id: string; instanceId: string; atMs: number; optionId: string | null }[]; regard: Record<string, number> };  // casas vizinhas (§7.1) `[v0.7]`
   academy: { active: { id: string; year: number; startedAtMs: number; endsAtMs: number; paid: number } | null;  // Academia (§7.1) `[v0.7]`
-             learned: { id: string; year: number; sinceMs: number; untilMs: number | null }[]; evenings: string[] | null };
+             learned: { id: string; year: number; sinceMs: number; untilMs: number | null }[]; evenings: string[] | null;
+             families: number; company: { hired: number; left: number } | null };
   bell: { envelope: string | null;                           // segredo do servidor, nunca sai na API (§7.1); null na Temporada `[v0.7]`
           sheets: { number: number; year: number; note: string | null; bearer: string | null }[];
           order: { choice: 'works' | 'promise' | 'theft'; endsAtMs: number } | null;
@@ -1599,7 +1603,7 @@ O servidor já guarda comandos e eventos. Métricas de balanceamento (sessões p
 
 ### 17.3 Ideias registradas, não priorizadas
 
-- **Academia:** saiu na v0.7 com outro desenho, cinco lições que viram costume (§7.1). Primavera e verão ficam para depois.
+- **Academia:** saiu na v0.7 com outro desenho, onze lições que viram costume (§7.1).
 - **Modo Foco (experimental, desligado por padrão):** sessões de foco de 25 min no editor dão +10% de produção pelo mesmo período. Risco: contradiz o pilar "não é sobre o trabalho"; só com opt-in explícito.
 - **Desafio da semana:** semente publicada semanalmente no README; ranking por honra, sem servidor.
 - **Facções da Horda** com temperamentos (Feras, Mortos, Mercenários) escolhidas por semente, alterando pesos base.

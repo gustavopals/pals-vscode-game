@@ -208,6 +208,15 @@ describe('Taipa', () => {
     expect(work.durationNote).toBe('Taipa: o prazo de uma obra iniciada agora é × 1,25.');
   });
 
+  it('a obra que já está no teto do prazo também paga a demora', () => {
+    const tall = school(YEAR, (state) => {
+      state.settlement.buildings.farm = 19;
+    });
+    const { maxDurationMs } = balance.construction;
+    expect(quote(tall).durationMs).toBe(maxDurationMs);
+    expect(quote(held(tall, 'rammedEarth', YEAR)).durationMs).toBe((maxDurationMs * 5) / 4);
+  });
+
   it('não soma com a Reconstrução, nem desconta nem atrasa nela', () => {
     const ruined = school(YEAR, (state) => {
       state.settlement.reconstructionUntilMs = YEAR + 10 * DAY_MS;

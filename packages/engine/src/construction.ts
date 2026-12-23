@@ -168,9 +168,15 @@ export function upgradeDurationNow(
   building: BuildingId,
   fromLevel: number,
 ): number {
-  const { num, den } = seasonAt(state.lastProcessedAt).effects.constructionDuration;
-  const slower = rammedEarthNow(state) ? academyRules.rammedEarth.duration : { num: 1, den: 1 };
-  return upgradeDurationMs(building, fromLevel, { num: num * slower.num, den: den * slower.den });
+  const duration = upgradeDurationMs(
+    building,
+    fromLevel,
+    seasonAt(state.lastProcessedAt).effects.constructionDuration,
+  );
+  if (!rammedEarthNow(state)) return duration;
+  // Depois do teto da obra: a que já está nele também paga o preço da Taipa.
+  const { num, den } = academyRules.rammedEarth.duration;
+  return Math.floor((duration * num) / den);
 }
 
 /** A Academia ainda não existe neste ano. */
