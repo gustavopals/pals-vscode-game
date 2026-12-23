@@ -54,6 +54,7 @@ function UpgradeItem(props: { upgrade: Upgrade; disabled: boolean; actions: Acti
           type="button"
           disabled={disabled || blocked}
           aria-label={`${verb} ${upgrade.label}`}
+          title={queuesBusy(upgrade) ? (upgrade.blockedReason ?? undefined) : undefined}
           onClick={() => actions.order('startConstruction', { building: upgrade.building })}
         >
           {verb}
@@ -75,10 +76,16 @@ function UpgradeItem(props: { upgrade: Upgrade; disabled: boolean; actions: Acti
           </button>
         )}
       </span>
-      {blocked ? <span class="blocked">{upgrade.blockedReason}</span> : null}
+      {blocked && !queuesBusy(upgrade) ? (
+        <span class="blocked">{upgrade.blockedReason}</span>
+      ) : null}
     </li>
   );
 }
+
+/** As filas ocupadas travam todas as obras ao mesmo tempo: a frase sai uma vez, junto das filas. */
+const queuesBusy = ({ blockedCode }: Upgrade) =>
+  blockedCode === 'QUEUE_BUSY' || blockedCode === 'QUEUE_LOCKED';
 
 /**
  * Uma fila de obras (GDD §6.3). Ocupada, mostra a obra, a contagem regressiva, o progresso e o
@@ -213,6 +220,8 @@ export function ConstructionsPanel(props: {
   const { queues, queuesNote, planned, available } = constructions;
   // Por que os prazos são esses nesta estação: a frase vale para todas as obras, e é dita uma vez.
   const durationNotes = [...new Set(available.flatMap((upgrade) => upgrade.durationNote ?? []))];
+  // Com os pedreiros ocupados, a frase do servidor já traz a da segunda fila, e toma o lugar dela.
+  const lockedNote = available.find(queuesBusy)?.blockedReason ?? queuesNote;
   // O que já existe se melhora; o que ainda não existe se constrói (Celeiro e Armazém nascem no
   // nível 0). Cada grupo tem o seu título, e o botão diz o verbo certo.
   const upgrades = available.filter((upgrade) => !isNewBuilding(upgrade));
@@ -240,9 +249,9 @@ export function ConstructionsPanel(props: {
             actions={actions}
           />
         ))}
-        {queuesNote === null ? null : (
+        {lockedNote === null ? null : (
           <li class="queue-locked muted">
-            <Icon name="lock" /> {queuesNote}
+            <Icon name="lock" /> {lockedNote}
           </li>
         )}
       </ul>

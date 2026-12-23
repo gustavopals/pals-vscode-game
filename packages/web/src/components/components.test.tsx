@@ -1473,10 +1473,14 @@ describe('aba Feudo: filas de obras e planejadas (GDD §6.3)', () => {
     expect(text(locked ?? '')).toBe('A segunda fila abre com o Salão do Senhor Nv4.');
   });
 
+  const BUSY = 'Os pedreiros já estão ocupados: não há fila de obras livre.';
   it('duas filas abertas: uma linha por fila, cada uma com número, prazo, progresso e Cancelar', () => {
     const page = fief({ view: queuesView });
     const [first, second, ...rest] = queues(page);
-    expect(rest).toEqual([]);
+    // As duas ocupadas: por que nenhuma outra obra começa, dito uma vez, e não em cada edifício.
+    expect(rest.map((line) => text(line))).toEqual([BUSY]);
+    expect(page.split(`>${BUSY}<`)).toHaveLength(1);
+    expect(page).toContain(`title="${BUSY}"`);
     expect(text(first ?? '')).toContain('Fila 1Serraria → Nv203:00Cancelar');
     expect(text(second ?? '')).toContain('Fila 2Mina de Ouro → Nv206:00Cancelar');
     expect(first).toContain('aria-label="Cancelar a obra: Serraria"');
@@ -1485,7 +1489,6 @@ describe('aba Feudo: filas de obras e planejadas (GDD §6.3)', () => {
     expect(second).toContain('aria-label="Obra de Mina de Ouro: 25% concluída"');
     expect(second).toContain('Cancelar devolve 96 madeira e 64 pedra.');
     // Com as duas abertas, não há fila fechada a explicar.
-    expect(page).not.toContain('queue-locked');
     expect(page).not.toContain('A segunda fila abre');
   });
 

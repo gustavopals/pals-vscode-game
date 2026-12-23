@@ -920,7 +920,10 @@ test.describe('filas de obras e planejadas', () => {
       .getByRole('button', { name: 'Melhorar' })
       .click();
     await expect(queues.first()).toContainText('Habitações → Nv2');
-    await expect(queues.nth(1)).toHaveText('A segunda fila abre com o Salão do Senhor Nv4.');
+    // Quem trava as outras obras é dito aqui, uma vez, e não em cada edifício.
+    await expect(queues.nth(1)).toHaveText(
+      /^Os pedreiros já estão ocupados.* A segunda fila abre com o Salão do Senhor Nv4\.$/,
+    );
     expect(await stock(page, 'Madeira')).toBe(70);
 
     // Pelo painel, a obra entra na lista como manual, com o que espera e em quanto tempo.
