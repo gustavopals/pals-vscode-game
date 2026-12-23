@@ -203,6 +203,25 @@ describe('os três blocos: cada tipo de evento no bloco certo', () => {
     expect(blocks.prospered).toEqual([]);
   });
 
+  it('conta quem veio de graça com as famílias, sem dizer que o Salão mandou chamar', () => {
+    const relative = () => event('familyArrived', 'Veio mais um com a família.');
+    expect(texts(blocksOf(calm, calm, [relative()]).prospered)).toEqual([
+      'Com as famílias, veio mais 1 aldeão de graça.',
+    ]);
+    expect(
+      texts(
+        blocksOf(calm, calm, [
+          event('recruitmentFinished', 'Um novo aldeão se juntou ao feudo. Agora são 6.'),
+          relative(),
+          relative(),
+        ]).prospered,
+      ),
+    ).toEqual([
+      'Chegou 1 recruta que o Salão mandou chamar.',
+      'Com as famílias, vieram mais 2 aldeões de graça.',
+    ]);
+  });
+
   it('a gente entra somada: uma linha por motivo, e não uma por aldeão', () => {
     const events = [
       event('recruitmentFinished', 'Um novo aldeão se juntou ao feudo. Agora são 6.'),

@@ -910,6 +910,20 @@ export function buildBlocks(
       item: { text: people.recruits, topic: 'people' },
     });
   }
+  // Quem veio com as Famílias inteiras não foi chamado nem veio pela moral: tem a sua linha.
+  const relatives = events.filter((event) => event.type === 'familyArrived').length;
+  if (relatives > 0) {
+    prospered.push({
+      at: seqOf('familyArrived'),
+      item: {
+        text:
+          relatives === 1
+            ? 'Com as famílias, veio mais 1 aldeão de graça.'
+            : `Com as famílias, vieram mais ${relatives} aldeões de graça.`,
+        topic: 'people',
+      },
+    });
+  }
   if (people.settlers !== null) {
     prospered.push({
       at: seqOf('villagerArrived'),

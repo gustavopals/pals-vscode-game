@@ -4353,7 +4353,7 @@ export function createCommands(
     const confirmed = await dialogs.confirm({
       title: `Interromper ${active.label}?`,
       detail: [
-        `${active.teacher.name} vai embora antes de terminar, e nada muda na janela.`,
+        'Quem ensina vai embora antes de terminar, e nada muda na janela.',
         `Voltam ${formatNumber(active.refundGold)} de ouro, e a lição deste ano volta a estar à mão.`,
       ],
       confirmLabel: 'Interromper a lição',
