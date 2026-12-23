@@ -13,6 +13,23 @@ export type NewsEntry = {
 export const NEWS_ENTRIES: readonly NewsEntry[] = [
   // Publicada com a autorização do autor de 2026-12-22. Fonte: CHANGELOG.md.
   {
+    version: '0.7.4',
+    title: 'A casa arrumada',
+    date: '2026-12-23',
+    status: 'published',
+    introduction:
+      'O escrivão resolveu contar primeiro o que importa. Ninguém sabe quem o convenceu.',
+    changes: [
+      'Voltou depois de dias? O que não pode esperar vem no alto, e o que se repetiu na ausência cabe em uma linha.',
+      'Cumpra um objetivo e veja o lacre, com o prêmio escrito.',
+      'Siga o botão do objetivo: se falta madeira e ninguém corta, ele leva direto à Serraria.',
+      'Leia os prazos por extenso, sem confundir horas com minutos.',
+      'No celular, a barra de baixo mostra os prazos inteiros, sem cortar.',
+      'Assista ao Cerco em paz: os avisos esperam a vez, e o mais grave vem primeiro.',
+    ],
+  },
+  // Publicada com a autorização do autor de 2026-12-22. Fonte: CHANGELOG.md.
+  {
     version: '0.7.3',
     title: 'A Academia',
     date: '2026-12-23',

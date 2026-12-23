@@ -2,6 +2,16 @@
 
 Todas as mudanças relevantes de Lords of the Guild ficam registradas aqui. O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e a numeração, o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.7.4] — 2026-12-23
+
+A casa arrumada. Só tela: estado 53 e protocolo 4 como estavam, sem migração.
+
+- **Relatório de Retorno:** o urgente abre a aba em "Não pode esperar", a Queda vem na frente e o que se repetiu na ausência vira uma linha com o total. Cada acontecimento continua na Crônica.
+- **Objetivos:** abrem a coluna das obras, ganham lacre e prêmio quando se cumprem, e o botão resolve o que segura a obra. Os diálogos de alocar e recrutar já vêm com o número pedido.
+- **Prazos:** o Cerco, as obras e os postos dizem "10 h 24 min". No celular, a barra de status não corta mais nenhum.
+- **Avisos:** no máximo dois abertos, um no celular, com o alarme na frente da notícia.
+- **Obras:** a frase dos pedreiros ocupados sai uma vez, junto das filas.
+
 ## [0.7.3] — 2026-12-23
 
 A Academia. Estado 53, protocolo 4 por adição. Partida em andamento recebe a Academia e os Feitos longos no ano seguinte, nunca antes do Ano 2.
