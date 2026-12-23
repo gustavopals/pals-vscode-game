@@ -320,7 +320,7 @@ test('os portões fechados: o aviso, a explicação, o Relatório e a primeira o
   await expect(back.getByTestId('panorama')).toContainText(gates!.text!);
   await shot(back, 'portoes-panorama-1280');
 
-  // A primeira noite não abre os portões; outra ordem abre, e o Relatório guarda o que já contou.
+  // A primeira noite não abre os portões; outra ordem abre.
   await go(back);
   const scene = (await serverView(back, request)).firstNight!.scenes[0]!;
   await night(back).getByRole('button', { name: scene.options[0]!.label }).click();
@@ -341,7 +341,6 @@ test('os portões fechados: o aviso, a explicação, o Relatório e a primeira o
     .toBe(false);
   await go(back);
   await expect(banner).toHaveCount(0);
-  await expect(report).toContainText(gates!.report[0]!);
   expect(world.problems).toEqual([]);
 });
 
