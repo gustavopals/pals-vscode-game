@@ -192,6 +192,10 @@ export const academyTexts = {
   custom: 'Costume desde o Ano {ano}.',
   tradition: 'Tradição desde o Ano {ano}. Ninguém lembra quem ensinou.',
   suspended: 'Sem efeito neste ano: o Voto da Horda astuta manda que ela estude você.',
+  suspendedNext:
+    'Sem efeito no ano que vem: o Voto da Horda astuta já está feito, e ela vai estudar você, não o morro.',
+  nextAutumn:
+    'A Horda já contou a sua gente este ano. As fogueiras só a enganam no próximo outono, e até lá os corvos continuam certos.',
   cloak: 'O Manto do Inverno já poupa mais lenha: enquanto ele estiver na Capela, vale só o Manto.',
   nextWinter: 'O primeiro serão é o do próximo inverno: conta quem o passar inteiro em casa.',
   replaces: 'Entra no lugar de {licao}, e {mestre} vai embora quando a lição terminar.',

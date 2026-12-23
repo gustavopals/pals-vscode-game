@@ -6,6 +6,7 @@ import {
   type LessonId,
   lessons,
   relics,
+  vows,
 } from '@lotg/content';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
@@ -17,7 +18,7 @@ import { advanceTo } from './advance';
 import { DAY_MS } from './clock';
 import { applyCommand } from './commands';
 import { firewoodRate } from './economy';
-import { revealOmen } from './hordePlan';
+import { observeFormation, revealOmen } from './hordePlan';
 import { currentShape } from './migrations';
 import { cloneState } from './state';
 import { readySiege, wingHp } from './siege.test-helpers';
@@ -374,29 +375,87 @@ describe('Valas e estrepes', () => {
 });
 
 describe('Fogueiras falsas', () => {
+  const fires = () => held(school(YEAR + SUMMER), 'decoyFires', YEAR);
+  const autumnWindow = (state: GameState) =>
+    see(state).academy!.windows.find(({ season }) => season === 'autumn')!.custom!;
+  const offer = (state: GameState) =>
+    see(state).academy!.options.find(({ id }) => id === 'decoyFires')!;
+  /** A clareza da primeira onda contada agora, com a Torre no nível `tower`. */
+  const clarity = (state: GameState, tower: number) => {
+    const copy = cloneState(state);
+    copy.settlement.buildings.watchtower = tower;
+    copy.horde.omens = [];
+    revealOmen(copy, copy.horde.wavePlan!.waves[0]!, copy.lastProcessedAt, []);
+    return copy.horde.omens[0]!.clarity;
+  };
+
   it('a Horda quase não estuda a formação no outono e no inverno, e o Voto a suspende', () => {
-    const at = (atMs: number) => held(school(atMs), 'decoyFires', YEAR);
-    expect(hordeCunning(at(YEAR + AUTUMN))).toEqual(academyRules.decoyFires.cunning);
-    expect(hordeCunning(at(YEAR + WINTER))).toEqual(academyRules.decoyFires.cunning);
-    expect(hordeCunning(at(YEAR + SUMMER))).toEqual(balance.difficulties.lord.cunning);
-    const sworn = at(YEAR + AUTUMN);
+    expect(hordeCunning(fires())).toEqual(balance.difficulties.lord.cunning);
+    for (const season of [AUTUMN, WINTER]) {
+      const { state } = advanceTo(fires(), YEAR + season);
+      expect(state.horde.wavePlan!.decoy).toBe(true);
+      expect(hordeCunning(state)).toEqual(academyRules.decoyFires.cunning);
+      expect(currentShape(state, '')).toBeNull();
+    }
+    const sworn = fires();
     sworn.vows.taken = ['cunningHorde'];
-    expect(hordeCunning(sworn)).not.toEqual(academyRules.decoyFires.cunning);
-    const autumn = see(sworn).academy!.windows.find(({ season }) => season === 'autumn')!;
-    expect(autumn.custom!.notice).toBe(academyTexts.suspended);
+    const { state } = advanceTo(sworn, YEAR + AUTUMN);
+    expect(state.horde.wavePlan!.decoy).toBeUndefined();
+    expect(hordeCunning(state)).toEqual(vows.cunningHorde.cunning);
+    expect(autumnWindow(state).notice).toBe(academyTexts.suspended);
   });
 
   it('os presságios ficam dois níveis mais vagos, sem passar do vago e sem nomear a onda', () => {
-    const clarity = (tower: number, fires: boolean) => {
-      const base = readySiege();
-      base.settlement.buildings.watchtower = tower;
-      const state = fires ? held(base, 'decoyFires', 0) : base;
-      state.horde.omens = [];
-      revealOmen(state, state.horde.wavePlan!.waves[0]!, state.lastProcessedAt, []);
-      return state.horde.omens[0]!.clarity;
-    };
-    for (const tower of [3, 4, 5]) expect(clarity(tower, true)).toBe(clarity(tower - 2, false));
-    expect(clarity(1, true)).toBe('vague');
+    const plain = advanceTo(school(YEAR + SUMMER), YEAR + AUTUMN).state;
+    const lit = advanceTo(fires(), YEAR + AUTUMN).state;
+    for (const tower of [3, 4, 5]) expect(clarity(lit, tower)).toBe(clarity(plain, tower - 2));
+    expect(clarity(lit, 1)).toBe('vague');
+  });
+
+  it('trocada no outono, deixa ao plano da Horda o ganho e o preço até a virada', () => {
+    const start = held(school(YEAR + AUTUMN - 10 * DAY_MS), 'decoyFires', YEAR);
+    const { state } = advanceTo(accept(start, learn('ditches')).state, YEAR + AUTUMN + 3 * DAY_MS);
+    expect(state.academy.learned.at(-1)).toMatchObject({ id: 'ditches', untilMs: null });
+    expect(hordeCunning(state)).toEqual(academyRules.decoyFires.cunning);
+    expect(clarity(state, 5)).toBe('partial');
+    // O plano refeito no mesmo outono continua sendo o do ano das fogueiras.
+    observeFormation(state, [{ unit: 'archer', count: 7 }], state.lastProcessedAt);
+    expect(state.horde.wavePlan).toMatchObject({ revision: 2, decoy: true });
+    const next = advanceTo(state, 2 * YEAR + AUTUMN).state;
+    expect(next.horde.wavePlan!.decoy).toBeUndefined();
+  });
+
+  it('aprendida com a Horda já preparada, não dá nem cobra nada até o próximo outono', () => {
+    const start = school(YEAR + AUTUMN - 5 * DAY_MS);
+    expect(offer(start)).toMatchObject({ notice: academyTexts.nextAutumn, blockedCode: null });
+    // A que termina na virada para o outono ainda pega o plano deste ano.
+    expect(offer(school(YEAR + AUTUMN - LESSON)).notice).toBeNull();
+    const { state } = advanceTo(
+      accept(start, learn('decoyFires')).state,
+      YEAR + AUTUMN + 8 * DAY_MS,
+    );
+    expect(hordeCunning(state)).toEqual(balance.difficulties.lord.cunning);
+    expect(clarity(state, 5)).toBe('exact');
+    expect(autumnWindow(state).notice).toBe(academyTexts.nextAutumn);
+    const next = advanceTo(state, 2 * YEAR + AUTUMN).state;
+    expect(next.horde.wavePlan!.decoy).toBe(true);
+    expect(autumnWindow(next).notice).toBeNull();
+  });
+
+  it('o Voto já escolhido para o ano em que a lição termina também a barra e avisa', () => {
+    const winter = school(2 * YEAR - 5 * DAY_MS);
+    winter.vows.nextTaken = ['cunningHorde'];
+    expect(refuse(winter, learn('decoyFires')).code).toBe('LESSON_VOW');
+    expect(offer(winter)).toMatchObject({
+      blockedCode: 'LESSON_VOW',
+      notice: academyTexts.suspendedNext,
+    });
+    expect(autumnWindow(held(winter, 'decoyFires', YEAR)).notice).toBe(academyTexts.suspendedNext);
+    // O contrário: o Voto deste ano não alcança a lição que só termina no próximo.
+    const free = school(2 * YEAR - 5 * DAY_MS);
+    free.vows.taken = ['cunningHorde'];
+    free.vows.nextTaken = [];
+    expect(offer(free)).toMatchObject({ blockedCode: null, notice: null });
   });
 });
 
@@ -513,6 +572,30 @@ describe('Serões', () => {
     expect(state.guild.bonds).toHaveLength(1);
     expect(state.guild.bonds[0]!.heroIds).toEqual([ids[1], ids[2]]);
     expect(state.academy.evenings).toBeNull();
+  });
+
+  it('quem já tem par não gasta o serão: a dupla é de dois heróis livres', () => {
+    const start = held(
+      school(YEAR + WINTER, (state) => {
+        for (let i = 0; i < 4; i += 1) addHero(state, {});
+        const [a, b, c] = state.guild.heroes.map((hero) => hero.id);
+        const bond = { mood: 'warm' as const, names: null };
+        state.guild.bonds = [
+          { ...bond, heroIds: [a!, b!], journeys: 3, status: 'companions', names: ['A', 'B'] },
+          { ...bond, heroIds: [a!, c!], journeys: 2, status: 'new' },
+        ];
+      }),
+      'evenings',
+      YEAR,
+    );
+    const ids = start.guild.heroes.map((hero) => hero.id);
+    start.academy.evenings = ids;
+    const { bonds } = advanceTo(start, 2 * YEAR).state.guild;
+    expect(bonds.map(({ heroIds, journeys }) => [heroIds, journeys])).toEqual([
+      [[ids[0], ids[1]], 3],
+      [[ids[0], ids[2]], 2],
+      [[ids[2], ids[3]], 1],
+    ]);
   });
 
   it('a lição que termina com o inverno já começado espera o seguinte', () => {

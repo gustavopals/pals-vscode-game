@@ -1,8 +1,11 @@
+import { lessons } from '@lotg/content';
 import { expect, it } from 'vitest';
 
 import original from './__fixtures__/state-v52-council.json';
+import { advanceTo } from './advance';
 import { currentShape, migrateState } from './migrations';
-import { DAY, gameAt, YEAR } from './test-helpers';
+import { LESSON_SEASON_V53 } from './migrations/v53';
+import { AUTUMN, DAY, gameAt, YEAR } from './test-helpers';
 import type { GameState } from './types';
 
 it.each([
@@ -77,6 +80,8 @@ it('v53 confere a forma exata da Academia', () => {
     { active: null, learned: [{ ...pot, untilMs: pot.sinceMs }], evenings: null },
     { active: null, learned: [{ ...pot, sinceMs: at + 1 }], evenings: null },
     { active: null, learned: [], evenings: ['hero-1', 'hero-1'] },
+    // Dois costumes vigentes no mesmo lugar: a Panela e os Serões são do inverno.
+    { active: null, learned: [{ ...old, untilMs: null }, pot], evenings: null },
   ]) {
     expect(shape(bad), JSON.stringify(bad)).toContain('academy');
   }
@@ -84,6 +89,24 @@ it('v53 confere a forma exata da Academia', () => {
   expect(shape(taught, (state) => (state.settlement.buildings.academy = 0))).toContain('academy');
   expect(shape(taught, (state) => (state.settlement.buildings.academy = 2))).toContain('academy');
   expect(shape(taught, (state) => (state.rules.academy = 0))).toContain('rules.academy');
+});
+
+it('v53 conhece o lugar de cada lição do conteúdo', () => {
+  expect(LESSON_SEASON_V53).toEqual(
+    Object.fromEntries(lessons.map((lesson) => [lesson.id, lesson.season])),
+  );
+});
+
+it('v53 só aceita a marca das fogueiras no plano da Horda como verdadeira', () => {
+  const plan = advanceTo(gameAt(YEAR + AUTUMN - 1), YEAR + AUTUMN).state;
+  const marked = (decoy: unknown) => {
+    const state = JSON.parse(JSON.stringify(plan));
+    state.horde.wavePlan.decoy = decoy;
+    return currentShape(state, '');
+  };
+  expect(currentShape(plan, '')).toBeNull();
+  expect(marked(true)).toBeNull();
+  expect(marked(false)).toContain('wavePlan');
 });
 
 it('v53 aceita a obra e a planejada da Academia ao lado das da Taverna', () => {

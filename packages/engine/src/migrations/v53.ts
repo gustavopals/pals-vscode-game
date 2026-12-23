@@ -14,6 +14,15 @@ import { stateV52 } from './v52';
 const object = (value: unknown): value is StoredState =>
   value !== null && typeof value === 'object' && !Array.isArray(value);
 
+/** O lugar de cada lição, congelado aqui: a guarda não lê o conteúdo. Lição nova entra na lista. */
+export const LESSON_SEASON_V53: Record<string, string> = {
+  ditches: 'autumn',
+  decoyFires: 'autumn',
+  cellars: 'autumn',
+  commonPot: 'winter',
+  evenings: 'winter',
+};
+
 const academyShape = exactObject({
   active: nullable(
     exactObject({
@@ -36,14 +45,16 @@ type Academy = {
   evenings: string[] | null;
 };
 
-/** O que uma Academia de pé não pode dizer: datas ao contrário ou o mesmo costume duas vezes. */
+/** O que uma Academia de pé não pode dizer: datas ao contrário ou dois costumes no mesmo lugar. */
 function wrong({ active, learned, evenings }: Academy, now: number, level: number): string | null {
-  const held = learned.filter((entry) => entry.untilMs === null).map((entry) => entry.id);
+  const held = learned
+    .filter((entry) => entry.untilMs === null)
+    .map(({ id }) => (Object.hasOwn(LESSON_SEASON_V53, id) ? LESSON_SEASON_V53[id] : id));
   if (level === 0 && (active !== null || learned.length > 0)) return 'lição sem a Academia';
   if (active !== null && (active.startedAtMs > now || active.endsAtMs <= active.startedAtMs)) {
     return 'lição em curso com datas ao contrário';
   }
-  if (new Set(held).size !== held.length) return 'o mesmo costume duas vezes';
+  if (new Set(held).size !== held.length) return 'dois costumes no mesmo lugar';
   if (evenings !== null && new Set(evenings).size !== evenings.length) return 'serão repetido';
   return learned.some(
     ({ sinceMs, untilMs }, index) =>
@@ -73,6 +84,9 @@ function withoutAcademy(value: StoredState): StoredState {
   for (const report of Array.isArray(reports) ? reports : []) {
     if (object(report) && report.ditches === true) delete report.ditches;
   }
+  // O plano que a Horda fez sob as fogueiras falsas também leva a sua.
+  const plan = object(copy.horde) ? copy.horde.wavePlan : null;
+  if (object(plan) && plan.decoy === true) delete plan.decoy;
   return { ...copy, schemaVersion: 52 };
 }
 

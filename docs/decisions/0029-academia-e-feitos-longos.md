@@ -27,10 +27,15 @@ virasse árvore de pesquisa nem punisse quem não escolhe.
    fechamento do ano velho. Os Feitos longos vêm depois do nome do ano.
 8. **O presságio não se repete, sem regra por ano.** Os dois sorteios da Torre continuam nos mesmos instantes.
    Se o presságio já está em `horde.omens` com a mesma revisão, onda e texto, ou se o Cerco do ano acabou, nada
-   é gravado nem emitido. Não usa `rules`: não muda forma, sorteio, recurso nem ponto, e o replay de uma partida
+   é gravado nem emitido. Não usa `rules`: não muda forma, sorteio nem regra de ponto, e o replay de uma partida
    em andamento recomeça na fronteira 52 → 53. A Crônica do Ano 1 e da Temporada fica com menos linhas repetidas.
    O presságio pago por carta ou objetivo não muda.
-9. **Toda lição passa por um ensaio** com e sem ela, nas mesmas 40 sementes (`pnpm lessons`), antes de entrar.
+   **Não é só texto:** o painel guarda seis presságios, e sem os repetidos eles contam mais; a prévia sabe mais, e o
+   Plano pode mudar. Em 200 partidas de robô, sem a correção o Ano 1 sai idêntico ao da 0.7.2; com ela, a pontuação do
+   Ano 1 mudou em duas, para mais (79 → 85 e 263 → 338). Vale também para a Temporada em curso.
+9. **As Fogueiras seguem o plano da Horda.** O plano que nasce sob elas leva `decoy: true`, e o ganho e o preço valem
+   até a virada, mesmo que a lição seja trocada. Quem as aprende com o plano já feito espera o próximo outono.
+10. **Toda lição passa por um ensaio** com e sem ela, nas mesmas 40 sementes (`pnpm lessons`), antes de entrar.
    A tabela e os cortes estão em [balance-v0.7.md](../balance-v0.7.md#as-lições-da-academia).
 
 ## Consequências e verificação

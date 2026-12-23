@@ -195,6 +195,8 @@ ${eveningTales.map((tale, index) => `${index + 1}. ${said(tale)}`).join('\n')}
 - **Fim da lição repetida:** ${said(academyTexts.relearned)}
 - **Lição interrompida:** ${said(academyTexts.cancelled)}
 - **Fogueiras com o Voto da Horda astuta:** ${academyTexts.suspended}
+- **Fogueiras com esse Voto já escolhido para o ano seguinte:** ${academyTexts.suspendedNext}
+- **Fogueiras que chegam depois de a Horda se preparar:** ${academyTexts.nextAutumn}
 - **Panela com o Manto do Inverno:** ${academyTexts.cloak}
 - **Serões escolhidos com o inverno já começado:** ${academyTexts.nextWinter}
 - **Milícia, com os Porões:** ${academyTexts.militia}

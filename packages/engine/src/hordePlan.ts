@@ -200,6 +200,7 @@ function prepareWaves(draft: GameState, atMs: number): void {
   const previousWaves = draft.horde.wavePlan?.waves;
   const revision = (draft.horde.wavePlan?.revision ?? 0) + 1;
   const year = yearOf(atMs);
+  const decoy = fakeFires(draft, atMs);
   const waves = hordeWaves.map((def) => generateWave(draft, def, year));
 
   // Preserva reduções de sabotagens anteriores ao regerar as ondas
@@ -226,6 +227,7 @@ function prepareWaves(draft: GameState, atMs: number): void {
     revision,
     generatedAtMs: atMs,
     waves,
+    ...(decoy ? { decoy: true as const } : {}),
   };
   syncSiegeWaves(draft);
   // Um presságio antigo é um fato da Crônica. No painel só fica a informação da versão atual.
