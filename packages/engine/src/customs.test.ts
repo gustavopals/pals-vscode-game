@@ -440,6 +440,36 @@ describe('Companhia de passagem', () => {
     expect(state.academy.company!.left).toBe(soldiers);
   });
 
+  it('o aviso de lugar não olha o Cerco do ano passado, para mais nem para menos', () => {
+    // A Queda na primeira onda deixa o Cerco velho em `siege`, com o plano da segunda.
+    const nextYear = (planned: 'open' | 'full') => {
+      const state = held(school(2 * YEAR + SUMMER), 'company', YEAR);
+      const ready = readySiege('lord', 1, 2);
+      state.army = cloneState(ready).army;
+      const [open] = state.army.formations;
+      state.army.units.archer -= 5;
+      state.army.units.swordsman += 5;
+      const full = cloneState(state).army.formations[0]!;
+      open!.posts.center.front = { unit: 'swordsman', count: 5 };
+      full.id = 'formation-full';
+      state.army.formations.push(full);
+      state.army.activeFormationId = planned === 'open' ? full.id : open!.id;
+      state.siege = {
+        ...ready.siege!,
+        current: 1,
+        nextWaveAtMs: null,
+        plan: { ...ready.siege!.plan, 2: planned === 'open' ? open!.id : full.id },
+        result: { outcome: 'fall' } as unknown as NonNullable<GameState['siege']>['result'],
+      };
+      return see(state).academy!.company!.notice;
+    };
+    // O plano velho tem 15 lugares, e a Defesa ativa, nenhum; depois, o contrário.
+    expect(nextYear('open')).toBe(academyTexts.company.noRoom);
+    expect(nextYear('full')).toBe(
+      'Com a formação de agora, só cabem 15 de 20 na Frente. Os outros ficam olhando.',
+    );
+  });
+
   it('a prévia do Cerco conta com ela, a de incursão não, e a antiga envelhece', () => {
     const state = hired((draft) => {
       draft.army.units.swordsman = 5;
