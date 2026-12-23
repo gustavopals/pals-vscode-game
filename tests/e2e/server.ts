@@ -287,6 +287,8 @@ control.post('/__test/bond', async (request) => {
  * Brígida. O relógio do feudo não anda: as cenas são as que o motor daria em uma partida nova e cabem
  * no tempo que ela já viveu, então a partida precisa ter vivido 8 minutos reais (`visitor`), 18
  * (`light`) ou 2h18 (`answer` e `done`): use `world.passTime` antes de pedir.
+ * O que já venceu chega na leitura seguinte: com mais de 18 minutos vividos, a luz se abre junto da cena
+ * pedida, e a espera (`waiting`) só dura em um feudo com menos de 2h18.
  */
 control.post('/__test/first-night', async (request) => {
   const {
