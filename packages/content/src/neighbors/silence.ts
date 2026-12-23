@@ -6,11 +6,13 @@ export const houseOfSilence: House = {
   crest: { partition: 'bordure', field: 'sable', figure: 'raven', metal: 'silver' },
   elder: {
     name: 'Abadessa Escolástica',
+    called: 'A Abadessa Escolástica',
     about: 'Fez voto de silêncio, e não de ignorância.',
     aged: 'A letra na lousa já treme. As perguntas, não.',
   },
   heir: {
     name: 'Abadessa Clemência',
+    called: 'A Abadessa Clemência',
     about: 'De dia não diz nada. Fala dormindo, e é ouvida com muita atenção.',
   },
   intro: {

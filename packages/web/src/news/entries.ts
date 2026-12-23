@@ -13,6 +13,22 @@ export type NewsEntry = {
 export const NEWS_ENTRIES: readonly NewsEntry[] = [
   // Publicada com a autorização do autor de 2026-12-22. Fonte: CHANGELOG.md.
   {
+    version: '0.7.2',
+    title: 'Os vizinhos',
+    date: '2026-12-23',
+    status: 'published',
+    introduction: 'Uma mula voltou sozinha, com uma conta presa na orelha.',
+    changes: [
+      'Conheça as quatro casas em volta do feudo. Elas escrevem do quarto ano em diante, sem prazo para a resposta.',
+      'Escolha a quem agradar: cada opção diz qual casa gosta e qual se ofende, e a carta seguinte lembra como você tratou a casa.',
+      'Julgue as brigas entre dois vizinhos. Dá para dar razão a um, ao outro ou servir sopa.',
+      'Veja na aba Reino quem são eles, como cumprimentam e quem herda a casa quando os anos passam.',
+      'Fique à vontade para não responder: nenhuma casa ataca, rouba ou cobra depois.',
+      'Em um feudo já em andamento, as cartas começam no próximo ano novo, do quarto em diante.',
+    ],
+  },
+  // Publicada com a autorização do autor de 2026-12-22. Fonte: CHANGELOG.md.
+  {
     version: '0.7.1',
     title: 'Os anos têm nome',
     date: '2026-12-22',

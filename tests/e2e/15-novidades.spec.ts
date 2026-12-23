@@ -89,6 +89,6 @@ test('Novidades pela paleta e pelo teclado: leitura por conta, selo e três tema
       .filter((key) => key.startsWith('lords.newsSeen:'))
       .map((key) => JSON.parse(localStorage.getItem(key) ?? 'null') as unknown),
   );
-  expect(marks).toEqual(['0.7.1']);
+  expect(marks).toEqual(['0.7.2']);
   expect(world.problems).toEqual([]);
 });

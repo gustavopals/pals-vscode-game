@@ -6,6 +6,7 @@ export const houseOfTheSteps: House = {
   crest: { partition: 'chief', field: 'purpure', figure: 'crown', metal: 'silver' },
   elder: {
     name: 'Barão Fradique',
+    called: 'O Barão Fradique',
     about: 'Dono de uma escada muito comprida e de muito pouca coisa no alto dela.',
     aged: 'Já para duas vezes na escada. Diz que é para apreciar a vista.',
   },

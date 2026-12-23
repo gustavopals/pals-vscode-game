@@ -4,7 +4,7 @@ import { contentHash, PROTOCOL_VERSION, type VersionResponse } from '@lotg/proto
 
 import type { Config } from './config';
 
-export const SERVER_VERSION = '0.7.1';
+export const SERVER_VERSION = '0.7.2';
 
 declare const __BUILT_AT__: string | undefined;
 

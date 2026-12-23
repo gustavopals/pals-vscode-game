@@ -178,7 +178,7 @@ export function neighborsView(state: GameState): NeighborsView | undefined {
         face: succeeded ? `${house.id}-heir` : aged ? `${house.id}-aged` : house.id,
         ...(succeeded ? { before: { person: house.elder.name, face: `${house.id}-aged` } } : {}),
         regard: fillText(houseTexts.regard[regardOf(state, house.id) + houseRules.maxRegard]!, {
-          nome: person.name,
+          nome: person.called ?? person.name,
         }),
         last: { title: letterOf(last.id)!.letter.title, year: yearOf(last.atMs) },
       };

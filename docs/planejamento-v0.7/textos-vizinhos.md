@@ -455,7 +455,7 @@ A Crônica anuncia: No 9º dia do Outono, São Mudo pediu a Pedra Alta que fosse
 **No Reino, da casa mais magoada à mais amiga:**
 
 - Dona Perpétua vira o rosto quando o senhor passa.
-- Dona Perpétua cumprimenta de longe.
-- Dona Perpétua cumprimenta com a cabeça.
-- Dona Perpétua para um pouco, mesmo com pressa.
+- O Barão Fradique cumprimenta de longe.
+- A Abadessa Escolástica cumprimenta com a cabeça.
+- Mestre Hermógenes para um pouco, mesmo com pressa.
 - Dona Perpétua guarda uma cadeira para o senhor.

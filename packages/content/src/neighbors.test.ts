@@ -226,7 +226,12 @@ ${meetings
 
 **No Reino, da casa mais magoada à mais amiga:**
 
-${houseTexts.regard.map((text) => `- ${text.replace('{nome}', houses[0]!.elder.name)}`).join('\n')}
+${houseTexts.regard
+  .map((text, index) => {
+    const { elder } = houses[index % houses.length]!;
+    return `- ${text.replace('{nome}', elder.called ?? elder.name)}`;
+  })
+  .join('\n')}
 `;
 
 it('o documento do autor é o conteúdo (UPDATE_GOLDEN=1 regrava)', async () => {

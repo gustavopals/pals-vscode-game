@@ -26,6 +26,13 @@ export type Letter = {
 /** A mesma carta para a casa que se dá com o feudo (ou nem uma coisa nem outra) e para a magoada. */
 export type LetterPair = { readonly warm: Letter; readonly cold: Letter };
 
+/** `called` é o nome no começo da frase, quando pede artigo: "O Barão Fradique". */
+export type HousePerson = {
+  readonly name: string;
+  readonly called?: string;
+  readonly about: string;
+};
+
 export type House = {
   readonly id: HouseId;
   /** "Casa do Vau". */
@@ -37,8 +44,8 @@ export type House = {
     readonly metal: CrestMetalId;
   };
   /** Quem escreve no começo: `about` ao se apresentar e `aged` depois de `houseRules.agedYears`. */
-  readonly elder: { readonly name: string; readonly about: string; readonly aged: string };
-  readonly heir: { readonly name: string; readonly about: string };
+  readonly elder: HousePerson & { readonly aged: string };
+  readonly heir: HousePerson;
   /** As três etapas: a apresentação, o aperto e a sucessão. */
   readonly intro: Letter;
   readonly need: LetterPair;
