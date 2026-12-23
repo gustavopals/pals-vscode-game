@@ -230,6 +230,8 @@ function stripComposition(copy: Draft): void {
   delete copy.years;
   delete copy.neighbors;
   delete copy.academy;
+  delete copy.firstNight;
+  delete copy.gates;
   delete copy.council?.seenLastYear;
   delete copy.guild?.bonds;
   delete copy.stats?.renownRecord;
