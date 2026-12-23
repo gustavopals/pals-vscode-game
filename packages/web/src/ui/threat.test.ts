@@ -344,10 +344,10 @@ describe('a explicação da Ameaça, frase a frase', () => {
 
   it('com a Torre em obras, a explicação diz quando ela fica pronta', () => {
     expect(threatLines(towerUnderway, 0)[2]).toBe(
-      'Torre de Vigia → Nv1 em obras: termina em 00:09.',
+      'Torre de Vigia → Nv1 em obras: termina em 9 min.',
     );
     expect(threatLines(towerUnderway, 240)[2]).toBe(
-      'Torre de Vigia → Nv1 em obras: termina em 00:05.',
+      'Torre de Vigia → Nv1 em obras: termina em 5 min.',
     );
   });
 

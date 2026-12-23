@@ -58,7 +58,7 @@ import {
   formatCost,
   formatDuration,
   formatNumber,
-  formatRemaining,
+  formatLeft,
   planWaiting,
   refundSentence,
   remainingNow,
@@ -146,6 +146,8 @@ import {
   CONSTRUCTIONS_SECTION,
   OBJECTIVES_ANCHOR,
   OBJECTIVES_SECTION,
+  suggestedRecruits,
+  suggestedWorkers,
 } from '../ui/objectives';
 import { ACADEMY_ICON } from '../ui/academy';
 import { BELL_ANCHOR, BELL_ICON, BELL_SECTION, openBellSheet } from '../ui/bell';
@@ -608,7 +610,7 @@ export function createCommands(
         `Cada um rende ${formatNumber(row.perWorkerPerHour)}/h aqui; quem chega agora, ${formatNumber(row.perNewWorkerPerHour)}/h.`,
         rules.adaptationText,
       ].join(' '),
-      value: String(row.assigned),
+      value: String(suggestedWorkers(view, row)),
       confirmLabel: 'Alocar',
       // A cada tecla: o que o número digitado rende agora e depois da adaptação.
       validate: (value) => workersValidation(row, rules, free, value),
@@ -661,7 +663,7 @@ export function createCommands(
           : `Em obras: ${busy
               .map(
                 (active) =>
-                  `${active.label} → Nv${active.targetLevel}, termina em ${formatRemaining(remainingNow(active.secondsRemaining, elapsed()))}`,
+                  `${active.label} → Nv${active.targetLevel}, termina em ${formatLeft(remainingNow(active.secondsRemaining, elapsed()))}`,
               )
               .join('; ')}`;
       // Por que os prazos da lista são esses nesta estação: vale para todas as obras, dito uma vez.
@@ -718,7 +720,7 @@ export function createCommands(
             items: busy.map((queue) => ({
               icon: 'tools',
               label: `${queue.label} → Nv${queue.targetLevel}`,
-              description: `termina em ${formatRemaining(remainingNow(queue.secondsRemaining, elapsed()))}`,
+              description: `termina em ${formatLeft(remainingNow(queue.secondsRemaining, elapsed()))}`,
               detail: refundSentence(queue.refund, 'Cancelar devolve'),
               value: queue,
             })),
@@ -890,7 +892,7 @@ export function createCommands(
         .filter((line) => line !== null)
         .join(' '),
       placeholder: max > 0 ? `de 1 a ${max}` : 'sem vaga agora',
-      value: max > 0 ? '1' : '',
+      value: max > 0 ? String(suggestedRecruits(view)) : '',
       confirmLabel: 'Recrutar',
       validate: (value) => {
         const quantity = Number(value);

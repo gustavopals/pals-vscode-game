@@ -131,7 +131,7 @@ export async function runSmoke(options: SmokeOptions): Promise<SmokeReport> {
   const client: Client = createClient({
     baseUrl: options.baseUrl,
     tokenStore: memoryTokenStore(),
-    clientVersion: 'sim-cli/0.7.3',
+    clientVersion: 'sim-cli/0.7.4',
     ...(options.fetch ? { fetch: options.fetch } : {}),
   });
   const report: SmokeReport = {

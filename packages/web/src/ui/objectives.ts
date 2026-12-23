@@ -101,12 +101,66 @@ export type ObjectiveAction = {
   terms?: string;
 };
 
+type WorkerRow = ViewState['workers'][number];
+
+const allocateAt = (row: WorkerRow): ObjectiveAction => ({
+  command: 'lords.allocateWorkers',
+  arg: row.building,
+  label: `Alocar na ${row.label}`,
+  text: 'Alocar',
+});
+
+/**
+ * O ofício vazio que segura a obra de um objetivo: falta um recurso que ninguém produz, e há gente
+ * livre. "Faltam 80 de madeira" com a Serraria parada não se resolve esperando.
+ */
+function idleCraft(view: ObjectivesView, objective: Objective): WorkerRow | undefined {
+  if (objective.target.kind !== 'building' || view.population.free === 0) {
+    return undefined;
+  }
+  const work = buildingWork(view.constructions, objective.target.building);
+  if (work.kind !== 'available' || work.upgrade.blockedCode !== 'INSUFFICIENT_RESOURCES') {
+    return undefined;
+  }
+  return work.upgrade.cost
+    .filter(({ missing }) => missing > 0)
+    .flatMap(({ resource }) => view.workers.find((row) => row.resource === resource) ?? [])
+    .find((row) => row.grossPerHour === 0);
+}
+
+/**
+ * O número com que a alocação abre: o que o objetivo em aberto pede; no ofício vazio, um. Quem veio
+ * pôr gente não tem de apagar um zero, e `Enter` faz o que o botão prometeu.
+ */
+export function suggestedWorkers(
+  view: Pick<ViewState, 'objectives' | 'population'>,
+  row: Pick<WorkerRow, 'building' | 'assigned'>,
+): number {
+  const wanted = activeObjectives(view).find(
+    ({ target }) => target.kind === 'workers' && target.building === row.building,
+  )?.progress.target;
+  return Math.max(row.assigned, Math.min(row.assigned + view.population.free, wanted ?? 1));
+}
+
+/** Quantos aldeões chamar: os que faltam ao objetivo em aberto, se couberem; senão, um. */
+export function suggestedRecruits(
+  view: Pick<ViewState, 'objectives' | 'population' | 'recruitment'>,
+): number {
+  const wanted = activeObjectives(view).find(({ target }) => target.kind === 'recruitment');
+  const short =
+    wanted === undefined
+      ? 1
+      : wanted.progress.target - wanted.progress.current - view.population.inTraining;
+  return Math.max(1, Math.min(short, view.recruitment.maxQuantity));
+}
+
 /**
  * O que o botão de um objetivo em aberto faz, pelo lugar onde ele se cumpre (`target`):
  *
  * - **trabalhadores:** abre a alocação no edifício pedido, com a prévia do que rende;
  * - **edifício:** ordena a obra, quando ela pode começar agora (o custo e o prazo vão junto, em
- *   `terms`); travada, leva ao painel das construções, onde estão o custo e o botão de planejar;
+ *   `terms`); parada por um recurso que ninguém produz, abre a alocação nesse ofício; travada por
+ *   outro motivo, leva ao painel das construções, onde estão o custo e o botão de planejar;
  *   em obras ou sem obra a ordenar, não há botão: é só esperar, e a frase do servidor diz isso;
  * - **recrutamento:** abre o recrutamento, a menos que os que já estão a caminho bastem;
  * - **conselho:** leva à mesa do conselho, para decidir a carta que espera ou ver quando vem a
@@ -138,12 +192,7 @@ export function objectiveAction(
       const row = view.workers.find((entry) => entry.building === target.building);
       return row === undefined
         ? { command: 'lords.allocateWorkers', label: 'Alocar trabalhadores', text: 'Alocar' }
-        : {
-            command: 'lords.allocateWorkers',
-            arg: row.building,
-            label: `Alocar na ${row.label}`,
-            text: 'Alocar',
-          };
+        : allocateAt(row);
     }
     case 'building': {
       const work = buildingWork(view.constructions, target.building);
@@ -151,6 +200,10 @@ export function objectiveAction(
         return null;
       }
       const { upgrade } = work;
+      const craft = idleCraft(view, objective);
+      if (craft !== undefined) {
+        return allocateAt(craft);
+      }
       if (upgrade.blockedReason !== null) {
         return {
           command: 'lords.openPanel',
@@ -240,7 +293,11 @@ export function objectiveNote(view: ObjectivesView, objective: Objective): Objec
     return null;
   }
   if (objective.missing !== null) {
-    return { ready: false, text: objective.missing };
+    const craft = idleCraft(view, objective);
+    return {
+      ready: false,
+      text: `${objective.missing}${craft === undefined ? '' : ` Ninguém trabalha na ${craft.label}.`}`,
+    };
   }
   const terms = objectiveAction(view, objective)?.terms;
   return {

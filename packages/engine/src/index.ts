@@ -1,4 +1,4 @@
-export const ENGINE_VERSION = '0.7.3';
+export const ENGINE_VERSION = '0.7.4';
 
 export { createInitialState } from './state';
 export {

@@ -70,6 +70,15 @@ export function formatDuration(seconds: number): string {
     : `${Math.floor(minutes / 60)} h ${String(rest).padStart(2, '0')} min`;
 }
 
+/**
+ * O tempo que falta, no meio de uma frase: "10 h 24 min", "42 min" ou "2d 05h". "Cerco em 10:24" ao
+ * lado de um relógio de minutos ("23:40") lia-se como dez minutos.
+ */
+export function formatLeft(seconds: number): string {
+  const minutes = Math.max(1, Math.ceil(seconds / 60));
+  return minutes >= 24 * 60 ? formatRemaining(seconds) : formatDuration(minutes * 60);
+}
+
 /** Tempo aproximado, para o que não precisa de precisão: "37 h", "4 h", "25 min". */
 export function formatApprox(seconds: number): string {
   const hours = seconds / 3600;
@@ -693,7 +702,7 @@ function heldTopic(view: ViewState, elapsedSeconds: number): StatusTopic {
       };
     }
     const seconds = view.siege.scheduledInSeconds;
-    const text = `Cerco em ${formatRemaining(remainingNow(seconds, elapsedSeconds))}`;
+    const text = `Cerco em ${formatLeft(remainingNow(seconds, elapsedSeconds))}`;
     return {
       bar: {
         text: `$(shield) ${text}`,

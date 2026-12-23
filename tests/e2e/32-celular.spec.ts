@@ -135,6 +135,16 @@ test('T-2: um aviso por vez, e "Tentar de novo" não perde o lugar', async ({ co
     toasts(page).evaluate((element) => element.getBoundingClientRect().height / innerHeight);
   expect(await covered()).toBeLessThanOrEqual(0.3);
 
+  // A barra de status quebra a linha em vez de cortar o prazo.
+  const cut = await page
+    .locator('.statusbar .status-main')
+    .evaluate((bar) =>
+      [bar, ...bar.children].some(
+        (part) => part.scrollWidth > part.clientWidth + 1 && part.clientWidth > 0,
+      ),
+    );
+  expect(cut).toBe(false);
+
   // A ordem que não chegou ao servidor passa na frente do que o feudo conta, e fica.
   await visit(page, TABS[0]);
   await page.route('**/v1/games/*/commands', (route) => route.abort());

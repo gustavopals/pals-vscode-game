@@ -12,6 +12,7 @@ import {
   objectiveProgress,
 } from '../ui/objectives';
 import type { Actions } from './actions';
+import { ObjectiveCheer } from './ObjectiveCheer';
 import { Icon } from './shared';
 
 /**
@@ -42,6 +43,7 @@ export function ObjectivesPanel(props: {
       <h2 id={OBJECTIVES_ANCHOR} tabIndex={-1}>
         Objetivos
       </h2>
+      <ObjectiveCheer objectives={view.objectives} />
       {active.length === 0 ? (
         <p class="muted">{noActiveObjectives(view)}</p>
       ) : (

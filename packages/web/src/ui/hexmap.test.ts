@@ -336,7 +336,7 @@ describe('apresentação da grade e respeito à névoa (ui/hexmap.ts)', () => {
     );
 
     expect(outpostSheetLine(buildingHex.outpost!, 0)).toBe(
-      'Posto avançado: em obra · conclui em 00:30',
+      'Posto avançado: em obra · conclui em 30 min',
     );
     expect(outpostSheetLine({ ...buildingHex.outpost!, readyInSeconds: null }, 0)).toBe(
       'Posto avançado: em obra',

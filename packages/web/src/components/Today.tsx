@@ -5,7 +5,12 @@ import { ACADEMY_ICON } from '../ui/academy';
 import { BELL_ICON, BELL_SECTION } from '../ui/bell';
 import { WorkSeal } from '../art/WorkSeal';
 import { GameIcon } from '../art/GameIcon';
-import { beforeLeaving, leavingItems, type LeavingSeverity } from '../game/beforeLeaving';
+import {
+  beforeLeaving,
+  type LeavingItem,
+  leavingItems,
+  type LeavingSeverity,
+} from '../game/beforeLeaving';
 import { coveredTopics, currentBlocks, nextAhead, topEvent } from '../game/returnReport';
 import { cardDeadline, expiresSoon, nextAudience } from '../ui/council';
 import { CROSSROADS_ICON } from '../ui/expeditions';
@@ -154,6 +159,31 @@ function ReportBlock(props: {
   );
 }
 
+/** Os itens de "Antes de partir", um por linha, com o botão que resolve ao lado. */
+function LeavingList(props: { items: LeavingItem[]; online: boolean; actions: Actions }) {
+  return (
+    <ul class="leaving">
+      {props.items.map((item) => (
+        <li key={item.id} class={`leaving-item leaving-${item.severity}`}>
+          <p>
+            <Icon name={SEVERITY[item.severity].icon} />{' '}
+            <span class="sr-only">{SEVERITY[item.severity].word}: </span>
+            {item.text}
+          </p>
+          <button
+            type="button"
+            class="secondary"
+            disabled={!props.online && item.command.id !== 'lords.openPanel'}
+            onClick={() => props.actions.run(item.command.id, item.command.arg)}
+          >
+            {item.command.label}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /**
  * "Antes de partir" (GDD §2.3, passo 4): em até cinco linhas, o que vale resolver antes de
  * fechar a aba, cada uma com o botão que resolve. Quem escolhe os itens e escreve as frases é
@@ -192,8 +222,7 @@ function BeforeLeaving(props: {
       <h2 id="leaving-title">Antes de partir</h2>
       {items.length > 0 ? null : reported ? (
         <p class="muted">
-          <Icon name="arrow-up" /> O que há a preparar já está no relatório, com o botão que
-          resolve.
+          <Icon name="arrow-up" /> O que há a preparar já está acima, com o botão que resolve.
         </p>
       ) : props.online ? (
         <p class="leaving-ready">
@@ -212,25 +241,7 @@ function BeforeLeaving(props: {
               ? 'O que vale resolver antes de sair, do mais urgente ao menos.'
               : 'Sem ligação com o reino: a lista e os prazos são os do último estado conhecido do feudo.'}
           </p>
-          <ul class="leaving">
-            {items.map((item) => (
-              <li key={item.id} class={`leaving-item leaving-${item.severity}`}>
-                <p>
-                  <Icon name={SEVERITY[item.severity].icon} />{' '}
-                  <span class="sr-only">{SEVERITY[item.severity].word}: </span>
-                  {item.text}
-                </p>
-                <button
-                  type="button"
-                  class="secondary"
-                  disabled={!props.online && item.command.id !== 'lords.openPanel'}
-                  onClick={() => props.actions.run(item.command.id, item.command.arg)}
-                >
-                  {item.command.label}
-                </button>
-              </li>
-            ))}
-          </ul>
+          <LeavingList items={items} online={props.online} actions={props.actions} />
         </>
       )}
       {/* O que é só uma lembrança, sem urgência, vem depois do que o feudo pede. */}
@@ -466,19 +477,23 @@ function StockTable(props: {
           </tbody>
         </table>
       </div>
-      <p class="muted hint">
-        Produção já desconta o que o feudo consumiu
-        {props.wage
-          ? ' (no ouro, o soldo dos heróis também: ele corre sozinho, não é gasto de uma ordem)'
-          : ''}
-        . Gasto e recebido vêm das ordens e dos acontecimentos da ausência
-        {props.wage ? ': o trato de uma contratação e o custo de um festival estão em Gasto' : ''}.
-        {props.market
-          ? ' O que foi vendido no balcão do Mercado, ou seguiu na carga de uma caravana, também está em Gasto, e o ouro que rendeu, em Recebido.'
-          : ''}{' '}
-        Perdido é o que não coube no depósito e foi ao chão, da produção ou de uma recompensa.
-        {raided ? ' Levado é o que as incursões e a Queda tiraram do estoque.' : ''}
-      </p>
+      <details class="report-legend">
+        <summary>Como ler esta conta</summary>
+        <p class="muted hint">
+          Produção já desconta o que o feudo consumiu
+          {props.wage
+            ? ' (no ouro, o soldo dos heróis também: ele corre sozinho, não é gasto de uma ordem)'
+            : ''}
+          . Gasto e recebido vêm das ordens e dos acontecimentos da ausência
+          {props.wage ? ': o trato de uma contratação e o custo de um festival estão em Gasto' : ''}
+          .
+          {props.market
+            ? ' O que foi vendido no balcão do Mercado, ou seguiu na carga de uma caravana, também está em Gasto, e o ouro que rendeu, em Recebido.'
+            : ''}{' '}
+          Perdido é o que não coube no depósito e foi ao chão, da produção ou de uma recompensa.
+          {raided ? ' Levado é o que as incursões e a Queda tiraram do estoque.' : ''}
+        </p>
+      </details>
     </>
   );
 }
@@ -633,6 +648,13 @@ export function Today(props: {
     />
   ) : null;
   const blocks = report === null ? null : currentBlocks(report, props.view, elapsed);
+  const covered = blocks === null ? [] : coveredTopics(blocks);
+  // Quem volta com os lobos a caminho não os descobre três telas abaixo: o urgente abre a aba, e
+  // "Antes de partir" fica com o resto.
+  const urgent =
+    report === null
+      ? []
+      : beforeLeaving(props.view, covered, elapsed).filter(({ severity }) => severity === 'danger');
   const leaving = (
     <BeforeLeaving
       showOffering={props.showOffering ?? false}
@@ -641,7 +663,7 @@ export function Today(props: {
       online={online}
       busy={props.busy}
       actions={props.actions}
-      skip={blocks === null ? [] : coveredTopics(blocks)}
+      skip={[...covered, ...urgent.map(({ id }) => id)]}
     />
   );
   const decisions = (
@@ -739,6 +761,12 @@ export function Today(props: {
   return (
     <div class="today">
       {report === null && waiting ? decisions : null}
+      {urgent.length === 0 ? null : (
+        <section aria-labelledby="urgent-title" data-testid="urgent">
+          <h2 id="urgent-title">Não pode esperar</h2>
+          <LeavingList items={urgent} online={online} actions={props.actions} />
+        </section>
+      )}
       {report === null && openVows ? vows : null}
       {report === null ? story : null}
       {glance}

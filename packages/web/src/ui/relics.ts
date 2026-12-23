@@ -4,7 +4,7 @@ import {
   busyQueues,
   formatDuration,
   formatNumber,
-  formatRemaining,
+  formatLeft,
   joinList,
   remainingNow,
 } from './format';
@@ -69,7 +69,7 @@ export function chapelMissingLine(
   const active = chapelInWorks(view.constructions);
   if (active !== undefined) {
     const left = remainingNow(active.secondsRemaining, elapsedSeconds);
-    return `${active.label} → Nv${active.targetLevel} em obras: termina em ${formatRemaining(left)}.`;
+    return `${active.label} → Nv${active.targetLevel} em obras: termina em ${formatLeft(left)}.`;
   }
   const upgrade = view.constructions.available.find((entry) => entry.building === 'chapel');
   if (upgrade !== undefined) {

@@ -7,7 +7,7 @@ import {
   formatCost,
   formatDuration,
   formatNumber,
-  formatRemaining,
+  formatLeft,
   planWaiting,
   remainingNow,
 } from './format';
@@ -183,7 +183,7 @@ export function threatTreeLine(
 /** Em que pé está a obra de um edifício, em uma frase, para a explicação da linha da árvore. */
 function workLine(work: DefenseWork, elapsedSeconds: number): string | null {
   if (work.kind === 'underway') {
-    const left = formatRemaining(remainingNow(work.queue.secondsRemaining, elapsedSeconds));
+    const left = formatLeft(remainingNow(work.queue.secondsRemaining, elapsedSeconds));
     return `${work.queue.label} → Nv${work.queue.targetLevel} em obras: termina em ${left}.`;
   }
   if (work.kind === 'none') {

@@ -68,8 +68,10 @@ export function FiefTab(props: {
   const { columns, stacked } = useStacked();
   const objectives = <ObjectivesPanel view={view} online={props.online} actions={actions} />;
   // Em uma coluna, o que fazer ficaria no fim de seis telas: sobe para logo depois dos estoques,
-  // no próprio documento, para o foco seguir a vista.
-  const early = stacked && activeObjectives(view).length > 0;
+  // no próprio documento, para o foco seguir a vista. Em duas, abrem a coluna das obras: no fim dela,
+  // depois de quinze edifícios, quem chegava pelo botão da fundação via metade da tela vazia.
+  const open = activeObjectives(view).length > 0;
+  const early = stacked && open;
   return (
     <div class="panel">
       <FiefPanorama view={view} size="full" choice={props.panorama} actions={actions} />
@@ -107,6 +109,7 @@ export function FiefTab(props: {
           />
         </div>
         <div class="column">
+          {open && !stacked ? objectives : null}
           <ConstructionsPanel
             constructions={view.constructions}
             elapsed={elapsed}
@@ -120,11 +123,8 @@ export function FiefTab(props: {
             busy={props.busy ?? NO_ORDERS}
             actions={actions}
           />
-          {/*
-            Os objetivos antes da Ameaça (ADR 0016, item 10): no feudo recém-fundado o painel da
-            Ameaça é longo e só repete obras trancadas, e quem chega procura o que fazer.
-          */}
-          {early ? null : objectives}
+          {/* Sem nenhum em aberto, os cumpridos esperam aqui, antes da Ameaça (ADR 0016, item 10). */}
+          {open ? null : objectives}
           {/* Na coluna das obras: a saída da névoa é uma delas, a Torre de Vigia. */}
           <ThreatPanel
             view={view}

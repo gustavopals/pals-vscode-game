@@ -707,12 +707,12 @@ describe('aba Feudo', () => {
     );
     expect(offline).toContain('Nova tentativa em 5 s.');
     expect(offline).toContain('<h1>Pedra Alta</h1>');
-    // Só o que navega segue ativo: "Tentar agora", a abertura da Crônica e, no objetivo cuja
-    // obra está travada, o caminho para as construções.
+    // Só o que navega segue ativo: "Tentar agora" e a abertura da Crônica. O objetivo parado por
+    // madeira que ninguém corta pede uma ordem, e espera a ligação.
     const labels = [...offline.matchAll(/<button(?![^>]*disabled)[^>]*>([^<]*)/g)].map(
       (match) => match[1],
     );
-    expect(labels.sort()).toEqual(['Abrir a Crônica', 'Tentar agora', 'Ver as obras']);
+    expect(labels.sort()).toEqual(['Abrir a Crônica', 'Tentar agora']);
   });
 
   it('os botões dão ordens novas, com o tipo e o conteúdo certos', () => {
@@ -1473,10 +1473,14 @@ describe('aba Feudo: filas de obras e planejadas (GDD §6.3)', () => {
     expect(text(locked ?? '')).toBe('A segunda fila abre com o Salão do Senhor Nv4.');
   });
 
+  const BUSY = 'Os pedreiros já estão ocupados: não há fila de obras livre.';
   it('duas filas abertas: uma linha por fila, cada uma com número, prazo, progresso e Cancelar', () => {
     const page = fief({ view: queuesView });
     const [first, second, ...rest] = queues(page);
-    expect(rest).toEqual([]);
+    // As duas ocupadas: por que nenhuma outra obra começa, dito uma vez, e não em cada edifício.
+    expect(rest.map((line) => text(line))).toEqual([BUSY]);
+    expect(page.split(`>${BUSY}<`)).toHaveLength(1);
+    expect(page).toContain(`title="${BUSY}"`);
     expect(text(first ?? '')).toContain('Fila 1Serraria → Nv203:00Cancelar');
     expect(text(second ?? '')).toContain('Fila 2Mina de Ouro → Nv206:00Cancelar');
     expect(first).toContain('aria-label="Cancelar a obra: Serraria"');
@@ -1485,7 +1489,6 @@ describe('aba Feudo: filas de obras e planejadas (GDD §6.3)', () => {
     expect(second).toContain('aria-label="Obra de Mina de Ouro: 25% concluída"');
     expect(second).toContain('Cancelar devolve 96 madeira e 64 pedra.');
     // Com as duas abertas, não há fila fechada a explicar.
-    expect(page).not.toContain('queue-locked');
     expect(page).not.toContain('A segunda fila abre');
   });
 
@@ -2166,7 +2169,9 @@ describe('aba Hoje', () => {
     expect(page).toMatch(
       /<details class="report-chronicle"><summary>A Crônica da ausência \(1 linha\)<\/summary><ul class="chronicle"><li>No 1º dia da Primavera, os pedreiros ergueram as Habitações ao 2º nível\.<\/li><\/ul><\/details>/,
     );
-    expect(today({ ...report, highlights: [] })).not.toContain('<details');
+    expect(today({ ...report, highlights: [] })).not.toContain('report-chronicle');
+    // A legenda da tabela também: quem volta lê os números, e abre a conta se quiser.
+    expect(page).toContain('<details class="report-legend"><summary>Como ler esta conta</summary>');
     expect(today({ ...report, highlights: ['uma', 'duas'] })).toContain(
       'A Crônica da ausência (2 linhas)',
     );
@@ -2690,15 +2695,15 @@ describe('aba Hoje', () => {
       const covered = shown(settledView, report);
       expect(items(covered)).toEqual([]);
       expect(text(section(covered))).toBe(
-        'Antes de partir O que há a preparar já está no relatório, com o botão que resolve.',
+        'Antes de partir O que há a preparar já está acima, com o botão que resolve.',
       );
       // E não afirma que o feudo está pronto: há o que fazer, só que mais acima.
       expect(section(covered)).not.toContain('O feudo está preparado');
       expect(
         covered.match(/Os pedreiros estão livres e nenhuma obra começa sozinha\./g),
       ).toHaveLength(1);
-      // O que está acontecendo agora (a fome, o frio, o depósito que segue cheio) continua
-      // aqui, mesmo que o relatório conte a perda da ausência: são coisas diferentes.
+      // O que está acontecendo agora (a fome, o frio) continua à vista, mesmo que o relatório conte
+      // a perda da ausência: são coisas diferentes. Por ser urgente, abre a aba, antes do relatório.
       const hungry = shown(impoverishedView, {
         ...report,
         blocks: {
@@ -2707,10 +2712,14 @@ describe('aba Hoje', () => {
           pending: [],
         },
       });
-      expect(items(hungry).map((item) => text(item))).toEqual([
-        'Urgente: A fome já dura 40 h: saldo de comida de −3/h. Alocar na Fazenda',
-        expect.stringContaining('O frio já dura 4 h'),
-      ]);
+      expect(items(hungry)).toEqual([]);
+      const urgent =
+        /<section aria-labelledby="urgent-title".*?<\/section>/.exec(hungry)?.[0] ?? '';
+      expect(text(urgent)).toMatch(
+        /^Não pode esperar Urgente: A fome já dura 40 h: .* Alocar na Fazenda Urgente: O frio já dura 4 h/,
+      );
+      expect(hungry.indexOf(urgent)).toBeLessThan(hungry.indexOf('id="report-title"'));
+      expect(covered).not.toContain('Não pode esperar');
       // Sem relatório, a lista é a inteira.
       expect(items(shown(settledView))).toHaveLength(2);
     });

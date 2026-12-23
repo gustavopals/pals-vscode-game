@@ -678,6 +678,74 @@ describe('a incursão no relatório (GDD §8.2, §12.3 e critério 4 da §16.2)'
     expect(ReturnReportSchema.safeParse(report).error).toBeUndefined();
   });
 
+  describe('uma ausência longa soma o que se repete (V7E)', () => {
+    const battle = (id: string, playerLost: number) =>
+      event('battleFought', `Batalha ${id}: derrota.`, { battleId: id, playerLost });
+    const raid = (id: string) => ({
+      ...suffered(),
+      data: { ...suffered().data, battleId: id },
+    });
+
+    it('três ataques viram uma linha com o total, e as batalhas deles não se repetem', () => {
+      const events = ['b1', 'b2', 'b3'].flatMap((id) => [
+        battle(id, id === 'b3' ? 2 : 0),
+        raid(id),
+      ]);
+      const report = buildReturnReport(calm, calm, events, 72 * HOUR);
+      expect(texts(report.blocks!.cost)).toEqual([
+        '3 ataques passaram pela defesa e custaram 90 de comida, 37,5 de madeira, 3 aldeões feridos e 2 soldados.',
+      ]);
+      expect(report.blocks!.cost[0]).toMatchObject({
+        topic: 'raid',
+        severity: 'warning',
+        action: costAction(calm, 'raid'),
+      });
+      // Cada ataque continua contado, com a data, na Crônica da ausência.
+      expect(report.highlights).toHaveLength(6);
+    });
+
+    it('dois ataques continuam com a frase de cada um; a batalha sem soldado nenhum sai', () => {
+      const blocks = blocksOf(calm, calm, [
+        battle('b1', 0),
+        raid('b1'),
+        battle('b2', 3),
+        raid('b2'),
+      ]);
+      expect(texts(blocks.cost)).toEqual([SUFFERED, 'Batalha b2: derrota.', SUFFERED]);
+    });
+
+    it('cartas vencidas, ofícios, ataques contidos e faixas da moral também se somam', () => {
+      const three = (make: () => GameEvent) => [make(), make(), make()];
+      const crafts = calm.workers.slice(0, 3);
+      const blocks = blocksOf(calm, calm, [
+        ...three(repelled),
+        ...crafts.map(({ building }) => event('craftMastered', 'Dominaram.', { building })),
+        ...three(() => event('cardExpired', 'O conselho decidiu.')),
+        ...three(() => event('moraleBandChanged', 'Caiu.', { morale: 40, previousMorale: 60 })),
+        ...three(() => event('moraleBandChanged', 'Subiu.', { morale: 60, previousMorale: 40 })),
+        ...three(() => event('wallDamaged', 'A muralha cedeu.')),
+      ]);
+      expect(texts(blocks.prospered)).toEqual([
+        '3 ataques foram contidos: nada saiu do estoque.',
+        `3 ofícios dominados: ${crafts[0]!.label}, ${crafts[1]!.label} e ${crafts[2]!.label}.`,
+        'A moral subiu de faixa 3 vezes.',
+      ]);
+      expect(texts(blocks.cost)).toEqual([
+        'Sem a sua resposta no prazo, o conselho decidiu 3 cartas sozinho.',
+        'A moral caiu de faixa 3 vezes.',
+        'A muralha foi atingida 3 vezes.',
+      ]);
+    });
+
+    it('a Queda vem antes de tudo o que custou', () => {
+      const blocks = blocksOf(calm, calm, [
+        suffered(),
+        event('siegeFell', 'O Cerco trouxe a Queda.'),
+      ]);
+      expect(texts(blocks.cost)).toEqual(['O Cerco trouxe a Queda.', SUFFERED]);
+    });
+  });
+
   it('as contagens vêm dos eventos: sofridas, repelidas, feridos e quem já sarou', () => {
     const report = buildReturnReport(
       calm,

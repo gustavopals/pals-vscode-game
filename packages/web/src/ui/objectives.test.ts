@@ -28,6 +28,8 @@ import {
   objectivesCompletedSentence,
   objectivesSummary,
   objectiveTreeLine,
+  suggestedRecruits,
+  suggestedWorkers,
 } from './objectives';
 
 type Objective = ViewState['objectives'][number];
@@ -188,6 +190,47 @@ describe('objetivos: o que falta e o botão que leva até lá', () => {
     expect(noteOf(lateObjectivesView, 'buildPalisade')?.text).toBe(
       'Melhore antes o Salão do Senhor para o nível 3.',
     );
+  });
+
+  it('a obra parada por um recurso que ninguém produz: o botão é o ofício vazio (V7E)', () => {
+    const { workers, constructions, population } = unlockedView;
+    const upgrade = constructions.available.find(({ building }) => building === 'watchtower')!;
+    const withWood = (assigned: number, free: number): ViewState => ({
+      ...unlockedView,
+      population: { ...population, free },
+      workers: workers.map((row) =>
+        row.resource === 'wood' ? { ...row, assigned, grossPerHour: assigned * 24 } : row,
+      ),
+    });
+    expect(upgrade.blockedCode).toBe('INSUFFICIENT_RESOURCES');
+    expect(actionOf(withWood(0, 2), 'buildWatchtower')).toEqual({
+      command: 'lords.allocateWorkers',
+      arg: 'lumberMill',
+      label: 'Alocar na Serraria',
+      text: 'Alocar',
+    });
+    expect(noteOf(withWood(0, 2), 'buildWatchtower')).toEqual({
+      ready: false,
+      text: 'Faltam 99 madeira e 112 pedra. Ninguém trabalha na Serraria.',
+    });
+    // Sem gente livre, ou travada pelo Salão, continua o caminho para as obras.
+    expect(actionOf(withWood(0, 0), 'buildWatchtower')?.label).toBe('Ver as obras');
+    const hall = withUpgrade(withWood(0, 2), 'watchtower', { blockedCode: 'GATE_LOCKED' });
+    expect(actionOf(hall, 'buildWatchtower')?.label).toBe('Ver as obras');
+  });
+
+  it('os diálogos abrem com o número que o objetivo pede, dentro do que cabe (V7E)', () => {
+    const farm = initialView.workers.find(({ building }) => building === 'farm')!;
+    const mine = initialView.workers.find(({ building }) => building === 'goldMine')!;
+    expect(suggestedWorkers(initialView, farm)).toBe(2);
+    expect(suggestedWorkers(initialView, { ...farm, assigned: 4 })).toBe(4);
+    expect(suggestedWorkers(initialView, mine)).toBe(1);
+    const nobody = { ...initialView, population: { ...initialView.population, free: 0 } };
+    expect(suggestedWorkers(nobody, farm)).toBe(0);
+    expect(suggestedRecruits(initialView)).toBe(3);
+    const small = { ...initialView, recruitment: { ...initialView.recruitment, maxQuantity: 2 } };
+    expect(suggestedRecruits(small)).toBe(2);
+    expect(suggestedRecruits({ ...initialView, objectives: [] })).toBe(1);
   });
 
   it('a obra já em curso: não há botão, e a frase do servidor diz que é só esperar', () => {

@@ -63,7 +63,8 @@
   }
 
   .lively .toast > .work-seal,
-  .lively .queue-done > .work-seal {
+  .lively .queue-done > .work-seal,
+  .lively .objective-cheer > .work-seal {
     animation: seal-press 320ms ease-in;
   }
 

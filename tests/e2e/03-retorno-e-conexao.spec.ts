@@ -290,8 +290,11 @@ test.describe('fechar e reabrir', () => {
 
     // Legível nos três temas, sem recarregar (recarregar leva o relatório), e em 720 px.
     for (let turn = 1; turn <= THEMES.length; turn += 1) {
+      const before = (await page.locator('html').getAttribute('data-theme')) ?? '';
       await palette(page, 'trocar tema');
-      await expect(toasts(page).getByText(/^Tema: /)).toHaveCount(turn);
+      await expect(page.locator('html')).not.toHaveAttribute('data-theme', before);
+      // Dois avisos abertos no canto; o resto vira conta.
+      await expect(toasts(page).getByText(/^Tema: /)).toHaveCount(Math.min(turn, 2));
       const theme = await page.locator('html').getAttribute('data-theme');
       await expect(cost.getByRole('listitem')).toHaveCount(2);
       expect(await lowContrast(page), `contraste nos três blocos, tema ${theme}`).toEqual([]);

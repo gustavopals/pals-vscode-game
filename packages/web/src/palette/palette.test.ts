@@ -531,6 +531,8 @@ describe('toda ação da interface tem um comando', () => {
       ),
     );
     expect([...used].sort()).toEqual([
+      // O objetivo cuja obra espera um recurso que ninguém produz abre a alocação.
+      'lords.allocateWorkers',
       'lords.answerCard',
       'lords.build',
       'lords.cancelConstruction',
@@ -1144,7 +1146,7 @@ describe('construir, cancelar e planejar', () => {
     answers.push(undefined);
     await run('lords.build');
     expect(shownAs(shown, 0, 'pick').placeholder).toMatch(
-      /^Em obras: Serraria → Nv2, termina em 00:4[12]$/,
+      /^Em obras: Serraria → Nv2, termina em 4[12] min$/,
     );
   });
 
@@ -1520,7 +1522,7 @@ describe('duas filas de obras e a marca das planejadas (GDD §6.3)', () => {
     answers.push(undefined);
     await run('lords.build');
     expect(shownAs(shown, 0, 'pick').placeholder).toMatch(
-      /^Em obras: Serraria → Nv2, termina em 00:0[23]; Mina de Ouro → Nv2, termina em 00:0[56]$/,
+      /^Em obras: Serraria → Nv2, termina em [23] min; Mina de Ouro → Nv2, termina em [56] min$/,
     );
   });
 
@@ -2029,7 +2031,8 @@ describe('recrutar, renomear e nova partida', () => {
     // Na primavera o treinamento leva 16 minutos (o prazo vem da visão).
     expect(input.prompt).toContain('16 min');
     expect(input.placeholder).toBe('de 1 a 5');
-    expect(input.value).toBe('1');
+    // O objetivo em aberto pede três: o campo já abre com eles.
+    expect(input.value).toBe('3');
     for (const invalid of ['', '0', '-2', '1.5', 'dois']) {
       expect(input.validate?.(invalid)?.severity, `"${invalid}"`).toBe('error');
     }

@@ -396,7 +396,7 @@ describe('aba Mapa (V5E-T3)', () => {
     expect(outpostsMarkup).toContain('hex-outpost-crest-building');
     expect(outpostsMarkup).toContain('hex-outpost-crest-active');
     expect(outpostsMarkup).toContain('hex-outpost-crest-damaged');
-    expect(outpostsMarkup).toContain('Posto avançado: em obra · conclui em 00:25');
+    expect(outpostsMarkup).toContain('Posto avançado: em obra · conclui em 25 min');
     expect(outpostsMarkup).toContain('Postos avançados');
 
     // 3. Ficha do posto ativo e do posto danificado com ação de reparo.

@@ -1,6 +1,6 @@
 import type { ViewState } from '@lotg/protocol';
 
-import { formatRemaining, remainingNow } from './format';
+import { formatLeft, formatRemaining, remainingNow } from './format';
 
 export type MapView = ViewState['map'];
 export type MapHex = MapView['hexes'][number];
@@ -121,7 +121,7 @@ export function outpostSheetLine(outpost: MapOutpost, elapsedSeconds = 0): strin
     if (outpost.readyInSeconds === null) {
       return 'Posto avançado: em obra';
     }
-    const left = formatRemaining(remainingNow(outpost.readyInSeconds, elapsedSeconds));
+    const left = formatLeft(remainingNow(outpost.readyInSeconds, elapsedSeconds));
     return `Posto avançado: em obra · conclui em ${left}`;
   }
   if (outpost.status === 'damaged') {

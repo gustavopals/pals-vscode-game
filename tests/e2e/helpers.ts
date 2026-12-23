@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 import {
   type APIRequestContext,
   type BrowserContext,
@@ -712,3 +714,10 @@ export const overflow = (page: Page) =>
       content: content === null ? 0 : content.scrollWidth - content.clientWidth,
     };
   });
+
+/** A versão da raiz: os cenários conferem o que a tela mostra sem repetir o número a cada publicação. */
+export const VERSION = (
+  JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as {
+    version: string;
+  }
+).version;

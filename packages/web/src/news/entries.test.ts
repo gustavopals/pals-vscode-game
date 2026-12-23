@@ -5,6 +5,7 @@ import { compareNewsVersions, latestPublishedNews, NEWS_ENTRIES, newsForVersion 
 describe('crônicas das versões', () => {
   it('traz uma entrada por versão, em ordem decrescente, com data válida', () => {
     expect(NEWS_ENTRIES.map((entry) => entry.version)).toEqual([
+      '0.7.4',
       '0.7.3',
       '0.7.2',
       '0.7.1',
@@ -27,50 +28,57 @@ describe('crônicas das versões', () => {
     }
   });
 
-  it('publica A Academia, Os vizinhos, Os anos têm nome, O Sino Submerso, O rosto da guerra, O feudo guardado, Histórias que voltam e mantém as anteriores no histórico', () => {
+  it('publica A casa arrumada, A Academia, Os vizinhos, Os anos têm nome, O Sino Submerso, O rosto da guerra, O feudo guardado, Histórias que voltam e mantém as anteriores no histórico', () => {
     expect(NEWS_ENTRIES[0]).toMatchObject({
+      version: '0.7.4',
+      title: 'A casa arrumada',
+      date: '2026-12-23',
+      status: 'published',
+    });
+    expect(latestPublishedNews('0.7.4')?.version).toBe('0.7.4');
+    expect(NEWS_ENTRIES[1]).toMatchObject({
       version: '0.7.3',
       title: 'A Academia',
       date: '2026-12-23',
       status: 'published',
     });
     expect(latestPublishedNews('0.7.3')?.version).toBe('0.7.3');
-    expect(NEWS_ENTRIES[1]).toMatchObject({
+    expect(NEWS_ENTRIES[2]).toMatchObject({
       version: '0.7.2',
       title: 'Os vizinhos',
       date: '2026-12-23',
       status: 'published',
     });
     expect(latestPublishedNews('0.7.2')?.version).toBe('0.7.2');
-    expect(NEWS_ENTRIES[2]).toMatchObject({
+    expect(NEWS_ENTRIES[3]).toMatchObject({
       version: '0.7.1',
       title: 'Os anos têm nome',
       date: '2026-12-22',
       status: 'published',
     });
     expect(latestPublishedNews('0.7.1')?.version).toBe('0.7.1');
-    expect(NEWS_ENTRIES[3]).toMatchObject({
+    expect(NEWS_ENTRIES[4]).toMatchObject({
       version: '0.7.0',
       title: 'O Sino Submerso',
       date: '2026-12-22',
       status: 'published',
     });
     expect(latestPublishedNews('0.7.0')?.version).toBe('0.7.0');
-    expect(NEWS_ENTRIES[4]).toMatchObject({
+    expect(NEWS_ENTRIES[5]).toMatchObject({
       version: '0.6.2',
       title: 'O rosto da guerra',
       date: '2026-12-22',
       status: 'published',
     });
     expect(latestPublishedNews('0.6.2')?.version).toBe('0.6.2');
-    expect(NEWS_ENTRIES[5]).toMatchObject({
+    expect(NEWS_ENTRIES[6]).toMatchObject({
       version: '0.6.1',
       title: 'O feudo guardado',
       date: '2026-12-22',
       status: 'published',
     });
     expect(latestPublishedNews('0.6.1')?.version).toBe('0.6.1');
-    expect(NEWS_ENTRIES[6]).toMatchObject({
+    expect(NEWS_ENTRIES[7]).toMatchObject({
       version: '0.6.0',
       title: 'Histórias que voltam',
       date: '2026-12-22',
@@ -102,7 +110,7 @@ describe('crônicas das versões', () => {
     expect(compareNewsVersions('0.10.0', '0.3.0')).toBeGreaterThan(0);
     expect(compareNewsVersions('0.3.0+reino', '0.3.0')).toBe(0);
     expect(compareNewsVersions('inválida', '0.3.0')).toBeNull();
-    expect(latestPublishedNews('1.0.0')?.version).toBe('0.7.3');
+    expect(latestPublishedNews('1.0.0')?.version).toBe('0.7.4');
   });
 
   it('filtra pela versão do reino e mantém o histórico offline', () => {
