@@ -118,6 +118,8 @@ export const seasons = pgTable(
     difficulty: text('difficulty').notNull(),
     /** Ritmo fixo (D-26: `3`). */
     timeScale: numeric('time_scale').notNull(),
+    /** Aberta por uma versão com a primeira noite: a mesma prova para quem entra na segunda e na terça. */
+    firstNight: boolean('first_night').notNull().default(false),
     status: text('status', { enum: ['open', 'closed'] }).notNull(),
     /** Instante em que a Temporada foi fechada após arquivar todas as partidas ativas dela. */
     closedAt: instant('closed_at'),

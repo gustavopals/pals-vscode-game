@@ -348,6 +348,8 @@ function beforeSecondJoin<T>(state: T): T {
     years?: unknown;
     neighbors?: unknown;
     academy?: unknown;
+    firstNight?: unknown;
+    gates?: unknown;
     offering?: unknown;
     promise?: unknown;
     stats?: Record<string, unknown>;
@@ -385,6 +387,8 @@ function beforeSecondJoin<T>(state: T): T {
   delete copy.years;
   delete copy.neighbors;
   delete copy.academy;
+  delete copy.firstNight;
+  delete copy.gates;
   delete copy.council?.seenLastYear;
   delete copy.guild?.bonds;
   delete copy.stats?.renownRecord;

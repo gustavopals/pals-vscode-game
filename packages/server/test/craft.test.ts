@@ -18,6 +18,7 @@ import {
   newPlayer,
   order,
   type Player,
+  plainGame,
   quietHorde,
   renew,
   send,
@@ -93,6 +94,7 @@ describe.each([
   it('quem chega rende metade pelo prazo que a visão anuncia, e inteiro depois', async () => {
     const server = app();
     const who = await newPlayer(server);
+    await plainGame(server, who.game.id);
     const before = await viewOf(server, who);
     // A regra chega antes da ordem, no ritmo da partida.
     expect(before.workersRules.adaptationSeconds).toBe(adaptation / 1000);

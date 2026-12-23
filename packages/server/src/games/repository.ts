@@ -59,6 +59,7 @@ export function loadGame(row: GameRow, secret: Uint8Array): LoadedGame {
     realOriginMs: row.createdAt.getTime(),
     ...resolveVigilTimezone(row.timezone, row.createdAt),
     // Só a partida pessoal: a Temporada é arquivada antes do final e fica sem mistério.
+    personal: row.seasonId === null,
     ...(row.seasonId === null ? { bellEnvelope: bellEnvelope(secret, row.id) } : {}),
   });
   if (state.settings.timeScale !== timeScale) {

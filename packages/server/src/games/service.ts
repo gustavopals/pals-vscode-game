@@ -107,6 +107,8 @@ export async function createGame(
     const id = randomUUID();
     const state = createInitialState(seed, {
       bellEnvelope: bellEnvelope(ctx.config.recoveryCodeSecret, id),
+      firstNight: true,
+      gates: true,
       settlementName: input.settlementName,
       timezone: input.timezone,
       vigilHourLocal: input.vigilHourLocal,

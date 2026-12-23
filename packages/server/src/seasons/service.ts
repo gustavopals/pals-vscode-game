@@ -99,6 +99,7 @@ export async function ensureCurrentSeason(
         seed: `t2-${randomBytes(24).toString('hex')}`,
         difficulty: SEASON_DIFFICULTY,
         timeScale: String(SEASON_TIME_SCALE),
+        firstNight: true,
         status: alreadyEnded ? 'closed' : 'open',
         closedAt: alreadyEnded ? now : null,
         createdAt: now,
@@ -245,6 +246,8 @@ export async function joinCurrentSeason(
       difficulty,
       timeScale,
       scenario: SEASON_SCENARIO,
+      // Nunca `gates`: na Temporada, quem some corre o mesmo risco de todos.
+      firstNight: season.firstNight,
       realOriginMs: now.getTime(),
       vigil: {
         hourLocal: input.vigilHourLocal,

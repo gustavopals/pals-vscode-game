@@ -22,6 +22,7 @@ import {
   newPlayer,
   order,
   type Player,
+  plainGame,
   renew,
   send,
   startGame,
@@ -257,6 +258,7 @@ describe('jobs de avanço e exclusão definitiva (F2-T7)', () => {
 
     it('só considera parada a partida sem estado persistido há mais de ADVANCE_STALE_AFTER_MS', async () => {
       const player = await newPlayer(server);
+      await plainGame(server, player.game.id);
       const before = await gameRow(server.pool, player.game.id);
 
       // Exatamente no limite ainda não é "há mais de 1 h".

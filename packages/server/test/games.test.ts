@@ -34,6 +34,7 @@ import {
   MINUTE,
   newPlayer,
   order,
+  plainGame,
   type Player,
   renew,
   type Reply,
@@ -98,6 +99,13 @@ type GameSnapshot = {
 };
 
 /** Fotografia da linha da partida no banco. Qualquer `UPDATE` muda o `xmin`. */
+/** Quem conta escritas e eventos um a um joga sem a primeira noite nem os portões. */
+async function quietPlayer(app: TestApp): Promise<Player> {
+  const player = await newPlayer(app);
+  await plainGame(app, player.game.id);
+  return player;
+}
+
 async function snapshot(app: TestApp, gameId: string): Promise<GameSnapshot> {
   const { rows } = await app.pool.query<{
     status: string;
@@ -935,7 +943,7 @@ describe('propriedade da partida', () => {
 
 describe('regra de persistência (F2-T6.3)', () => {
   it('GET /view sem evento novo não escreve nada', async () => {
-    const player = await newPlayer(server);
+    const player = await quietPlayer(server);
     const before = await snapshot(server, player.game.id);
     expect(before.stateVersion).toBe('1');
 
@@ -949,7 +957,7 @@ describe('regra de persistência (F2-T6.3)', () => {
   });
 
   it('GET /view com virada de dia escreve uma vez e incrementa state_version em 1', async () => {
-    const player = await newPlayer(server);
+    const player = await quietPlayer(server);
     const before = await snapshot(server, player.game.id);
 
     server.clock.advance(2 * HOUR);
@@ -978,7 +986,7 @@ describe('regra de persistência (F2-T6.3)', () => {
   });
 
   it('uma leitura que atravessa várias viradas de dia incrementa a versão uma única vez', async () => {
-    const player = await newPlayer(server);
+    const player = await quietPlayer(server);
     server.clock.advance(6 * HOUR + MINUTE);
     await renew(server, player);
     const reply = await getView(server, player.token, player.game.id);
@@ -993,7 +1001,7 @@ describe('regra de persistência (F2-T6.3)', () => {
   });
 
   it('GET /events também avança a partida e persiste os eventos do avanço', async () => {
-    const player = await newPlayer(server);
+    const player = await quietPlayer(server);
     server.clock.advance(2 * HOUR);
     await renew(server, player);
     const reply = await getEvents(server, player.token, player.game.id);
@@ -1046,7 +1054,7 @@ describe('regra de persistência (F2-T6.3)', () => {
   });
 
   it('GET /view repetido ao longo de 10 s sem eventos não gera UPDATE, mesmo devolvendo 200', async () => {
-    const player = await newPlayer(server);
+    const player = await quietPlayer(server);
     const { token, game } = player;
     const allocated = await send<CommandAccepted>(
       server,
@@ -1128,7 +1136,7 @@ describe('GET /view e ETag (F2-T6.4, F2-T6.10)', () => {
   });
 
   it('10 s de produção na Fazenda mudam o ETag: 200 com a mesma stateVersion e sem escrita', async () => {
-    const player = await newPlayer(server);
+    const player = await quietPlayer(server);
     const { token, game } = player;
     await send(server, token, game.id, order('setWorkers', { building: 'farm', count: 5 }));
     const first = await getView(server, token, game.id);
@@ -1157,7 +1165,7 @@ describe('GET /view e ETag (F2-T6.4, F2-T6.10)', () => {
   });
 
   it('tempo restante de obra muda o ETag sem mudar a stateVersion', async () => {
-    const player = await newPlayer(server);
+    const player = await quietPlayer(server);
     const { token, game } = player;
     const started = await send<CommandAccepted>(
       server,
@@ -1842,7 +1850,7 @@ describe('staleView e X-Lords-State-Version', () => {
 
 describe('recusa após horas sem acesso (F2-T6.9)', () => {
   it('conclusão da obra e produção persistem; a recusa não desconta nada; eventos aparecem uma vez', async () => {
-    const player = await newPlayer(server);
+    const player = await quietPlayer(server);
     const { game } = player;
     await send(server, player.token, game.id, order('setWorkers', { building: 'farm', count: 2 }));
     const started = await send<CommandAccepted>(
@@ -2166,7 +2174,7 @@ describe('falha entre a escrita do estado e o recibo (F2-T6.7)', () => {
 describe('eventos e Crônica (F2-T6.6)', () => {
   /** Uma partida com história: objetivos, obra iniciada e concluída e três viradas de dia. */
   async function seasonedPlayer(): Promise<{ player: Player; all: GameEvent[] }> {
-    const player = await newPlayer(server);
+    const player = await quietPlayer(server);
     const { game } = player;
     await send(server, player.token, game.id, order('setWorkers', { building: 'farm', count: 2 }));
     await send(server, player.token, game.id, order('startConstruction', { building: 'housing' }));

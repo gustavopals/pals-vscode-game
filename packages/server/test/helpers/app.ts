@@ -214,8 +214,9 @@ export async function newPlayer(target: TestApp | App, displayName = 'Gustavo'):
  * Cala a Horda de uma partida de teste: no lugar das incursões marcadas fica uma só, para daqui
  * a mil anos de jogo. Como só há uma incursão marcada por vez, os lobos do roteiro não vêm e a
  * Ameaça não sorteia outra; ela continua subindo como sempre. É para os testes que contam os
- * eventos e os estoques de outra mecânica. O estado é reescrito direto no banco: chame logo
- * depois de criar a partida, antes de qualquer leitura.
+ * eventos e os estoques de outra mecânica, e por isso também tira a primeira noite e os portões
+ * (`plainGame`). O estado é reescrito direto no banco: chame logo depois de criar a partida, antes de
+ * qualquer leitura.
  */
 export async function quietHorde(target: TestApp, gameId: string): Promise<void> {
   const never = {
@@ -237,6 +238,20 @@ export async function quietHorde(target: TestApp, gameId: string): Promise<void>
   if (rowCount !== 1) {
     throw new Error('A partida do teste não está no banco.');
   }
+  await plainGame(target, gameId);
+}
+
+/**
+ * Tira de uma partida de teste o que só a partida pessoal tem desde o estado 55: a primeira noite e os
+ * portões do Ano 1. As cenas não chegam, e a ausência não fecha nada nem escreve na Crônica. É para os
+ * testes que contam os eventos e as escritas de outra mecânica (`firstNight.test.ts` cobre as duas).
+ * Chame logo depois de criar a partida.
+ */
+export async function plainGame(target: TestApp, gameId: string): Promise<void> {
+  await rewriteState(target, gameId, (state) => {
+    state.firstNight = null;
+    state.gates = null;
+  });
 }
 
 /**
