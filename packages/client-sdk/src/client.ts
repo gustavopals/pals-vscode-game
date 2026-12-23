@@ -37,6 +37,8 @@ import {
   JoinSeasonResponseSchema,
   type LeaderboardResponse,
   type LoginRequest,
+  type LogoutOthersResponse,
+  LogoutOthersResponseSchema,
   LeaderboardResponseSchema,
   ListGamesResponseSchema,
   PROTOCOL_VERSION,
@@ -433,6 +435,10 @@ export function createClient(options: ClientOptions) {
         await tokenStore.clear();
       }
     },
+
+    /** Encerra as outras sessões da conta; esta continua, com os mesmos tokens. */
+    logoutOthers: (): Promise<LogoutOthersResponse> =>
+      json(LogoutOthersResponseSchema, 'POST', '/auth/logout-others', { auth: true }),
 
     getMe: (): Promise<Account> => get(AccountSchema, '/me'),
 

@@ -125,6 +125,82 @@ describe('nome e senha', () => {
     expect(renewed.status).toBe(200);
   });
 
+  describe('sair dos outros aparelhos', () => {
+    const others = (token?: string) =>
+      call<{ ended: number }>(server, 'POST', '/auth/logout-others', {
+        ...(token === undefined ? {} : { token }),
+      });
+    const me = (token: string) => call(server, 'GET', '/me', { token });
+    const renew = (refreshToken: string) =>
+      call<TokenPair>(server, 'POST', '/auth/refresh', { body: { refreshToken } });
+
+    it('encerra as outras, mantém esta e a conta, e repetir não muda nada', async () => {
+      const player = await newPlayer(server);
+      await setLogin(server, player.token, 'aparelhos');
+      const here = (await login(server, 'aparelhos')).body;
+      const phone = (await login(server, 'aparelhos')).body;
+      const stranger = await signUp(server);
+
+      const first = await others(here.accessToken);
+      expect(first.status).toBe(200);
+      expect(first.headers['cache-control']).toBe('no-store');
+      expect(first.body).toEqual({ ended: 2 });
+      for (const token of [player.token, phone.accessToken]) {
+        refused(await me(token), 401, 'SESSION_REVOKED');
+      }
+      refused(await renew(phone.refreshToken), 401, 'SESSION_REVOKED');
+
+      expect((await others(here.accessToken)).body).toEqual({ ended: 0 });
+      expect((await me(here.accessToken)).status).toBe(200);
+      expect((await me(stranger.accessToken)).status).toBe(200);
+      const games = await call(server, 'GET', '/games', { token: here.accessToken });
+      expect(JSON.stringify(games.body)).toContain(player.game.id);
+      expect((await renew(here.refreshToken)).status).toBe(200);
+      // A senha continua valendo: quem é da casa volta.
+      expect((await login(server, 'aparelhos')).status).toBe(200);
+    });
+
+    it('exige sessão, e quem já saiu não derruba ninguém', async () => {
+      refused(await others(), 401, 'UNAUTHORIZED');
+      const { accessToken } = await signUp(server);
+      await setLogin(server, accessToken, 'jasaiu');
+      const phone = (await login(server, 'jasaiu')).body;
+      await call(server, 'POST', '/auth/logout', { token: phone.accessToken });
+      refused(await others(phone.accessToken), 401, 'SESSION_REVOKED');
+      expect((await me(accessToken)).status).toBe(200);
+    });
+
+    it('dois aparelhos pedindo juntos: um fica, e nunca caem os dois', async () => {
+      const { accessToken } = await signUp(server);
+      await setLogin(server, accessToken, 'juntos');
+      for (let round = 0; round < 5; round += 1) {
+        const pair = [
+          (await login(server, 'juntos')).body.accessToken,
+          (await login(server, 'juntos')).body.accessToken,
+        ];
+        const replies = await Promise.all(pair.map(others));
+        expect(replies.map((reply) => reply.status).sort()).toEqual([200, 401]);
+        const alive = await Promise.all(pair.map(me));
+        expect(alive.map((reply) => reply.status)).toEqual(replies.map((reply) => reply.status));
+      }
+    });
+
+    it('uma sessão vencida não conta como aparelho', async () => {
+      const own = fakeClock();
+      const app = await createTestApp({ clock: own });
+      try {
+        const old = await signUp(app);
+        await setLogin(app, old.accessToken, 'vencida');
+        own.advance(366 * 24 * 60 * 60 * 1000);
+        const now = (await login(app, 'vencida')).body;
+        const reply = await call(app, 'POST', '/auth/logout-others', { token: now.accessToken });
+        expect(reply.body).toEqual({ ended: 0 });
+      } finally {
+        await app.close();
+      }
+    });
+  });
+
   it('recusa nome e senha fora da regra, senha igual ao nome e quem não tem sessão', async () => {
     const { accessToken } = await signUp(server);
     for (const [name, password] of [

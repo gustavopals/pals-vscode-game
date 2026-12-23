@@ -25,7 +25,7 @@ Uma conta sem Código do Reino podia se perder de três jeitos, nenhum deles por
 ## O que se aceita em troca
 
 - Quem copiar um refresh token usado pode tomar a sessão se agir antes da próxima renovação do dono. O dono é desconectado e a sessão, revogada, na renovação seguinte. Antes, a cópia revogava os dois na hora.
-- Nesse intervalo, quem copiou pode pôr nome e senha numa conta que não os tinha e continuar entrando depois. Copiar o token já exige acesso ao navegador do dono. Falta "sair dos outros aparelhos", que fica para uma próxima versão.
-- Uma sessão esquecida em aparelho alheio dura mais. "Sair desta máquina" continua revogando; trocar a senha não derruba as outras sessões.
+- Nesse intervalo, quem copiou pode pôr nome e senha numa conta que não os tinha e continuar entrando depois. Copiar o token já exige acesso ao navegador do dono. Desde 2026-12-23, "Sair dos outros aparelhos", em Conta, encerra essa cópia; a senha e o Código do Reino continuam valendo e se trocam à parte.
+- Uma sessão esquecida em aparelho alheio dura mais. "Sair desta máquina" continua revogando; trocar a senha não derruba as outras sessões; para isso há "Sair dos outros aparelhos" (`POST /auth/logout-others`).
 - Dizer que um nome está em uso revela que ele existe. É o preço de escolher o próprio nome; o nome não aparece para outros jogadores.
 - O freio por nome fica na memória do servidor: com mais de uma instância, vale por instância.

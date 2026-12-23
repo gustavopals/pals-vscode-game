@@ -171,6 +171,10 @@ export const GithubDevicePollResponseSchema = z.discriminatedUnion('status', [
 ]);
 export type GithubDevicePollResponse = z.infer<typeof GithubDevicePollResponseSchema>;
 
+/** `POST /v1/auth/logout-others`: quantas sessões abertas saíram; zero quando não havia outra. */
+export const LogoutOthersResponseSchema = z.strictObject({ ended: z.number().int().min(0) });
+export type LogoutOthersResponse = z.infer<typeof LogoutOthersResponseSchema>;
+
 export const UpdateMeRequestSchema = z.strictObject({ displayName: DisplayNameSchema });
 export type UpdateMeRequest = z.infer<typeof UpdateMeRequestSchema>;
 

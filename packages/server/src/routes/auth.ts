@@ -3,6 +3,7 @@ import {
   GithubAuthRequestSchema,
   GithubDevicePollRequestSchema,
   LoginRequestSchema,
+  type LogoutOthersResponse,
   type RecoveryCodeResponse,
   RecoverRequestSchema,
   RefreshRequestSchema,
@@ -18,6 +19,7 @@ import {
   linkOrSignInWithGithub,
   login,
   recoverAccount,
+  revokeOtherSessions,
   revokeSession,
   rotateRecoveryCode,
   rotateRefreshToken,
@@ -56,6 +58,12 @@ export function registerAuthRoutes(app: FastifyInstance, ctx: AppContext): void 
     const identity = await requireIdentity(ctx, request);
     await revokeSession(ctx, identity.sessionId);
     return reply.status(204).send();
+  });
+
+  app.post('/auth/logout-others', async (request) => {
+    const identity = await requireIdentity(ctx, request);
+    const body: LogoutOthersResponse = { ended: await revokeOtherSessions(ctx, identity) };
+    return body;
   });
 
   app.post('/auth/recovery-code', async (request) => {

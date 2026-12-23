@@ -689,6 +689,8 @@ export function fakeApi() {
     devicePolls: [] as unknown[],
     /** Se a conta aparece no ranking de ouro (`/me/ranking`, ADR 0021). */
     rankingListed: true,
+    /** Quantas outras sessões a conta tem, para `POST /auth/logout-others`. */
+    otherSessions: 0,
     /** O que `GET /stats` responde; `me.listed` segue `rankingListed`. */
     stats: statsFixture(),
     /** O que `GET /leaderboard?season=<id>` responde, por Temporada. */
@@ -792,6 +794,11 @@ export function fakeApi() {
     }
     if (path === '/auth/logout') {
       return json(null, 204);
+    }
+    if (path === '/auth/logout-others') {
+      const ended = state.otherSessions;
+      state.otherSessions = 0;
+      return json({ ended });
     }
     if (path === '/auth/github/device') {
       return state.githubDevice

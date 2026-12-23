@@ -270,6 +270,15 @@ describe('cabeçalhos e sessão', () => {
     expect(await offline.tokenStore.get()).toBeNull();
   });
 
+  it('sair dos outros aparelhos não mexe nas credenciais daqui', async () => {
+    const { client, tokenStore, calls } = setup(() => ({ status: 200, body: { ended: 2 } }));
+    const before = await tokenStore.get();
+    expect(await client.logoutOthers()).toEqual({ ended: 2 });
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toMatchObject({ method: 'POST' });
+    expect(await tokenStore.get()).toEqual(before);
+  });
+
   it('excluir a conta apaga as credenciais locais', async () => {
     const body = { deletedAt: '2026-10-01T12:00:00.000Z', purgeAfter: '2026-10-08T12:00:00.000Z' };
     const { client, tokenStore } = setup(() => ({ status: 202, body }));

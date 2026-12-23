@@ -240,6 +240,44 @@ export async function revokeSession(ctx: AppContext, sessionId: string): Promise
     .where(and(eq(sessions.id, sessionId), isNull(sessions.revokedAt)));
 }
 
+/**
+ * `POST /auth/logout-others`: encerra as outras sessões da conta e devolve quantas ainda valiam.
+ *
+ * Trava a conta, como a renovação e a entrada: nenhuma sessão nasce ou se renova no meio. A própria
+ * sessão é conferida sob a trava: se dois aparelhos pedirem juntos, o primeiro fica e o segundo
+ * sai, em vez de os dois se derrubarem. Repetir não muda nada.
+ */
+export async function revokeOtherSessions(
+  ctx: AppContext,
+  identity: { accountId: string; sessionId: string },
+): Promise<number> {
+  const now = ctx.clock();
+  return ctx.db.transaction(async (tx) => {
+    if ((await lockLiveAccount(tx, identity.accountId)) === null) {
+      throw sessionRevoked();
+    }
+    const [own] = await tx
+      .select({ revokedAt: sessions.revokedAt })
+      .from(sessions)
+      .where(eq(sessions.id, identity.sessionId));
+    if (own === undefined || own.revokedAt !== null) {
+      throw sessionRevoked();
+    }
+    const ended = await tx
+      .update(sessions)
+      .set({ revokedAt: now })
+      .where(
+        and(
+          eq(sessions.accountId, identity.accountId),
+          ne(sessions.id, identity.sessionId),
+          isNull(sessions.revokedAt),
+        ),
+      )
+      .returning({ expiresAt: sessions.expiresAt });
+    return ended.filter(({ expiresAt }) => expiresAt.getTime() > now.getTime()).length;
+  });
+}
+
 export async function getAccount(ctx: AppContext, accountId: string): Promise<Account> {
   const [row] = await ctx.db
     .select()

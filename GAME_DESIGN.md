@@ -1214,6 +1214,7 @@ Endpoints (`/v1`, JSON; erros no formato `{ code, message, details? }`):
 | `PUT /auth/login` | Dá nome e senha à conta, ou troca os que ela tem | conta |
 | `POST /auth/login` | Entra com nome e senha e cria uma sessão | — |
 | `POST /auth/logout` | Revoga a sessão desta máquina | sessão |
+| `POST /auth/logout-others` | Revoga as outras sessões da conta e mantém esta; devolve `{ ended }`. Repetir não muda nada | sessão |
 | `GET /me` · `PATCH /me` · `DELETE /me` | Perfil · renomear · bloquear a conta imediatamente e agendar exclusão definitiva (§14.7) | sessão |
 | `GET /games` · `POST /games` | Lista partidas · cria uma (`{ settlementName, timezone, vigilHourLocal, difficulty?, timeScale?, replaceActive?, seed?, scenario? }`). A partir da v0.2, `difficulty` e `timeScale` valem como enviados e têm de estar entre os valores do conteúdo (`400 VALIDATION` se não estiverem); sem `timeScale`, vale `GAME_TIME_SCALE`, e sem `difficulty`, `lord` (§4.2). Na `[v0.5]`, `seed` pode ser escolhida em produção (D-19) e `scenario` seleciona o cenário do mapa (`standard` ou `ironRidge`, exigindo 200 de Legado na conta, D-18); os Votos são escolhidos pelo comando `takeVows`, sem campo em `POST /games` | sessão |
 | `GET /games/:id/view` | Avança até agora e devolve `{ view, stateVersion }`; ETag da representação completa e `304` apenas se ela não mudou (§14.8) | sessão |

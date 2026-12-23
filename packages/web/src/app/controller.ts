@@ -955,7 +955,7 @@ export class Controller {
       if (before.kind !== 'signedOut' && !this.expectedSignOut) {
         this.toast({
           kind: 'warning',
-          text: 'A sessão neste navegador terminou. Entre de novo com o GitHub ou com o Código do Reino.',
+          text: 'A sessão neste navegador terminou. Entre de novo com seu nome e senha ou com o Código do Reino.',
         });
       }
       this.expectedSignOut = false;

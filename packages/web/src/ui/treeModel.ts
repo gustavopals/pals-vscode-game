@@ -1088,6 +1088,7 @@ function accountNode(
       ...(unreadNews ? { badge: 'novo' } : {}),
     },
     action('about', 'Sobre', 'lords.about', 'info'),
+    action('signOutOthers', 'Sair dos outros aparelhos…', 'lords.signOutOthers', 'device-mobile'),
     action('signOut', 'Sair desta máquina', 'lords.signOut', 'sign-out'),
     action('delete', 'Excluir conta…', 'lords.deleteAccount', 'trash'),
   );

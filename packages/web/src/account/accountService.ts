@@ -285,6 +285,11 @@ export class AccountService {
     }
   }
 
+  /** "Sair dos outros aparelhos": esta sessão continua. Devolve quantas outras saíram. */
+  async signOutOthers(): Promise<number> {
+    return (await this.deps.client.logoutOthers()).ended;
+  }
+
   /** Exclui a conta: bloqueio imediato no servidor, sem desfazer. */
   async deleteAccount(): Promise<{ deletedAt: string; purgeAfter: string }> {
     const response = await this.deps.client.deleteMe();

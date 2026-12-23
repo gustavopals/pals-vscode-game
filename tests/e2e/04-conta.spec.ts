@@ -1,3 +1,6 @@
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { type Page } from '@playwright/test';
 
 import {
@@ -18,6 +21,24 @@ import {
 
 // Critérios 10 e 12 (GDD §16.1): o Código do Reino ou o GitHub em outro navegador mostram o
 // mesmo feudo; excluir a conta bloqueia na hora e limpa o cache em todas as abas.
+
+/** Onde ficam as capturas de quem revisa a tela, fora do repositório. */
+const SHOTS = process.env.LOTG_ART_CAPTURE_DIR?.trim() ?? '';
+
+/** A mesma tela na janela grande e na do celular. */
+async function shots(page: Page, name: string, before = async () => {}): Promise<void> {
+  if (SHOTS === '') return;
+  mkdirSync(SHOTS, { recursive: true });
+  for (const [width, height] of [
+    [390, 844],
+    [1280, 800],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await before();
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: join(SHOTS, `${name}-${width}.png`) });
+  }
+}
 
 const welcomeTab = (page: Page) => page.getByRole('tab', { name: 'Boas-vindas' });
 
@@ -275,6 +296,52 @@ test.describe('várias abas', () => {
     expect(Object.keys(await stored(page)).filter((key) => key.includes('cache'))).toEqual([]);
     expect(Object.keys(await stored(page))).not.toContain('lords.tokens');
   });
+});
+
+test('sair dos outros aparelhos: o outro cai, este continua, e a confirmação avisa quem não tem volta', async ({
+  browser,
+  context,
+  world,
+}) => {
+  const page = await world.open(context);
+  await playNow(page);
+  const dialog = page.getByRole('dialog');
+
+  // Sem senha nem código, a confirmação avisa. Desistir não muda nada.
+  // Ao cruzar os 720 px a barra lateral recomeça no Feudo.
+  const open = () => page.getByRole('button', { name: 'Conta', exact: true }).click();
+  await shots(page, 'conta-lista', open);
+  await page.reload();
+  await open();
+  await tree(page).getByText('Sair dos outros aparelhos…').click();
+  await expect(dialog).toContainText('não tem senha nem Código do Reino');
+  await shots(page, 'conta-confirmar-sem-volta');
+  await dialog.getByRole('button', { name: 'Cancelar' }).click();
+
+  const code = await generateCode(page);
+  const elsewhere = await browser.newContext();
+  const phone = await world.open(elsewhere);
+  await palette(phone, 'entrar com código');
+  await phone.getByRole('dialog').getByRole('textbox').fill(code);
+  await phone.getByRole('dialog').getByRole('button', { name: 'Entrar' }).click();
+  await expect(phone.getByRole('heading', { name: 'Pedra Alta', level: 1 })).toBeVisible();
+
+  await palette(page, 'sair dos outros');
+  await expect(dialog).toContainText('Nos outros será preciso entrar de novo.');
+  await shots(page, 'conta-confirmar');
+  await dialog.getByRole('button', { name: 'Sair dos outros' }).click();
+  await expect(toasts(page)).toContainText('os outros aparelhos saíram da conta');
+  await shots(page, 'conta-pronto');
+
+  await phone.clock.fastForward(MINUTE);
+  await expect(toasts(phone)).toContainText('A sessão neste navegador terminou.');
+  await expect(welcomeTab(phone)).toHaveAttribute('aria-selected', 'true');
+  await shots(phone, 'conta-outro-aparelho');
+  await elsewhere.close();
+
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Pedra Alta', level: 1 })).toBeVisible();
+  await expect(toasts(page).getByText('A sessão neste navegador terminou.')).toHaveCount(0);
 });
 
 test.describe('excluir a conta', () => {

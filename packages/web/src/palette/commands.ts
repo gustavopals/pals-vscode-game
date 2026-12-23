@@ -5478,6 +5478,41 @@ export function createCommands(
     }
   };
 
+  const signOutOthers = async () => {
+    const state = controller.account.state;
+    if (state.kind === 'signedOut') {
+      return;
+    }
+    const confirmed = await dialogs.confirm({
+      title: 'Sair dos outros aparelhos?',
+      detail: canReturn(state)
+        ? [
+            'Este aparelho continua no feudo. Nos outros será preciso entrar de novo.',
+            ...((state.loginName ?? null) === null
+              ? []
+              : ['Se mais alguém sabe a sua senha, troque-a antes.']),
+          ]
+        : [
+            'Este aparelho continua no feudo. Os outros perdem o acesso, e hoje não há como voltar por eles: esta conta não tem senha nem Código do Reino.',
+            'Para poder voltar, escolha antes um nome e uma senha em Conta.',
+          ],
+      confirmLabel: 'Sair dos outros',
+    });
+    if (!confirmed) {
+      return;
+    }
+    await controller.attempt(async () => {
+      const ended = await controller.whileBusy(() => controller.account.signOutOthers());
+      controller.toast({
+        kind: 'info',
+        text:
+          ended === 0
+            ? 'Nenhum outro aparelho está nesta conta.'
+            : 'Pronto: os outros aparelhos saíram da conta. Este continua.',
+      });
+    });
+  };
+
   const deleteAccount = async () => {
     if (controller.account.state.kind === 'signedOut') {
       return;
@@ -6103,6 +6138,13 @@ export function createCommands(
       palette: true,
       when: signedIn,
       run: signOut,
+    },
+    {
+      id: 'lords.signOutOthers',
+      title: 'Conta: sair dos outros aparelhos',
+      palette: true,
+      when: signedIn,
+      run: signOutOthers,
     },
     {
       id: 'lords.deleteAccount',

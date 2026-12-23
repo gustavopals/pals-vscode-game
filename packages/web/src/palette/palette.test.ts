@@ -651,6 +651,7 @@ describe('toda ação da interface tem um comando', () => {
       ['lords.setLogin', /guardar meu feudo com nome e senha/i],
       ['lords.signIn', /entrar com nome e senha/i],
       ['lords.signOut', /sair desta máquina/i],
+      ['lords.signOutOthers', /sair dos outros aparelhos/i],
       ['lords.deleteAccount', /excluir conta/i],
       ['lords.privacy', /^Privacidade/],
       ['lords.about', /^Sobre/],
@@ -2853,6 +2854,36 @@ describe('conta: sair e excluir', () => {
     expect(controller.route).toBe('welcome');
     expect(controller.view).toBeNull();
     expect(controller.toasts).toEqual([]);
+  });
+
+  it('sair dos outros aparelhos: sem senha nem código, a confirmação diz que não há volta', async () => {
+    const { run, answers, shown, requested, controller } = await setup();
+    answers.push(false);
+    await run('lords.signOutOthers');
+    const detail = shownAs(shown, 0, 'confirm').detail?.join(' ') ?? '';
+    expect(detail).toMatch(/Este aparelho continua/);
+    expect(detail).toMatch(/não tem senha nem Código do Reino/);
+    expect(requested('POST /auth/logout-others')).toBe(0);
+    expect(controller.toasts).toEqual([]);
+  });
+
+  it('sair dos outros aparelhos: com volta garantida o aviso é curto, e esta sessão continua', async () => {
+    const { run, answers, shown, requested, api, controller, tokenStore } = await setup();
+    await run('lords.generateRecoveryCode');
+    api.state.otherSessions = 2;
+    const tokens = await tokenStore.get();
+    answers.push(true, true);
+    await run('lords.signOutOthers');
+    const detail = shownAs(shown, 1, 'confirm').detail?.join(' ') ?? '';
+    expect(detail).toMatch(/entrar de novo/);
+    expect(detail).not.toMatch(/perdem o acesso|senha/);
+    expect(requested('POST /auth/logout-others')).toBe(1);
+    expect(controller.account.state.kind).toBe('anonymous');
+    expect(await tokenStore.get()).toEqual(tokens);
+    expect(controller.toasts.at(-1)?.text).toMatch(/os outros aparelhos saíram/);
+    // De novo: não havia mais ninguém, e a mensagem não finge que tirou alguém.
+    await run('lords.signOutOthers');
+    expect(controller.toasts.at(-1)?.text).toBe('Nenhum outro aparelho está nesta conta.');
   });
 
   it('excluir explica o bloqueio imediato, os sete dias e os 14 dias de cópias, sem oferecer desfazer', async () => {

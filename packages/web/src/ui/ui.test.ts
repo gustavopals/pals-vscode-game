@@ -1255,6 +1255,7 @@ describe('árvore', () => {
       'lords.privacy',
       'lords.openNews',
       'lords.about',
+      'lords.signOutOthers',
       'lords.signOut',
       'lords.deleteAccount',
     ]);
@@ -1270,6 +1271,7 @@ describe('árvore', () => {
       'Privacidade',
       'Novidades',
       'Sobre',
+      'Sair dos outros aparelhos…',
       'Sair desta máquina',
       'Excluir conta…',
     ]);
