@@ -393,13 +393,13 @@ describe('ações das linhas (rowActions)', () => {
     expect(actionTitle(housing, rowActions(housing)[0] ?? { label: '', command: '' })).toBe(
       'Melhorar Habitações: Inicie a melhoria das Habitações (80 madeira, 20 pedra · 4 min)',
     );
-    // Obra travada: o botão só leva às construções, onde estão o custo e o motivo.
+    // Obra parada por madeira que ninguém corta: o botão abre a alocação na Serraria.
     expect(rowActions(nodeById(nodes, 'objective:townHallLevel2'))).toEqual([
       {
-        command: 'lords.openPanel',
-        arg: 'constructions',
-        label: 'Ver as obras: Alcance o Salão do Senhor Nv2',
-        text: 'Ver',
+        command: 'lords.allocateWorkers',
+        arg: 'lumberMill',
+        label: 'Alocar na Serraria: Alcance o Salão do Senhor Nv2',
+        text: 'Alocar',
       },
     ]);
     // Sem argumento: o comando abre o seu próprio diálogo.

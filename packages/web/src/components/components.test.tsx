@@ -707,12 +707,12 @@ describe('aba Feudo', () => {
     );
     expect(offline).toContain('Nova tentativa em 5 s.');
     expect(offline).toContain('<h1>Pedra Alta</h1>');
-    // Só o que navega segue ativo: "Tentar agora", a abertura da Crônica e, no objetivo cuja
-    // obra está travada, o caminho para as construções.
+    // Só o que navega segue ativo: "Tentar agora" e a abertura da Crônica. O objetivo parado por
+    // madeira que ninguém corta pede uma ordem, e espera a ligação.
     const labels = [...offline.matchAll(/<button(?![^>]*disabled)[^>]*>([^<]*)/g)].map(
       (match) => match[1],
     );
-    expect(labels.sort()).toEqual(['Abrir a Crônica', 'Tentar agora', 'Ver as obras']);
+    expect(labels.sort()).toEqual(['Abrir a Crônica', 'Tentar agora']);
   });
 
   it('os botões dão ordens novas, com o tipo e o conteúdo certos', () => {

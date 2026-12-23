@@ -531,6 +531,8 @@ describe('toda ação da interface tem um comando', () => {
       ),
     );
     expect([...used].sort()).toEqual([
+      // O objetivo cuja obra espera um recurso que ninguém produz abre a alocação.
+      'lords.allocateWorkers',
       'lords.answerCard',
       'lords.build',
       'lords.cancelConstruction',
@@ -2029,7 +2031,8 @@ describe('recrutar, renomear e nova partida', () => {
     // Na primavera o treinamento leva 16 minutos (o prazo vem da visão).
     expect(input.prompt).toContain('16 min');
     expect(input.placeholder).toBe('de 1 a 5');
-    expect(input.value).toBe('1');
+    // O objetivo em aberto pede três: o campo já abre com eles.
+    expect(input.value).toBe('3');
     for (const invalid of ['', '0', '-2', '1.5', 'dois']) {
       expect(input.validate?.(invalid)?.severity, `"${invalid}"`).toBe('error');
     }
