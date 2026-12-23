@@ -24,7 +24,8 @@ describe('aba Novidades', () => {
 
   it('mostra Histórias que voltam publicada e mantém as anteriores no histórico', () => {
     const html = renderToString(<NewsTab serverVersion="0.7.5" />);
-    expect(html).toContain('v0.7.5 · A casa arrumada');
+    expect(html).toContain('v0.7.5 · As quatro janelas');
+    expect(html).toContain('v0.7.4 · A casa arrumada');
     expect(html).toContain('v0.7.3 · A Academia');
     expect(html).toContain('v0.7.2 · Os vizinhos');
     expect(html).toContain('v0.7.1 · Os anos têm nome');
