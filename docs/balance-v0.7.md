@@ -142,3 +142,18 @@ erro-padrão.
 - Panela, Oficina e Serões não tocam no Cerco e mesmo assim variam até 5,6 pontos. É o tamanho do ruído.
 - Só uma lição por partida. Não medidos: duas ou mais juntas, os ritmos Normal e Tranquilo, Camponês e os Anos 8 e 9.
 - Cada célula de lição custa perto de um minuto com 4 processos, no padrão de 5 anos.
+
+## As lições da primavera e do verão
+
+`pnpm lessons`, estado 54, ritmo Rápido, 40 sementes por célula, do mesmo jeito da seção anterior: Senhor nos Anos 2 a 7 e
+Rei de Ferro nos Anos 2 a 5, com os três perfis.
+
+**Regra de corte, escrita antes da medida:**
+
+1. Sai a lição que sobe a Vitória mais de 5 pontos. Se um perfil passar do limite, ela é medida em outras 40 sementes
+   (`--skip 40`) e vale a média das 80.
+2. Sai a que não ajuda em nada. Cada uma precisa melhorar o que promete, com o robô jogando igual: comida ao fim do ano
+   (Centeio e Salga), aldeões ou famílias (Famílias inteiras), níveis (Taipa), hexágonos (Batedores), contratos cumpridos e
+   gente na muralha (Companhia).
+3. Sai também a que derruba a Vitória mais de 5 pontos na média das 80 sementes.
+4. Quatro costumes juntos seguem o mesmo limite de 5 pontos. Se passarem, muda o número da lição que mais pesa.

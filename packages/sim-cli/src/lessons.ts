@@ -30,11 +30,13 @@ import { applySimCommand, type SimCommand as Command } from './engine';
  *
  *   pnpm lessons                                 40 sementes, todas as lições
  *   pnpm lessons --lessons ditches,cellars       só essas
+ *   pnpm lessons --together winterRye+company+cellars+commonPot   quatro costumes juntos
  *
  * O laço só deriva a visão nas visitas (o de `simulate` a deriva a cada hora). Não tem faixa e não
  * reprova nada: a tabela vai para `docs/balance-v0.7.md`.
  */
-type Variant = LessonId | 'none';
+/** Uma lição, nenhuma, ou várias juntas (`a+b+c+d`), já em vigor na virada do Ano 2. */
+type Variant = string;
 const HOUR_MS = 3_600_000;
 const YEAR_MS = 84 * 2 * HOUR_MS;
 const WINTER_MS = 72 * 2 * HOUR_MS;
@@ -55,27 +57,59 @@ type Tally = {
   /** Obras começadas no inverno e as horas de jogo que levaram. */
   winterWorks: number;
   winterHours: number;
+  /** Comida ao fim do ano e a que se perdeu com o depósito cheio. */
+  food: number;
+  foodWasted: number;
+  gold: number;
+  soldiers: number;
+  explored: number;
+  /** Quem veio de graça, e o que a Companhia fez: contratos, combatentes por onda e baixas. */
+  families: number;
+  hired: number;
+  fielded: number;
+  companyLost: number;
   learnedAt: number | null;
 };
 type Run = { strategy: StrategyName; seed: string; variant: Variant; tally: Tally };
 
 /** O bot de sempre e, antes dele, quem quer uma lição só. */
-function withLesson(bot: Bot, lesson: Variant): Bot {
-  if (lesson === 'none') return bot;
+function withLesson(bot: Bot, variant: Variant): Bot {
+  if (variant === 'none') return bot;
+  const lesson = variant.includes('+') ? null : variant;
   return async (view, act) => {
     let current: ViewState = view;
     const { academy } = current;
-    if (academy !== undefined && !academy.built) {
+    if (lesson !== null && academy !== undefined && !academy.built) {
       const work = current.constructions.available.find((entry) => entry.building === 'academy');
       if (work?.blockedCode === null) {
         current = await act('startConstruction', { building: 'academy' });
       }
     }
-    if (academy?.options.find((option) => option.id === lesson)?.blockedCode === null) {
+    if (
+      lesson !== null &&
+      academy?.options.find((option) => option.id === lesson)?.blockedCode === null
+    ) {
       current = await act('startLesson', { lessonId: lesson });
     }
+    // A Companhia se paga antes de o robô gastar; ele não mexe na formação por causa dela.
+    if (current.academy?.company?.blockedCode === null) current = await act('hireCompany', {});
     await bot(current, act);
   };
+}
+
+/** Os costumes já em vigor, como quem os aprendeu antes: serve às contas com vários juntos. */
+function granted(state: GameState, variant: Variant): GameState {
+  if (!variant.includes('+')) return state;
+  const copy = structuredClone(state);
+  copy.settlement.buildings.academy = 1;
+  const ids = variant.split('+');
+  copy.academy.learned = ids.map((id, index) => ({
+    id,
+    year: 1,
+    sinceMs: YEAR_MS - ids.length + index,
+    untilMs: null,
+  }));
+  return copy;
 }
 
 const sum = (values: readonly number[]) => values.reduce((total, value) => total + value, 0);
@@ -151,6 +185,15 @@ async function measure(
       works: 0,
       winterWorks: 0,
       winterHours: 0,
+      food: 0,
+      foodWasted: 0,
+      gold: 0,
+      soldiers: 0,
+      explored: 0,
+      families: 0,
+      hired: 0,
+      fielded: 0,
+      companyLost: 0,
       learnedAt: null,
     };
     const open: { cold: number | null; famine: number | null } = { cold: null, famine: null };
@@ -161,7 +204,7 @@ async function measure(
       open[key] = null;
     };
     const end = await play(
-      second,
+      granted(second, variant),
       withLesson(bot, variant),
       visitMs,
       years * YEAR_MS,
@@ -183,6 +226,15 @@ async function measure(
             tally.winterWorks += 1;
             tally.winterHours += (atMs - since) / HOUR_MS;
           }
+          if (type === 'storageWasted') tally.foodWasted += Number(data.wasted_food ?? 0);
+          if (type === 'familyArrived') tally.families += 1;
+          if (type === 'customShown' && data.lessonId === 'families') tally.families += 1;
+          if (type === 'companyHired') tally.hired += 1;
+          if (type === 'siegeWaveFought') {
+            const { company } = state.army.reports.find(({ id }) => id === data.battleId) ?? {};
+            tally.fielded += company?.fielded ?? 0;
+            tally.companyLost += company?.lost ?? 0;
+          }
           if (type === 'lessonLearned') tally.learnedAt ??= atMs / YEAR_MS + 1;
           if (type === 'yearEnded') {
             tally.years += 1;
@@ -193,6 +245,12 @@ async function measure(
             tally.levels += sum(Object.values({ ...state.settlement.buildings, academy: 0 }));
             tally.xp += sum(state.guild.heroes.map((hero) => hero.level * 1_000 + hero.xp));
             tally.wood += state.settlement.resources.wood / 1_000;
+            tally.food += state.settlement.resources.food / 1_000;
+            tally.gold += state.settlement.resources.gold / 1_000;
+            tally.soldiers += sum(Object.values(state.army.units));
+            tally.explored += Object.values(state.map.hexes).filter(
+              ({ fog }) => fog === 'explored' || fog === 'claimed',
+            ).length;
           }
         }
       },
@@ -208,6 +266,8 @@ const { values } = parseArgs({
   args: process.argv.slice(2).filter((arg) => arg !== '--'),
   options: {
     lessons: { type: 'string', default: LESSON_IDS.join(',') },
+    // Vários costumes de uma vez, já em vigor: `a+b+c+d`, separados por vírgula.
+    together: { type: 'string', default: '' },
     strategies: { type: 'string', default: 'economico,explorador,preguicoso' },
     seeds: { type: 'string', default: '40' },
     // Sementes a pular: as próximas 40 conferem um resultado sem escolhê-lo.
@@ -222,7 +282,8 @@ const { values } = parseArgs({
 const jobs = Math.max(1, Math.min(4, Number(values.jobs)));
 const variants: Variant[] = [
   'none',
-  ...LESSON_IDS.filter((id) => values.lessons.split(',').includes(id)),
+  ...LESSON_IDS.filter((id: LessonId) => values.lessons.split(',').includes(id)),
+  ...values.together.split(',').filter((text) => text.includes('+')),
 ];
 const strategyNames = values.strategies.split(',') as StrategyName[];
 const difficulty = DIFFICULTY_IDS.find((id) => id === values.difficulty) ?? 'lord';
@@ -283,8 +344,8 @@ function report(runs: readonly Run[]): string {
     lines.push(
       '',
       strategy,
-      '| Lição | Vitórias | Diferença (erro) | Gloriosas | Pontos/ano | Frio (h/ano) | Fome (h/ano) | Aldeões | Níveis | Obras/ano | Obras no inverno | Horas de cada | Madeira | Experiência/ano | Aprendida em |',
-      '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
+      '| Lição | Vitórias | Diferença (erro) | Gloriosas | Pontos/ano | Frio (h/ano) | Fome (h/ano) | Aldeões | Níveis | Obras/ano | Obras no inverno | Horas de cada | Madeira | Experiência/ano | Comida | Comida perdida/ano | Ouro | Soldados | Hexágonos | Famílias/ano | Contratos/ano | Companhia nas ondas/ano | Baixas dela/ano | Aprendida em |',
+      `|${' --- |'.repeat(24)}`,
     );
     const of = (variant: Variant) =>
       runs.filter((run) => run.strategy === strategy && run.variant === variant);
@@ -305,7 +366,13 @@ function report(runs: readonly Run[]): string {
       const learned = tallies.flatMap((run) => run.tally.learnedAt ?? []);
       lines.push(
         `| ${[
-          lessons.find((lesson) => lesson.id === variant)?.label ?? 'Nenhuma',
+          lessons.find((lesson) => lesson.id === variant)?.label ??
+            (variant === 'none'
+              ? 'Nenhuma'
+              : variant
+                  .split('+')
+                  .map((id) => lessons.find((lesson) => lesson.id === id)?.label)
+                  .join(' + ')),
           `${per('wins', 1, 100)}%`,
           variant === 'none' ? '' : `${gap > 0 ? '+' : ''}${number(gap, 1)} (${number(error, 1)})`,
           `${per('glorious', 1, 100)}%`,
@@ -323,6 +390,15 @@ function report(runs: readonly Run[]): string {
           ),
           per('wood'),
           per('xp'),
+          per('food'),
+          per('foodWasted'),
+          per('gold'),
+          per('soldiers', 1),
+          per('explored', 1),
+          per('families', 1),
+          per('hired', 2),
+          per('fielded', 1),
+          per('companyLost', 1),
           learned.length === 0
             ? ''
             : `Ano ${number(sum(learned) / learned.length, 1)}, ${learned.length} de ${tallies.length}`,
