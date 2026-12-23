@@ -2,6 +2,14 @@
 
 Todas as mudanças relevantes de Lords of the Guild ficam registradas aqui. O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e a numeração, o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.7.5] — 2026-12-23
+
+As quatro janelas. Estado 54, protocolo 4 por adição. Em partida que já tem a Academia, as lições novas aparecem logo; nada muda sem ordem do jogador.
+
+- **Seis lições novas:** Centeio de inverno, Famílias inteiras e Taipa na primavera; Batedores, Companhia de passagem e Salga no verão (ADR 0030). A Academia passa a onze lições e quatro janelas, com retrato, vitral, sala e carta de despedida para cada uma.
+- **A Companhia de passagem:** um contrato por ano, do verão à primeira onda do Cerco. A Academia mostra o preço e avisa, antes de cobrar, quantos têm lugar na formação. A tropa acampa no panorama e aparece no Exército e no relatório da batalha.
+- **As Quatro Janelas:** o Feito longo passa a poder ser cumprido.
+
 ## [0.7.4] — 2026-12-23
 
 A casa arrumada. Só tela: estado 53 e protocolo 4 como estavam, sem migração.

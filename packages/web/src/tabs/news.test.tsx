@@ -7,7 +7,7 @@ import { NewsTab } from './News';
 
 describe('aba Novidades', () => {
   it('desenha as crônicas em ordem, com títulos, datas e ações em palavras', () => {
-    const html = renderToString(<NewsTab serverVersion="0.7.4" />);
+    const html = renderToString(<NewsTab serverVersion="0.7.5" />);
     expect(html).toContain('aria-labelledby="news-title"');
     expect(html).toContain('id="news-title" tabindex="-1"');
     let previous = -1;
@@ -23,8 +23,8 @@ describe('aba Novidades', () => {
   });
 
   it('mostra Histórias que voltam publicada e mantém as anteriores no histórico', () => {
-    const html = renderToString(<NewsTab serverVersion="0.7.4" />);
-    expect(html).toContain('v0.7.4 · A casa arrumada');
+    const html = renderToString(<NewsTab serverVersion="0.7.5" />);
+    expect(html).toContain('v0.7.5 · A casa arrumada');
     expect(html).toContain('v0.7.3 · A Academia');
     expect(html).toContain('v0.7.2 · Os vizinhos');
     expect(html).toContain('v0.7.1 · Os anos têm nome');

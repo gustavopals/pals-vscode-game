@@ -1,6 +1,6 @@
 {
   "name": "@lotg/content",
-  "version": "0.7.4",
+  "version": "0.7.5",
   "private": true,
   "sideEffects": false,
   "license": "MIT",

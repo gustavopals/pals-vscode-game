@@ -13,6 +13,22 @@ export type NewsEntry = {
 export const NEWS_ENTRIES: readonly NewsEntry[] = [
   // Publicada com a autorização do autor de 2026-12-22. Fonte: CHANGELOG.md.
   {
+    version: '0.7.5',
+    title: 'As quatro janelas',
+    date: '2026-12-23',
+    status: 'published',
+    introduction: 'Chegaram mais seis para ensinar. Um deles trouxe a tropa e pediu sopa.',
+    changes: [
+      'Acenda as quatro janelas da Academia: agora a primavera e o verão também têm lições, cada uma com um ganho e um preço.',
+      'Plante centeio debaixo da neve, receba famílias inteiras ou erga paredes de barro, se a escolha for da primavera.',
+      'No verão, mande batedores desenhar o mapa, salgue a despensa ou aprenda a contratar soldados de passagem.',
+      'Contrate a Companhia para o Cerco e veja, antes de pagar, quantos dela cabem na sua formação.',
+      'Procure as barracas ao lado do rio: a tropa acampa lá até o ano virar.',
+      'Leia a despedida de quem ensinou. Cada um vai embora com uma história.',
+    ],
+  },
+  // Publicada com a autorização do autor de 2026-12-22. Fonte: CHANGELOG.md.
+  {
     version: '0.7.4',
     title: 'A casa arrumada',
     date: '2026-12-23',
