@@ -711,6 +711,12 @@ capturas da landing não foram executados nesta revisão; o playtest continua co
   janelas; cada lição tem `<id>.ts` (emblema, rosto e corpo) e `<id>Card.ts` (a despedida, escolhida por
   `scene`). O vidro novo sobe em 12 degraus: a sala não é refeita a cada segundo. Lição desconhecida
   ganha a rosácea e o rosto de capa (`blank.ts`). A lição que a visão não traz não é baixada.
+- **Quem quer ensinar** vem junto pela janela (`lessonsByWindow`), um `<details>` por estação: no painel
+  largo todos abertos; no estreito, só o da estação corrente, e os outros dizem o que guardam.
+- **O sinal no panorama** (`sign` da lição, `useCustomSigns`): os seis costumes de primavera e verão deixam
+  um, só na estação em que agem e só com as tintas de `panorama.css`. Costume com aviso está parado e não
+  aparece, menos a Salga (`customsAtWork`). As barracas da Companhia seguem `company`, um booleano de
+  `FiefPanorama`, em qualquer estação e no Cerco.
 - **Feitos longos:** o selo ganho mostra `phrase`; o que falta, `progress`.
 - **Provas:** `academy.test.tsx`, `bundle.test.ts` e `36-academia.spec.ts`, que usa `/__test/academy`.
 

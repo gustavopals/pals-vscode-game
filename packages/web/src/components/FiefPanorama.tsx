@@ -1,5 +1,6 @@
 import type { ViewState } from '@lotg/protocol';
 
+import { useCustomSigns } from '../art/AcademyArt';
 import { lazyDrawing } from '../art/drawing';
 import { useArt } from '../art/mode';
 import { useHouseSigns } from '../art/HouseArt';
@@ -11,6 +12,7 @@ import {
   panoramaHour,
   panoramaProps,
 } from '../ui/panorama';
+import { customsAtWork } from '../ui/academy';
 import { BELL_SECTION } from '../ui/bell';
 import type { Actions } from './actions';
 import { Icon } from './shared';
@@ -34,20 +36,26 @@ export function FiefPanorama(props: {
   size: 'full' | 'low';
   choice: PanoramaChoice | undefined;
   actions?: Actions;
+  /** A Companhia está contratada: as barracas dela aparecem fora da muralha. */
+  company?: boolean;
 }) {
-  const { view, size, choice } = props;
+  const { view, size, choice, company = false } = props;
   const art = useArt();
   const open = art && choice !== undefined && choice.open;
   const drawing = useDrawing(open);
   // A cena espera os sinais do ano: desenhada antes, ela mudaria aos olhos de quem chega.
   const year = useYearArt(open ? view.years?.current?.id : undefined);
   const houses = useHouseSigns(open ? (view.neighbors?.houses ?? []).map(({ id }) => id) : []);
+  // O desenho das barracas vem com o da lição, e o contrato pode durar mais do que o costume.
+  const customs = useCustomSigns(
+    open ? [...customsAtWork(view).map(({ id }) => id), ...(company ? ['company'] : [])] : [],
+  );
   if (choice === undefined) {
     return null;
   }
   const text = (
     <p class="sr-only">
-      {panoramaHeadline(view)} {panoramaDetails(view)}
+      {panoramaHeadline(view)} {panoramaDetails(view, company)}
     </p>
   );
   if (!art) {
@@ -61,13 +69,19 @@ export function FiefPanorama(props: {
     moonPhase(now.getTime()),
     year?.sign,
     houses,
+    customs,
+    company,
   );
   return (
     <div
       class={`panorama panorama-${open ? size : 'closed'}${choice.motion ? '' : ' still'}`}
       data-testid="panorama"
     >
-      {open && drawing !== null && year !== undefined && houses !== undefined ? (
+      {open &&
+      drawing !== null &&
+      year !== undefined &&
+      houses !== undefined &&
+      customs !== undefined ? (
         <drawing.Panorama {...scene} />
       ) : null}
       {text}

@@ -89,6 +89,16 @@ export function sharedBlock(options: readonly LessonOption[]): string | null {
     : null;
 }
 
+/** Quem quer ensinar, pela janela em que a lição ficaria, na ordem do vitral. */
+export const lessonsByWindow = ({ windows, options }: AcademyView) =>
+  windows
+    .map(({ season, label }) => ({
+      season,
+      label,
+      options: options.filter((option) => option.season === season),
+    }))
+    .filter((group) => group.options.length > 0);
+
 export const lessonsLeftLine = (left: number): string =>
   left === 0
     ? 'Neste ano não cabe mais nenhuma lição.'
@@ -106,6 +116,17 @@ export function galleryByYear(
     entries: gallery.filter(({ toYear }) => toYear === year),
   }));
 }
+
+/**
+ * Os costumes que agem hoje, para o panorama. O aviso da visão diz que o costume está parado, menos na
+ * Salga, em que ele só conta que outra coisa já conserva a comida.
+ */
+export const customsAtWork = (view: ViewState): { id: string; label: string }[] =>
+  (view.academy?.windows ?? []).flatMap(({ custom }) =>
+    custom !== null && (custom.notice === null || (custom.id as string) === 'salting')
+      ? [{ id: custom.id, label: custom.label }]
+      : [],
+  );
 
 export const spanOf = ({ fromYear, toYear }: GalleryEntry): string =>
   fromYear === toYear ? `Ano ${fromYear}` : `Do Ano ${fromYear} ao Ano ${toYear}`;

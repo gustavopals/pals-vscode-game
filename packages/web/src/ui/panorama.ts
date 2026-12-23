@@ -9,6 +9,7 @@ import type {
 } from '../art/panorama/types';
 
 import type { YearSign } from '../art/years/types';
+import { customsAtWork } from './academy';
 import { lakeSigns, lakeText } from './bell';
 import { joinList } from './format';
 
@@ -165,6 +166,8 @@ export function panoramaProps(
   moon?: number,
   year?: YearSign,
   neighbors: readonly YearSign[] = [],
+  customs: readonly YearSign[] = [],
+  company = false,
 ): PanoramaProps {
   const { wall } = view.threat.defense;
   const lake = lakeSigns(view.bell);
@@ -178,6 +181,8 @@ export function panoramaProps(
     ...(lake === undefined ? {} : { lake }),
     ...(year === undefined ? {} : { year }),
     ...(neighbors.length === 0 ? {} : { neighbors }),
+    ...(customs.length === 0 ? {} : { customs }),
+    ...(company ? { company } : {}),
     levels: Object.fromEntries(
       standingBuildings(view).map(({ id, level }) => [id, level ?? LARGEST]),
     ),
@@ -256,7 +261,7 @@ export const panoramaHeadline = (view: ViewState): string =>
   `${view.calendar.seasonLabel}. ${MOODS[panoramaMood(view)]}`;
 
 /** O resto do que a cena mostra, em frases: os edifícios, as obras, a muralha e os postos. */
-export function panoramaDetails(view: ViewState): string {
+export function panoramaDetails(view: ViewState, company = false): string {
   const buildings = standingBuildings(view).flatMap(({ level, label }) =>
     label === null ? [] : [level === null ? label : `${label} Nv${level}`],
   );
@@ -272,6 +277,7 @@ export function panoramaDetails(view: ViewState): string {
   });
   const named = view.years?.current ?? null;
   const known = view.neighbors?.houses ?? [];
+  const customs = customsAtWork(view);
   return [
     named === null ? '' : `${named.title}: ${named.text}`,
     buildings.length === 0 ? '' : `De pé: ${buildings.join(', ')}.`,
@@ -279,6 +285,10 @@ export function panoramaDetails(view: ViewState): string {
     damage.length === 0 ? '' : `Muralha com dano. ${damage.join(' ')}`,
     postText.length === 0 ? '' : `Postos avançados: ${postText.join(', ')}.`,
     known.length === 0 ? '' : `Nas colinas, ao longe: ${joinList(known.map(({ name }) => name))}.`,
+    customs.length === 0
+      ? ''
+      : `Costumes do feudo: ${joinList(customs.map(({ label }) => label))}.`,
+    company ? 'Fora da muralha, as barracas dos soldados de contrato.' : '',
     lakeText(view.bell, view.calendar.season === 'winter'),
   ]
     .filter((sentence) => sentence !== '')

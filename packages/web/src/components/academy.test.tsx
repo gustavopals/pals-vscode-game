@@ -12,12 +12,21 @@ import {
   LessonGlass,
   prepareTeacher,
   roomSource,
+  SIGNED_LESSONS,
   TeacherFace,
 } from '../art/AcademyArt';
 import { roomScene } from '../art/academy/draw';
+import { art as company } from '../art/academy/company';
+import { art as families } from '../art/academy/families';
+import { art as rammedEarth } from '../art/academy/rammedEarth';
+import { art as salting } from '../art/academy/salting';
+import { art as scouts } from '../art/academy/scouts';
+import type { LessonArt } from '../art/academy/types';
+import { art as winterRye } from '../art/academy/winterRye';
 import { CardScene } from '../art/CardScene';
 import { prepareScene } from '../art/lazyScene';
 import { ArtMode } from '../art/mode';
+import { drawScene, panoramaKey } from '../art/panorama/scene';
 import { intentsOf } from '../game/intent';
 import { goldenView } from '../test-helpers';
 import {
@@ -26,11 +35,14 @@ import {
   type ActiveLesson,
   galleryByYear,
   type LessonOption,
+  customsAtWork,
+  lessonsByWindow,
   lessonShare,
   litPane,
   roomOf,
 } from '../ui/academy';
 import { kingdomFeats } from '../ui/feats';
+import { gateScene, panoramaDetails, panoramaProps } from '../ui/panorama';
 import { buildTree } from '../ui/treeModel';
 import { AcademyPanel } from './AcademyPanel';
 import { FeatSeals } from './FeatSeals';
@@ -106,33 +118,122 @@ const panel = (view: AcademyView, extra: object = {}) => (
   />
 );
 
+/** Tudo o que tem desenho neste app, inclusive a lição que o conteúdo ainda não traz. */
+const DRAWN = [
+  ['ditches', 'autumn', 'spadeAtTheGate'],
+  ['decoyFires', 'autumn', 'audienceOnTheHill'],
+  ['cellars', 'autumn', 'oneTrapdoorMore'],
+  ['commonPot', 'winter', 'spoonsForTwenty'],
+  ['evenings', 'winter', 'endOfTheStory'],
+  ['winterRye', 'spring', 'sackWithoutName'],
+  ['families', 'spring', 'oneGodchildLeft'],
+  ['rammedEarth', 'spring', 'wallInBloom'],
+  ['scouts', 'summer', 'mapThatWontFold'],
+  ['company', 'summer', 'soupOnAccount'],
+  ['salting', 'summer', 'hamOfIron'],
+] as const;
+const pane = ([id, season]: (typeof DRAWN)[number]) =>
+  litPane({ id: id as LessonOption['id'], season });
+const SIGNS: Record<string, LessonArt['sign']> = {
+  winterRye: winterRye.sign,
+  families: families.sign,
+  rammedEarth: rammedEarth.sign,
+  scouts: scouts.sign,
+  company: company.sign,
+  salting: salting.sign,
+};
+
 beforeAll(async () => {
-  for (const { id, season } of content.lessons) {
-    await prepareScene(glassSource(litPane({ id, season })));
-    await prepareTeacher(id);
+  for (const drawn of DRAWN) {
+    await prepareScene(glassSource(pane(drawn)));
+    await prepareTeacher(drawn[0]);
+    await prepareScene(lessonCard(drawn[2], drawn[1]));
   }
   await prepareTeacher('moonlight');
-  for (const { id } of content.academyEchoes) {
-    await prepareScene(lessonCard(id, 'spring'));
-  }
 });
 
 describe('a arte da Academia', () => {
   it('cada lição tem rosto, vitral e despedida próprios, e nenhum desenho sai quebrado', () => {
-    const faces = content.LESSON_IDS.map((id) => renderToString(<TeacherFace lesson={id} />));
-    const glass = content.lessons.map((lesson) =>
-      renderToString(<LessonGlass pane={litPane(lesson)} />),
-    );
-    const cards = content.academyEchoes.map(({ id }) =>
-      renderToString(<CardScene theme="court" season="spring" scene={id} />),
+    const faces = DRAWN.map(([id]) => renderToString(<TeacherFace lesson={id} />));
+    const glass = DRAWN.map((drawn) => renderToString(<LessonGlass pane={pane(drawn)} />));
+    const cards = DRAWN.map(([, season, scene]) =>
+      renderToString(<CardScene theme="court" season={season} scene={scene} />),
     );
     for (const drawn of [faces, glass, cards]) {
-      expect(drawn).toHaveLength(5);
-      expect(new Set(drawn.map((html) => html.replace(/data-[\w-]+="[^"]*"/g, ''))).size).toBe(5);
+      expect(drawn).toHaveLength(DRAWN.length);
+      expect(new Set(drawn.map((html) => html.replace(/data-[\w-]+="[^"]*"/g, ''))).size).toBe(
+        DRAWN.length,
+      );
       expect(drawn.filter((html) => !html.includes('<path'))).toEqual([]);
       expect(drawn.filter((html) => /NaN|undefined|Infinity|style=/.test(html))).toEqual([]);
     }
     expect(content.academyEchoes.filter(({ id }) => !hasLessonCard(id))).toEqual([]);
+    const ids: readonly string[] = DRAWN.map(([id]) => id);
+    expect(content.LESSON_IDS.filter((id) => !ids.includes(id))).toEqual([]);
+  });
+
+  it('o costume só acrescenta o seu sinal ao panorama, na estação em que age', () => {
+    const shows: Record<string, string> = {
+      winterRye: 'winter spring',
+      families: 'spring',
+      rammedEarth: 'spring',
+      scouts: 'summer',
+      company: 'summer',
+      salting: 'spring summer autumn winter',
+    };
+    expect(Object.keys(shows)).toEqual(SIGNED_LESSONS);
+    const keys = new Set<string>();
+    for (const id of SIGNED_LESSONS) {
+      const sign = SIGNS[id]!;
+      expect(sign.id).toBe(id);
+      for (const season of SEASONS) {
+        const base = { ...gateScene('day', 'full'), season };
+        const [plain, scene] = [drawScene(base), drawScene({ ...base, customs: [sign] })];
+        keys.add(panoramaKey({ ...base, customs: [sign] }));
+        const longer = scene.land.length > plain.land.length;
+        expect(longer, `${id} ${season}`).toBe(shows[id]!.includes(season));
+        expect(scene.land).not.toMatch(/NaN|undefined|style=/);
+        // As tintas da Academia não chegam ao Feudo: lá, uma delas sairia preta.
+        const paints = [...scene.land.matchAll(/class="([^"]+)"/g)].flatMap(([, name]) =>
+          name!.split(' '),
+        );
+        const own =
+          'leafglass seaglass waterglass rosy rustglass dawnglass nightglass duskglass nightpit slateglass';
+        expect(paints.filter((name) => own.split(' ').includes(name.replace(/^p-/, '')))).toEqual(
+          [],
+        );
+        // O sinal não gasta o acaso da cena: o resto continua no mesmo lugar.
+        expect(scene.land.endsWith(plain.land.slice(-1_000)), `${id} ${season}`).toBe(true);
+      }
+    }
+    expect(keys.size).toBe(24);
+  });
+
+  it('as barracas da Companhia seguem o contrato, em qualquer estação e no Cerco', () => {
+    const customs = [SIGNS.company!];
+    for (const season of SEASONS) {
+      const base = { ...gateScene('day', 'full'), season, mood: 'siege' as const, customs };
+      expect(drawScene({ ...base, company: true }).land.length).toBeGreaterThan(
+        drawScene(base).land.length,
+      );
+      expect(panoramaKey({ ...base, company: true })).not.toBe(panoramaKey(base));
+    }
+    const view = { ...goldenView, academy: undefined } as ViewState;
+    expect(panoramaProps(view, 'day', 'full').company).toBeUndefined();
+    expect(panoramaProps(view, 'day', 'full', 0, undefined, [], customs, true).company).toBe(true);
+    expect(panoramaDetails(view, true)).toContain('barracas');
+    expect(panoramaDetails(view)).not.toContain('barracas');
+  });
+
+  it('o costume parado não deixa sinal; o da Salga vale com aviso', () => {
+    const lit = academy({}, { autumn: { id: 'ditches' }, winter: { id: 'evenings' } });
+    const [, , autumn, winter] = lit.windows;
+    winter!.custom!.notice = 'Só no ano que vem.';
+    const view = { ...goldenView, academy: lit } as ViewState;
+    expect(customsAtWork(view).map(({ id }) => id)).toEqual(['ditches']);
+    expect(panoramaDetails(view)).toContain('Costumes do feudo: Valas e estrepes.');
+    Object.assign(autumn!.custom!, { id: 'salting', notice: 'A Pedra já conserva.' });
+    expect(customsAtWork(view).map(({ id }) => id)).toEqual(['salting']);
   });
 
   it('o que esta versão não conhece fica com a reserva', async () => {
@@ -202,6 +303,17 @@ describe('o painel da Academia', () => {
       expect(html).toContain(words);
     }
     expect(html).toContain('Aprender Valas e estrepes…');
+  }); // prettier-ignore
+
+  it('as lições vêm juntas pela janela, na ordem do vitral, e nenhuma se perde', () => {
+    const view = academy({ options: ['evenings', 'ditches', 'commonPot', 'cellars'].map((id) => option(id)) });
+    expect(lessonsByWindow(view).map(({ season, options }) => [season, options.map(({ id }) => id)])).toEqual([
+      ['autumn', ['ditches', 'cellars']],
+      ['winter', ['evenings', 'commonPot']],
+    ]);
+    const html = renderToString(panel(view));
+    expect(html.match(/<details[^>]*lesson-window[^>]*open/g)).toHaveLength(2);
+    expect(html.match(/<li class="lesson"/g)).toHaveLength(4);
   }); // prettier-ignore
 
   it('o motivo que trava todas aparece uma vez só; o de uma, no cartão dela', () => {
