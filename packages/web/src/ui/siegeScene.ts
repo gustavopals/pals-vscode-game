@@ -163,12 +163,15 @@ export function lastWaveReport(view: ViewState): Report | undefined {
   return id === undefined ? undefined : view.army.reports.find((report) => report.id === id);
 }
 
-/** Três coisas do relato, nas frases dele: a muralha, quem comandou e as torres. */
+/** O que importa do relato, nas frases dele: a muralha, a Companhia, quem comandou e as torres. */
 export function waveAftermath(report: Report): { icon: string; text: string }[] {
   return [
     ...report.wall
       .filter(({ start, end }) => start !== end)
       .map(({ text }) => ({ icon: 'shield', text })),
+    ...(report.companyText === undefined
+      ? []
+      : [{ icon: 'organization', text: report.companyText }]),
     ...report.commanders.map(({ text }) => ({ icon: 'account', text })),
     ...report.factors
       .filter(({ factor, owner }) => factor === 'tower' && owner === 'player')

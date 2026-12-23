@@ -6,6 +6,7 @@ import { OfflineBanner } from '../components/Banners';
 import { BattleReports } from '../components/BattleReport';
 import { BarracksPanel } from '../components/BarracksPanel';
 import { CampaignPanel } from '../components/CampaignPanel';
+import { CompanyCamp } from '../components/CompanyCamp';
 import { FormationEditor } from '../components/FormationEditor';
 import { FormationList } from '../components/FormationList';
 import { Header } from '../components/Header';
@@ -164,6 +165,9 @@ export function ArmyTab(props: {
           busy={props.busy}
           actions={actions}
         />
+      ) : null}
+      {view.siege === null || view.siege.result !== null ? (
+        <CompanyCamp academy={view.academy} />
       ) : null}
       <div class="fief army">
         <div class="column">

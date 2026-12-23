@@ -3675,4 +3675,60 @@ describe('postos avançados na paleta e na árvore (V5F-T3)', () => {
       [],
     );
   });
+
+  it('lords.hireCompany mostra a oferta antes de cobrar e só envia o que ainda vale', async () => {
+    const withCompany = (change: object = {}, year = 2): ViewState => ({
+      ...goldenView,
+      calendar: { ...goldenView.calendar, year },
+      academy: {
+        built: true,
+        text: 'A casa.',
+        lessonsLeft: 0,
+        windows: [],
+        active: null,
+        options: [],
+        gallery: [],
+        reminder: null,
+        company: {
+          text: 'A oferta do Capitão.',
+          action: 'Contratar',
+          soldiers: 20,
+          hired: false,
+          cost: [{ resource: 'gold', label: 'Ouro', amount: 3_000, missing: 0 }],
+          notice: 'Só cabem 8.',
+          blockedCode: null,
+          blockedReason: null,
+          ...change,
+        },
+      },
+    });
+    const at = (view: ViewState) =>
+      setup({
+        before: ({ api, store }) => {
+          delete store.data[`lords.cache:${ACCOUNT_ID}`];
+          api.state.view = view;
+        },
+      });
+
+    const signed = await at(withCompany());
+    signed.answers.push(true);
+    await signed.run('lords.hireCompany');
+    expect(JSON.stringify(signed.shown)).toMatch(/A oferta do Capitão\..*Só cabem 8\..*3\.000/);
+    expect(signed.orders()).toEqual([{ type: 'hireCompany', payload: {} }]);
+
+    const refused = await at(withCompany());
+    refused.answers.push(false);
+    await refused.run('lords.hireCompany');
+    expect(refused.orders()).toEqual([]);
+
+    const blocked = await at(withCompany({ blockedReason: 'Só no verão.' }));
+    await blocked.run('lords.hireCompany');
+    expect(blocked.shown).toEqual([]);
+    expect(blocked.controller.toasts).toMatchObject([{ kind: 'info', text: 'Só no verão.' }]);
+
+    // O ano virou antes de a ordem sair: o contrato velho não é assinado.
+    const late = await at(withCompany({}, 3));
+    expect(await late.controller.hireCompany(2)).toBe(false);
+    expect(late.orders()).toEqual([]);
+  });
 });

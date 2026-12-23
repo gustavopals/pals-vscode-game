@@ -31,7 +31,13 @@ export function TodayTab(props: {
 }) {
   return (
     <div class="panel">
-      <FiefPanorama view={props.view} size="low" choice={props.panorama} actions={props.actions} />
+      <FiefPanorama
+        view={props.view}
+        size="low"
+        choice={props.panorama}
+        company={props.view.academy?.company?.hired === true}
+        actions={props.actions}
+      />
       {props.founding ? (
         <Founding view={props.view} elapsed={props.elapsed} actions={props.actions} />
       ) : null}

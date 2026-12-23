@@ -2366,6 +2366,21 @@ export class Controller {
     return this.guildOrder('lesson', 'cancelLesson', { lessonId: id }, 'à Academia');
   }
 
+  /**
+   * Contrata a Companhia de passagem (`hireCompany`, V7E-T5). O contrato é do ano: "Tentar de novo"
+   * não o assina no ano seguinte.
+   */
+  hireCompany(year: number): Promise<boolean> {
+    return this.guildOrder(
+      'company',
+      'hireCompany',
+      {},
+      'à Academia',
+      () => this.view?.calendar.year === year,
+      'O contrato era do ano que passou e não foi reenviado.',
+    );
+  }
+
   private get bellWaitKey(): string | null {
     const account = this.account.state;
     const gameId = this.session.gameId;

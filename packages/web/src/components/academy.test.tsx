@@ -45,6 +45,7 @@ import { kingdomFeats } from '../ui/feats';
 import { gateScene, panoramaDetails, panoramaProps } from '../ui/panorama';
 import { buildTree } from '../ui/treeModel';
 import { AcademyPanel } from './AcademyPanel';
+import { CompanyCamp } from './CompanyCamp';
 import { FeatSeals } from './FeatSeals';
 
 const actions = { order() {}, run() {}, playNow() {} };
@@ -348,6 +349,72 @@ describe('o painel da Academia', () => {
   it('a galeria vai do ano mais novo ao mais velho', () => {
     const entry = (toYear: number) => ({ toYear, fromYear: 2 }) as AcademyView['gallery'][number];
     expect(galleryByYear([entry(3), entry(6), entry(3)]).map(({ year }) => year)).toEqual([6, 3]);
+  });
+});
+
+describe('o contrato da Companhia de passagem', () => {
+  const contract = (change: Partial<NonNullable<AcademyView['company']>> = {}) =>
+    academy(
+      {
+        company: {
+          text: 'A oferta do Capitão.',
+          action: 'Assinar com ele',
+          soldiers: 20,
+          hired: false,
+          cost: [{ resource: 'gold', label: 'Ouro', amount: 3_000, missing: 0 }],
+          notice: null,
+          blockedCode: null,
+          blockedReason: null,
+          ...change,
+        },
+      },
+      { summer: { id: 'company' } },
+    );
+  const sheet = (view: AcademyView, extra: object = {}) =>
+    /<article[^>]*data-testid="company-contract".*?<\/article>/s.exec(
+      renderToString(panel(view, extra)),
+    )?.[0];
+
+  it('sem o campo não há folha; com ele, a oferta, o custo e o botão da visão', () => {
+    expect(sheet(academy())).toBeUndefined();
+    const html = sheet(contract())!;
+    expect(html).toContain(face('company').label);
+    expect(html).toContain('A oferta do Capitão.');
+    expect(html).toMatch(/3\.000 ouro/);
+    expect(html).toMatch(/<button type="button">Assinar com ele…/);
+    expect(html).not.toContain('card-seal');
+  });
+
+  it('travado, diz o motivo; com a ordem a caminho ou sem ligação, o botão espera', () => {
+    const blocked = sheet(
+      contract({ blockedCode: 'COMPANY_SEASON', blockedReason: 'Só no verão.' }),
+    )!;
+    expect(blocked).toMatch(/<button[^>]*disabled[^>]*aria-describedby="company-reason"/);
+    expect(blocked).toContain('Só no verão.');
+    expect(sheet(contract(), { busy: new Set(['company']) })).toMatch(/<button[^>]*disabled/);
+    expect(sheet(contract(), { disabled: true })).toMatch(/<button[^>]*disabled/);
+  });
+
+  it('assinado, leva o lacre e o lugar na Frente, e já não vende nada', () => {
+    const signed = contract({
+      hired: true,
+      text: 'Acampada.',
+      notice: 'Só cabem 8.',
+      blockedCode: 'COMPANY_HIRED',
+      blockedReason: 'Já contratada.',
+    });
+    const html = sheet(signed)!;
+    expect(html).toContain('card-seal');
+    expect(html).toContain('Só cabem 8.');
+    expect(html).not.toMatch(/Assinar com ele|Já contratada|3\.000/);
+    const camp = renderToString(<CompanyCamp academy={signed} />);
+    expect(camp).toContain('Acampada.');
+    expect(camp).toContain('Só cabem 8.');
+    expect(renderToString(<CompanyCamp academy={contract()} />)).toBe('');
+    expect(renderToString(<CompanyCamp academy={undefined} />)).toBe('');
+    // O contrato dura mais que o costume: trocado este, o nome vem da lição que volta à lista.
+    const swapped = { ...signed, windows: academy().windows, options: [option('company')] };
+    expect(sheet(swapped)).toContain(face('company').label);
   });
 });
 

@@ -387,17 +387,20 @@ control.post('/__test/neighbors', async (request) => {
 /**
  * As lições como o feudo poderia tê-las pedido: `learned` é `[lição, ano em que virou costume, ano em que
  * saiu]` (`null` no que vale agora), `active`, a lição em curso com os dias já dados, e `farewell`, a
- * despedida que espera resposta no Conselho. O relógio não anda; custo, prazo, tradição e textos são os do motor.
+ * despedida que espera resposta no Conselho, e `company`, quantos da Companhia de passagem estão de pé no
+ * contrato deste ano (`null`, sem contrato). O relógio não anda; custo, prazo, tradição e textos são os do motor.
  */
 control.post('/__test/academy', async (request) => {
   const {
     learned = [],
     active = null,
     farewell = null,
+    company = null,
   } = request.body as {
     learned?: [string, number, number | null][];
     active?: { id: string; days: number } | null;
     farewell?: string | null;
+    company?: number | null;
   };
   const games = await pool.query<{ id: string; state: GameState }>('select id, state from games');
   for (const { id, state } of games.rows) {
@@ -425,6 +428,8 @@ control.post('/__test/academy', async (request) => {
               paid: academyRules.gold[0],
             },
       evenings: null,
+      families: 0,
+      company: company === null ? null : { hired: academyRules.company.soldiers, left: company },
     };
     state.council.stories.open = academyEchoes
       .filter((story) => story.id === farewell)
@@ -444,6 +449,12 @@ control.post('/__test/academy', async (request) => {
       JSON.stringify(state),
     ]);
   }
+  return { ok: true };
+});
+
+/** Tira o Cerco marcado, como no feudo de verdade antes do outono: a aba Exército abre sem o painel dele. */
+control.post('/__test/siege-unset', async () => {
+  await pool.query(`update games set state = jsonb_set(state, '{siege}', 'null'::jsonb)`);
   return { ok: true };
 });
 
@@ -493,12 +504,18 @@ control.post('/__test/battle', async () => {
 /**
  * Cerco já marcado a N minutos reais, com exércitos de referência pequenos ou esmagadores.
  * Só a preparação é posta de fora; plano, intervalo, batalha, dano e Queda usam o motor real.
+ * `swordsmen` troca os Cavaleiros por tantos Espadachins na Frente do Centro, para a Companhia completar.
  * Não serve para medir balanceamento nem substitui os cenários de calendário do motor.
  */
 control.post('/__test/siege', async (request) => {
-  const { inMinutes = 2, opposition = 'small' } = (request.body ?? {}) as {
+  const {
+    inMinutes = 2,
+    opposition = 'small',
+    swordsmen = 0,
+  } = (request.body ?? {}) as {
     inMinutes?: number;
     opposition?: 'small' | 'overwhelming';
+    swordsmen?: number;
   };
   const games = await pool.query<{ id: string; state: GameState }>('select id, state from games');
   for (const game of games.rows) {
@@ -510,21 +527,26 @@ control.post('/__test/siege', async (request) => {
     // Seis postos de oito: 48 soldados cabem no Quartel Nv5 (120 não cabiam).
     state.army.units.knight = 24;
     state.army.units.archer = 24;
+    const knights = { unit: 'knight' as const, count: 8 };
+    if (swordsmen > 0) {
+      state.army.units.knight = 0;
+      state.army.units.swordsman = swordsmen;
+    }
     state.ids.formation = (state.ids.formation ?? 0) + 2;
     const formations = [state.ids.formation - 1, state.ids.formation].map((number, index) => ({
       id: `formation-${number}`,
       name: index === 0 ? 'Muralha Firme' : 'Guarda do Inverno',
       posts: {
         left: {
-          front: { unit: 'knight' as const, count: 8 },
+          front: knights,
           back: { unit: 'archer' as const, count: 8 },
         },
         center: {
-          front: { unit: 'knight' as const, count: 8 },
+          front: swordsmen === 0 ? knights : { unit: 'swordsman' as const, count: swordsmen },
           back: { unit: 'archer' as const, count: 8 },
         },
         right: {
-          front: { unit: 'knight' as const, count: 8 },
+          front: knights,
           back: { unit: 'archer' as const, count: 8 },
         },
       },
@@ -539,7 +561,7 @@ control.post('/__test/siege', async (request) => {
     }
     const atMs = state.lastProcessedAt + inMinutes * 60_000 * state.settings.timeScale;
     state.siege = {
-      year: 1,
+      year: state.clock.year,
       atMs,
       current: 0,
       nextWaveAtMs: atMs,

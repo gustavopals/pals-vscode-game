@@ -4,12 +4,16 @@ import type { ViewState } from '@lotg/protocol';
 import { useState } from 'preact/hooks';
 
 import { AcademyRoom, LessonGlass, TeacherFace } from '../art/AcademyArt';
+import { CardSeal } from '../art/CardScene';
 import { GameIcon } from '../art/GameIcon';
 import { useArt } from '../art/mode';
 import {
   type AcademyView,
   type AcademyWindow,
   type ActiveLesson,
+  COMPANY,
+  type CompanyContract,
+  companyLesson,
   galleryByYear,
   type LessonOption,
   lessonsByWindow,
@@ -22,6 +26,7 @@ import {
   spanOf,
   windowState,
 } from '../ui/academy';
+import { ARMY_SECTION } from '../ui/army';
 import { CONSTRUCTIONS_SECTION } from '../ui/objectives';
 import type { Actions } from './actions';
 import { Cost } from './ConstructionsPanel';
@@ -165,6 +170,73 @@ function Underway(props: Shared & { active: ActiveLesson }) {
     </article>
   );
 } // prettier-ignore
+
+/**
+ * O contrato da Companhia de passagem, no papel da lição em curso: a oferta com o custo e o botão, ou,
+ * depois de assinado, o lacre e o estado dela. O motivo que o trava e o lugar na Frente vêm da visão.
+ */
+function Contract(props: Shared & { company: CompanyContract; sending: boolean }) {
+  const { academy, company, actions } = props;
+  const { hired, blockedReason, notice } = company;
+  const step = hired ? 'camped' : 'offer';
+  const title = useFocusAfterAnswer([step], new Set(props.sending ? [step] : []));
+  return (
+    <article
+      class={`lesson lesson-underway company-contract${hired ? ' company-signed' : ''}`}
+      data-testid="company-contract"
+      aria-labelledby="company-contract-title"
+      aria-busy={props.sending}
+    >
+      <div class="lesson-art">
+        <TeacherFace lesson={COMPANY} />
+      </div>
+      <div class="lesson-words">
+        <p class="lesson-eyebrow">{hired ? 'Contrato assinado' : 'Contrato'}</p>
+        <h3 id="company-contract-title" ref={title} tabIndex={-1}>
+          {companyLesson(academy).label}
+        </h3>
+        <p class="company-text">{company.text}</p>
+        {notice === null ? null : (
+          <div class="company-room">
+            <p>
+              <Icon name="info" /> {notice}
+            </p>
+            <button
+              type="button"
+              class="link"
+              onClick={() => actions.run('lords.openPanel', ARMY_SECTION)}
+            >
+              Ver as formações
+            </button>
+          </div>
+        )}
+        {hired ? null : (
+          <>
+            <p class="lesson-cost">
+              <Cost cost={company.cost} />
+            </p>
+            <div class="lesson-foot">
+              <button
+                type="button"
+                disabled={props.disabled || props.sending || blockedReason !== null}
+                aria-describedby={blockedReason === null ? undefined : 'company-reason'}
+                onClick={() => actions.run('lords.hireCompany')}
+              >
+                {company.action}…
+              </button>
+              {blockedReason === null ? null : (
+                <span class="blocked" id="company-reason">
+                  {blockedReason}
+                </span>
+              )}
+            </div>
+          </>
+        )}
+      </div>
+      {hired ? <CardSeal /> : null}
+    </article>
+  );
+}
 
 function LessonCard(props: Shared & { option: LessonOption; shared: boolean }) {
   const { option } = props;
@@ -350,6 +422,14 @@ export function AcademyPanel(props: {
               <WindowLegend key={entry.season} entry={entry} active={academy.active} />
             ))}
           </ul>
+          {academy.company === undefined ? null : (
+            <Contract
+              {...shared}
+              disabled={props.disabled}
+              company={academy.company}
+              sending={props.busy.has('company')}
+            />
+          )}
           {academy.active === null ? null : <Underway {...shared} active={academy.active} />}
           <Lessons {...shared} season={props.season} />
         </>

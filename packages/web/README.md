@@ -710,6 +710,10 @@ capturas da landing não foram executados nesta revisão; o playtest continua co
 - **As ordens** passam por `lords.startLesson` e `lords.cancelLesson` (`palette/commands.ts`), sempre
   confirmadas; se o que sai da janela mudou com a pergunta aberta, nada é enviado. As duas disputam a
   mesma intenção (`lesson`), porque o banco é um só. O fim da lição antecipa a leitura.
+- **O contrato da Companhia** (`academy.company`) é uma folha entre as janelas e as lições: a oferta, o custo e o
+  botão, ou, assinado, o lacre. `lords.hireCompany` confirma com a frase da visão, o lugar na Frente e o preço; a
+  retentativa vale só no ano em que nasceu. `CompanyCamp` a mostra no Exército uma vez só: dentro do painel do
+  Cerco em curso, ou acima do Quartel. `companyText` sai no relatório da batalha e no resumo da onda.
 - **Hoje** mostra `academy.reminder` antes do caderno do sino, no limite de dois pedidos.
 - **A arte** (`art/academy/`, baixada por `art/AcademyArt.tsx`): `room.ts` e `glass.ts` desenham a sala e as
   janelas; cada lição tem `<id>.ts` (emblema, rosto e corpo) e `<id>Card.ts` (a despedida, escolhida por
@@ -720,7 +724,7 @@ capturas da landing não foram executados nesta revisão; o playtest continua co
 - **O sinal no panorama** (`sign` da lição, `useCustomSigns`): os seis costumes de primavera e verão deixam
   um, só na estação em que agem e só com as tintas de `panorama.css`. Costume com aviso está parado e não
   aparece, menos a Salga (`customsAtWork`). As barracas da Companhia seguem `company`, um booleano de
-  `FiefPanorama`, em qualquer estação e no Cerco.
+  `FiefPanorama` que as abas Feudo e Hoje tiram de `academy.company.hired`, em qualquer estação e no Cerco.
 - **Feitos longos:** o selo ganho mostra `phrase`; o que falta, `progress`.
 - **Provas:** `academy.test.tsx`, `bundle.test.ts` e `36-academia.spec.ts`, que usa `/__test/academy`.
 

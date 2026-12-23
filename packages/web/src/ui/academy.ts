@@ -13,6 +13,21 @@ export type GalleryEntry = AcademyView['gallery'][number];
 
 export const ACADEMY_ICON = 'mortar-board';
 
+export type CompanyContract = NonNullable<AcademyView['company']>;
+/** A lição da Companhia de passagem, que é também o nome do rosto dela. */
+export const COMPANY = 'company';
+
+/** O nome e o preço da Companhia, de onde a visão os traz: o contrato pode durar mais que o costume. */
+export function companyLesson(academy: AcademyView): { label: string; price: string | null } {
+  const lesson = [
+    ...academy.windows.map(({ custom }) => custom),
+    academy.active,
+    ...academy.options,
+  ].find((entry) => entry?.id === COMPANY);
+  const { label = 'Companhia', price = null } = lesson ?? {};
+  return { label, price };
+}
+
 /** Em quantos degraus o vidro novo sobe: a sala não é refeita a cada segundo. */
 const STEPS = 12;
 

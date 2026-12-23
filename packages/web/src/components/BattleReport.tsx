@@ -45,6 +45,11 @@ export function BattleReport(props: { report: Report; onAdjust: (formationId: st
           </ul>
         </>
       )}
+      {report.companyText === undefined ? null : (
+        <p data-testid="battle-company">
+          <Icon name="organization" /> {report.companyText}
+        </p>
+      )}
       {report.wall.length === 0 ? null : (
         <>
           <h5>Muralha</h5>

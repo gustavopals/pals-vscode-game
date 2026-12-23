@@ -26,6 +26,7 @@ import {
   wingRows,
 } from '../ui/siegeScene';
 import type { Actions } from './actions';
+import { CompanyCamp } from './CompanyCamp';
 import { formatCountdown } from './format';
 import { WallPanel } from './WallPanel';
 import { useSceneSize } from './useSceneSize';
@@ -458,6 +459,7 @@ export function SiegePanel(props: {
           </button>
         </div>
       )}
+      {ended ? null : <CompanyCamp academy={view.academy} />}
       {decision === undefined ? (
         <WallPanel
           defense={view.threat.defense}

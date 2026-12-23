@@ -149,7 +149,7 @@ import {
   suggestedRecruits,
   suggestedWorkers,
 } from '../ui/objectives';
-import { ACADEMY_ICON } from '../ui/academy';
+import { ACADEMY_ICON, companyLesson } from '../ui/academy';
 import { BELL_ANCHOR, BELL_ICON, BELL_SECTION, openBellSheet } from '../ui/bell';
 import { YEAR_SECTION } from '../ui/years';
 import {
@@ -4371,6 +4371,56 @@ export function createCommands(
     await controller.cancelLesson(active.id);
   });
 
+  const canHireCompany = () => hasGame() && controller.view?.academy?.company?.hired === false;
+
+  /** Contrata a Companhia: sempre confirmada, com o que vem, o preço e quantos têm lugar na Frente. */
+  const hireCompany = oneAtATime(async () => {
+    const view = requireView();
+    if (view === null) return;
+    const { academy } = view;
+    const company = academy?.company;
+    if (academy === undefined || company === undefined) {
+      academyNotice('Nenhuma companhia espera contrato neste feudo.');
+      return;
+    }
+    if (company.blockedReason !== null) {
+      academyNotice(company.blockedReason);
+      return;
+    }
+    const { gameId } = controller.session;
+    const { year } = view.calendar;
+    const { price } = companyLesson(academy);
+    const confirmed = await dialogs.confirm({
+      title: `${company.action}?`,
+      detail: [
+        company.text,
+        ...(company.notice === null ? [] : [company.notice]),
+        ...(price === null ? [] : [`O preço: ${price}`]),
+        `Custa ${formatCost(company.cost)}.`,
+      ],
+      confirmLabel: 'Contratar',
+      cancelLabel: 'Agora não',
+    });
+    if (!confirmed) return;
+    if (!sameGame(gameId)) {
+      sessionEnded('o contrato');
+      return;
+    }
+    const now = controller.view?.academy?.company;
+    if (
+      now === undefined ||
+      now.blockedReason !== null ||
+      now.notice !== company.notice ||
+      controller.view?.calendar.year !== year
+    ) {
+      academyNotice(
+        now?.blockedReason ?? 'O contrato mudou com a pergunta aberta: nada foi enviado.',
+      );
+      return;
+    }
+    await controller.hireCompany(year);
+  });
+
   const claimOutpost = oneAtATime(
     async (arg) => {
       const view = requireView();
@@ -5773,6 +5823,14 @@ export function createCommands(
       palette: true,
       when: isLearningLesson,
       run: cancelLesson,
+    },
+    {
+      id: 'lords.hireCompany',
+      // O nome da lição só vem da visão: o pacote do app não o leva (`bundle.test.ts`).
+      title: 'Contratar os soldados de passagem…',
+      palette: true,
+      when: canHireCompany,
+      run: hireCompany,
     },
     {
       id: 'lords.makeOffering',

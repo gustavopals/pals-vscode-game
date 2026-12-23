@@ -359,6 +359,31 @@
   outline: 1px solid var(--vscode-focusBorder);
 }
 
+/* O contrato da Companhia, no mesmo papel; assinado, o lacre fecha a folha. */
+.company-contract .company-text {
+  max-width: 62ch;
+  font: 1.12em/1.5 var(--academy-serif);
+}
+
+.company-room {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  align-items: baseline;
+}
+
+.company-contract .company-room {
+  padding-left: 10px;
+  border-left: 2px solid var(--vscode-card-rule);
+}
+
+.company-contract > .card-seal {
+  flex: none;
+  align-self: flex-end;
+  width: 72px;
+  height: 72px;
+}
+
 /* Antes da casa: as quatro janelas, vazias. */
 .academy-plan {
   display: flex;
@@ -444,6 +469,17 @@
     flex-direction: column;
     gap: 14px;
     padding: 16px 14px;
+  }
+
+  .academy .company-contract {
+    position: relative;
+  }
+
+  /* No estreito, o lacre fica ao lado do rosto, no alto da folha. */
+  .company-contract > .card-seal {
+    position: absolute;
+    top: 20px;
+    right: 18px;
   }
 
   .academy .lesson > .lesson-art {
