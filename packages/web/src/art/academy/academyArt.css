@@ -1,0 +1,93 @@
+/*
+ * As tintas que só a Academia usa (v0.7). Vem com o desenho, por cima das do panorama e dos retratos.
+ * Nenhuma cor nasce aqui: cada vidro é uma mistura de pigmentos de theme/themes.css.
+ */
+
+.p-leafglass {
+  --ink: color-mix(in srgb, var(--vscode-pan-spring-leaf0), var(--vscode-pan-green) 35%);
+}
+
+.p-seaglass {
+  --ink: color-mix(in srgb, var(--vscode-pan-green), var(--vscode-pan-water) 45%);
+}
+
+.p-waterglass {
+  --ink: var(--vscode-pan-water);
+}
+
+.p-rosy {
+  --ink: var(--vscode-pan-spring-leaf3);
+}
+
+.p-rustglass {
+  --ink: color-mix(in srgb, var(--vscode-pan-red), var(--vscode-pan-ember) 40%);
+}
+
+.p-dawnglass {
+  --ink: color-mix(in srgb, var(--vscode-pan-dawn-sky3), var(--vscode-pan-dawn-sky2) 30%);
+}
+
+.p-nightglass {
+  --ink: color-mix(in srgb, var(--vscode-pan-night-sky3), var(--vscode-pan-night-sky2) 45%);
+}
+
+.p-duskglass {
+  --ink: var(--vscode-pan-dusk-sky1);
+}
+
+.p-nightpit {
+  --ink: color-mix(in srgb, var(--vscode-pan-night-sky1), var(--vscode-pan-ink) 40%);
+}
+
+.p-slateglass {
+  --ink: color-mix(in srgb, var(--vscode-pan-steel), var(--vscode-pan-ink) 45%);
+}
+
+/* O tecido de fundo e a roupa de cada pessoa. */
+.house-earth {
+  --pt-field: color-mix(in srgb, var(--vscode-pan-soil), var(--vscode-art-shadow) 46%);
+  --pt-halo: color-mix(in srgb, var(--vscode-pan-straw), var(--vscode-pan-soil) 45%);
+  --pt-robe: var(--vscode-pan-pine);
+}
+
+.house-stage {
+  --pt-field: color-mix(in srgb, var(--vscode-pan-night-sky2), var(--vscode-art-shadow) 20%);
+  --pt-halo: color-mix(in srgb, var(--vscode-pan-ember), var(--vscode-pan-wine) 30%);
+  --pt-robe: var(--vscode-pan-wine);
+}
+
+.house-cellar {
+  --pt-field: color-mix(in srgb, var(--vscode-art-sable), var(--vscode-art-purpure) 40%);
+  --pt-halo: color-mix(in srgb, var(--vscode-art-purpure), var(--vscode-art-shine) 28%);
+  --pt-robe: color-mix(in srgb, var(--vscode-art-purpure), var(--vscode-art-shadow) 24%);
+}
+
+.house-hearthside {
+  --pt-field: color-mix(in srgb, var(--vscode-pan-barn), var(--vscode-art-shadow) 50%);
+  --pt-halo: color-mix(in srgb, var(--vscode-pan-ember), var(--vscode-pan-barn) 40%);
+  --pt-robe: var(--vscode-pan-barn);
+}
+
+.house-nightfall {
+  --pt-field: color-mix(in srgb, var(--vscode-art-azure), var(--vscode-art-shadow) 58%);
+  --pt-halo: color-mix(in srgb, var(--vscode-art-azure), var(--vscode-pan-lamp) 26%);
+  --pt-robe: var(--vscode-art-azure);
+}
+
+/* --- A sala ------------------------------------------------------------------- */
+
+.academy-sheet {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+:root[data-theme='high-contrast'] .academy-room {
+  filter: contrast(1.14);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .academy-frame:not(.still) .pan-flame {
+    animation: pan-flame 1.3s ease-in-out infinite;
+  }
+}

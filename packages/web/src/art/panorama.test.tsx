@@ -82,10 +82,7 @@ describe('a cena do panorama', () => {
   });
 
   it('conhece todo edifício do conteúdo, e cada um deles muda a cena', () => {
-    // O desenho da Academia vem com a tela dela (V7D-T3): até lá, o app a mostra sem figura.
-    expect([...DRAWN_BUILDINGS].sort()).toEqual(
-      content.BUILDING_IDS.filter((id) => id !== 'academy').sort(),
-    );
+    expect([...DRAWN_BUILDINGS].sort()).toEqual([...content.BUILDING_IDS].sort());
     const drawing = (props: PanoramaProps) => JSON.stringify(drawScene(props));
     for (const building of DRAWN_BUILDINGS) {
       const at = (level: number) =>
@@ -95,7 +92,10 @@ describe('a cena do panorama', () => {
       if (building !== 'townHall') {
         expect(at(0), `${building} de pé`).not.toBe(at(1));
       }
-      expect(at(1), `${building} crescido`).not.toBe(at(top));
+      // A Academia tem um nível só.
+      if (top > 1) {
+        expect(at(1), `${building} crescido`).not.toBe(at(top));
+      }
       expect(drawing({ ...base, works: [building] }), `${building} em obra`).not.toBe(
         drawing(base),
       );

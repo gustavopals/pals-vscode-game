@@ -444,12 +444,14 @@ export function valley(kit: Kit): void {
 
 /** As árvores da várzea e a beira da mata, à frente das casas do fundo. */
 export function groves(kit: Kit): void {
+  // As duas árvores da outra margem abrem lugar para a Academia, ou para o canteiro dela.
+  const aside = kit.level('academy') > 0 || kit.props.works.includes('academy') ? 1 : 0;
   [
     [376, 316, 0.8, 0],
     [872, 316, 0.8, 1],
     [350, 344, 1, 3],
-    [1040, 334, 1, 0],
-    [1108, 344, 1.25, 1],
+    [1040 - 26 * aside, 334, 1 - 0.2 * aside, 0],
+    [1108 + 30 * aside, 344, 1.25, 1],
   ].forEach(([x, y, s, kind]) => leafy(kit, x!, y!, s!, kind));
   [
     [1160, 352, 1.3],

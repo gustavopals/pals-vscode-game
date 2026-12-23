@@ -61,6 +61,7 @@ export function drawScene(props: PanoramaProps): Scene {
 export const DRAWN_BUILDINGS = [
   'townHall', 'farm', 'lumberMill', 'quarry', 'goldMine', 'housing', 'granary', 'warehouse',
   'watchtower', 'palisade', 'tavern', 'guild', 'market', 'smithy', 'barracks', 'chapel',
+  'academy',
 ] as const; // prettier-ignore
 
 /**

@@ -887,6 +887,43 @@ const HOMES: readonly (readonly [number, number, number, number, number])[] = [
 
 export const homes = (level: number) => (level === 0 ? 0 : Math.min(2 + level, HOMES.length));
 
+/* --- A Academia -------------------------------------------------------------- */
+
+/**
+ * A cúpula, a torre e a janela de quatro cores, do outro lado da ponte. O edifício tem um nível só, e
+ * nada aqui usa o acaso da cena: com ou sem ele, o resto do feudo fica no mesmo lugar.
+ */
+function academy(kit: Kit): void {
+  if (kit.level('academy') === 0) {
+    return;
+  }
+  const { land, winter } = kit;
+  const [x, y, dome] = [1070, 353, winter ? 'snowroof' : 'green'];
+  land.oval(x, y + 1, 46, 3.6, shade('verge'), 0.35);
+  // A torre de trás, de telhado pontudo.
+  land
+    .rect(x + 22, y - 42, 7, 42, kit.left('stone')).rect(x + 28.6, y - 42, 7.4, 42, kit.right('stone')).rect(x + 20.6, y - 44, 17, 3.4, light('stone'))
+    .poly([[x + 19.500, y - 43.600], [x + 29, y - 62], [x + 38.500, y - 43.600]], plain(winter ? 'snowroof' : 'blue')).poly([[x + 29, y - 62], [x + 38.500, y - 43.600], [x + 30, y - 43.600]], half(winter ? 'snowroof' : 'blue'));
+  windowAt(kit, x + 27, y - 38, 3.6, 6);
+  kit.flag(x + 29, y - 61, kit.field, 0.62);
+  // A torre da cúpula.
+  land
+    .rect(x - 34, y - 46, 12, 46, kit.left('stone')).rect(x - 22.500, y - 46, 11.500, 46, kit.right('stone')).rect(x - 36, y - 49, 27, 4, light('stone')).rect(x - 35, y - 24, 25, 1.8, shade('stone'), 0.6)
+    .area(d`M${x - 35} ${y - 49}Q${x - 35} ${y - 65} ${x - 22.5} ${y - 66}Q${x - 10} ${y - 65} ${x - 10} ${y - 49}Z`, plain(dome))
+    .area(kit.sun > 0 ? d`M${x - 35} ${y - 49}Q${x - 35} ${y - 65} ${x - 22.5} ${y - 66}Q${x - 29} ${y - 60} ${x - 28.500} ${y - 49}Z` : d`M${x - 10} ${y - 49}Q${x - 10} ${y - 65} ${x - 22.5} ${y - 66}Q${x - 16} ${y - 60} ${x - 16.500} ${y - 49}Z`, shade(dome))
+    .line(d`M${x - 22.5} ${y - 66}V${y - 70}M${x - 26.500} ${y - 74}a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M${x - 26.500} ${y - 74}h8`, light('gold'), 1.3);
+  for (const [dx, dy] of [[-30, -40], [-19, -40], [-30, -18], [-19, -18]] as const) windowAt(kit, x + dx, y + dy, 4, 7);
+  // O corpo, com o vitral das quatro estações virado para o feudo.
+  house(kit, x + 5, y, 1.86, { roof: 'blue', wall: 'stone', w: 26, tall: 1.4, chimney: false, timber: false });
+  land.rect(x + 5.500, y - 26, 23.500, 25, kit.right('stone')).rect(x + 5.500, y - 3, 23.500, 3, shade('stone'));
+  (['green', 'gold', 'red', 'blue'] as const).forEach((glass, i) => {
+    const west = x + 7.4 + i * 5.3;
+    const pane = d`M${west} ${y - 5}v${-13}q2.100 ${-4.2} 4.200 0v13Z`;
+    land.area(pane, kit.windows && !kit.famine ? glowing(glass) : plain(glass)).line(pane + d`M${west} ${y - 12}h4.200`, shade('ink'), 0.7);
+  });
+  if (kit.windows && !kit.famine) kit.glow(x + 17, y - 13, 26, 0.5);
+} // prettier-ignore
+
 /* --- Andaimes e postos ------------------------------------------------------ */
 
 /** O canteiro de cada edifício: o meio, o chão, a largura e a altura do andaime. */
@@ -907,6 +944,7 @@ const SITES: Readonly<Record<string, readonly [number, number, number, number]>>
   smithy: [476, 339, 44, 32],
   barracks: [524, 271, 46, 28],
   chapel: [694, 275, 42, 42],
+  academy: [1068, 354, 72, 52],
 };
 
 function scaffold(kit: Kit, building: string): void {
@@ -1021,6 +1059,13 @@ export function village(kit: Kit): void {
       },
     ]);
   }
+  rows.push([
+    SITES.academy![1],
+    () => {
+      academy(kit);
+      behind(kit, 'academy');
+    },
+  ]);
   rows.push([SITES.housing![1], () => behind(kit, 'housing')]);
   rows.sort((a, b) => a[0] - b[0]).forEach(([, draw]) => draw());
 }

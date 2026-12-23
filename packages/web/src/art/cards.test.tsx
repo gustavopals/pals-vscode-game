@@ -49,8 +49,7 @@ beforeAll(async () => {
   }
 });
 
-// O desenho da Academia vem com a tela dela (V7D-T3): até lá, o app a mostra sem figura.
-const DRAWN = content.BUILDING_IDS.filter((id) => id !== 'academy');
+const DRAWN = content.BUILDING_IDS;
 
 describe('as cenas das cartas', () => {
   it('há uma cena, diferente das outras, para cada tema do conteúdo', () => {

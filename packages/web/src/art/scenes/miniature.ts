@@ -27,6 +27,7 @@ export const CROPS: Readonly<Record<string, readonly [number, number, number, nu
   smithy: [484, 316, 74, 1],
   barracks: [522, 252, 56, 1],
   chapel: [694, 242, 94, 1],
+  academy: [1068, 311, 120, 1],
 };
 
 /** O Salão muda de porte: casa de madeira, solar de pedra, castelo. O recorte acompanha cada um. */

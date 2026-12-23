@@ -110,6 +110,13 @@ export const GAME_ICONS = {
     'plum',
     'lM12 1v6M9.7 3.2h4.6|bM12 6.5l7.5 7V22h-15v-8.5Z|kM9.7 22v-4.5a2.3 2.3 0 0 1 4.6 0V22Z',
   ),
+  // A janela de quatro vidros: a mesma figura serve ao edifício e à aba.
+  academy: drawn(
+    'azure',
+    'bM4 22V11.5C4 6.5 8 3.500 12 1.500C16 3.500 20 6.500 20 11.500V22Z|lM12 1.500V22M4 14.500H20|pM12 15.500H19V21H12Z|k' +
+      disc(12, 14.5, 2.2) +
+      '|lM2 22.300H22',
+  ),
 
   // Abas e assuntos
   today: drawn(
