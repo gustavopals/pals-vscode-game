@@ -1,12 +1,13 @@
 import type { HouseFace } from './houses/types';
 import type { LessonArt } from './academy/types';
 import type { PaneRequest, RoomRequest } from './academy/draw';
-import { FaceBox, keep, loadBust, loaded } from './HouseArt';
+import { FaceBox, keep, loadBust, loaded, useLoaded } from './HouseArt';
 import { type SceneSource, useScene, useSceneBody } from './lazyScene';
 import { useArt } from './mode';
 import type { PanoramaSeason } from './panorama/types';
 import type { Scene } from './scenes/draw';
 import type { SceneDrawing } from './scenes/kit';
+import type { YearSign } from './years/types';
 import { useRef } from 'preact/hooks';
 
 /**
@@ -19,6 +20,12 @@ const LESSONS: Readonly<Record<string, () => Promise<LessonArt>>> = {
   cellars: async () => (await import('./academy/cellars')).art,
   commonPot: async () => (await import('./academy/commonPot')).art,
   evenings: async () => (await import('./academy/evenings')).art,
+  winterRye: async () => (await import('./academy/winterRye')).art,
+  families: async () => (await import('./academy/families')).art,
+  rammedEarth: async () => (await import('./academy/rammedEarth')).art,
+  scouts: async () => (await import('./academy/scouts')).art,
+  company: async () => (await import('./academy/company')).art,
+  salting: async () => (await import('./academy/salting')).art,
 };
 
 /** As pinturas da despedida, pelo `scene` da lembrança. */
@@ -28,6 +35,12 @@ const CARDS: Readonly<Record<string, () => Promise<SceneDrawing>>> = {
   oneTrapdoorMore: async () => (await import('./academy/cellarsCard')).card,
   spoonsForTwenty: async () => (await import('./academy/commonPotCard')).card,
   endOfTheStory: async () => (await import('./academy/eveningsCard')).card,
+  sackWithoutName: async () => (await import('./academy/winterRyeCard')).card,
+  oneGodchildLeft: async () => (await import('./academy/familiesCard')).card,
+  wallInBloom: async () => (await import('./academy/rammedEarthCard')).card,
+  mapThatWontFold: async () => (await import('./academy/scoutsCard')).card,
+  soupOnAccount: async () => (await import('./academy/companyCard')).card,
+  hamOfIron: async () => (await import('./academy/saltingCard')).card,
 };
 
 export const hasLessonCard = (scene: string | undefined): scene is string =>
@@ -53,6 +66,32 @@ async function lessonsOf(ids: readonly (string | null)[]): Promise<Map<string, L
   );
   await Promise.all(wanted.map((id) => keep(lessonKey(id), LESSONS[id]!)));
   return new Map(wanted.map((id) => [id, loaded.get(lessonKey(id)) as LessonArt]));
+}
+
+/** As lições cujo costume deixa um sinal no panorama. */
+export const SIGNED_LESSONS: readonly string[] = [
+  'winterRye',
+  'families',
+  'rammedEarth',
+  'scouts',
+  'company',
+  'salting',
+];
+
+/**
+ * Os sinais dos costumes que valem, para o panorama. `undefined` enquanto baixam: a cena espera por
+ * eles, para não mudar aos olhos de quem chega. Sem rede, ela vem sem eles.
+ */
+export function useCustomSigns(ids: readonly string[]): readonly YearSign[] | undefined {
+  const wanted = SIGNED_LESSONS.filter((id) => ids.includes(id));
+  const settled = useLoaded(
+    wanted.join(),
+    () => Promise.allSettled(wanted.map((id) => keep(lessonKey(id), LESSONS[id]!))),
+    wanted.every((id) => loaded.has(lessonKey(id))),
+  );
+  return settled
+    ? wanted.flatMap((id) => (loaded.get(lessonKey(id)) as LessonArt | undefined)?.sign ?? [])
+    : undefined;
 }
 
 const paneKey = ({ season, lit, rising, tradition }: PaneRequest) =>

@@ -74,6 +74,42 @@
   --pt-robe: var(--vscode-art-azure);
 }
 
+.house-ryefield {
+  --pt-field: color-mix(in srgb, var(--vscode-pan-green), var(--vscode-art-shadow) 52%);
+  --pt-halo: color-mix(in srgb, var(--vscode-pan-straw), var(--vscode-pan-green) 42%);
+  --pt-robe: color-mix(in srgb, var(--vscode-pan-soil), var(--vscode-pan-straw) 22%);
+}
+
+.house-roadside {
+  --pt-field: color-mix(in srgb, var(--vscode-pan-spring-leaf3), var(--vscode-art-shadow) 62%);
+  --pt-halo: color-mix(in srgb, var(--vscode-pan-spring-leaf3), var(--vscode-pan-ember) 24%);
+  --pt-robe: color-mix(in srgb, var(--vscode-pan-green), var(--vscode-pan-water) 40%);
+}
+
+.house-clay {
+  --pt-field: color-mix(in srgb, var(--vscode-pan-water), var(--vscode-art-shadow) 56%);
+  --pt-halo: color-mix(in srgb, var(--vscode-pan-ember), var(--vscode-pan-straw) 55%);
+  --pt-robe: var(--vscode-pan-straw);
+}
+
+.house-atlas {
+  --pt-field: color-mix(in srgb, var(--vscode-pan-water), var(--vscode-art-shadow) 42%);
+  --pt-halo: color-mix(in srgb, var(--vscode-pan-water), var(--vscode-art-shine) 30%);
+  --pt-robe: color-mix(in srgb, var(--vscode-pan-green), var(--vscode-art-shadow) 30%);
+}
+
+.house-campaign {
+  --pt-field: color-mix(in srgb, var(--vscode-pan-red), var(--vscode-art-shadow) 58%);
+  --pt-halo: color-mix(in srgb, var(--vscode-pan-gold), var(--vscode-pan-red) 45%);
+  --pt-robe: var(--vscode-pan-red);
+}
+
+.house-brine {
+  --pt-field: color-mix(in srgb, var(--vscode-pan-steel), var(--vscode-art-shadow) 60%);
+  --pt-halo: color-mix(in srgb, var(--vscode-pan-steel), var(--vscode-pan-water) 30%);
+  --pt-robe: color-mix(in srgb, var(--vscode-pan-steel), var(--vscode-pan-blue) 55%);
+}
+
 /* --- A sala ------------------------------------------------------------------- */
 
 .academy-sheet {

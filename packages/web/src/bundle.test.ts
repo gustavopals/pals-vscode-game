@@ -577,8 +577,17 @@ describe('o pacote do app', () => {
   });
 
   it('cada lição da Academia desenha em arquivo próprio, leve, que nada puxa antes da hora (V7D-T3)', () => {
-    const own = content.LESSON_IDS.flatMap((id) => [id, `${id}Card`]);
-    expect(own).toHaveLength(10);
+    const known = [
+      ...content.LESSON_IDS,
+      'winterRye',
+      'families',
+      'rammedEarth',
+      'scouts',
+      'company',
+      'salting',
+    ];
+    const own = [...new Set<string>(known)].flatMap((id) => [id, `${id}Card`]);
+    expect(own.length).toBeGreaterThanOrEqual(22);
     expect(own.filter((name) => !chunks.has(name))).toEqual([]);
     for (const [name, { imports }] of chunks) {
       const pulls = own.filter((file) => imports.some((path) => path.includes(`/${file}-`)));
