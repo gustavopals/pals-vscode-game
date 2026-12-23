@@ -40,7 +40,7 @@ describe('Fase C: passo 43 → 44', () => {
       bell: NO_BELL,
       years: { lived: [], next: null },
       neighbors: { letters: [], regard: {} },
-      academy: { active: null, learned: [], evenings: null },
+      academy: { active: null, learned: [], evenings: null, families: 0, company: null },
       guild: { ...old.guild, bonds: [] },
       offering: null,
       promise: null,

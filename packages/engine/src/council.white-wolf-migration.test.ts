@@ -54,7 +54,7 @@ describe('versão 41 → 42: prazos das expedições liberadas por carta', () =>
         bell: NO_BELL,
         years: { lived: [], next: null },
         neighbors: { letters: [], regard: {} },
-        academy: { active: null, learned: [], evenings: null },
+        academy: { active: null, learned: [], evenings: null, families: 0, company: null },
         guild: { ...before.guild, bonds: [] },
         offering: null,
         promise: null,
