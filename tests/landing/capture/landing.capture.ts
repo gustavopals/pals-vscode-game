@@ -536,6 +536,83 @@ for (const { ending, chief, defended } of OUTCOMES) {
   });
 }
 
+test('jogo: o sino, os anos com nome e os vizinhos', async ({ browser, request }) => {
+  const world = await newWorld(browser, request);
+  const { context, control, visit, comeBack, shoot, cutout } = world;
+  await world.found();
+  await control('estate', GROWN);
+  /** Guarda o desenho achado na aba Reino, recortado na largura pedida. */
+  const fromKingdom = async (name: string, drawing: string, width: number, inside?: string) => {
+    const { page, panel } = await visit('/#/reino', 'Reino', {
+      viewport: { width: 1480, height: 5000 },
+    });
+    const svg = panel.locator(drawing);
+    await expect(svg).toHaveCount(1);
+    const markup = await svg.evaluate((element) => element.outerHTML);
+    // Os recortes do desenho são achados pelo `id`, e o original continua na página, escondido.
+    const own = markup.replace(/( id="|url\(#)/g, '$1copia-');
+    await cutout(page, name, own, width, inside);
+  };
+  // Outono do Ano 6: quatro anos já têm nome.
+  await comeBack(5 * YEAR + 70 * DAY);
+  await control('bell');
+  await control('years', { lived: ['wolf', 'comet', 'river', 'weddings'], next: 'fair' });
+  for (const year of ['wolf', 'comet', 'river', 'weddings']) {
+    const medal = `.year-medal[data-year="${year}"] > svg`;
+    await fromKingdom(`jogo-ano-${year}`, medal, 320, 'art year-medal');
+  }
+
+  // O lago na noite da primeira folha, na largura em que o desenho foi feito.
+  for (const [name, viewport, width] of [
+    ['jogo-sino', { width: 1900, height: 5000 }, 1200],
+    ['jogo-sino-estreito', { width: NARROW.width, height: 5600 }, 400],
+  ] as const) {
+    const kingdom = await visit('/#/reino', 'Reino', { viewport, hour: 22 });
+    const lake = kingdom.page.getByTestId('bell-lake');
+    await expect(lake.locator('figcaption')).toContainText('embaixo delas há o vulto de um sino');
+    const frame = lake.locator('.bell-frame');
+    await frame.evaluate((box, size) => {
+      const { style } = box as HTMLElement;
+      style.width = `${size}px`;
+      style.maxWidth = 'none';
+    }, width);
+    await expect(frame.locator('svg').first()).toBeVisible();
+    await shoot(kingdom.page, name, frame);
+  }
+
+  // Os quatro vizinhos, no ano em que se apresentaram, e a briga entre dois deles.
+  await control('neighbors', {
+    letters: [
+      ['fordToll', 'x'],
+      ['stepsDinner', 'x'],
+      ['silenceSlate', 'x'],
+      ['halfWallAttack', 'x'],
+      ['meetFordSteps', null],
+    ],
+  });
+  for (const [name, face] of [
+    ['perpetua', 'ford'],
+    ['fradique', 'steps'],
+    ['escolastica', 'silence'],
+    ['hermogenes', 'halfWall'],
+  ] as const) {
+    await fromKingdom(`jogo-vizinho-${name}`, `.neighbor [data-face="${face}"] svg`, 280);
+  }
+  const council = await visit('/#/conselho', 'Conselho', {
+    light: true,
+    viewport: { width: 1200, height: 2400 },
+  });
+  const table = council.panel
+    .getByRole('article', { name: 'A dívida que anda em círculo' })
+    .locator('.card-scene');
+  await expect(table.locator('svg')).toHaveCount(1);
+  await table.evaluate((box) => {
+    Object.assign(box.style, { width: '360px', borderRadius: '0', boxShadow: 'none' });
+  });
+  await shoot(council.page, 'jogo-briga', table);
+  await context.close();
+});
+
 test('jogo: os ícones, cada um no traço dele', async ({ browser, request }) => {
   const world = await newWorld(browser, request);
   await world.found();

@@ -5,7 +5,7 @@
  *
  * A página é um almanaque: o ano de Pedra Alta em quatro estações, e o chão escurece com ele.
  * Papel claro na abertura, verde pálido na primavera, trigo no verão, vinho no outono e noite
- * no inverno. Depois do inverno, o papel volta.
+ * no inverno. Depois dele a noite clareia aos poucos, e o papel volta.
  */
 :root {
   color-scheme: light;
@@ -42,6 +42,25 @@
   --ice: #8fc1ee;
   /* A brasa: o fogo das torres, a Queda e o Desastre sobre a noite. */
   --ember: #f28c4e;
+
+  /*
+   * Depois do inverno, a noite clareia em três passos até o papel voltar. O lago do sino: o céu e o
+   * fundo são os da captura, para a cena não ter borda; o lodo é o fundo das tiras.
+   */
+  --lake: #0a1530;
+  --lakebed: #191d30;
+  --silt: #262c48;
+  --mist: #adbadb;
+  --lantern: #f2b65a;
+  /* A antemanhã dos anos com nome, e o ouro dos emblemas. */
+  --plum: #35213f;
+  --mulberry: #472f53;
+  --lilac: #cfbcd9;
+  --gold: #ecc45f;
+  /* A aurora dos vizinhos, com a pétala um tom abaixo e a granada como destaque. */
+  --blush: #f5dccb;
+  --petal: #ebcab5;
+  --garnet: #8c1f3c;
 
   /*
    * Os papéis de cada trecho. Cada estação troca estes sete; o resto da folha só fala neles.

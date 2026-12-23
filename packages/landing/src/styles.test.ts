@@ -120,6 +120,26 @@ describe('cores', () => {
     ['ember', 'pitch'],
     ['ember', 'winter'],
     ['winter', 'snow'],
+    // O lago do sino, com a folha do caderno em papel.
+    ['snow', 'lake'],
+    ['lantern', 'lake'],
+    ['snow', 'lakebed'],
+    ['mist', 'lakebed'],
+    ['lantern', 'lakebed'],
+    // Os anos com nome.
+    ['cream', 'plum'],
+    ['lilac', 'plum'],
+    ['gold', 'plum'],
+    ['gold', 'mulberry'],
+    ['plum', 'cream'],
+    // Os vizinhos, com a sentença em papel e a escolha em granada.
+    ['ink', 'blush'],
+    ['ink-soft', 'blush'],
+    ['garnet', 'blush'],
+    ['ink', 'petal'],
+    ['ink-soft', 'petal'],
+    ['garnet', 'paper'],
+    ['paper', 'garnet'],
   ];
 
   it.each(TEXT)('%s sobre %s tem contraste de leitura (4,5:1)', (text, background) => {
@@ -150,6 +170,11 @@ describe('cores', () => {
     ['frost', 'pitch'],
     ['snow', 'winter'],
     ['paper', 'ink'],
+    ['lantern', 'lakebed'],
+    ['gold', 'plum'],
+    ['ink', 'blush'],
+    ['ink', 'petal'],
+    ['ink-soft', 'blush'],
   ];
 
   it.each(MARKS)('%s sobre %s se distingue como contorno (3:1)', (mark, background) => {

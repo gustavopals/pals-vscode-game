@@ -1,6 +1,6 @@
 /*
  * A página, na ordem em que se lê: a faixa do alto, a abertura com o panorama, o modo de usar, as
- * quatro estações, o fecho e o cólofon. Nenhuma cor aqui: só as variáveis de tokens.css. Cada trecho
+ * quatro estações, o que vem depois do inverno, o fecho e o cólofon. Nenhuma cor aqui: só as variáveis de tokens.css. Cada trecho
  * troca os sete papéis (--ground, --text, --soft, --accent, --strip, --rule, --shadow) e o resto da
  * folha só fala neles.
  */
@@ -229,6 +229,21 @@ button {
   --bar-ground: var(--winter);
   --bar-text: var(--snow);
   --bar-accent: var(--ice);
+}
+
+/* E os três trechos de depois do inverno, que não estão no índice. */
+:root[data-season='lake'] {
+  --bar-ground: var(--lake);
+  --bar-text: var(--snow);
+}
+
+:root[data-season='plum'] {
+  --bar-ground: var(--plum);
+  --bar-text: var(--cream);
+}
+
+:root[data-season='blush'] {
+  --bar-ground: var(--blush);
 }
 
 @media (min-width: 48rem) {
@@ -1298,6 +1313,659 @@ button {
 
   .entry-year > .shot {
     grid-column: 5 / -1;
+  }
+}
+
+/* ---------- Depois do primeiro inverno: o lago, os anos e os vizinhos ---------- */
+
+.after-bell {
+  --ground: var(--lake);
+  --text: var(--snow);
+  --soft: var(--mist);
+  --accent: var(--lantern);
+  --strip: var(--silt);
+  --rule: var(--mist);
+  --shadow: var(--lantern);
+}
+
+.after-years {
+  --ground: var(--plum);
+  --text: var(--cream);
+  --soft: var(--lilac);
+  --accent: var(--gold);
+  --strip: var(--mulberry);
+  --rule: var(--lilac);
+  --shadow: var(--gold);
+}
+
+.after-neighbors {
+  --ground: var(--blush);
+  --accent: var(--garnet);
+  --strip: var(--petal);
+  --shadow: var(--garnet);
+}
+
+.after-bell,
+.after-years,
+.after-neighbors {
+  background: var(--ground);
+  color: var(--text);
+}
+
+.after-head,
+.after-body {
+  max-width: var(--page);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.after-head {
+  padding-top: clamp(3.5rem, 9vw, 6.5rem);
+}
+
+.after h2 {
+  margin-top: 0.75rem;
+  font-size: clamp(2.6rem, 8.4vw, 6rem);
+  line-height: 0.96;
+}
+
+.after h2 em {
+  display: block;
+}
+
+.after h3 {
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  line-height: 1.04;
+}
+
+.list-label {
+  color: var(--soft);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+/* O céu da captura se desfaz no chão de cima, e o fundo do lago no de baixo. */
+.lake {
+  margin-top: 1.5rem;
+  background: linear-gradient(var(--lake) 50%, var(--lakebed) 50%);
+}
+
+.lake img {
+  width: 100%;
+  mask-image: linear-gradient(transparent, var(--ink) 6%, var(--ink) 90%, transparent);
+}
+
+.bell-body {
+  --ground: var(--lakebed);
+
+  max-width: none;
+  background: var(--ground);
+}
+
+.bell-body {
+  display: grid;
+  gap: 2.5rem;
+  padding-block: clamp(2rem, 5vw, 3.5rem) clamp(4rem, 9vw, 7rem);
+}
+
+.aside {
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: 1.3125rem;
+  font-style: italic;
+  line-height: 1.35;
+}
+
+/* Uma folha do caderno: papel com pauta de margem, um pouco torta. */
+.leaf {
+  --ground: var(--paper);
+  --text: var(--ink);
+  --soft: var(--ink-soft);
+  --accent: var(--vermilion);
+
+  position: relative;
+  max-width: 38rem;
+  padding: 1.75rem 1.5rem 1.25rem 3.25rem;
+  background: var(--paper);
+  box-shadow: 0.7rem 0.7rem 0 var(--shadow);
+  color: var(--ink);
+}
+
+.leaf::before {
+  position: absolute;
+  inset: 0 auto 0 2.25rem;
+  border-left: 1px solid var(--vermilion);
+  content: '';
+}
+
+.leaf-from {
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+
+.leaf-notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-top: 1.25rem;
+}
+
+.leaf-notes li:not(:has(button)),
+.leaf-notes button {
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem 0.6rem;
+  border: 1px solid var(--ink);
+  background: var(--linen);
+}
+
+.leaf-notes button:hover,
+.leaf-notes button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.leaf-notes .option-label {
+  font-size: 1.0625rem;
+}
+
+/* O que o senhor anota, na letra dele, com o lugar já guardado. */
+.leaf-margin {
+  min-height: 3.6rem;
+  padding-top: 0.9rem;
+}
+
+.margin-note {
+  color: var(--vermilion);
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-style: italic;
+  line-height: 1.3;
+  transform: rotate(-2deg);
+  transform-origin: left;
+}
+
+@media (min-width: 64rem) {
+  .bell-body {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    column-gap: 4.5rem;
+    align-items: center;
+    padding-inline: max(var(--gutter), calc((100% - var(--page)) / 2 + var(--gutter)));
+  }
+
+  .leaf {
+    justify-self: end;
+    transform: rotate(1.2deg);
+  }
+}
+
+/* Os anos: um emblema grande que vira, e o nome em letra grande. */
+.after-years .after-body {
+  padding-block: clamp(4rem, 9vw, 7rem);
+}
+
+.years-intro > p {
+  max-width: var(--measure);
+  margin-top: 1rem;
+}
+
+.names {
+  margin-top: clamp(2rem, 5vw, 3.5rem);
+}
+
+.named-years {
+  display: grid;
+  gap: 3.5rem;
+}
+
+.named-year {
+  display: grid;
+  gap: 1.75rem;
+  align-items: center;
+}
+
+.coin {
+  position: relative;
+  justify-self: center;
+  width: min(15rem, 62vw);
+  aspect-ratio: 1;
+}
+
+.coin img {
+  width: 100%;
+}
+
+.coin-back {
+  display: none;
+}
+
+.sign-line {
+  max-width: 34rem;
+  margin-top: 0.4rem;
+  font-family: var(--font-game);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.year-title {
+  margin-top: 1.1rem;
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 8vw, 5rem);
+  font-style: italic;
+  letter-spacing: -0.015em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+.year-told .chronicle-lines {
+  max-width: 34rem;
+  margin-top: 0.9rem;
+}
+
+.turn-row {
+  margin-top: 1.5rem;
+}
+
+.turn {
+  min-height: 2.75rem;
+  padding: 0.7rem 1.5rem 0.8rem;
+  border: 0;
+  background: var(--text);
+  box-shadow: 0.35rem 0.35rem 0 var(--accent);
+  color: var(--ground);
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+  font-weight: 600;
+  transition:
+    transform 0.12s ease-out,
+    box-shadow 0.12s ease-out;
+}
+
+.turn:hover {
+  box-shadow: 0.15rem 0.15rem 0 var(--accent);
+  transform: translate(0.2rem, 0.2rem);
+}
+
+.years-note {
+  max-width: var(--measure);
+  margin-top: 2.5rem;
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+
+/* Com script, o emblema tem duas faces: o verso liso e o desenho do ano. */
+[data-names][data-ready] .coin {
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.3, 0.9, 0.3, 1.15);
+}
+
+[data-names][data-ready] .named-year[data-turned] .coin {
+  transform: perspective(60rem) rotateY(180deg);
+}
+
+[data-names][data-ready] .coin-front,
+[data-names][data-ready] .coin-back {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+
+[data-names][data-ready] .coin-front {
+  transform: rotateY(180deg);
+}
+
+[data-names][data-ready] .coin-back {
+  display: grid;
+  margin: 2.5%;
+  border: 0.8rem solid var(--gold);
+  border-radius: 50%;
+  background: var(--mulberry);
+  color: var(--gold);
+  font-family: var(--font-display);
+  font-size: 8rem;
+  font-style: italic;
+  line-height: 1;
+  place-items: center;
+}
+
+/* O texto mais comprido guarda o lugar do botão, que não foge de baixo do dedo. */
+[data-names][data-ready] .year-words {
+  min-height: 19rem;
+}
+
+/* Em tela estreita o botão fica logo abaixo do emblema, que tem sempre a mesma altura. */
+@media (max-width: 47.99rem) {
+  .names {
+    position: relative;
+  }
+
+  [data-names][data-ready] .named-year {
+    row-gap: 6.75rem;
+  }
+
+  .turn-row {
+    position: absolute;
+    top: calc(min(15rem, 62vw) + 1.75rem);
+    left: 50%;
+    margin: 0;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 48rem) {
+  .named-year {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+  }
+
+  .coin {
+    width: 100%;
+    max-width: 24rem;
+  }
+
+  .years-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: end;
+  }
+
+  .years-intro > p {
+    margin-top: 0;
+  }
+
+  [data-names][data-ready] .year-words {
+    align-content: center;
+    min-height: 22.75rem;
+  }
+
+  .turn-row {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: clamp(2rem, 5vw, 4.5rem);
+    margin-top: 0;
+  }
+
+  .turn {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .years-note {
+    margin-left: calc((100% - clamp(2rem, 5vw, 4.5rem)) * 5 / 12 + clamp(2rem, 5vw, 4.5rem));
+  }
+
+  [data-names][data-ready] .coin-back {
+    font-size: 13rem;
+  }
+
+  .years-note {
+    margin-top: 3.5rem;
+  }
+}
+
+/* Os vizinhos: dois que se apresentam e dois que brigam diante de você. */
+.after-neighbors .after-body {
+  display: grid;
+  gap: 2.5rem;
+  padding-block: clamp(4rem, 9vw, 7rem);
+}
+
+.neighbors-intro > p {
+  max-width: var(--measure);
+  margin-top: 1rem;
+}
+
+.party img,
+.others img {
+  border-radius: 50% 50% 0 0 / 40% 40% 0 0;
+}
+
+.others {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.others li {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: 1.1rem;
+  align-items: center;
+}
+
+.party-name {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.party-house {
+  margin-top: 0.15rem;
+  color: var(--accent);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.party-about {
+  margin-top: 0.4rem;
+  font-family: var(--font-game);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.court {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem 1rem;
+  padding-top: 2.25rem;
+  border-top: 1px solid var(--rule);
+}
+
+.court-head,
+.verdicts,
+.sentence {
+  grid-column: 1 / -1;
+}
+
+.court .card-title {
+  margin-top: 0.4rem;
+  text-wrap: balance;
+  font-size: clamp(2rem, 5vw, 3rem);
+}
+
+.court .card-text {
+  max-width: 44rem;
+}
+
+.court-table {
+  display: none;
+}
+
+/* O mesmo arco das cartas do jogo. Metade do arquivo, que sai em 2×. */
+.court-table img {
+  width: min(100%, 22.5rem);
+  margin-inline: auto;
+  border-radius: 50% 50% 2px 2px / 40% 40% 2px 2px;
+}
+
+.party .party-name {
+  margin-top: 1rem;
+}
+
+.party picture {
+  display: block;
+  max-width: 17.5rem;
+  transition: transform 0.45s cubic-bezier(0.3, 0.9, 0.3, 1.3);
+}
+
+/* Quem ganha cresce; quem perde vira de lado, e quem come sopa se encosta no outro. */
+.court[data-answer='her'] .party-ford picture,
+.court[data-answer='him'] .party-steps picture {
+  transform: translateY(-0.6rem) scale(1.04);
+}
+
+.court[data-answer='him'] .party-ford picture {
+  transform: translateY(0.4rem) rotate(-6deg) scale(0.9);
+}
+
+.court[data-answer='her'] .party-steps picture {
+  transform: translateY(0.4rem) rotate(6deg) scale(0.9);
+}
+
+.court[data-answer='soup'] .party-ford picture {
+  transform: rotate(4deg);
+}
+
+.court[data-answer='soup'] .party-steps picture {
+  transform: rotate(-4deg);
+}
+
+.verdicts {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.verdicts li:not(:has(button)),
+.verdicts button {
+  padding: 0.8rem 1rem 0.9rem;
+  border: 1px solid var(--ink);
+  background: var(--petal);
+}
+
+.verdicts button {
+  display: grid;
+  align-content: start;
+  width: 100%;
+  height: 100%;
+  text-align: left;
+  transition:
+    transform 0.12s ease-out,
+    box-shadow 0.12s ease-out;
+}
+
+.verdicts button:hover {
+  box-shadow: 0.3rem 0.3rem 0 var(--ink);
+  transform: translate(-0.15rem, -0.15rem);
+}
+
+.verdicts button[aria-pressed='true'] {
+  background: var(--garnet);
+  color: var(--paper);
+}
+
+.verdicts button[aria-pressed='true'] .option-hint {
+  color: var(--paper);
+}
+
+.sentence {
+  display: grid;
+  gap: 1rem;
+}
+
+.sentence .reply {
+  gap: 0.9rem;
+  border-left: 0;
+  background: var(--paper);
+}
+
+.waiting {
+  display: grid;
+  min-height: 8rem;
+  border: 1px dashed var(--ink-soft);
+  color: var(--soft);
+  font-family: var(--font-display);
+  font-size: 1.3125rem;
+  font-style: italic;
+  text-align: center;
+  place-items: center;
+}
+
+.regard {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.75rem;
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+  font-style: italic;
+}
+
+.regard .offended {
+  color: var(--garnet);
+}
+
+/* A sentença mais comprida guarda o lugar dela. */
+.court[data-ready] .sentence {
+  min-height: 14rem;
+  align-content: start;
+}
+
+@media (min-width: 64rem) {
+  .after-neighbors .after-body {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: 4rem;
+    align-items: center;
+  }
+
+  .court {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-column: 1 / -1;
+    gap: 2rem;
+    align-items: start;
+    margin-top: 1rem;
+    padding-top: 3rem;
+  }
+
+  .court-head {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: 3rem;
+    align-items: end;
+  }
+
+  .court-head .list-label,
+  .court-head .card-title {
+    grid-column: 1;
+  }
+
+  .court-head .card-text {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    margin-top: 0;
+  }
+
+  .court-table {
+    display: block;
+  }
+
+  .party {
+    padding-inline: 1.5rem;
+  }
+
+  .party-steps {
+    text-align: right;
+  }
+
+  .party-steps picture {
+    margin-left: auto;
+  }
+
+  .verdicts {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  .regard {
+    justify-content: space-between;
+  }
+
+  .sentence .chronicle-lines {
+    font-size: 1rem;
+  }
+
+  .court[data-ready] .sentence {
+    min-height: 8rem;
   }
 }
 

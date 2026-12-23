@@ -1,4 +1,5 @@
 import {
+  bellSheets,
   bondMoments,
   buildings,
   chronicleTemplates,
@@ -9,6 +10,10 @@ import {
   longFeats,
   heroClasses,
   heroTraits,
+  houses,
+  houseTexts,
+  meetings,
+  namedYears,
   namedHeroes,
   omenTexts,
   postNames,
@@ -244,6 +249,8 @@ describe('index.html', () => {
         ...Object.values(bondMoments).flatMap((moment) =>
           moment.options.map((option) => option.chronicle),
         ),
+        ...namedYears.map((year) => year.chronicle),
+        ...meetings.flatMap(({ letter }) => letter.options.map((option) => option.chronicle)),
       ].map(asPattern);
       for (const line of lines) {
         expect(
@@ -273,9 +280,102 @@ describe('index.html', () => {
         expect(lines[0]).toMatch(asPattern(card?.options[index]?.chronicle ?? ''));
         expect(lines[1]).toMatch(asPattern(later));
       }
-      expect([...html.matchAll(/data-option="(\w+)"/g)].map((match) => match[1])).toEqual(
+      const shown = /<div class="card" data-card>([\s\S]*?)<\/article>/.exec(html)?.[1] ?? '';
+      expect([...shown.matchAll(/data-option="(\w+)"/g)].map((match) => match[1])).toEqual(
         replies.map((reply) => reply.name),
       );
+    });
+
+    describe('depois do primeiro inverno', () => {
+      const after = html.slice(
+        html.indexOf('<section class="after"'),
+        html.indexOf('class="dawn"'),
+      );
+      /** O texto do primeiro elemento com a classe, em um trecho. */
+      const first = (fragment: string, className: string) =>
+        text(
+          new RegExp(`<(\\w+) class="${className}"[^>]*>([\\s\\S]*?)</\\1\\s*>`).exec(
+            fragment,
+          )?.[2] ?? '',
+        ).trim();
+
+      it('vem entre o Inverno e o fecho, com a promessa do que já existe', () => {
+        expect(html.indexOf('id="inverno"')).toBeLessThan(html.indexOf('id="depois"'));
+        expect(after).toContain('id="depois"');
+        expect(prose).not.toMatch(/Academia/i);
+      });
+
+      it('do Sino só se lê a primeira folha, sem palpite, final nem conta de folhas', () => {
+        const leaf = /<article class="leaf" data-card>([\s\S]*?)<\/article>/.exec(after)?.[1] ?? '';
+        const [sheet, ...later] = bellSheets;
+        expect(first(leaf, 'leaf-from')).toBe(sheet?.from);
+        expect(first(leaf, 'card-title')).toBe(sheet?.title);
+        expect(first(leaf, 'card-text')).toBe(sheet?.readings[0]?.text);
+        expect(
+          [...leaf.matchAll(/<span class="option-label">([^<]*)</g)].map((match) => match[1]),
+        ).toEqual(sheet?.notes.map((note) => note.label));
+        expect(
+          paragraphs(leaf.slice(leaf.indexOf('leaf-margin'))).map((line) =>
+            line.replace(/^Na margem:\s*/, ''),
+          ),
+        ).toEqual(sheet?.notes.map((note) => note.margin));
+        // O mistério é do jogo: nem as outras folhas, nem quantas são, nem as três explicações.
+        for (const { title } of later) expect(prose).not.toContain(title);
+        expect(text(after)).not.toMatch(
+          /(\d+|duas|três|quatro|cinco|seis|sete|oito|nove|dez|onze|doze) folhas/i,
+        );
+        expect(text(after)).not.toMatch(/mestre de obras|cozinheira|tesoureiro|roubado|promessa/i);
+      });
+
+      it('cada ano mostrado tem o nome, o sinal e a frase do jogo', () => {
+        const shown = after.match(/<li class="named-year"[\s\S]*?<\/li>/g) ?? [];
+        expect(shown).toHaveLength(4);
+        shown.forEach((item, index) => {
+          const year = namedYears.find((entry) => entry.id === attribute(item, 'data-year'));
+          expect(first(item, 'year-title')).toBe(year?.title);
+          expect(first(item, 'sign-line')).toBe(year?.sign.text);
+          expect(first(item, 'chronicle-lines')).toBe(
+            year?.chronicle.replace('{feudo}', 'Pedra Alta').replace('{ano}', String(index + 3)),
+          );
+          expect(item).toContain(`o emblema do ${year?.title}`);
+          expect(item).toContain(`/src/assets/jogo-ano-${year?.id}.webp`);
+        });
+        // A página diz que há outros.
+        expect(namedYears.length).toBeGreaterThan(shown.length);
+      });
+
+      it('os vizinhos são os do jogo, e a briga é a carta, palavra por palavra', () => {
+        expect(houses).toHaveLength(4);
+        for (const { elder } of houses) {
+          expect(text(after)).toContain(`${elder.name} `);
+          expect(text(after)).toContain(elder.about);
+        }
+        const court =
+          /<article class="court" data-card>([\s\S]*?)<\/article>/.exec(after)?.[1] ?? '';
+        const letter = meetings.find((entry) => entry.letter.id === 'meetFordSteps')?.letter;
+        expect(first(court, 'card-title')).toBe(letter?.title);
+        expect(first(court, 'card-text')).toBe(letter?.text);
+        // No meio fica a sopa, entre um e outro.
+        const order = ['her', 'soup', 'him'];
+        const options = order.map((id) => letter?.options.find((option) => option.id === id));
+        expect([...court.matchAll(/data-option="(\w+)"/g)].map((match) => match[1])).toEqual(order);
+        expect(optionsOf(court)).toEqual(options.map((option) => [option?.label, option?.hint]));
+        for (const option of options) {
+          const reply =
+            new RegExp(`data-reply="${option?.id}">([\\s\\S]*?)</blockquote>`).exec(court)?.[1] ??
+            '';
+          expect(paragraphs(reply)).toHaveLength(1);
+          expect(paragraphs(reply)[0]).toMatch(asPattern(option?.chronicle ?? ''));
+          expect(itemsOf(reply, 'regard')).toEqual(
+            (['ford', 'steps'] as const).map((id) => {
+              const name = houses.find((house) => house.id === id)?.name ?? '';
+              const pleased = (option?.regard?.[id] ?? 0) > 0;
+              const line = houseTexts[pleased ? 'pleased' : 'offended'].replace('{casa}', name);
+              return `${line.charAt(0).toUpperCase()}${line.slice(1)}.`;
+            }),
+          );
+        }
+      });
     });
 
     it('a carta do Conselho mostrada é a "Estrangeira ferida", palavra por palavra', () => {
@@ -535,7 +635,13 @@ describe('index.html', () => {
     });
 
     it('não fala em preço, em jogar com outras pessoas nem em entrar com o GitHub', () => {
-      expect(prose).not.toMatch(/gr[áa]tis|gratuit|de graça|pag(ue|ar|amento)/i);
+      // A margem do caderno e a briga dos vizinhos falam em pagar botas e dívidas: são citações do
+      // jogo, conferidas palavra por palavra acima. O resto da página não fala em pagar nada.
+      const own = text(
+        html.replace(/<article class="(leaf|court)" data-card>[\s\S]*?<\/article>/g, ' '),
+      );
+      expect(own).not.toBe(prose);
+      expect(own).not.toMatch(/gr[áa]tis|gratuit|de graça|pag(ue|ar|amento)/i);
       expect(prose).not.toMatch(/multiplayer|multijogador|com amigos|aliança|ranking/i);
       expect(prose).not.toMatch(/github/i);
     });
