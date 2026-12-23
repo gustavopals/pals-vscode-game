@@ -9,6 +9,7 @@ As quatro janelas. Estado 54, protocolo 4 por adição. Em partida que já tem a
 - **Seis lições novas:** Centeio de inverno, Famílias inteiras e Taipa na primavera; Batedores, Companhia de passagem e Salga no verão (ADR 0030). A Academia passa a onze lições e quatro janelas, com retrato, vitral, sala e carta de despedida para cada uma.
 - **A Companhia de passagem:** um contrato por ano, do verão à primeira onda do Cerco. A Academia mostra o preço e avisa, antes de cobrar, quantos têm lugar na formação. A tropa acampa no panorama e aparece no Exército e no relatório da batalha.
 - **As Quatro Janelas:** o Feito longo passa a poder ser cumprido.
+- **Preferências:** o fuso da Hora da Vigília não some mais enquanto se digita.
 
 ## [0.7.4] — 2026-12-23
 
