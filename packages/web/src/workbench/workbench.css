@@ -903,9 +903,17 @@ input::placeholder {
     white-space: normal;
   }
 
+  .statusbar-group:last-child {
+    flex: none;
+  }
+
   .statusbar .status-main .codicon {
-    margin-inline-end: 5px;
     vertical-align: -2px;
+  }
+
+  /* O espaço que não quebra prende o ícone ao texto dele na virada da linha. */
+  .statusbar .status-main .codicon + span::before {
+    content: '\00a0';
   }
 
   .statusbar .status-main .codicon:not(:first-child) {
