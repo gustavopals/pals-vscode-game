@@ -896,6 +896,22 @@ input::placeholder {
     line-height: 20px;
   }
 
+  /* A barra tem altura para duas linhas: o prazo, que fecha a frase, não some nas reticências. */
+  .statusbar .status-main {
+    display: block;
+    text-align: start;
+    white-space: normal;
+  }
+
+  .statusbar .status-main .codicon {
+    margin-inline-end: 5px;
+    vertical-align: -2px;
+  }
+
+  .statusbar .status-main .codicon:not(:first-child) {
+    margin-inline-start: 5px;
+  }
+
   .statusbar .touch-label {
     display: inline;
   }
