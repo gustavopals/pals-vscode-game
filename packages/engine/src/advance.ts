@@ -1,6 +1,7 @@
 import { closeEvenings, finishLesson, openEvenings, settleEvenings } from './academy';
 import { showCustom } from './customNews';
 import { customHeld } from './customs';
+import { turnLongFeats } from './longFeats';
 import { settleCartographer } from './feats';
 import { offerings } from '@lotg/content';
 import { turnVowsYear } from './vows';
@@ -102,6 +103,7 @@ function processCalendar(
     emit(events, draft, atMs, 'yearStarted', { year: date.year });
     // O nome que o sinal do outono anunciou (`years.ts`): já vale para a carta desta virada.
     nameYear(draft, atMs, events);
+    turnLongFeats(draft, atMs, events);
     // O Conselho esquece as cartas vistas no ano que acabou; o resto da história continua.
     turnCouncilYear(draft, atMs);
     resetHordeYear(draft);

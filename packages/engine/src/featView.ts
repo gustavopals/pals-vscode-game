@@ -3,6 +3,7 @@ import { collectionFeats, featRules, scoringFeats, yearChronicleTexts } from '@l
 import { featKey } from './chronicle';
 import { knownLands } from './feats';
 import { rumorStarted } from './featStreaks';
+import { longFeatViews } from './longFeats';
 import { isThreatWatched } from './threat';
 import type { FeatView, GameState } from './types';
 import { yearStat } from './yearStats';
@@ -36,6 +37,7 @@ export function featView(
     if (!won && visibility === 'rumor' && !rumorStarted(state, id, year)) continue;
     catalog.push({ id, label, description, scoring: false, scope, earned: won });
   }
+  catalog.push(...longFeatViews(state));
   for (const feat of catalog) {
     const streakTotal = STREAK_TOTALS[feat.id];
     if (streakTotal !== undefined) {

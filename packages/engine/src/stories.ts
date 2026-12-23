@@ -13,6 +13,7 @@ import { calendarAt, DAY_MS, yearOf } from './clock';
 import { missingResources, payResources } from './construction';
 import { applyEffects, lowerFirst, noOutcome, outcomeData } from './council';
 import { nextId } from './ids';
+import { settleStoryFeat } from './longFeats';
 import { letterOf, nextLetter, openLetters, settleLetter } from './neighbors';
 import { reject } from './rejections';
 import type { CouncilMark, GameEvent, GameState, Rejection } from './types';
@@ -236,5 +237,6 @@ export function answerStory(
     option.chronicle,
   );
   events.push(...outcome.events);
+  settleStoryFeat(draft, nowMs, events);
   return null;
 }

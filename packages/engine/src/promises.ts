@@ -2,6 +2,7 @@ import { promiseRules, promises, promiseTexts, type YearPromise } from '@lotg/co
 
 import { emit } from './chronicle';
 import { seasonAt, yearOf } from './clock';
+import { countPromise } from './longFeats';
 import { reject } from './rejections';
 import type { GameEvent, GameState, PromiseView, Rejection } from './types';
 import { yearPopulationMax, yearStat } from './yearStats';
@@ -81,6 +82,7 @@ function fulfil(draft: GameState, promise: YearPromise, atMs: number, events: Ga
     { titulo: promise.title, ano: made.year },
     promise.chronicle,
   );
+  countPromise(draft, atMs, events);
 }
 
 /** Ao fim de todo instante e de toda ordem: a que se conta se cumpre na hora. */

@@ -52,6 +52,18 @@ export function warlordSpeaks(draft: GameState, year: number, atMs: number, even
   );
 }
 
+/** O rival que caiu neste Cerco devendo a Queda do ano anterior; antes de ele esquecê-la. */
+export function avengedRival(state: GameState): string | null {
+  const { siege, horde } = state;
+  const { last } = horde.warlord;
+  return siege !== null &&
+    last?.result === 'fall' &&
+    last.year === siege.year - 1 &&
+    yearStat(state, 'warlordsSlain') > 0
+    ? warlordName(state)
+    : null;
+}
+
 /** O fim do Cerco: o rival lembra do desfecho, ou caiu nele. */
 export function recordWarlordSiege(draft: GameState, atMs: number): void {
   const { siege, horde } = draft;

@@ -6,9 +6,10 @@ import { emit } from './chronicle';
 import { DAY_MS } from './clock';
 import { showCustom } from './customNews';
 import { customHeld } from './customs';
+import { settleSiegeFeats } from './longFeats';
 import { addMoraleEffect } from './morale';
 import { releaseExcessWorkers } from './population';
-import { recordWarlordSiege } from './warlord';
+import { avengedRival, recordWarlordSiege } from './warlord';
 import type { GameEvent, GameState } from './types';
 import { MILLI } from './units';
 
@@ -80,6 +81,7 @@ export function finishSiege(draft: GameState, atMs: number, events: GameEvent[])
   }
   data.deaths = siege.deaths;
   delete draft.map.tiles.hordeFortress;
+  const avenged = avengedRival(draft);
   recordWarlordSiege(draft, atMs);
   if (result === 'glorious') {
     addMoraleEffect(draft, {
@@ -110,4 +112,5 @@ export function finishSiege(draft: GameState, atMs: number, events: GameEvent[])
     data,
   );
   if (result === 'fall' && customHeld(draft, 'cellars')) showCustom(draft, 'cellars', atMs, events);
+  settleSiegeFeats(draft, avenged, atMs, events);
 }
