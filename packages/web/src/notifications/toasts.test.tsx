@@ -3,6 +3,7 @@ import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
 
 import type { Toast } from '../app/controller';
+import { PageNotice } from './PageNotice';
 import { frontToast, NOTICE_TIMEOUT_MS, TOAST_TIMEOUT_MS, Toasts, toastTimeout } from './Toasts';
 
 const noop = () => {};
@@ -184,4 +185,31 @@ describe('a tela estreita mostra um aviso por vez (T-2)', () => {
     expect(toastTimeout(toast({ actions: [action], sticky: true }))).toBeNull();
     expect(toastTimeout(toast())).toBe(TOAST_TIMEOUT_MS);
   });
+});
+
+it('o recado em linha põe o recomendado primeiro, como único botão cheio', () => {
+  const run = noop;
+  const markup = html(
+    <PageNotice
+      toast={toast({
+        text: 'Proteja seu reino.',
+        icon: 'shield',
+        calm: true,
+        actions: [
+          { label: 'Vincular ao GitHub', run },
+          { label: 'Guardar meu feudo', run, main: true },
+          { label: 'Não lembrar mais', run },
+        ],
+      })}
+      onDismiss={noop}
+    />,
+  );
+  expect(markup).toContain('<p role="status">Proteja seu reino.</p>');
+  const buttons = tags(markup, /<button[^>]*>[^<]*/g);
+  expect(buttons.map((tag) => tag.split('>')[1])).toEqual([
+    'Guardar meu feudo',
+    'Vincular ao GitHub',
+    'Não lembrar mais',
+  ]);
+  expect(buttons.map((tag) => attribute(tag, 'class'))).toEqual([null, 'link', 'link']);
 });

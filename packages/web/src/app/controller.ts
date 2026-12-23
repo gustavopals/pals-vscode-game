@@ -189,7 +189,12 @@ export function randomUUID(): string {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
-export type ToastAction = { label: string; run: () => void | Promise<void> };
+export type ToastAction = {
+  label: string;
+  run: () => void | Promise<void>;
+  /** O botão que o recado em linha destaca (`PageNotice`); no canto, todos são iguais. */
+  main?: true;
+};
 
 /** Um aviso no canto inferior direito. */
 export type Toast = {
@@ -215,6 +220,8 @@ export type Toast = {
    * delas o tira de cena.
    */
   intents?: readonly string[];
+  /** Não tem pressa: na tela pequena vira um recado no alto da aba, em vez de cobrir o jogo. */
+  calm?: true;
 };
 
 const MAX_TOASTS = 4;
@@ -1807,13 +1814,15 @@ export class Controller {
       actions.push({ label: 'Vincular ao GitHub', run: () => this.runCommand('lords.linkGithub') });
     }
     actions.push(
-      { label: 'Guardar meu feudo', run: () => this.runCommand('lords.setLogin') },
+      { label: 'Guardar meu feudo', run: () => this.runCommand('lords.setLogin'), main: true },
       { label: 'Não lembrar mais', run: () => {} },
     );
     this.toast({
       kind: 'info',
       text: 'Proteja seu reino: esta conta só existe neste navegador, e limpar os dados de navegação apaga o acesso a ela. Um nome e uma senha bastam para voltar de qualquer lugar.',
       actions,
+      icon: 'shield',
+      calm: true,
     });
   }
 
@@ -1832,6 +1841,8 @@ export class Controller {
     retry?: boolean;
     /** As intenções da ordem que o aviso guarda. */
     intents?: readonly string[] | undefined;
+    /** Um recado sem pressa: na tela pequena, ocupa lugar na página. */
+    calm?: boolean;
   }): number {
     const id = this.nextToastId;
     this.nextToastId += 1;
@@ -1850,6 +1861,7 @@ export class Controller {
         ...(input.game === true ? { game: true as const } : {}),
         ...(input.retry === true ? { retry: true as const } : {}),
         ...(input.intents === undefined ? {} : { intents: input.intents }),
+        ...(input.calm === true ? { calm: true as const } : {}),
       },
     ]);
     this.changes.emit();

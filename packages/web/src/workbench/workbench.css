@@ -682,6 +682,36 @@ input::placeholder {
   background: none;
 }
 
+/* O recado sem pressa, no alto da aba: ocupa lugar e rola com ela. */
+.page-notice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  margin-block: 12px;
+  padding: 12px;
+  border: 1px solid var(--vscode-panel-border);
+  border-left: 3px solid var(--vscode-notificationsInfoIcon-foreground);
+  border-radius: 2px;
+  background: var(--vscode-editorWidget-background);
+}
+
+.page-notice > .codicon {
+  margin-top: 2px;
+  color: var(--vscode-notificationsInfoIcon-foreground);
+}
+
+.page-notice > p {
+  margin: 0;
+}
+
+.page-notice-actions {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
 /* --- Telas estreitas ------------------------------------------------------ */
 
 @media (max-width: 720px) {

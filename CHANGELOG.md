@@ -6,6 +6,7 @@ Todas as mudanças relevantes de Lords of the Guild ficam registradas aqui. O fo
 
 Confortos. Estado 53, protocolo 4 por adição, sem migração.
 
+- **Lembrete no celular:** "Proteja seu reino" ocupa lugar no alto da aba e rola com ela, em vez de cobrir botões. No computador continua no canto.
 - **Promessa do Ano no ritmo Rápido:** Hoje passa a lembrar dela a partir do meio da primavera. Antes, o lembrete esperava a janela dos Votos fechar, e nesse ritmo ela dura mais que a estação.
 
 ## [0.7.3] — 2026-12-23

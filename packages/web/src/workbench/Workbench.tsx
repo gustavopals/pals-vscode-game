@@ -5,6 +5,7 @@ import { GAME_ROUTES, type Route } from '../app/router';
 import type { Actions } from '../components/actions';
 import '../art/feedback.css';
 import { ArtMode, frameClass } from '../art/mode';
+import { PageNotice } from '../notifications/PageNotice';
 import { OfflineBanner } from '../components/Banners';
 import { useElapsedSeconds } from '../components/shared';
 import { Welcome } from '../components/Welcome';
@@ -328,6 +329,8 @@ export function Workbench(props: {
   theme: ThemeId;
   /** A janela tem menos de 720 px: a barra lateral começa recolhida e abre por cima. */
   narrow: boolean;
+  /** Tela pequena, também a do celular deitado: o recado sem pressa ocupa lugar na aba. */
+  small?: boolean;
   browserNotificationsSupported: boolean;
 }) {
   const { controller, actions } = props;
@@ -426,6 +429,17 @@ export function Workbench(props: {
             role="tabpanel"
             aria-labelledby={`tab-${controller.route}`}
           >
+            {props.small !== true
+              ? null
+              : controller.toasts
+                  .filter((toast) => toast.calm === true)
+                  .map((toast) => (
+                    <PageNotice
+                      key={toast.id}
+                      toast={toast}
+                      onDismiss={(id) => controller.dismissToast(id)}
+                    />
+                  ))}
             <TabContent
               key={GAME_ROUTES.includes(controller.route) ? controller.gameOpening : undefined}
               controller={controller}

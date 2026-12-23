@@ -1426,11 +1426,9 @@ test.describe('moral', () => {
     expect(await overflow(back)).toEqual({ page: 0, content: 0 });
     const narrow = await explanation(poor.locator('.explained'));
     expect(narrow.text).toContain('50 (base) − 20 (fome) − 16 (8 dias inteiros de fome) = 14.');
-    // O lembrete de proteger o reino está no mesmo canto e não some sozinho: a explicação de um
-    // número do cabeçalho, que é fixo, também passa por cima dele.
-    await expect(
-      toasts(back).getByRole('status').filter({ hasText: 'Proteja seu reino' }),
-    ).toBeVisible();
+    // Em 720 px o lembrete de proteger o reino está no alto da aba, e não por cima dela.
+    await expect(back.getByRole('region', { name: 'Lembrete' })).toContainText('Proteja seu reino');
+    await expect(toasts(back).getByText('Proteja seu reino')).toHaveCount(0);
     expect(narrow).toMatchObject({ position: 'fixed', wraps: true, onTop: true });
     expect(narrow.roomAbove).toBeGreaterThan(0);
     await back.setViewportSize({ width: 1280, height: 720 });

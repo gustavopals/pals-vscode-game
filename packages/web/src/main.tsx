@@ -27,6 +27,8 @@ import { applyTheme, resolveTheme, systemTheme } from './theme/theme';
 import { useController, Workbench } from './workbench/Workbench';
 
 const NARROW = '(max-width: 720px)';
+/** Também o celular deitado, que é largo e baixo. */
+const SMALL = '(max-width: 720px), (max-height: 500px)';
 
 const { storage, persistent } = openStorage(() => window.localStorage);
 const locks = (navigator as { locks?: LockManagerLike }).locks;
@@ -138,17 +140,22 @@ async function showPalette(): Promise<void> {
 
 const actions = controllerActions(controller);
 
-function App() {
-  useController(controller);
-  const [narrow, setNarrow] = useState(() => window.matchMedia(NARROW).matches);
-  const theme = currentTheme();
-
+function useMedia(query: string): boolean {
+  const [matches, setMatches] = useState(() => window.matchMedia(query).matches);
   useEffect(() => {
-    const media = window.matchMedia(NARROW);
-    const onChange = () => setNarrow(media.matches);
+    const media = window.matchMedia(query);
+    const onChange = () => setMatches(media.matches);
     media.addEventListener('change', onChange);
     return () => media.removeEventListener('change', onChange);
-  }, []);
+  }, [query]);
+  return matches;
+}
+
+function App() {
+  useController(controller);
+  const narrow = useMedia(NARROW);
+  const small = useMedia(SMALL);
+  const theme = currentTheme();
 
   return (
     <>
@@ -159,13 +166,15 @@ function App() {
         actions={actions}
         theme={theme}
         narrow={narrow}
+        small={small}
         browserNotificationsSupported={notifier.supported}
       />
       <Toasts
         frame={frameClass(controller.preferences)}
         // No modo discreto o controlador não gera avisos do jogo; o que resta aqui é resposta a
         // uma ação do próprio jogador (recusa, erro), e isso ele precisa ver.
-        toasts={controller.toasts}
+        // Na tela pequena, o recado sem pressa está no alto da aba (`PageNotice`).
+        toasts={small ? controller.toasts.filter((toast) => !toast.calm) : controller.toasts}
         narrow={narrow}
         onDismiss={(id) => controller.dismissToast(id)}
       />

@@ -477,6 +477,7 @@ O cache também guarda, enquanto a aba está fora de vista, a ausência em curso
 
 - **Rolagem por aba** (`workbench/scrollMemory.ts`): todas dividem a mesma área. A aba nova abre no alto e a visitada volta onde ficou; outra partida ou outro relatório começam do alto. Quem leva a uma seção (`reveal`) rola depois e prevalece.
 - **Avisos** (`notifications/Toasts.tsx`): até 720 px, um por vez (`frontToast`: a resposta ao jogador, depois o que o feudo conta). O acontecimento do feudo sai sozinho depois de 45 s **com a página à vista**, em qualquer largura; o "Tentar de novo" espera o jogador e é o último a ceder a vez entre os quatro guardados.
+- **Recado sem pressa** (`Toast.calm`, `notifications/PageNotice.tsx`): só o "Proteja seu reino", hoje. Até 720 px de largura ou 500 px de altura (o celular deitado), ele sai do canto e ocupa lugar no alto da aba, rolando com ela. Ao sair, o foco passa à aba aberta.
 - **Toque** (`@media (pointer: coarse)`, no fim de `workbench.css`, e `useTouch`): alvos de 44 px. O link em linha cresce por fora da letra. Botão novo de uma letra ou de um ícone precisa de `min-width` ali: a medida não vale para todos porque cortaria palavras em fila apertada.
 - **Tabela larga** (`.table-box`): quem manda é a largura do painel (`@container`). A linha vira ficha, com `data-label` e os papéis (`role`) escritos.
 - **Feudo em uma coluna:** os Objetivos em aberto vêm depois dos Recursos, no próprio documento.

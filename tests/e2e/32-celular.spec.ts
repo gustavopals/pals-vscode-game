@@ -1,6 +1,28 @@
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+
 import type { Locator, Page } from '@playwright/test';
 
-import { expect, HOUR, MINUTE, startButton, test } from './helpers';
+import {
+  applyTheme,
+  expect,
+  HOUR,
+  lowContrast,
+  MINUTE,
+  startButton,
+  test,
+  THEMES,
+} from './helpers';
+
+/** Onde ficam as capturas de quem revisa a tela, fora do repositório. */
+const SHOTS = process.env.LOTG_ART_CAPTURE_DIR?.trim() ?? '';
+
+async function shot(page: Page, name: string): Promise<void> {
+  if (SHOTS === '') return;
+  mkdirSync(SHOTS, { recursive: true });
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: join(SHOTS, `${name}.png`) });
+}
 
 /** O celular de quem joga (0.6.2): dedo no lugar do mouse, em 390 × 844. */
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
@@ -175,4 +197,84 @@ test('T-7: no toque o mapa enquadra o que se conhece, e o reino inteiro está a 
   expect(await width()).toBeGreaterThanOrEqual(40);
   await page.getByRole('button', { name: 'Ver o reino inteiro' }).tap();
   await expect.poll(width).toBeLessThan(32);
+});
+
+test('o lembrete da conta ocupa lugar na aba, em pé e deitado, e não cobre botão nenhum', async ({
+  context,
+  world,
+}) => {
+  test.setTimeout(120_000);
+  const page = await world.open(context);
+  await found(page);
+  const notice = page.getByRole('region', { name: 'Lembrete' });
+  const due = () =>
+    page.evaluate(() => {
+      const key = Object.keys(localStorage).find((name) =>
+        name.startsWith('lords.loginReminder:'),
+      )!;
+      localStorage.setItem(key, JSON.stringify({ since: 0, shown: false }));
+    });
+
+  for (const theme of THEMES) {
+    for (const [name, width, height] of [
+      ['em-pe', 390, 844],
+      ['deitado', 844, 390],
+      ['mesa', 1280, 900],
+    ] as const) {
+      const where = `${theme}, ${name}`;
+      await page.setViewportSize({ width, height });
+      await page.goto('/#/feudo');
+      await due();
+      await applyTheme(page, theme);
+      if (name === 'mesa') {
+        // Na janela grande nada muda: continua no canto.
+        await expect(toasts(page).getByText('Proteja seu reino'), where).toBeVisible();
+        await expect(notice, where).toHaveCount(0);
+        await shot(page, `lembrete-${theme}-1280`);
+        continue;
+      }
+      await expect(notice, where).toContainText('Proteja seu reino');
+      await expect(toasts(page).locator('.toast'), where).toHaveCount(0);
+      await shot(page, `lembrete-${theme}-${width}`);
+      expect(await sideways(page), where).toEqual([]);
+      expect(await smallTargets(page), where).toEqual([]);
+      expect(await lowContrast(page), where).toEqual([]);
+      // Rola com a aba: o que vem depois dele começa abaixo, e no fim ele já saiu da frente.
+      const gap = await notice.evaluate(
+        (element) =>
+          element.nextElementSibling!.getBoundingClientRect().top -
+          element.getBoundingClientRect().bottom,
+      );
+      expect(gap, where).toBeGreaterThanOrEqual(0);
+      await area(page).evaluate((element) => element.scrollTo(0, 2000));
+      await expect(notice, where).not.toBeInViewport();
+      await area(page).evaluate((element) => element.scrollTo(0, 0));
+    }
+  }
+
+  // Pelo teclado: da aba ao recado, ao formulário e de volta à aba, sem perder o lugar.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await due();
+  await page.reload();
+  const active = page.getByRole('tab', { name: 'Feudo' });
+  // O caso de produção, sem o GitHub, e o do servidor de teste cabem os dois em até duas linhas.
+  expect((await notice.boundingBox())!.height).toBeLessThanOrEqual(240);
+  await active.focus();
+  await page.keyboard.press('Tab');
+  await expect(notice.getByRole('button').first()).toBeFocused();
+  await notice.getByRole('button', { name: 'Guardar meu feudo' }).press('Enter');
+  await expect(page.getByLabel('Nome de entrada')).toBeFocused();
+  await expect(notice).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(active).toBeFocused();
+
+  // Virar o aparelho não o traz de volta, e "Não lembrar mais" vale para sempre.
+  await due();
+  await page.reload();
+  await notice.getByRole('button', { name: 'Não lembrar mais' }).tap();
+  await expect(active).toBeFocused();
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.reload();
+  await expect(active).toBeVisible();
+  await expect(notice).toHaveCount(0);
 });
