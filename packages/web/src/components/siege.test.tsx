@@ -302,10 +302,10 @@ describe('o Plano, as ondas e o rescaldo', () => {
   });
   it('o Cerco marcado entra na barra e no título; sem ligação e no discreto não sai informação de jogo', () => {
     expect(statusBar({ ...input, view: planned })).toMatchObject({
-      text: '$(shield) Cerco em 01:04',
+      text: '$(shield) Cerco em 1 h 04 min',
       target: 'siege',
     });
-    expect(documentTitle({ ...input, view: planned })).toContain('Cerco em 01:04');
+    expect(documentTitle({ ...input, view: planned })).toContain('Cerco em 1 h 04 min');
     expect(documentTitle({ ...input, discreetMode: true })).not.toContain('Cerco');
     expect(
       statusBar({ ...input, connection: { kind: 'offline', retryInMs: 1000, attempt: 1 } }).text,

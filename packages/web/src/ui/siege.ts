@@ -1,12 +1,6 @@
 import type { ViewState } from '@lotg/protocol';
 
-import {
-  activeFormation,
-  formatApprox,
-  formatNumber,
-  formatRemaining,
-  remainingNow,
-} from './format';
+import { activeFormation, formatApprox, formatNumber, formatLeft, remainingNow } from './format';
 
 export type Siege = NonNullable<ViewState['siege']>;
 export type Wave = Siege['waves'][number]['number'];
@@ -45,7 +39,7 @@ export function siegeSummary(view: ViewState, elapsed = 0): string | null {
   if (decision !== undefined) return waveDeadline(decision, elapsed);
   if (siege.current > 0)
     return `Cerco · ${siege.current} ${siege.current === 1 ? 'onda enfrentada' : 'ondas enfrentadas'}`;
-  return `Cerco em ${formatRemaining(remainingNow(siege.scheduledInSeconds, elapsed))}`;
+  return `Cerco em ${formatLeft(remainingNow(siege.scheduledInSeconds, elapsed))}`;
 }
 
 type RepairOffer = ViewState['threat']['defense']['wall']['repairOffer'];

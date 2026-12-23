@@ -1146,7 +1146,7 @@ describe('construir, cancelar e planejar', () => {
     answers.push(undefined);
     await run('lords.build');
     expect(shownAs(shown, 0, 'pick').placeholder).toMatch(
-      /^Em obras: Serraria → Nv2, termina em 00:4[12]$/,
+      /^Em obras: Serraria → Nv2, termina em 4[12] min$/,
     );
   });
 
@@ -1522,7 +1522,7 @@ describe('duas filas de obras e a marca das planejadas (GDD §6.3)', () => {
     answers.push(undefined);
     await run('lords.build');
     expect(shownAs(shown, 0, 'pick').placeholder).toMatch(
-      /^Em obras: Serraria → Nv2, termina em 00:0[23]; Mina de Ouro → Nv2, termina em 00:0[56]$/,
+      /^Em obras: Serraria → Nv2, termina em [23] min; Mina de Ouro → Nv2, termina em [56] min$/,
     );
   });
 

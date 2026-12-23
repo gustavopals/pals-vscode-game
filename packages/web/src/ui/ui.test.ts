@@ -42,6 +42,7 @@ import {
   formatDuration,
   formatNumber,
   formatRate,
+  formatLeft,
   formatRemaining,
   FULL_SOON_SECONDS,
   planWaiting,
@@ -91,6 +92,11 @@ describe('formatação', () => {
     expect(formatRemaining(2520)).toBe('00:42');
     expect(formatRemaining(1)).toBe('00:01');
     expect(formatRemaining(0)).toBe('00:00');
+    // No meio de uma frase, por extenso: "em 10:24" se lia como dez minutos.
+    expect(formatLeft(37_440)).toBe('10 h 24 min');
+    expect(formatLeft(61)).toBe('2 min');
+    expect(formatLeft(0)).toBe('1 min');
+    expect(formatLeft(97_200)).toBe('1d 03h');
     expect(formatRemaining(8040)).toBe('02:14');
     expect(formatRemaining(2 * 86_400 + 5 * 3600)).toBe('2d 05h');
     expect(formatRemaining(-30)).toBe('00:00');
@@ -321,7 +327,7 @@ describe('barra de status', () => {
   it('inverno com a lareira acesa deixa a barra para o Cerco marcado', () => {
     const lit = winterWith({ stock: 90, missing: 59, depletesInSeconds: 36_000 });
     // A lareira acesa não pede ação; nesta visão há agora um Cerco marcado (V4G-T4).
-    expect(statusBar({ ...base, view: lit }).text).toBe('$(shield) Cerco em 12:30');
+    expect(statusBar({ ...base, view: lit }).text).toBe('$(shield) Cerco em 12 h 30 min');
   });
 
   it('sem ligação passa na frente de tudo', () => {
@@ -507,7 +513,7 @@ describe('barra de status', () => {
       it('passa na frente da fome, do frio, das decisões pendentes, do depósito e da obra', () => {
         // O Cerco marcado na visão passa a ocupar a barra antes do depósito (V4G-T4).
         expect(statusBar({ ...base, view: threatWatchedView }).text).toBe(
-          '$(shield) Cerco em 17:16',
+          '$(shield) Cerco em 17 h 16 min',
         );
         const crowded: ViewState = {
           ...deciding(withQueues(threatIncomingView, [activeConstruction()]), 2),

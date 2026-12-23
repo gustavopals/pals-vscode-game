@@ -58,7 +58,7 @@ import {
   formatCost,
   formatDuration,
   formatNumber,
-  formatRemaining,
+  formatLeft,
   planWaiting,
   refundSentence,
   remainingNow,
@@ -663,7 +663,7 @@ export function createCommands(
           : `Em obras: ${busy
               .map(
                 (active) =>
-                  `${active.label} → Nv${active.targetLevel}, termina em ${formatRemaining(remainingNow(active.secondsRemaining, elapsed()))}`,
+                  `${active.label} → Nv${active.targetLevel}, termina em ${formatLeft(remainingNow(active.secondsRemaining, elapsed()))}`,
               )
               .join('; ')}`;
       // Por que os prazos da lista são esses nesta estação: vale para todas as obras, dito uma vez.
@@ -720,7 +720,7 @@ export function createCommands(
             items: busy.map((queue) => ({
               icon: 'tools',
               label: `${queue.label} → Nv${queue.targetLevel}`,
-              description: `termina em ${formatRemaining(remainingNow(queue.secondsRemaining, elapsed()))}`,
+              description: `termina em ${formatLeft(remainingNow(queue.secondsRemaining, elapsed()))}`,
               detail: refundSentence(queue.refund, 'Cancelar devolve'),
               value: queue,
             })),
