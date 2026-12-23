@@ -366,7 +366,11 @@ export function settleHordeTiles(draft: GameState, atMs: number, events: GameEve
   }
 }
 
-/** Um presságio lê a preparação atual. Sem Torre ou fora da preparação, não sorteia. */
+/**
+ * Um presságio lê a preparação atual. Sem Torre ou fora da preparação, não sorteia. O que os vigias
+ * já contaram, ou o que contariam com o Cerco do ano encerrado, não vira notícia; os dois sorteios
+ * acontecem do mesmo jeito, para o fluxo `horde` ser o de sempre (ADR 0029).
+ */
 export function turnOmens(draft: GameState, atMs: number, events: GameEvent[]): void {
   const plan = draft.horde.wavePlan;
   const tower = watchtowerLevel(draft);
@@ -374,13 +378,16 @@ export function turnOmens(draft: GameState, atMs: number, events: GameEvent[]): 
   if (tower === 0 || plan === null || (season !== 'autumn' && season !== 'winter')) return;
   if (!chance(draft, 'horde', { num: omenChancePercent(tower), den: 100 })) return;
   const wave = plan.waves[nextInt(draft, 'horde', plan.waves.length)]!;
-  revealOmen(draft, wave, atMs, events);
+  if (draft.siege?.year === yearOf(atMs) && draft.siege.result !== null) return;
+  const { text } = describeOmen(draft, wave, atMs);
+  const told = draft.horde.omens.some(
+    (omen) => omen.revision === plan.revision && omen.wave === wave.number && omen.text === text,
+  );
+  if (!told) revealOmen(draft, wave, atMs, events);
 }
 
-/** Revela uma onda real sem sortear: também serve ao presságio gratuito do objetivo 19. */
-export function revealOmen(draft: GameState, wave: Wave, atMs: number, events: GameEvent[]): void {
-  const plan = draft.horde.wavePlan;
-  if (plan === null) return;
+/** O que se veria de uma onda agora, com a clareza de agora. Não sorteia nem grava. */
+function describeOmen(draft: GameState, wave: Wave, atMs: number) {
   const clarity = omenClarity(
     Math.max(
       1,
@@ -415,6 +422,14 @@ export function revealOmen(draft: GameState, wave: Wave, atMs: number, events: G
       .replace('{onda}', omenTexts.waves[wave.number])
       .replace('{composicao}', parts.join('; '));
   }
+  return { clarity, main, text };
+}
+
+/** Revela uma onda real sem sortear: também serve ao presságio gratuito do objetivo 19. */
+export function revealOmen(draft: GameState, wave: Wave, atMs: number, events: GameEvent[]): void {
+  const plan = draft.horde.wavePlan;
+  if (plan === null) return;
+  const { clarity, main, text } = describeOmen(draft, wave, atMs);
   draft.horde.omens.push({
     atMs,
     revision: plan.revision,
