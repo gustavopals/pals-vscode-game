@@ -4,7 +4,14 @@ import { describe, expect, it } from 'vitest';
 
 import type { Toast } from '../app/controller';
 import { PageNotice } from './PageNotice';
-import { frontToast, NOTICE_TIMEOUT_MS, TOAST_TIMEOUT_MS, Toasts, toastTimeout } from './Toasts';
+import {
+  frontToast,
+  NOTICE_TIMEOUT_MS,
+  openToasts,
+  TOAST_TIMEOUT_MS,
+  Toasts,
+  toastTimeout,
+} from './Toasts';
 
 const noop = () => {};
 const html = (node: ComponentChild) => renderToString(<>{node}</>);
@@ -125,12 +132,10 @@ describe('avisos no canto (Toasts)', () => {
 
   it('vários avisos aparecem do mais antigo para o mais novo', () => {
     const markup = render([
-      toast({ id: 1, text: 'Primeiro.' }),
       toast({ id: 2, kind: 'warning', text: 'Segundo.' }),
       toast({ id: 3, kind: 'error', text: 'Terceiro.' }),
     ]);
-    expect(items(markup)).toHaveLength(3);
-    expect(markup.indexOf('Primeiro.')).toBeLessThan(markup.indexOf('Segundo.'));
+    expect(items(markup)).toHaveLength(2);
     expect(markup.indexOf('Segundo.')).toBeLessThan(markup.indexOf('Terceiro.'));
   });
 
@@ -168,7 +173,10 @@ describe('a tela estreita mostra um aviso por vez (T-2)', () => {
     expect(markup).toContain('Dispensar todos');
     expect(narrow([notice(1), notice(2)])).toContain('mais 1 aviso<');
     expect(narrow([notice(1)])).not.toContain('Dispensar todos');
-    expect(items(render([notice(1), notice(2), notice(3)]))).toHaveLength(3);
+    // Na tela larga cabem dois.
+    const wide = render([notice(1), notice(2), notice(3)]);
+    expect(items(wide)).toHaveLength(2);
+    expect(wide).toContain('mais 1 aviso<');
   });
 
   it('a resposta ao jogador passa na frente do que o feudo conta', () => {
@@ -177,6 +185,15 @@ describe('a tela estreita mostra um aviso por vez (T-2)', () => {
     expect(frontToast([retry, notice(1), notice(2), reminder])).toBe(retry);
     expect(frontToast([refusal, retry, notice(2)])).toBe(refusal);
     expect(frontToast([notice(1), reminder])?.id).toBe(1);
+  });
+
+  it('o alarme fica à vista mesmo com notícia mais nova; o recado sem pressa espera (V7E)', () => {
+    const fall = { ...notice(1), kind: 'warning' as const, text: 'O feudo caiu.' };
+    const reminder = toast({ id: 8, actions: [action], sticky: true, calm: true });
+    expect(frontToast([fall, notice(2), reminder])).toBe(fall);
+    const open = openToasts([reminder, fall, notice(2), notice(3)], 2);
+    expect(open.map(({ id }) => id)).toEqual([1, 3]);
+    expect(openToasts([], 2)).toEqual([]);
   });
 
   it('o acontecimento sai sozinho depois de um tempo; o "Tentar de novo" espera o jogador', () => {

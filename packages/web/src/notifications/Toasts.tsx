@@ -23,16 +23,36 @@ export const toastTimeout = (toast: Toast): number | null =>
 
 /**
  * O aviso que ocupa a tela estreita, onde só cabe um: primeiro o que responde ao jogador (a
- * recusa, o erro com "Tentar de novo"), depois o que o feudo conta, por fim o que não tem pressa.
- * Entre iguais, o mais novo.
+ * recusa, o erro com "Tentar de novo"), depois o alarme do feudo (a Queda, os lobos, a fome), as
+ * outras notícias e, por fim, o que não tem pressa. Entre iguais, o mais novo.
  */
 export function frontToast(toasts: readonly Toast[]): Toast | undefined {
   const rank = (toast: Toast) =>
-    !toast.sticky ? 3 : toast.kind === 'error' ? 2 : isNotice(toast) ? 1 : 0;
+    !toast.sticky
+      ? 4
+      : toast.kind === 'error'
+        ? 3
+        : !isNotice(toast)
+          ? 0
+          : toast.kind === 'warning'
+            ? 2
+            : 1;
   return toasts.reduce<Toast | undefined>(
     (front, toast) => (front === undefined || rank(toast) >= rank(front) ? toast : front),
     undefined,
   );
+}
+
+/** Quantos avisos cabem abertos na tela larga sem cobrir a cena; na estreita, um. */
+const OPEN_TOASTS = 2;
+
+/** Os `count` avisos que ficam abertos, pela ordem de `frontToast`, do mais antigo ao mais novo. */
+export function openToasts(toasts: readonly Toast[], count: number): Toast[] {
+  const open = new Set<Toast>();
+  while (open.size < Math.min(count, toasts.length)) {
+    open.add(frontToast(toasts.filter((toast) => !open.has(toast)))!);
+  }
+  return toasts.filter((toast) => open.has(toast));
 }
 
 const ICONS: Record<Toast['kind'], string> = { info: 'info', warning: 'warning', error: 'error' };
@@ -119,8 +139,8 @@ function ToastItem(props: { toast: Toast; onDismiss: (id: number) => void }) {
 }
 
 /**
- * Os avisos no canto inferior direito, do mais antigo para o mais novo. Na tela estreita, um por
- * vez, com a conta dos que esperam: quatro caixas cobririam o jogo.
+ * Os avisos no canto inferior direito, do mais antigo para o mais novo: dois abertos, ou um na tela
+ * estreita, com a conta dos que esperam. Quatro caixas cobririam o jogo.
  */
 export function Toasts(props: {
   toasts: Toast[];
@@ -130,8 +150,7 @@ export function Toasts(props: {
   onDismiss: (id: number) => void;
 }) {
   const { toasts, onDismiss } = props;
-  const front = props.narrow ? frontToast(toasts) : undefined;
-  const shown = front === undefined ? toasts : [front];
+  const shown = openToasts(toasts, props.narrow ? 1 : OPEN_TOASTS);
   const waiting = toasts.length - shown.length;
   return (
     <div class={`toasts${props.frame ?? ''}`} role="region" aria-label="Avisos">
