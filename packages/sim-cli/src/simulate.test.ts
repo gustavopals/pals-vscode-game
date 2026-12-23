@@ -1,6 +1,11 @@
 import { createHash } from 'node:crypto';
 
 import {
+  firstNight,
+  firstNightRules,
+  firstNightTexts,
+  gateRules,
+  gateTexts,
   artThemes,
   councilCardThemes,
   expeditionModelThemes,
@@ -799,6 +804,11 @@ describe('resumo de uma partida', () => {
             bondMoments,
             bondRules,
             bondTexts,
+            firstNight,
+            firstNightRules,
+            firstNightTexts,
+            gateRules,
+            gateTexts,
           }),
         )
         .digest('hex')
