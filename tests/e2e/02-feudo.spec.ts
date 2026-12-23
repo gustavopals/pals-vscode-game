@@ -407,13 +407,13 @@ test.describe('governar o feudo', () => {
   });
 
   // V2G-T6.3 (ADR 0016, item 10): no feudo recém-fundado o painel da Ameaça é longo e só repete
-  // obras trancadas. Os Objetivos vêm antes dele, logo depois das Construções: quem chega acha o
-  // que fazer sem atravessar a Ameaça. Nada mais muda de lugar.
+  // obras trancadas. Os Objetivos vêm antes dele e, com algum em aberto, abrem a coluna das obras
+  // (V7E): quem chega acha o que fazer sem atravessar quinze edifícios nem a Ameaça.
   for (const [width, height] of [
     [1280, 800],
     [720, 800],
   ] as const) {
-    test(`em ${width}×${height}, a aba Feudo traz Construções, Objetivos, Ameaça e Crônica, nessa ordem`, async ({
+    test(`em ${width}×${height}, a aba Feudo traz Objetivos, Construções, Ameaça e Crônica, nessa ordem`, async ({
       context,
       world,
     }) => {
@@ -431,15 +431,15 @@ test.describe('governar o feudo', () => {
         /^Trabalhadores \(\d+\/\d+\)$/,
         'Moral',
         'Recrutar',
+        'Objetivos',
         'Construções',
         // O Ferreiro (V4B-T4) fica na coluna das obras, logo depois das Construções.
         'Ferreiro',
-        'Objetivos',
         'Ameaça',
         'Crônica',
       ]);
       // E na tela: de cima para baixo, cada título abaixo do anterior.
-      const titles = ['constructions-title', 'objectives-title', 'threat-title', 'chronicle-title'];
+      const titles = ['objectives-title', 'constructions-title', 'threat-title', 'chronicle-title'];
       const tops = await fief(page).evaluate(
         (panel, ids) =>
           ids.map((id) => panel.querySelector(`#${id}`)?.getBoundingClientRect().top ?? null),
@@ -922,7 +922,7 @@ test.describe('filas de obras e planejadas', () => {
     await expect(queues.first()).toContainText('Habitações → Nv2');
     // Quem trava as outras obras é dito aqui, uma vez, e não em cada edifício.
     await expect(queues.nth(1)).toHaveText(
-      /^Os pedreiros já estão ocupados.* A segunda fila abre com o Salão do Senhor Nv4\.$/,
+      /Os pedreiros já estão ocupados.* A segunda fila abre com o Salão do Senhor Nv4\.$/,
     );
     expect(await stock(page, 'Madeira')).toBe(70);
 

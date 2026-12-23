@@ -241,8 +241,11 @@ test.describe('avisos', () => {
     // Legível nos três temas, com o aviso à vista: "Trocar tema" passa por todos.
     const seen: Array<string | null> = [];
     for (let turn = 1; turn <= THEMES.length; turn += 1) {
+      const before = (await page.locator('html').getAttribute('data-theme')) ?? '';
       await palette(page, 'trocar tema');
-      await expect(toasts(page).getByText(/^Tema: /)).toHaveCount(turn);
+      await expect(page.locator('html')).not.toHaveAttribute('data-theme', before);
+      // Dois avisos abertos no canto; o resto vira conta.
+      await expect(toasts(page).getByText(/^Tema: /)).toHaveCount(Math.min(turn, 2));
       const theme = await page.locator('html').getAttribute('data-theme');
       seen.push(theme);
       expect(await lowContrast(page), `contraste com o aviso de estação, tema ${theme}`).toEqual(

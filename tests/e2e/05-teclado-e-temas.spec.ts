@@ -397,20 +397,28 @@ test.describe('teclado', () => {
     await expect(page.getByRole('tab', { name: 'Feudo' })).toHaveAttribute('aria-selected', 'true');
     await expect(panel().getByRole('heading', { name: 'Objetivos' })).toBeFocused();
 
-    // 4. Alcance o Salão do Senhor Nv2. Ainda faltam recursos: o botão leva às construções.
+    // 4. Alcance o Salão do Senhor Nv2. Faltam recursos que ninguém produz: o botão leva ao ofício
+    // vazio, primeiro a Serraria, depois a Pedreira (V7E).
     const hall = open(panel()).filter({ hasText: 'Alcance o Salão do Senhor Nv2' });
-    await expect(hall).toContainText(/Faltam \d+ madeira e \d+ pedra\./);
+    await expect(hall).toContainText(
+      /Faltam \d+ madeira e \d+ pedra\. Ninguém trabalha na Serraria\./,
+    );
+    await press(hall.getByRole('button', { name: 'Alocar na Serraria' }));
+    await expect(page.getByRole('dialog')).toContainText('Serraria Nv1');
+    await page.keyboard.type('3');
+    await page.keyboard.press('Enter');
+    await expect(tree(page).locator('[data-node="worker:lumberMill"]')).toContainText('3 ·');
+    await expect(hall.getByRole('button', { name: 'Alocar na Pedreira' })).toBeVisible();
+    // A Pedreira, pelo "+" da árvore.
+    const quarry = tree(page).locator('[data-node="worker:quarry"]');
+    await quarry.focus();
+    for (const count of [1, 2, 3]) {
+      await page.keyboard.press('+');
+      await expect(quarry).toContainText(`${count} ·`);
+    }
+    // Com os dois produzindo, resta esperar: o botão leva às construções.
     await press(hall.getByRole('button', { name: 'Ver as obras' }));
     await expect(fief(page).getByRole('heading', { name: 'Construções' })).toBeFocused();
-    // Madeira e pedra: três na Serraria e três na Pedreira, pelo "+" da árvore.
-    for (const building of ['lumberMill', 'quarry']) {
-      const row = tree(page).locator(`[data-node="worker:${building}"]`);
-      await row.focus();
-      for (const count of [1, 2, 3]) {
-        await page.keyboard.press('+');
-        await expect(row).toContainText(`${count} ·`);
-      }
-    }
     await expect(fief(page).getByText('Trabalhadores (8/8)')).toBeVisible();
     await world.passTime(6 * HOUR, page);
     // Agora a obra pode começar: o botão da linha passa a ordená-la, com o custo na dica.
