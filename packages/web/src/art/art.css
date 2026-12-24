@@ -683,6 +683,181 @@
   }
 }
 
+/* --- A primeira noite (v0.8) --------------------------------------------------- */
+
+.night {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto 1fr;
+  gap: 0 26px;
+  max-width: 760px;
+  margin: 16px 0 14px;
+}
+
+.night > .card-scene {
+  grid-row: 1 / span 3;
+}
+
+.night:not(:has(> .card-scene)) {
+  grid-template-columns: 1fr;
+}
+
+.night-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.night-head .portrait-box {
+  width: 60px;
+  height: 75px;
+}
+
+.night-title {
+  margin: 0;
+  color: var(--vscode-foreground);
+  font-family: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif;
+  font-size: 1.4em;
+  font-weight: 600;
+}
+
+.night-text {
+  margin: 8px 0 0;
+  font-size: 1.05em;
+  line-height: 1.55;
+}
+
+.night-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 14px 20px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.night-options button {
+  width: 100%;
+  min-height: 34px;
+}
+
+.night-options p {
+  margin: 5px 0 0;
+  color: var(--vscode-descriptionForeground);
+}
+
+.night .night-hint,
+.night-waiting {
+  font-family: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif;
+  font-style: italic;
+}
+
+.night-end {
+  margin: 10px 0 0;
+}
+
+.night.night-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 0;
+  line-height: 1.4;
+}
+
+.night-line > p {
+  flex: 1;
+  margin: 0;
+}
+
+.night.night-line > .card-scene,
+.night.night-line > .portrait-box {
+  flex: none;
+  width: 34px;
+  margin: 1px 2px;
+}
+
+.night.night-line > .card-scene {
+  box-shadow: 0 0 0 1px var(--vscode-card-rule);
+}
+
+.night.night-line > .portrait-box {
+  height: 42px;
+}
+
+@media (max-width: 720px) {
+  .night:not(.night-line) {
+    gap: 0 16px;
+    grid-template-columns: 112px 1fr;
+  }
+
+  .night:not(.night-line):not(:has(> .card-scene)) {
+    grid-template-columns: 1fr;
+  }
+
+  .night > .card-scene {
+    grid-row: auto;
+    width: auto;
+    margin: 4px;
+    float: none;
+  }
+
+  .night-options,
+  .night > .night-end {
+    grid-column: 1 / -1;
+  }
+
+  /* Duas linhas ao lado do botão: os objetivos não descem por causa da cena. */
+  .night.night-line {
+    gap: 8px;
+    margin-top: 1px;
+  }
+
+  .night-line > p {
+    font-size: 0.92em;
+  }
+
+  .night-line button {
+    padding-inline: 8px;
+  }
+
+  .night-options button,
+  .night .night-end button,
+  .night-line button {
+    min-height: 44px;
+  }
+}
+
+.banner.banner-gates {
+  display: grid;
+  grid-template-columns: auto minmax(0, 5fr) minmax(0, 6fr);
+  gap: 4px 16px;
+  align-items: start;
+}
+
+/* Sem a regra ao lado, a frase usa a largura toda, e não encosta na cena do Cerco. */
+.banner.banner-gates-compact {
+  grid-template-columns: auto 1fr;
+  margin-bottom: 12px;
+}
+
+.banner-gates p {
+  margin: 0;
+}
+
+.banner-gates .gates-siege {
+  margin-top: 6px;
+}
+
+@media (max-width: 720px) {
+  .banner.banner-gates {
+    grid-template-columns: auto 1fr;
+  }
+
+  .banner-gates .gates-why {
+    grid-column: 2;
+  }
+}
+
 .story-line {
   display: flex;
   flex-wrap: wrap;

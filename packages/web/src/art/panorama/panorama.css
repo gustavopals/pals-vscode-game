@@ -677,3 +677,9 @@
     transform: rotate(360deg);
   }
 }
+
+/* A primeira noite (v0.8): o que está ao lado de uma chama guarda a cor. */
+.pan .by-candle {
+  --dim: 24%;
+  --tint: var(--vscode-pan-dusk-tint);
+}

@@ -4,6 +4,7 @@ import {
   balance,
   bellSheets,
   type BellTruth,
+  type FirstNightSceneId,
   type ChoiceMark,
   choiceMarks,
   type ItemId,
@@ -13,7 +14,13 @@ import {
   stories,
   type Story,
 } from '../../packages/content/src/index';
-import { advanceTo, type GameState, migrateState } from '../../packages/engine/src/index';
+import {
+  advanceTo,
+  applyCommand,
+  createInitialState,
+  type GameState,
+  migrateState,
+} from '../../packages/engine/src/index';
 import { bellReading, bellTruth } from '../../packages/engine/src/bell';
 import { grantRelic } from '../../packages/engine/src/relics';
 import { quietSiege } from '../../packages/engine/src/test-helpers';
@@ -265,6 +272,131 @@ control.post('/__test/bond', async (request) => {
       status: open ? 'open' : bond,
       names: open ? null : pair,
     });
+    migrateState(state, { timeScale: state.settings.timeScale });
+    await pool.query('update games set state = $2::jsonb where id = $1', [
+      id,
+      JSON.stringify(state),
+    ]);
+  }
+  return { ok: true };
+});
+
+/**
+ * A primeira noite na cena pedida, à espera de resposta, com as respostas de antes já dadas (`answers`
+ * troca as de costume). `scene: null` a tira da partida, e `waiting` para entre a resposta à luz e
+ * Brígida. O relógio do feudo não anda: as cenas são as que o motor daria em uma partida nova e cabem
+ * no tempo que ela já viveu, então a partida precisa ter vivido 8 minutos reais (`visitor`), 18
+ * (`light`) ou 2h18 (`answer` e `done`): use `world.passTime` antes de pedir.
+ * O que já venceu chega na leitura seguinte: com mais de 18 minutos vividos, a luz se abre junto da cena
+ * pedida, e a espera (`waiting`) só dura em um feudo com menos de 2h18.
+ */
+control.post('/__test/first-night', async (request) => {
+  const {
+    scene,
+    waiting = false,
+    answers = {},
+  } = request.body as {
+    scene: FirstNightSceneId | 'done' | null;
+    waiting?: boolean;
+    answers?: Partial<Record<FirstNightSceneId, string>>;
+  };
+  const games = await pool.query<{ id: string; state: GameState }>('select id, state from games');
+  for (const { id, state } of games.rows) {
+    let night = createInitialState('noite', { ...state.settings, firstNight: true });
+    const say = (sceneId: FirstNightSceneId, optionId: string) => {
+      const result = applyCommand(
+        night,
+        {
+          commandId: `noite-${sceneId}`,
+          type: 'answerFirstNight',
+          payload: { scene: sceneId, optionId },
+        },
+        night.lastProcessedAt,
+      );
+      if (!result.ok) throw new Error(`${sceneId}: ${result.message}`);
+      night = result.state;
+    };
+    const wait = (minutes: number) => {
+      const ms = Math.round(minutes * 60_000 * state.settings.timeScale);
+      night = advanceTo(night, night.lastProcessedAt + ms).state;
+    };
+    const stake = answers.stake ?? 'well';
+    if (scene !== 'stake') {
+      say('stake', stake);
+      wait(8);
+    }
+    if (scene !== 'stake' && scene !== 'visitor') {
+      say('visitor', answers.visitor ?? (stake === 'road' ? 'mule' : 'bench'));
+      wait(10);
+    }
+    if (waiting || scene === 'answer' || scene === 'done') {
+      say('light', answers.light ?? 'send');
+      if (!waiting) wait(120);
+    }
+    if (scene === 'done') say('answer', answers.answer ?? 'signal');
+    if (night.lastProcessedAt > state.lastProcessedAt) {
+      throw new Error(
+        'O feudo ainda não viveu o bastante para esta cena: adiante o relógio antes.',
+      );
+    }
+    state.firstNight = scene === null ? null : night.firstNight;
+    const own = new Set(
+      choiceMarks.filter(({ cardId }) => cardId.startsWith('firstNight:')).map((mark) => mark.id),
+    );
+    state.council.marks = [
+      ...(scene === null ? [] : night.council.marks),
+      ...state.council.marks.filter((mark) => !own.has(mark.id)),
+    ];
+    migrateState(state, { timeScale: state.settings.timeScale });
+    await pool.query('update games set state = $2::jsonb where id = $1', [
+      id,
+      JSON.stringify(state),
+    ]);
+  }
+  return { ok: true };
+});
+
+/** Desliga a regra dos portões, como do Ano 2 em diante: o cenário de guerra não depende de ordens. */
+control.post('/__test/gates-off', async () => {
+  await pool.query(`update games set state = jsonb_set(state, '{gates}', 'null'::jsonb)`);
+  return { ok: true };
+});
+
+/**
+ * Os portões do Ano 1 fechados há `hoursAgo` horas reais (no máximo, desde a fundação), com
+ * `turnedAway` ataques que deram meia-volta e, com `siege`, o Cerco que foi embora. `closed: false`
+ * deixa a regra ligada e os portões abertos. A abertura, a visão e o Relatório são os do motor.
+ */
+control.post('/__test/gates', async (request) => {
+  const {
+    closed = true,
+    hoursAgo = 0,
+    turnedAway = 0,
+    siege = false,
+  } = request.body as {
+    closed?: boolean;
+    hoursAgo?: number;
+    turnedAway?: number;
+    siege?: boolean;
+  };
+  const games = await pool.query<{ id: string; state: GameState }>(
+    'select id, state from games where season_id is null',
+  );
+  for (const { id, state } of games.rows) {
+    const now = state.lastProcessedAt;
+    const ago = Math.round(hoursAgo * 3_600_000 * state.settings.timeScale);
+    const closedAtMs = Math.max(0, now - ago);
+    state.gates = {
+      lastOrderAtMs: closed ? closedAtMs : now,
+      noSiege: closed && siege,
+      closure: closed ? { closedAtMs, openedAtMs: null, turnedAway, siege } : null,
+    };
+    if (closed && siege) {
+      state.siege = null;
+      state.horde.wavePlan = null;
+      state.horde.omens = [];
+      delete state.map.tiles.hordeFortress;
+    }
     migrateState(state, { timeScale: state.settings.timeScale });
     await pool.query('update games set state = $2::jsonb where id = $1', [
       id,
@@ -560,6 +692,8 @@ control.post('/__test/siege', async (request) => {
       state.settlement.wall.hp = { left: 0, center: 0, right: 0 };
     }
     const atMs = state.lastProcessedAt + inMinutes * 60_000 * state.settings.timeScale;
+    // Um dia sem ordens fecharia os portões, e o Cerco pedido não viria.
+    state.gates = null;
     state.siege = {
       year: state.clock.year,
       atMs,

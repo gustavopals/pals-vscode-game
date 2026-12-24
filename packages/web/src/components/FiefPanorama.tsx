@@ -4,6 +4,7 @@ import { useCustomSigns } from '../art/AcademyArt';
 import { lazyDrawing } from '../art/drawing';
 import { useArt } from '../art/mode';
 import { useHouseSigns } from '../art/HouseArt';
+import { useNightSign } from '../art/NightArt';
 import { useYearArt } from '../art/YearArt';
 import {
   moonPhase,
@@ -14,6 +15,7 @@ import {
 } from '../ui/panorama';
 import { customsAtWork } from '../ui/academy';
 import { BELL_SECTION } from '../ui/bell';
+import { nightHeld, nightSigns } from '../ui/night';
 import type { Actions } from './actions';
 import { Icon } from './shared';
 
@@ -38,6 +40,8 @@ export function FiefPanorama(props: {
   actions?: Actions;
   /** A Companhia está contratada: as barracas dela aparecem fora da muralha. */
   company?: boolean;
+  /** A cena da primeira noite está aberta, e não em uma linha (`useNightOpen`). */
+  nightOpen?: boolean;
 }) {
   const { view, size, choice, company = false } = props;
   const art = useArt();
@@ -50,6 +54,7 @@ export function FiefPanorama(props: {
   const customs = useCustomSigns(
     open ? [...customsAtWork(view).map(({ id }) => id), ...(company ? ['company'] : [])] : [],
   );
+  const night = useNightSign(open ? nightSigns(view) : null);
   if (choice === undefined) {
     return null;
   }
@@ -64,13 +69,14 @@ export function FiefPanorama(props: {
   const now = new Date();
   const scene = panoramaProps(
     view,
-    panoramaHour(now.getHours()),
+    nightHeld(view, props.nightOpen ?? false) ? 'night' : panoramaHour(now.getHours()),
     size,
     moonPhase(now.getTime()),
     year?.sign,
     houses,
     customs,
     company,
+    night,
   );
   return (
     <div
@@ -81,7 +87,8 @@ export function FiefPanorama(props: {
       drawing !== null &&
       year !== undefined &&
       houses !== undefined &&
-      customs !== undefined ? (
+      customs !== undefined &&
+      night !== undefined ? (
         <drawing.Panorama {...scene} />
       ) : null}
       {text}

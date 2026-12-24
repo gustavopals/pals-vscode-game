@@ -1,6 +1,8 @@
 import { nextOutpostReadyAt } from './outposts';
 import { nextVowCloseAt } from './vows';
 import { nextLessonEndAt } from './academy';
+import { nextFirstNightAt } from './firstNight';
+import { nextGatesCloseAt } from './gates';
 import { nextExpeditionUnlockAt } from './expeditionUnlocks';
 import { nextSiegeEventAt } from './siege';
 import { nextCampaignEventAt } from './campaign';
@@ -53,6 +55,11 @@ export function nextEventAt(state: GameState): number | null {
   // A lição da Academia termina em instante próprio, depois dos postos e antes da forja.
   const lessonEnds = nextLessonEndAt(state);
   if (lessonEnds !== null) candidates.push(lessonEnds);
+  // Os portões do Ano 1 e a primeira noite: prazos de tempo real, em instantes próprios.
+  const gatesClose = nextGatesCloseAt(state);
+  if (gatesClose !== null) candidates.push(gatesClose);
+  const firstNight = nextFirstNightAt(state);
+  if (firstNight !== null) candidates.push(firstNight);
   const vowCloses = nextVowCloseAt(state);
   if (vowCloses !== null) candidates.push(vowCloses);
   const unlockEnds = nextExpeditionUnlockAt(state);

@@ -21,6 +21,7 @@ import {
   MINUTE,
   newPlayer,
   order,
+  plainGame,
   renew,
   send,
   signUp,
@@ -183,6 +184,7 @@ const stock = (view: ViewState, id: 'food' | 'wood') =>
 describe('critério 4: a incursão de lobos acontece com o senhor fora e aparece na volta', () => {
   it('no ritmo Normal: os uivos às 18 h, os lobos às 30 h; quem volta lê tudo em GET /events e na Crônica', async () => {
     const who = await newPlayer(normal);
+    await plainGame(normal, who.game.id);
     const createdAt = new Date(who.game.createdAt).getTime();
     const start = await viewOf(normal, who, who.game.id);
     expect(start.population).toMatchObject({ villagers: 5, injured: 0, injuredNote: null });
@@ -348,6 +350,7 @@ describe('critério 4: a incursão de lobos acontece com o senhor fora e aparece
 
   it('quem nunca mais volta: o job de avanço resolve a incursão, e os eventos ficam à espera', async () => {
     const who = await newPlayer(normal);
+    await plainGame(normal, who.game.id);
     const createdAt = new Date(who.game.createdAt).getTime();
     normal.clock.advance(40 * HOUR);
     const report = await advanceStaleGames(normal.ctx);
@@ -372,6 +375,7 @@ describe('critério 4: a incursão de lobos acontece com o senhor fora e aparece
 
   it('duas réplicas lendo no instante da incursão resolvem-na uma vez só', async () => {
     const who = await newPlayer(normal);
+    await plainGame(normal, who.game.id);
     normal.clock.advance(WOLVES_AT);
     await renew(normal, who);
     const reads = await Promise.all(
@@ -761,6 +765,8 @@ describe('uma partida gravada antes das incursões (estado na versão 10)', () =
       },
     ]);
     // Nada aconteceu na fronteira; os lobos chegam na hora deles.
+    // Sem os portões do Ano 1, que a migração também dá e que fechariam 24 h depois da fronteira.
+    await plainGame(normal, game.id);
     expect(raidStory(await eventsOf(normal, game, game.id))).toEqual([]);
     await wait(normal, game, WOLVES_AT);
     expect(raidStory(await eventsOf(normal, game, game.id))).toEqual([

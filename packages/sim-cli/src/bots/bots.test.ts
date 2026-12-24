@@ -2851,6 +2851,7 @@ describe('bot honesto', () => {
 
   it('os bots só conhecem os tipos do motor: nunca o estado, o avanço, os sorteios nem o conteúdo', () => {
     expect(sources.map((source) => source.name).sort()).toEqual([
+      'curioso.ts',
       'economico.ts',
       'especulador.ts',
       'explorador.ts',

@@ -11,10 +11,10 @@ import { createTestPool, resetTestDb, truncateAll } from './helpers/db';
 // inserindo linhas direto por SQL, sem passar pela API.
 
 /**
- * As migrações de `deploy/migrations`: 0000_init, 0001_ranking_listed, 0002_legacy_ledger e
- * 0003_seasons.
+ * As migrações de `deploy/migrations`: 0000_init, 0001_ranking_listed, 0002_legacy_ledger,
+ * 0003_seasons, 0004_account_login e 0005_season_first_night.
  */
-const MIGRATIONS = 5;
+const MIGRATIONS = 6;
 
 const TABLES = [
   'accounts',

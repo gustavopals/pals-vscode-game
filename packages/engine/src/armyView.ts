@@ -1,4 +1,5 @@
 import { type Lesson, offerings } from '@lotg/content';
+import { siegeOver } from './gates';
 import { blessed } from './offerings';
 import { customAt, lessonOf } from './customs';
 import { firesNotice } from './vows';
@@ -223,8 +224,7 @@ export function armyView(state: GameState, timeScale: number): ArmyView {
       ...(['ancestralHorn', 'wolfBone', 'watchersEye'] as const)
         .filter((id) => relicIsActive(state, id))
         .map((id) => `${relics[id].label}: ${relics[id].effectText}`),
-      ...(blessed(state, 'vigil') &&
-      !(state.siege?.year === state.clock.year && state.siege.result !== null)
+      ...(blessed(state, 'vigil') && !siegeOver(state)
         ? [`${offerings.vigil.label}: ${offerings.vigil.effect}`]
         : []),
       ...warCustom(state),

@@ -17,6 +17,7 @@ import {
   optionBlock,
 } from '../ui/council';
 import { capitalize } from '../ui/format';
+import { nightEchoArt } from '../ui/night';
 import { type BondStory, isLetter, type Story, STORY_ICON } from '../ui/memory';
 
 /** Quem leva a resposta de cada folha. */
@@ -169,7 +170,10 @@ export function CouncilCard(props: {
           <CardScene
             theme={card.theme}
             season={props.season}
-            scene={'scene' in card ? card.scene : undefined}
+            scene={
+              ('scene' in card ? card.scene : undefined) ??
+              (story ? nightEchoArt(card.options) : undefined)
+            }
           />
         )}
         <div class="card-words">

@@ -46,6 +46,8 @@ describe('V4G-T5.1 · milícia e persistência da Queda com três aldeões', () 
       delete old.years;
       delete old.neighbors;
       delete old.academy;
+      delete old.firstNight;
+      delete old.gates;
       delete (old.council as Record<string, unknown>).seenLastYear;
       delete (old.guild as Record<string, unknown>).bonds;
       delete (old.council as Record<string, unknown>).marks;

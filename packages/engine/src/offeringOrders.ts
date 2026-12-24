@@ -5,6 +5,7 @@ import { emit } from './chronicle';
 import { nextDayBoundary, YEAR_MS, yearOf } from './clock';
 import { amountsData, missingResources, payResources } from './construction';
 import { costView } from './costView';
+import { siegeOver } from './gates';
 import { blessed } from './offerings';
 import { reject } from './rejections';
 import type { BlessingId, GameEvent, GameState, OfferingView, Rejection } from './types';
@@ -33,7 +34,7 @@ function closed(state: GameState, year: number): Rejection | null {
 }
 
 function blocked(state: GameState, year: number, id: BlessingId): Rejection | null {
-  if (id === 'vigil' && state.siege?.year === year && state.siege.result !== null) {
+  if (id === 'vigil' && siegeOver(state, year)) {
     return reject('VIGIL_ENDED');
   }
   if (id === previous(state, year)) return reject('BLESSING_REPEATED');

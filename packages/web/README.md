@@ -728,6 +728,22 @@ capturas da landing não foram executados nesta revisão; o playtest continua co
 - **Feitos longos:** o selo ganho mostra `phrase`; o que falta, `progress`.
 - **Provas:** `academy.test.tsx`, `bundle.test.ts` e `36-academia.spec.ts`, que usa `/__test/academy`.
 
+## A primeira noite e os portões fechados (v0.8, V8B)
+
+- **Cena em Hoje:** `components/FirstNight.tsx` mostra a cena de `view.firstNight` no cartão da fundação, sem janela,
+  foco nem pendência. "Agora não" a reduz a uma linha; em telas estreitas a linha é o estado inicial da fundação.
+  O desfecho sai do evento, e a cena seguinte espera a vez.
+- **Resposta:** `lords.answerFirstNight`, também na paleta, passa pela fila de ordens com o mesmo UUID no reenvio.
+- **Arte:** `art/night/` vem sob demanda. `art/NightArt.tsx` liga cada chave à pintura, e `art/night/signs.ts` põe no
+  panorama a estaca, o visitante, a luz e o portão. A visão não manda a cena dos quatro Ecos: `nightEchoArt` os acha
+  pelo par de opções, e um teste acusa par repetido.
+- **Noite no panorama:** `nightHeld` a segura só com a cena da luz aberta; reduzida, vale o relógio, em Hoje e no Feudo.
+- **Portões:** o aviso de Hoje traz `gates` e destaca `siegeWarning`. Com ele preenchido, `GatesNote` repete o
+  aviso, sem a regra, no Feudo e no Exército. No Relatório, `splitGates` separa o bloco
+  "Portões fechados" do que exigiu preço.
+- **Provas:** `firstNight.test.tsx`, `returnReport.test.ts`, `bundle.test.ts` e `37-primeira-noite.spec.ts`, que usa
+  `/__test/first-night` e `/__test/gates`.
+
 ## Ícones, enfeites e acenos (v0.7)
 
 - **Ícones do jogo:** `art/GameIcon.tsx`, pelo identificador da visão; os desenhos ficam em

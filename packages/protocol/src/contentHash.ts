@@ -1,4 +1,9 @@
 import {
+  firstNight,
+  firstNightRules,
+  firstNightTexts,
+  gateRules,
+  gateTexts,
   artThemes,
   councilCardThemes,
   expeditionModelThemes,
@@ -128,6 +133,11 @@ import { canonicalJson } from './canonical';
  */
 function hashedContent(): Record<string, unknown> {
   return {
+    firstNight,
+    firstNightRules,
+    firstNightTexts,
+    gateRules,
+    gateTexts,
     artThemes,
     councilCardThemes,
     expeditionModelThemes,

@@ -12,6 +12,7 @@ import { ditchesAt } from './customs';
 import { warlordSpeaks } from './warlord';
 import { seasonAt, yearOf, YEAR_MS } from './clock';
 import { nominationReason } from './formations';
+import { gatesClosed, turnSiegeAway } from './gates';
 import { observeFormation } from './hordePlan';
 import { damageFarthestOutpost } from './outposts';
 import { releaseExcessWorkers } from './population';
@@ -33,7 +34,8 @@ export function scheduleSiege(draft: GameState, atMs: number, events: GameEvent[
   if (
     (season !== 'autumn' && season !== 'winter') ||
     draft.horde.wavePlan?.year !== year ||
-    draft.siege?.year === year
+    draft.siege?.year === year ||
+    draft.gates?.noSiege === true
   )
     return;
   const winterStart = winterStartsAt(year);
@@ -100,6 +102,10 @@ export function settleSiege(draft: GameState, atMs: number, events: GameEvent[])
   )
     return;
   const number = (siege.current + 1) as SiegeWaveNumber;
+  if (number === 1 && gatesClosed(draft)) {
+    turnSiegeAway(draft, atMs, events);
+    return;
+  }
   if (number === 1) {
     const prepared =
       draft.stats.militiaReadyYear === siege.year ? (draft.stats.militiaReady ?? 0) : 0;

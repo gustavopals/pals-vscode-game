@@ -361,7 +361,9 @@ export function settleHordeTiles(draft: GameState, atMs: number, events: GameEve
     draft.stats.campAppearedAtDay = dayIndex(atMs) + 1;
   }
   const season = seasonAt(atMs).id;
-  if ((season === 'autumn' || season === 'winter') && draft.horde.wavePlan === null) {
+  // Diante dos portões fechados a Horda desistiu deste ano, e a Fortaleza não volta.
+  const preparing = (season === 'autumn' || season === 'winter') && draft.gates?.noSiege !== true;
+  if (preparing && draft.horde.wavePlan === null) {
     draft.map.tiles.hordeFortress = { type: 'hordeFortress', threatActive: true };
     prepareWaves(draft, atMs);
     if (watchtowerLevel(draft) > 0) emit(events, draft, atMs, 'fortressAppeared');

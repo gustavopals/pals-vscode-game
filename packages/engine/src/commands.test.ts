@@ -6,6 +6,7 @@ import { balance } from '@lotg/content';
 import { applyCommand } from './commands';
 import { describeAmounts, reject } from './rejections';
 import { readySiege } from './siege.test-helpers';
+import { createInitialState } from './state';
 import {
   addHero,
   campaignYard,
@@ -22,6 +23,7 @@ import {
   HOUR,
   newGame,
   outpostYard,
+  settings,
   SUMMER,
   DAY,
   play,
@@ -298,6 +300,7 @@ describe('catálogo de recusas', () => {
       });
       state.academy.learned = [{ id: 'company', year: 2, sinceMs: YEAR, untilMs: null }];
     });
+  const night = createInitialState('primeira-noite', { ...settings, firstNight: true });
   const learning = accept(taught, command('startLesson', { lessonId: 'cellars' })).state;
   const scenarios: Record<(typeof REJECTION_CODES)[number], [typeof rich, Command]> = {
     INVALID_OUTPOST_NAME: [
@@ -334,6 +337,14 @@ describe('catálogo de recusas', () => {
     STORY_NOT_OPEN: [
       newGame(),
       command('answerStory', { instanceId: 'story-1', optionId: 'give' }),
+    ],
+    FIRST_NIGHT_NOT_OPEN: [
+      newGame(),
+      command('answerFirstNight', { scene: 'stake', optionId: 'well' }),
+    ],
+    FIRST_NIGHT_ANSWERED: [
+      accept(night, command('answerFirstNight', { scene: 'stake', optionId: 'well' })).state,
+      command('answerFirstNight', { scene: 'stake', optionId: 'road' }),
     ],
     PROMISE_YEAR: [newGame(), command('makePromise', { year: 2, promiseId: 'warmHearths' })],
     PROMISE_CLOSED: [late, promise],

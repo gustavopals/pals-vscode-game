@@ -1,9 +1,10 @@
 import type { GameEvent, ReturnReport, ViewState } from '@lotg/protocol';
 
 import type { Actions } from '../components/actions';
-import { ColdBanner, FamineBanner, OfflineBanner } from '../components/Banners';
+import { ColdBanner, FamineBanner, GatesBanner, OfflineBanner } from '../components/Banners';
 import { FiefPanorama, type PanoramaChoice } from '../components/FiefPanorama';
 import { Founding } from '../components/Founding';
+import { FirstNight, type NightChoice, useNightOpen } from '../components/FirstNight';
 import { Header } from '../components/Header';
 import { Today } from '../components/Today';
 import { YearArrival, YearSign } from '../components/Years';
@@ -27,23 +28,38 @@ export function TodayTab(props: {
   founding?: boolean;
   /** A chegada de um ano com nome (`controller.yearArriving`). */
   yearArriving?: boolean;
+  /** O que o jogador fez da cena da primeira noite neste navegador (`controller.nightOpen`). */
+  night?: NightChoice;
+  gatesShutHere?: boolean;
   actions: Actions;
 }) {
+  const [frame, scene] = useNightOpen(props.view, props.night);
   return (
-    <div class="panel">
+    <div class="panel" ref={frame}>
       <FiefPanorama
         view={props.view}
         size="low"
         choice={props.panorama}
         company={props.view.academy?.company?.hired === true}
+        nightOpen={scene === 'open'}
         actions={props.actions}
       />
       {props.founding ? (
-        <Founding view={props.view} elapsed={props.elapsed} actions={props.actions} />
+        <Founding view={props.view} elapsed={props.elapsed} scene={scene} actions={props.actions} />
       ) : null}
+      <FirstNight
+        view={props.view}
+        open={scene === 'open'}
+        told={props.night?.told ?? null}
+        answering={props.night?.answering ?? false}
+        online={props.online}
+        introduced={props.founding ?? false}
+        actions={props.actions}
+      />
       {props.yearArriving ? <YearArrival view={props.view} actions={props.actions} /> : null}
       <Header view={props.view} elapsed={props.elapsed} plate />
       <YearSign view={props.view} />
+      <GatesBanner gates={props.view.gates} shutHere={props.gatesShutHere ?? false} />
       <OfflineBanner
         online={props.online}
         retryInSeconds={props.retryInSeconds}

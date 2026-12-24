@@ -468,14 +468,14 @@ test.describe('fechar e reabrir', () => {
     const first = await world.open(context);
     await playNow(first);
     await first.close();
-    // No segundo dia: no primeiro, a aba não mostra o relatório vazio.
     await world.passTime(2 * HOUR + MINUTE);
     const page = await world.open(context);
     await expect(page.getByRole('tab', { name: 'Feudo' })).toHaveAttribute('aria-selected', 'true');
     await page.getByRole('tab', { name: 'Hoje' }).click();
-    await expect(
-      page.getByRole('tabpanel', { name: 'Hoje' }).getByText('Nada de novo desde a sua última'),
-    ).toBeVisible();
+    // Sem relatório, a aba conta só o que houve: a luz da primeira noite.
+    const today = page.getByRole('tabpanel', { name: 'Hoje' });
+    await expect(today).toContainText('o vigia apontou uma luz no mato');
+    await expect(today.getByText('Você esteve fora')).toHaveCount(0);
   });
 
   test('o ciclo de atualização traz sozinho o que mudou: 30 s à vista, 2 min em segundo plano', async ({

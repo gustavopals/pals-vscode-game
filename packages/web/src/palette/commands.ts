@@ -164,6 +164,7 @@ import {
   type Story,
   STORY_ICON,
 } from '../ui/memory';
+import { type NightSceneId, openNightScene } from '../ui/night';
 import { stripChronicleLinks } from '../tabs/markdown';
 import {
   batchOption,
@@ -1153,6 +1154,42 @@ export function createCommands(
     const optionId = await pickStoryOption(story);
     if (optionId !== undefined && opening === controller.gameOpening) {
       await controller.answerStory(story.instanceId, optionId);
+    }
+  };
+
+  /**
+   * "Responder à cena da primeira noite": o cartão de Hoje manda a cena e a opção; a paleta pergunta.
+   * Uma cena por vez e sem prazo: se ela já foi respondida em outra aba, quem recusa é o servidor.
+   */
+  const answerFirstNight = async (arg?: unknown) => {
+    const opening = controller.gameOpening;
+    const view = requireView();
+    if (view === null) {
+      return;
+    }
+    const request = (arg ?? {}) as { scene?: unknown; optionId?: unknown };
+    if (typeof request.scene === 'string' && typeof request.optionId === 'string') {
+      await controller.answerFirstNight(request.scene as NightSceneId, request.optionId);
+      return;
+    }
+    const scene = openNightScene(view);
+    if (scene === null) {
+      controller.toast({ kind: 'info', text: 'Nenhuma cena espera a sua palavra agora.' });
+      return;
+    }
+    const optionId = await dialogs.pick<string>({
+      title: scene.title,
+      placeholder: 'O que você decide?',
+      detail: [scene.text],
+      items: scene.options.map((option) => ({
+        label: option.label,
+        ...(option.effectText === undefined ? {} : { description: option.effectText }),
+        detail: [option.hint, option.remembered].filter(Boolean).join(' '),
+        value: option.id,
+      })),
+    });
+    if (optionId !== undefined && opening === controller.gameOpening) {
+      await controller.answerFirstNight(scene.id, optionId);
     }
   };
 
@@ -4172,6 +4209,10 @@ export function createCommands(
 
   /** Sem folha nenhuma, nem a paleta fala do caderno. */
   const hasBell = () => hasGame() && controller.view?.bell !== undefined;
+  const hasNightScene = () => {
+    const { view } = controller;
+    return hasGame() && view !== null && openNightScene(view) !== null;
+  };
   const canOrderBell = () => hasGame() && controller.view?.bell?.decision !== undefined;
   const openBell = () => controller.runCommand('lords.openPanel', BELL_SECTION);
   const seeBell = { label: 'Abrir o caderno', run: openBell };
@@ -5714,6 +5755,19 @@ export function createCommands(
       palette: true,
       when: hasGame,
       run: answerStory,
+    },
+    {
+      id: 'lords.answerFirstNight',
+      title: 'Responder à cena da primeira noite…',
+      palette: true,
+      when: hasNightScene,
+      run: answerFirstNight,
+    },
+    {
+      id: 'lords.showFirstNight',
+      title: 'Abrir ou reduzir a cena da primeira noite',
+      palette: false,
+      run: (open?: unknown) => controller.showNight(open !== false),
     },
     {
       id: 'lords.answerBond',

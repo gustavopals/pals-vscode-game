@@ -287,6 +287,10 @@ export const test = base.extend<{ world: World }>({
         passTime: async (ms, ...pages) => {
           await Promise.all(pages.map((page) => atRest(page, 'antes do salto')));
           const cycles = pages.map(nextCycle);
+          // Quem solta os lobos quer o ataque: um dia sem ordens fecharia os portões do Ano 1.
+          if (wolvesRoaming) {
+            await control('gates-off');
+          }
           await control('advance', { ms });
           world.offsetMs += ms;
           // Daqui em diante o servidor já está no instante novo: o que a página pedir é do salto.

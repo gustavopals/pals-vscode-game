@@ -55,6 +55,8 @@ describe('versão 41 → 42: prazos das expedições liberadas por carta', () =>
         years: { lived: [], next: null },
         neighbors: { letters: [], regard: {} },
         academy: { active: null, learned: [], evenings: null, families: 0, company: null },
+        firstNight: null,
+        gates: null,
         guild: { ...before.guild, bonds: [] },
         offering: null,
         promise: null,
@@ -138,6 +140,8 @@ describe('versão 41 → 42: prazos das expedições liberadas por carta', () =>
     delete old.years;
     delete old.neighbors;
     delete old.academy;
+    delete old.firstNight;
+    delete old.gates;
     delete old.council.seenLastYear;
     delete old.guild.bonds;
     delete old.settlement.buildings.chapel;

@@ -13,6 +13,22 @@ export type NewsEntry = {
 export const NEWS_ENTRIES: readonly NewsEntry[] = [
   // Publicada com a autorização do autor de 2026-12-22. Fonte: CHANGELOG.md.
   {
+    version: '0.8.0',
+    title: 'A primeira noite',
+    date: '2026-12-23',
+    status: 'published',
+    introduction: 'Apareceu uma luz no mato, onde não mora ninguém. Do lado de lá dizem o mesmo.',
+    changes: [
+      'Funde um feudo e responda ao pedreiro: ele quer saber onde bater a primeira estaca, e o lugar fica no desenho.',
+      'Repare na luz do mato quando anoitecer. Quem a acende tem as suas razões.',
+      'Responda sem pressa, ou não responda: a primeira noite não cobra nada e não tem prazo.',
+      'Precisou sumir no primeiro ano? Depois de um dia inteiro sem ordens, o feudo fecha os portões, e quem vem atacar dá meia-volta.',
+      'Na volta, leia quem bateu e foi embora. A primeira ordem abre os portões, e o jogo avisa se o Cerco já estiver marcado.',
+      'Em um feudo já em andamento, a primeira noite não acontece, mas os portões do primeiro ano valem.',
+    ],
+  },
+  // Publicada com a autorização do autor de 2026-12-22. Fonte: CHANGELOG.md.
+  {
     version: '0.7.5',
     title: 'As quatro janelas',
     date: '2026-12-23',

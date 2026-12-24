@@ -39,7 +39,7 @@ export function createInitialState(seed: string, settings: GameCreationSettings)
   ) as Record<BuildingId, number>;
 
   return {
-    schemaVersion: 54,
+    schemaVersion: 55,
     rules: {
       renown: 1,
       memory: 1,
@@ -61,6 +61,12 @@ export function createInitialState(seed: string, settings: GameCreationSettings)
       scenes: 0,
     },
     promise: null,
+    // A primeira cena nasce com a partida; a linha dela na Crônica sai quando o tempo anda.
+    firstNight: settings.firstNight
+      ? { scenes: [{ id: 'stake', arrivedAtMs: 0, optionId: null, answeredAtMs: null }] }
+      : null,
+    // A criação conta como a primeira ordem.
+    gates: settings.gates ? { lastOrderAtMs: 0, noSiege: false, closure: null } : null,
     offering: null,
     vows: {
       year: 1,

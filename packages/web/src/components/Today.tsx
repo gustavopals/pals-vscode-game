@@ -11,8 +11,15 @@ import {
   leavingItems,
   type LeavingSeverity,
 } from '../game/beforeLeaving';
-import { coveredTopics, currentBlocks, nextAhead, topEvent } from '../game/returnReport';
+import {
+  coveredTopics,
+  currentBlocks,
+  nextAhead,
+  splitGates,
+  topEvent,
+} from '../game/returnReport';
 import { cardDeadline, expiresSoon, nextAudience } from '../ui/council';
+import { GATES_ICON } from '../ui/night';
 import { CROSSROADS_ICON } from '../ui/expeditions';
 import { hasMarket } from '../ui/market';
 import {
@@ -515,7 +522,8 @@ function Report(props: {
   online: boolean;
   actions: Actions;
 }) {
-  const { report, blocks, view, online, actions } = props;
+  const { report, view, online, actions } = props;
+  const { gates, blocks } = splitGates(props.blocks);
   const lines = report.highlights.length;
   return (
     <>
@@ -524,6 +532,20 @@ function Report(props: {
         {report.counts.daysPassed} {report.counts.daysPassed === 1 ? 'dia de jogo' : 'dias de jogo'}
         .
       </p>
+      {gates.length === 0 ? null : (
+        <section class="report-block report-gates" aria-labelledby="gates-title">
+          <h3 id="gates-title">
+            <Icon name={GATES_ICON} /> Portões fechados
+          </h3>
+          <ul class="report-items">
+            {gates.map((line) => (
+              <li key={line} class="report-line">
+                {line}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <MoraleReport report={report} view={view} actions={actions} />
       <ReportBlock
         id="prospered"

@@ -30,6 +30,8 @@ export type PanoramaProps = {
   customs?: readonly YearSign[];
   /** A Companhia está contratada: as barracas dela, fora da muralha. O desenho vem com o sinal `company`. */
   company?: boolean;
+  /** A primeira noite e os portões (v0.8): a estaca, a luz do mato, a tranca e o vigia. */
+  night?: YearSign;
   /** O nível de cada edifício, pelo id dele. Um id ausente ou em zero não aparece. */
   levels: Readonly<Record<string, number>>;
   /** Os edifícios com andaime à vista: em obra ou, na muralha, em reparo. */

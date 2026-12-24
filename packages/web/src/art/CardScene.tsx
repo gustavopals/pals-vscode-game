@@ -4,6 +4,7 @@ import { hasLessonCard, lessonCard } from './AcademyArt';
 import { hasHouseCard, houseCard } from './HouseArt';
 import { type SceneSource, useScene, useSceneBody } from './lazyScene';
 import { ArtMode } from './mode';
+import { hasNightCard, nightCard } from './NightArt';
 import type { PanoramaSeason } from './panorama/types';
 import type { Scene } from './scenes/draw';
 import type { SceneDrawing } from './scenes/kit';
@@ -37,7 +38,7 @@ export const cardScene = (theme: string, season: PanoramaSeason): SceneSource<Sc
 
 /** A pintura própria: a de uma carta do ano, a de uma carta de vizinho ou a da volta de quem ensinou. */
 const hasOwnCard = (scene: string | undefined): scene is string =>
-  hasYearCard(scene) || hasHouseCard(scene) || hasLessonCard(scene);
+  hasYearCard(scene) || hasHouseCard(scene) || hasLessonCard(scene) || hasNightCard(scene);
 
 function sourceOf(theme: string, season: PanoramaSeason): SceneSource<Scene> {
   if (hasYearCard(theme)) {
@@ -45,6 +46,9 @@ function sourceOf(theme: string, season: PanoramaSeason): SceneSource<Scene> {
   }
   if (hasHouseCard(theme)) {
     return houseCard(theme, season);
+  }
+  if (hasNightCard(theme)) {
+    return nightCard(theme, season);
   }
   return (hasLessonCard(theme) ? lessonCard : cardScene)(theme, season);
 }

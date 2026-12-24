@@ -3,17 +3,20 @@ import { expect, it } from 'vitest';
 
 import original from './__fixtures__/state-v53-academy.json';
 import { advanceTo } from './advance';
-import { currentShape, migrateState } from './migrations';
-import { LESSON_SEASON_V54 } from './migrations/v54';
+import { migrateState } from './migrations';
+import { LESSON_SEASON_V54, stateV54 } from './migrations/v54';
 import { readySiege } from './siege.test-helpers';
-import { DAY, gameAt, YEAR } from './test-helpers';
+import { beforeFirstNight, DAY, gameAt, YEAR } from './test-helpers';
 import type { GameState } from './types';
+
+/** O estado como a v54 o gravava. */
+const old = (state: GameState) => ({ ...beforeFirstNight(state), schemaVersion: 54 });
 
 it('v54 só acrescenta a conta das Famílias e o lugar da Companhia, sem mexer no resto', () => {
   const snapshot = JSON.parse(JSON.stringify(original));
   const state = migrateState(original, { timeScale: 1 });
   expect(original).toEqual(snapshot);
-  expect(state).toEqual({
+  expect({ ...beforeFirstNight(state), schemaVersion: 54 }).toEqual({
     ...original,
     schemaVersion: 54,
     migratedAtMs: original.lastProcessedAt,
@@ -26,11 +29,13 @@ it('v54 só acrescenta a conta das Famílias e o lugar da Companhia, sem mexer n
 });
 
 it('v54 confere a conta das Famílias, o contrato e o lugar de cada costume', () => {
-  const base = gameAt(2 * YEAR, (state) => {
-    state.settlement.buildings.academy = 1;
-  });
+  const base = old(
+    gameAt(2 * YEAR, (state) => {
+      state.settlement.buildings.academy = 1;
+    }),
+  );
   const shape = (edit: Partial<Record<keyof GameState['academy'], unknown>>) =>
-    currentShape({ ...base, academy: { ...base.academy, ...edit } }, '');
+    stateV54({ ...base, academy: { ...base.academy, ...edit } }, '');
   const held = (id: string, day: number) => ({
     id,
     year: 2,
@@ -69,10 +74,10 @@ it('v54 aceita a parte da Companhia no relatório, e só na forma exata', () => 
   ready.academy.company = { hired: 20, left: 20 };
   const { state } = advanceTo(ready, ready.siege!.atMs);
   expect(state.army.reports.at(-1)!.company).toBeDefined();
-  expect(currentShape(state, '')).toBeNull();
-  const wrong = JSON.parse(JSON.stringify(state));
+  expect(stateV54(old(state), '')).toBeNull();
+  const wrong = JSON.parse(JSON.stringify(old(state)));
   wrong.army.reports.at(-1).company.fielded = 0;
-  expect(currentShape(wrong, '')).toContain('company');
+  expect(stateV54(wrong, '')).toContain('company');
 });
 
 it('v54 conhece o lugar de cada lição do conteúdo', () => {

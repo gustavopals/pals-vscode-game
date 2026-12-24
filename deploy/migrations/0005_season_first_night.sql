@@ -1,0 +1,1 @@
+ALTER TABLE "seasons" ADD COLUMN "first_night" boolean DEFAULT false NOT NULL;

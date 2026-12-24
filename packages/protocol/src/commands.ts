@@ -402,6 +402,12 @@ export const AnswerStoryCommandSchema = command(
   z.strictObject({ instanceId: shortText, optionId: shortText }),
 );
 
+/** A cena é texto livre: quem diz se ela chegou é o motor. */
+export const AnswerFirstNightCommandSchema = command(
+  'answerFirstNight',
+  z.strictObject({ scene: shortText, optionId: shortText }),
+);
+
 export const AnswerBondCommandSchema = command(
   'answerBond',
   z.strictObject({ bondId: shortText, optionId: shortText }),
@@ -440,6 +446,7 @@ export const CommandSchema = z.discriminatedUnion('type', [
   AnswerBondCommandSchema,
   NoteBellSheetCommandSchema,
   OrderBellCommandSchema,
+  AnswerFirstNightCommandSchema,
   MakePromiseCommandSchema,
   StartLessonCommandSchema,
   CancelLessonCommandSchema,

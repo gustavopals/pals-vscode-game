@@ -97,7 +97,8 @@ export function intentOf(type: CommandType, payload: Command['payload']): string
     fields.expeditionId ??
     fields.modelId ??
     fields.resource ??
-    fields.heroId;
+    fields.heroId ??
+    fields.scene;
   return typeof target === 'string' ? `${family}:${target}` : family;
 }
 

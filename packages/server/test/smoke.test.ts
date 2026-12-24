@@ -21,6 +21,7 @@ import {
   createTestApp,
   HOUR,
   newPlayer,
+  plainGame,
   quietHorde,
   order,
   renew,
@@ -45,12 +46,13 @@ describe('fluxo completo: conta → partida → comandos → view → eventos', 
     expect(health.status).toBe(200);
     expect(health.body).toEqual({ status: 'ok', db: 'ok' });
     const version = await call<VersionResponse>(server, 'GET', '/version');
-    expect(version.body).toMatchObject({ server: '0.7.5', protocol: 4 });
+    expect(version.body).toMatchObject({ server: '0.8.0', protocol: 4 });
     expect(version.body.contentHash).toMatch(/^[0-9a-f]{16}$/);
   });
 
   it('um jogador novo governa Pedra Alta em poucos passos', async () => {
     const player = await newPlayer(server);
+    await plainGame(server, player.game.id);
     const { game } = player;
     let { token } = player;
     expect(game).toMatchObject({
@@ -116,6 +118,7 @@ describe('fluxo completo: conta → partida → comandos → view → eventos', 
 
   it('a Crônica pode ser lida por ano de jogo', async () => {
     const player = await newPlayer(server, 'Cronista');
+    await plainGame(server, player.game.id);
     // A história deste teste é a do feudo abandonado à fome: os lobos têm o teste deles
     // (`raids.test.ts`), e aqui ficam calados.
     await quietHorde(server, player.game.id);

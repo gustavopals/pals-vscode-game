@@ -8,7 +8,7 @@ import {
 
 import { cardDeadline, cardDecisions, crossroadsDecisions, expiresSoon } from '../ui/council';
 import { canSend, rescueDestination } from '../ui/expeditions';
-import { isEssential, isSiegeEvent } from '../notifications/policy';
+import { isEssential, isRaidOutcome, isSiegeEvent } from '../notifications/policy';
 import { formatApprox, formatNumber, joinList, remainingNow } from '../ui/format';
 import { ARMY_SECTION, isCampAssaultDuplicate } from '../ui/army';
 import { repairableOutposts } from '../ui/hexmap';
@@ -309,6 +309,18 @@ function moraleFell(event: GameEvent): boolean {
   );
 }
 
+/** O que os portões fechados guardaram: o relatório lhe dá um bloco próprio (`splitGates`). */
+export const GATES_TOPIC = 'gates';
+
+/** As linhas dos portões, separadas do que prosperou. */
+export function splitGates(blocks: ReportBlocks): { gates: string[]; blocks: ReportBlocks } {
+  const isGate = ({ topic }: ReturnReportItem) => topic === GATES_TOPIC;
+  return {
+    gates: blocks.prospered.filter(isGate).map(({ text }) => text),
+    blocks: { ...blocks, prospered: blocks.prospered.filter((item) => !isGate(item)) },
+  };
+}
+
 /** Em que bloco um evento cai, e com que assunto; `null` para o que não é desfecho. */
 function placeOf(event: GameEvent): { block: 'prospered' | 'cost'; topic: string } | null {
   switch (event.type) {
@@ -482,6 +494,11 @@ function placeOf(event: GameEvent): { block: 'prospered' | 'cost'; topic: string
       return { block: 'prospered', topic: 'wall' };
     case 'omenSeen':
       return { block: 'cost', topic: 'omen' };
+    // Os portões do Ano 1 (v0.8): o feudo se guardou sozinho. Não é culpa de ninguém, nem preço.
+    case 'gatesClosed':
+    case 'raidTurnedAway':
+    case 'siegeTurnedAway':
+      return { block: 'prospered', topic: GATES_TOPIC };
     default:
       // Viradas de estação e abertura de ano, ordens em outro navegador e cartas que chegaram não
       // são desfechos: ficam na Crônica da ausência. Gente e depósitos entram somados, abaixo.
@@ -500,11 +517,7 @@ export function topEvent(events: readonly GameEvent[]): GameEvent | null {
   // O alarme de uma incursão que já chegou é notícia velha: quem conta é o desfecho dela.
   const over = (alarm: GameEvent) =>
     alarm.type === 'raidAnnounced' &&
-    events.some(
-      (event) =>
-        (event.type === 'raidRepelled' || event.type === 'raidSuffered') &&
-        event.data.raidId === alarm.data.raidId,
-    );
+    events.some((event) => isRaidOutcome(event) && event.data.raidId === alarm.data.raidId);
   return events
     .filter((event) => isChronicleEvent(event) && !over(event))
     .reduce<GameEvent | null>(
@@ -802,6 +815,15 @@ export function buildBlocks(
         : [],
     ),
   );
+  // A conta dos portões vem pronta da visão da volta, e é guardada aqui: a primeira ordem os abre, e a
+  // visão deixa de trazê-la. Sem ela, valem as frases dos eventos.
+  const gates = after.gates?.report ?? [];
+  prospered.push(
+    ...gates.map((text, index) => ({
+      at: index - gates.length,
+      item: { text, topic: GATES_TOPIC },
+    })),
+  );
   const repeated = repeatedItems(after, events);
   for (const { block, at, item } of repeated.items) {
     (block === 'cost' ? cost : prospered).push({ at, item });
@@ -823,6 +845,9 @@ export function buildBlocks(
       continue;
     }
     const place = placeOf(event);
+    if (place?.topic === GATES_TOPIC && gates.length > 0) {
+      continue;
+    }
     const journey = expeditionOf(event);
     if (place?.block === 'prospered' && place.topic === 'expedition' && journey !== null) {
       journeys.set(journey, [...(journeys.get(journey) ?? []), event]);

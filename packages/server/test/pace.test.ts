@@ -27,6 +27,7 @@ import {
   order,
   type Player,
   RECOVERY_CODE_SECRET,
+  plainGame,
   renew,
   send,
   signUp,
@@ -801,7 +802,9 @@ describe('a visão fala em tempo real', () => {
 
   it('mesmas ordens nos mesmos instantes de jogo: o mesmo mundo, com prazos ÷3 e taxas ×3', async () => {
     const quick = await newPlayer(fast);
+    await plainGame(fast, quick.game.id);
     const slow = await newPlayer(normal);
+    await plainGame(normal, slow.game.id);
 
     const opening = () => [
       order('setWorkers', { building: 'farm', count: 2 }),
@@ -1119,6 +1122,7 @@ describe('o que a visão anuncia acontece no relógio real', () => {
 
   it('o job de avanço respeita o ritmo da partida', async () => {
     const player = await newPlayer(fast);
+    await plainGame(fast, player.game.id);
     fast.clock.advance(2 * HOUR);
     await runJobsOnce(fast.ctx);
     // 2 h reais são 6 h de jogo: três viradas de dia, gravadas pelo job antes de qualquer leitura.
@@ -1348,6 +1352,7 @@ describe('as estações no relógio real (V2C-T1)', () => {
     fast.clock.set(epoch);
     normal.clock.set(epoch);
     const quick = await newPlayer(fast);
+    await plainGame(fast, quick.game.id);
     const slowAuth = await signUp(normal);
     const slow: Player = {
       auth: slowAuth,
@@ -1356,6 +1361,7 @@ describe('as estações no relógio real (V2C-T1)', () => {
       refreshToken: slowAuth.refreshToken,
       game: await startGame(normal, slowAuth.accessToken, { vigilHourLocal: 21 }),
     };
+    await plainGame(normal, slow.game.id);
     for (const [server, player] of [
       [fast, quick],
       [normal, slow],

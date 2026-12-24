@@ -200,7 +200,7 @@ describe('cenário golden de 7 dias', () => {
             silentBy(day.state.lastProcessedAt),
           state: {
             ...day.state,
-            schemaVersion: 54,
+            schemaVersion: 55,
             rules: {
               renown: 1,
               memory: 1,
@@ -215,6 +215,8 @@ describe('cenário golden de 7 dias', () => {
             years: { lived: [], next: null },
             neighbors: { letters: [], regard: {} },
             academy: { active: null, learned: [], evenings: null, families: 0, company: null },
+            firstNight: null,
+            gates: null,
             guild: { ...day.state.guild, bonds: [] },
             offering: null,
             promise: null,

@@ -1,4 +1,4 @@
-export const CONTENT_VERSION = '0.7.5';
+export const CONTENT_VERSION = '0.8.0';
 
 export * from './ids';
 export { vows, vowRules, vowTexts } from './vows';
@@ -212,6 +212,19 @@ export {
 } from './map';
 export { BLESSING_IDS, offerings, postNames } from './offerings';
 export { academyEchoes } from './academyEchoes';
+export {
+  FIRST_NIGHT_PLACES,
+  FIRST_NIGHT_SCENE_IDS,
+  firstNight,
+  firstNightEchoes,
+  firstNightRules,
+  firstNightTexts,
+  type FirstNightOption,
+  type FirstNightPlace,
+  type FirstNightSceneId,
+  type FirstNightTelling,
+} from './firstNight';
+export { gateRules, gateTexts } from './gates';
 export {
   academyRules,
   academyTexts,
