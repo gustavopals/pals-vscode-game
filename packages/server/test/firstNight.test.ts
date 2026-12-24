@@ -85,7 +85,15 @@ it('os portões da partida pessoal fecham depois de um dia, e a primeira ordem o
   // Olhar não abre; a ordem recusada também não.
   await send(server, player.token, id, answer('stake', 'nada'));
   expect(await stateOf(id)).toMatchObject({ gates: { closure: { openedAtMs: null } } });
-  const opened = await send<CommandAccepted>(server, player.token, id, answer('stake', 'road'));
+  // Nem a resposta à primeira noite, que não tem preço.
+  const answered = await send<CommandAccepted>(server, player.token, id, answer('stake', 'road'));
+  expect(answered.body.view.gates).toMatchObject({ closed: true });
+  const opened = await send<CommandAccepted>(
+    server,
+    player.token,
+    id,
+    order('renameSettlement', { name: 'Vau Fundo' }),
+  );
   expect(opened.status).toBe(200);
   expect(opened.body.view.gates).toBeUndefined();
   expect(await stateOf(id)).toMatchObject({ gates: { closure: null } });

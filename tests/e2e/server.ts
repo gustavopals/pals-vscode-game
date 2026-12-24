@@ -356,6 +356,12 @@ control.post('/__test/first-night', async (request) => {
   return { ok: true };
 });
 
+/** Desliga a regra dos portões, como do Ano 2 em diante: o cenário de guerra não depende de ordens. */
+control.post('/__test/gates-off', async () => {
+  await pool.query(`update games set state = jsonb_set(state, '{gates}', 'null'::jsonb)`);
+  return { ok: true };
+});
+
 /**
  * Os portões do Ano 1 fechados há `hoursAgo` horas reais (no máximo, desde a fundação), com
  * `turnedAway` ataques que deram meia-volta e, com `siege`, o Cerco que foi embora. `closed: false`
@@ -686,6 +692,8 @@ control.post('/__test/siege', async (request) => {
       state.settlement.wall.hp = { left: 0, center: 0, right: 0 };
     }
     const atMs = state.lastProcessedAt + inMinutes * 60_000 * state.settings.timeScale;
+    // Um dia sem ordens fecharia os portões, e o Cerco pedido não viria.
+    state.gates = null;
     state.siege = {
       year: state.clock.year,
       atMs,
